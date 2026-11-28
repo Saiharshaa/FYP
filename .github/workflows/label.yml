@@ -1,0 +1,49 @@
+name: label-corpus
+
+# Labels a corpus generated elsewhere (e.g. on the Mac, where the sandbox
+# refuses to execute code). Push a branch named data/<run_id> that contains
+# results/<run_id>/log.jsonl (force-added; results/ is gitignored). This job
+# runs the same isolation as ci.yml (subprocess sandbox + network namespace),
+# labels serially ([labelling] workers = 1), and uploads results/<run_id>/ as
+# the artifact "corpus-<run_id>".
+#   gh run download <run-id> -n corpus-<run_id> -D results/<run_id>
+
+on:
+  push:
+    branches: ["data/**"]
+
+jobs:
+  label:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    env:
+      VERIFIER_CONFIG: ${{ vars.LABEL_CONFIG || 'configs/pilot_local.toml' }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run id from branch
+        run: echo "RUN_ID=${GITHUB_REF_NAME#data/}" >> "$GITHUB_ENV"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"   # same minor version as the WSL labelling host
+          cache: pip
+      - name: Install
+        run: |
+          pip install -r requirements.txt
+          pip install -e ".[dev]" --no-deps
+      - name: Enable unprivileged user namespaces
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      - name: Report sandbox isolation
+        run: python -c "from verifier.sandbox import SubprocessSandbox; iso = SubprocessSandbox().network_isolation; print('subprocess network isolation:', iso); assert iso == 'namespace', iso"
+      - name: Check log is present
+        run: test -s "results/$RUN_ID/log.jsonl" && wc -l "results/$RUN_ID/log.jsonl"
+      - name: Ground-truth check on this host (canonical solutions must pass)
+        run: python -m verifier.corpus.ground_truth_check --out "results/$RUN_ID/ground_truth_report.json"
+      - name: Label
+        run: |
+          python -m verifier.corpus.build label --run-id "$RUN_ID"
+          { nproc; lscpu | grep 'Model name'; python --version; } > "results/$RUN_ID/label_host.txt"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: corpus-${{ env.RUN_ID }}
+          path: results/${{ env.RUN_ID }}/
