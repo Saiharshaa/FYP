@@ -84,6 +84,12 @@ class ExecStrategy:
     template: str
     max_tokens: int
     kind: str  # "selftest" | "diffref"
+    harness: int = 1          # sandbox script version (see build_script)
+    source: str | None = None  # execute another strategy's artefacts (no generation)
+
+    @property
+    def artefact_strategy(self) -> str:
+        return self.source or self.name
 
     @property
     def template_sha256(self) -> str:
@@ -98,9 +104,54 @@ class ExecStrategy:
         return None  # model stage has no verdict; execution decides
 
 
+# v2 (decision 2026-11-29, AFTER inspecting the first run; reported alongside
+# v1, never replacing it). First-run problems, mostly setup: the DIFFREF example
+# `[([1, 2, 3], 2), ([], 0)]` reads like (input, expected) pairs and 77/120 7B
+# artefacts returned such pairs; 27/120 selftest artefacts put their asserts in
+# pytest-style test_* functions, which harness 1 ignores; 10 references used
+# typing names without the problem's imports; 5 were cut off at max_tokens.
+DIFFREF_V2_TEMPLATE = """\
+You are building a test oracle for a Python function. Below is its \
+specification (signature and docstring). You have not seen any implementation.
+
+Specification:
+```python
+{problem}
+```
+
+Write, in one ```python code block:
+1. `def reference(...)`: a simple, obviously correct implementation of the \
+specification with the same parameters. Prefer brute force and clarity over speed. \
+Do not repeat the docstring.
+2. `def gen_inputs():` returning a list of 20 to 50 test inputs. Each element is a \
+tuple containing ONLY the arguments for one call, in parameter order, never the \
+expected result. For a function `f(xs, k)` an element looks like `([3, 1, 2], 2)`; \
+for a one-parameter function `g(s)` it looks like `("abc",)`. Cover the docstring \
+examples, edge cases and small varied cases. Use only valid inputs, and keep them \
+small so the brute-force reference finishes quickly.
+
+Do not define or call `{entry_point}`.
+"""
+
 SELFTEST = ExecStrategy("selftest", SELFTEST_TEMPLATE, max_tokens=768, kind="selftest")
 DIFFREF = ExecStrategy("diffref", DIFFREF_TEMPLATE, max_tokens=1024, kind="diffref")
-EXEC_STRATEGIES = {s.name: s for s in (SELFTEST, DIFFREF)}
+# harness 2: also runs pytest-style test_* functions; provides the problem's imports
+SELFTEST_V2 = ExecStrategy("selftest-v2", SELFTEST_TEMPLATE, max_tokens=768, kind="selftest",
+                           harness=2, source="selftest")
+DIFFREF_V2 = ExecStrategy("diffref-v2", DIFFREF_V2_TEMPLATE, max_tokens=1536, kind="diffref",
+                          harness=2)
+EXEC_STRATEGIES = {s.name: s for s in (SELFTEST, DIFFREF, SELFTEST_V2, DIFFREF_V2)}
+
+
+def problem_imports(prompt: str) -> str:
+    """Top-level import statements of the problem statement (e.g. `from typing
+    import List`), which the specification itself relies on."""
+    import ast
+    try:
+        tree = ast.parse(prompt)
+    except SyntaxError:
+        return ""
+    return "\n".join(ast.unparse(n) for n in tree.body if isinstance(n, (ast.Import, ast.ImportFrom)))
 
 # ------------------------------------------------------------ sandbox scripts
 # The script runs inside the sandbox. Candidate/artefact stdout goes to
@@ -132,6 +183,7 @@ def _err(e):
 _SOL = __SOL__
 _ART = __ART__
 _ENTRY = __ENTRY__
+_IMPORTS = __IMPORTS__
 '''
 
 _SELFTEST_BODY = r'''
@@ -226,11 +278,76 @@ _emit({"status": "ok", "n_inputs": len(_inputs), "n_valid": _valid, "mismatches"
 '''
 
 
-def build_script(kind: str, solution: str, artefact: str, entry_point: str, nonce: str) -> str:
-    body = {"selftest": _SELFTEST_BODY, "diffref": _DIFFREF_BODY}[kind]
-    values = {"NONCE": nonce, "SOL": solution, "ART": artefact, "ENTRY": entry_point}
+# Harness 2 (selftest): the problem's imports are provided; tests = top-level
+# asserts (each one test) + top-level functions named test* (each call one test).
+_SELFTEST_BODY_V2 = r'''
+try:
+    _tree = ast.parse(_ART)
+except SyntaxError:
+    _emit({"status": "artefact_invalid", "why": "syntax"})
+_asserts = [n for n in _tree.body if isinstance(n, ast.Assert)]
+_tfuncs = [n.name for n in _tree.body
+           if isinstance(n, ast.FunctionDef) and n.name.startswith("test") and n.name != _ENTRY]
+if not _asserts and not _tfuncs:
+    _emit({"status": "artefact_invalid", "why": "no tests"})
+_ns = {"__name__": "candidate"}
+try:
+    exec(_IMPORTS, _ns)
+except BaseException:
+    pass
+try:
+    _limited(exec, compile(_SOL, "candidate", "exec"), _ns, limit=5.0)
+except BaseException as e:
+    _emit({"status": "candidate_error", "error": _err(e)})
+for _n in _tree.body:  # imports/helpers/test functions; never redefine the entry point
+    if isinstance(_n, ast.Assert):
+        continue
+    if isinstance(_n, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)) and _n.name == _ENTRY:
+        continue
+    try:
+        _limited(exec, compile(ast.Module([_n], []), "tests", "exec"), _ns, limit=2.0)
+    except BaseException:
+        pass
+def _one(thunk):
+    try:
+        _limited(thunk, limit=2.0)
+        return "pass"
+    except AssertionError:
+        return "fail"
+    except _Timeout:
+        return "timeout"
+    except BaseException:
+        return "error"
+_out = []
+for _a in _asserts[:20]:
+    _code = compile(ast.Module([_a], []), "tests", "exec")
+    _out.append(_one(lambda _c=_code: exec(_c, _ns)))
+for _name in _tfuncs[:20]:
+    _f = _ns.get(_name)
+    _out.append(_one(_f) if callable(_f) else "error")
+_emit({"status": "ok", "n": len(_out), "passed": _out.count("pass"), "outcomes": _out,
+       "n_asserts": min(len(_asserts), 20), "n_test_functions": min(len(_tfuncs), 20)})
+'''
+
+# Harness 2 (diffref): identical to harness 1 except that the problem's imports
+# are executed in the reference namespace first.
+_RNS_LINE = '_rns = {"__name__": "reference"}\n'
+assert _DIFFREF_BODY.count(_RNS_LINE) == 1
+_DIFFREF_BODY_V2 = _DIFFREF_BODY.replace(
+    _RNS_LINE, _RNS_LINE + "try:\n    exec(_IMPORTS, _rns)\nexcept BaseException:\n    pass\n")
+
+_BODIES = {("selftest", 1): _SELFTEST_BODY, ("diffref", 1): _DIFFREF_BODY,
+           ("selftest", 2): _SELFTEST_BODY_V2, ("diffref", 2): _DIFFREF_BODY_V2}
+
+
+def build_script(kind: str, solution: str, artefact: str, entry_point: str, nonce: str,
+                 harness: int = 1, imports: str = "") -> str:
+    body = _BODIES[(kind, harness)]
+    values = {"NONCE": nonce, "SOL": solution, "ART": artefact, "ENTRY": entry_point,
+              "IMPORTS": imports if harness >= 2 else ""}
     # single pass, so code that happens to contain a placeholder is not re-substituted
-    prelude = re.sub(r"__(NONCE|SOL|ART|ENTRY)__", lambda m: json.dumps(values[m.group(1)]), _PRELUDE)
+    prelude = re.sub(r"__(NONCE|SOL|ART|ENTRY|IMPORTS)__",
+                     lambda m: json.dumps(values[m.group(1)]), _PRELUDE)
     return prelude + body
 
 

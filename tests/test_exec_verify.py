@@ -71,3 +71,36 @@ def test_execute_then_merge(tmp_path, monkeypatch):
     assert rep["parser_check"]["v1_reparse_mismatches"] == 0
     st = rep["strategies"]["v1"]["selftest"]
     assert st["seeds_complete"] == [0, 1] and "vote" in st
+
+
+def test_alias_strategy_runs_source_artefacts_into_suffixed_files(tmp_path, monkeypatch):
+    monkeypatch.setattr(labelling, "load_problems", lambda exclude=(): PROB)
+    res = tmp_path
+    (res / "C").mkdir()
+    row = {"problem_id": "HumanEval/0", "candidate_id": "ok", "correct": True,
+           "solution": "def add(a, b):\n    return a + b\n", "temperature": 0.2,
+           "failure_category": None}
+    (res / "C" / "corpus.jsonl").write_text(json.dumps(row) + "\n")
+    (res / "G").mkdir()
+    (res / "G" / "verify_meta.json").write_text(json.dumps(
+        {"corpus_run": "C", "verifier_model": "m", "generator_models": ["g"], "strategies": {
+            "selftest": {"seeds": [0], "temperature": 0.7, "max_tokens": 768}}}))
+    RunLog("G", res).append(_rec("G", "*", "selftest", 0,
+                                 "```python\ndef test_a():\n    assert add(2, 3) == 5\n```"))
+    v1 = exec_verify.execute_stage(str(res), "G", sandbox=FakeSandbox())
+    v2 = exec_verify.execute_stage(str(res), "G", sandbox=FakeSandbox(),
+                                   strategies=["selftest-v2"], suffix=".v2")
+    assert v1["executed"] == 1 and v2["executed"] == 1
+    r1 = json.loads((res / "G" / "exec_records.jsonl").read_text())
+    r2 = json.loads((res / "G" / "exec_records.v2.jsonl").read_text())
+    assert r1["strategy"] == "selftest" and r1["verdict"] is None      # v1: no top-level asserts
+    assert r2["strategy"] == "selftest-v2" and r2["verdict"] is True   # v2: runs test_a
+    (res / "V").mkdir()
+    (res / "V" / "verify_meta.json").write_text(json.dumps(
+        {"corpus_run": "C", "verifier_model": "m", "generator_models": ["g"],
+         "condition": "cross", "strategies": {}}))
+    assert exec_verify.merge(str(res), "G", "V") == 1
+    assert exec_verify.merge(str(res), "G", "V", records="exec_records.v2.jsonl") == 1
+    meta = json.loads((res / "V" / "verify_meta.json").read_text())["strategies"]
+    assert meta["selftest-v2"]["harness"] == 2 and meta["selftest-v2"]["artefact_strategy"] == "selftest"
+    assert meta["selftest"]["harness"] == 1

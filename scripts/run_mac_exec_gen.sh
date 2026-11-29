@@ -19,11 +19,11 @@ run_model() {  # run_model 7b|1.5b <gen_run>
     bash scripts/serve_mac.sh stop >/dev/null 2>&1 || true
     bash scripts/serve_mac.sh start
   fi
-  for s in selftest diffref; do
+  for s in ${STRATS:-selftest diffref}; do
     echo "[$(date '+%H:%M:%S')] $2 $s"
     .venv/bin/python -m verifier.harness.exec_verify generate --corpus "$CORPUS" --run-id "$2" --strategy "$s" --seeds 0 1 2
   done
 }
 export -f run_model
-export CORPUS
+export CORPUS STRATS
 exec caffeinate -i bash -c 'run_model 7b gen-pilot-mac-x7b && run_model 1.5b gen-pilot-mac-q15b && bash scripts/serve_mac.sh stop && echo "[$(date +%H:%M:%S)] all done"'

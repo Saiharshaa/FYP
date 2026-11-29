@@ -34,7 +34,7 @@ from verifier.config import load_config
 from verifier.harness.runlog import LogRecord, RunLog, Task, _now, execute as run_tasks
 from verifier.harness.verify import _record_meta, load_corpus
 from verifier.strategies.exec_based import (EXEC_STRATEGIES, build_script, decide,
-                                            extract_code, parse_result)
+                                            extract_code, parse_result, problem_imports)
 
 ARTEFACT = "*"  # candidate_id of a problem-level artefact
 SANDBOX_TIMEOUT_S = 300.0  # whole process; per-call limits inside the script
@@ -56,7 +56,12 @@ def _verdict_text(v: bool | None) -> str:
 
 
 def execute_stage(results: str, gen_run: str, sandbox=None, memory_mb: int = 4096,
-                  limit: int | None = None) -> dict:
+                  limit: int | None = None, strategies: list[str] | None = None,
+                  suffix: str = "") -> dict:
+    """strategies: exec strategy names to run (default: those with artefacts in
+    the log, excluding aliases). A strategy with `source` runs that strategy's
+    artefacts under its own name. Output: exec_records{suffix}.jsonl and
+    artefact_checks{suffix}.jsonl."""
     from verifier.corpus.labelling import load_problems  # dataset only
     from verifier.sandbox import load_config as _lc, make_sandbox
 
@@ -69,7 +74,8 @@ def execute_stage(results: str, gen_run: str, sandbox=None, memory_mb: int = 409
     for r in rows:
         by_problem[r["problem_id"]].append(r)
 
-    out_path, chk_path = gdir / "exec_records.jsonl", gdir / "artefact_checks.jsonl"
+    out_path = gdir / f"exec_records{suffix}.jsonl"
+    chk_path = gdir / f"artefact_checks{suffix}.jsonl"
     done = set()
     if out_path.exists():
         for line in out_path.read_text().splitlines():
@@ -83,33 +89,38 @@ def execute_stage(results: str, gen_run: str, sandbox=None, memory_mb: int = 409
                 d = json.loads(line)
                 checked.add((d["problem_id"], d["strategy"], d["seed"]))
 
-    arts = [r for r in RunLog(gen_run, results).records() if r.candidate_id == ARTEFACT]
+    all_arts = [r for r in RunLog(gen_run, results).records() if r.candidate_id == ARTEFACT]
+    if strategies is None:
+        strategies = sorted({a.strategy for a in all_arts})
+    jobs = [(EXEC_STRATEGIES[name], a) for name in strategies for a in all_arts
+            if a.strategy == EXEC_STRATEGIES[name].artefact_strategy]
     if limit:
-        arts = arts[:limit]
+        jobs = jobs[:limit]
     n_run = 0
     with open(out_path, "a") as out, open(chk_path, "a") as chk:
-        for a in arts:
-            strat = EXEC_STRATEGIES[a.strategy]
+        for strat, a in jobs:
             prob = problems[a.problem_id]
             code = extract_code(a.response)
+            imports = problem_imports(prob["prompt"])
             cands = by_problem[a.problem_id]
             k = len(cands)
 
             def run(solution: str) -> tuple[dict | None, dict]:
                 nonce = "@@" + secrets.token_hex(16) + "@@"
-                res = sandbox.run(build_script(strat.kind, solution, code, prob["entry_point"], nonce),
-                                  SANDBOX_TIMEOUT_S, memory_mb)
+                script = build_script(strat.kind, solution, code, prob["entry_point"], nonce,
+                                      harness=strat.harness, imports=imports)
+                res = sandbox.run(script, SANDBOX_TIMEOUT_S, memory_mb)
                 return parse_result(res["stdout"], nonce), res
 
-            if (a.problem_id, a.strategy, a.seed) not in checked:
+            if (a.problem_id, strat.name, a.seed) not in checked:
                 canon = prob["prompt"] + prob["canonical_solution"]
                 parsed, res = run(canon)
-                chk.write(json.dumps({"problem_id": a.problem_id, "strategy": a.strategy,
+                chk.write(json.dumps({"problem_id": a.problem_id, "strategy": strat.name,
                                       "seed": a.seed, "canonical_accepted": decide(strat.kind, parsed),
                                       "result": parsed, "timed_out": res["timed_out"]}) + "\n")
                 chk.flush()
             for c in cands:
-                key = (a.problem_id, c["candidate_id"], a.strategy, a.seed)
+                key = (a.problem_id, c["candidate_id"], strat.name, a.seed)
                 if key in done:
                     continue
                 parsed, res = run(c["solution"])
@@ -118,8 +129,8 @@ def execute_stage(results: str, gen_run: str, sandbox=None, memory_mb: int = 409
                            "exit_code": res["exit_code"], "duration_s": round(res["duration_s"], 3)}
                 rec = LogRecord(
                     run_id=gen_run, problem_id=a.problem_id, candidate_id=c["candidate_id"],
-                    strategy=a.strategy, seed=a.seed,
-                    prompt=f"[artefact {gen_run} {a.strategy} {a.problem_id} seed {a.seed}]",
+                    strategy=strat.name, seed=a.seed,
+                    prompt=f"[artefact {gen_run} {a.strategy} {a.problem_id} seed {a.seed}; harness {strat.harness}]",
                     response=_verdict_text(v) + "\n" + _details(details), verdict=v,
                     input_tokens=round(a.input_tokens / k), output_tokens=round(a.output_tokens / k),
                     latency_s=round(a.latency_s / k + res["duration_s"], 6), timestamp=_now(),
@@ -128,10 +139,10 @@ def execute_stage(results: str, gen_run: str, sandbox=None, memory_mb: int = 409
                 out.write(json.dumps(asdict(rec), ensure_ascii=False) + "\n")
                 out.flush()
                 n_run += 1
-    return {"executed": n_run, "artefacts": len(arts)}
+    return {"executed": n_run, "artefacts": len(jobs)}
 
 
-def merge(results: str, gen_run: str, into: str) -> int:
+def merge(results: str, gen_run: str, into: str, records: str = "exec_records.jsonl") -> int:
     gdir, vdir = Path(results) / gen_run, Path(results) / into
     gmeta = json.loads((gdir / "verify_meta.json").read_text())
     vmeta = json.loads((vdir / "verify_meta.json").read_text())
@@ -140,20 +151,24 @@ def merge(results: str, gen_run: str, into: str) -> int:
             raise ValueError(f"{f} differs: {gen_run}={gmeta[f]!r} vs {into}={vmeta[f]!r}")
     log = RunLog(into, results)
     have = log.completed()
-    n = 0
-    for line in (gdir / "exec_records.jsonl").read_text().splitlines():
+    n, names = 0, set()
+    for line in (gdir / records).read_text().splitlines():
         if not line.strip():
             continue
         d = json.loads(line)
         d["run_id"] = into
         rec = LogRecord(**d)
+        names.add(rec.strategy)
         if rec.key not in have:
             log.append(rec)
             have.add(rec.key)
             n += 1
-    for name, s in gmeta["strategies"].items():
-        vmeta["strategies"][name] = {**s, "execution": "sandbox; problem-only artefact",
-                                     "gen_run": gen_run}
+    for name in sorted(names):
+        strat = EXEC_STRATEGIES[name]
+        vmeta["strategies"][name] = {**gmeta["strategies"][strat.artefact_strategy],
+                                     "execution": "sandbox; problem-only artefact",
+                                     "harness": strat.harness, "gen_run": gen_run,
+                                     "artefact_strategy": strat.artefact_strategy}
     (vdir / "verify_meta.json").write_text(json.dumps(vmeta, indent=2))
     return n
 
@@ -170,9 +185,12 @@ def main(argv: list[str] | None = None) -> int:
     e = sub.add_parser("execute", help="sandbox stage (Linux only)")
     e.add_argument("--run-id", required=True)
     e.add_argument("--limit", type=int, help="first N artefacts only (dry runs)")
+    e.add_argument("--strategies", nargs="+", choices=sorted(EXEC_STRATEGIES))
+    e.add_argument("--suffix", default="", help="output file suffix, e.g. .v2")
     m = sub.add_parser("merge", help="append verdicts to a verification run")
     m.add_argument("--run-id", required=True)
     m.add_argument("--into", required=True)
+    m.add_argument("--records", default="exec_records.jsonl")
     for p in (g, e, m):
         p.add_argument("--results", default="results")
     args = ap.parse_args(argv)
@@ -186,6 +204,8 @@ def main(argv: list[str] | None = None) -> int:
         problems = load_problems()
         pids = sorted({r["problem_id"] for r in rows}, key=lambda p: int(p.split("/")[1]))
         strat = EXEC_STRATEGIES[args.strategy]
+        if strat.source:
+            sys.exit(f"{strat.name} executes {strat.source}'s artefacts; nothing to generate")
         vcfg = cfg["verification"]
         client = (MockClient() if args.backend == "mock"
                   else make_client("openai", **cfg.get("model", {}).get("openai", {})))
@@ -198,9 +218,10 @@ def main(argv: list[str] | None = None) -> int:
     elif args.cmd == "execute":
         print(json.dumps(execute_stage(args.results, args.run_id,
                                        memory_mb=cfg["labelling"].get("memory_mb", 4096),
-                                       limit=args.limit)))
+                                       limit=args.limit, strategies=args.strategies,
+                                       suffix=args.suffix)))
     else:
-        print(f"merged {merge(args.results, args.run_id, args.into)} records into {args.into}")
+        print(f"merged {merge(args.results, args.run_id, args.into, args.records)} records into {args.into}")
     return 0
 
 

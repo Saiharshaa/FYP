@@ -97,3 +97,71 @@ def test_prompts_are_problem_only():
 def test_extract_code():
     assert extract_code("text\n```python\nassert 1\n```\nmore") == "assert 1\n"
     assert extract_code("no fence") == "no fence"
+
+
+# ---------------------------------------------------------------- harness 2
+from verifier.strategies.exec_based import EXEC_STRATEGIES, problem_imports  # noqa: E402
+
+
+def run_trusted_v(kind, solution, artefact, harness, imports=""):
+    nonce = "@@nonce123@@"
+    p = subprocess.run([sys.executable, "-c", build_script(kind, solution, artefact, "add", nonce,
+                                                           harness=harness, imports=imports)],
+                       capture_output=True, text=True, timeout=60)
+    return parse_result(p.stdout, nonce)
+
+
+PYTEST_STYLE = ("import pytest\n\ndef test_basic():\n    assert add(1, 1) == 2\n    assert add(2, 5) == 7\n\n"
+                "def test_zero():\n    assert add(0, 0) == 0\n")
+
+
+def test_v1_unchanged_ignores_pytest_style():
+    assert run_trusted_v("selftest", ADD_OK, PYTEST_STYLE, 1)["status"] == "artefact_invalid"
+
+
+def test_v2_runs_pytest_style_functions():
+    ok = run_trusted_v("selftest", ADD_OK, PYTEST_STYLE, 2)
+    assert ok["status"] == "ok" and ok["n_test_functions"] == 2 and decide("selftest", ok) is True
+    bad = run_trusted_v("selftest", ADD_BAD, PYTEST_STYLE, 2)
+    assert bad["outcomes"] == ["fail", "pass"] and decide("selftest", bad) is False
+
+
+def test_v2_mixed_asserts_and_functions():
+    art = "assert add(1, 2) == 3\n" + PYTEST_STYLE
+    r = run_trusted_v("selftest", ADD_OK, art, 2)
+    assert r["n"] == 3 and r["n_asserts"] == 1 and decide("selftest", r) is True
+
+
+def test_v2_entry_point_redefinition_ignored():
+    art = "def add(a, b):\n    return a + b\nassert add(2, 5) == 7\n"
+    assert decide("selftest", run_trusted_v("selftest", ADD_BAD, art, 2)) is False
+
+
+REF_TYPED = ("def reference(a: List[int], b: int) -> int:\n    return sum(a) + b\n"
+             "def gen_inputs():\n    return [([1, 2], 3), ([], 0)]\n")
+SUM_OK = "from typing import List\ndef add(a, b):\n    return sum(a) + b\n"
+
+
+def test_v2_provides_problem_imports_to_reference():
+    assert run_trusted_v("diffref", SUM_OK, REF_TYPED, 1)["why"] == "NameError"
+    r = run_trusted_v("diffref", SUM_OK, REF_TYPED, 2, imports="from typing import List")
+    assert r["status"] == "ok" and decide("diffref", r) is True
+
+
+def test_v1_ignores_imports_argument():
+    r = run_trusted_v("diffref", SUM_OK, REF_TYPED, 1, imports="from typing import List")
+    assert r["status"] == "artefact_invalid"
+
+
+def test_problem_imports():
+    prompt = "from typing import List, Tuple\nimport math\n\ndef f(x: List[int]):\n    \"\"\"doc\"\"\"\n"
+    assert problem_imports(prompt) == "from typing import List, Tuple\nimport math"
+    assert problem_imports("def f(:\n") == ""
+
+
+def test_v2_registry():
+    s2, d2 = EXEC_STRATEGIES["selftest-v2"], EXEC_STRATEGIES["diffref-v2"]
+    assert s2.artefact_strategy == "selftest" and s2.harness == 2
+    assert s2.template_sha256 == EXEC_STRATEGIES["selftest"].template_sha256
+    assert d2.artefact_strategy == "diffref-v2" and d2.harness == 2 and d2.max_tokens == 1536
+    assert "never the expected result" in d2.template.replace("\\\n", "")
