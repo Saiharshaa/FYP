@@ -1,0 +1,48 @@
+name: exec-verify
+
+# Execution stage of strategies (c) selftest / (d) diffref. Push a branch named
+# exec/<gen_run> containing (force-added; results/ is gitignored):
+#   results/<gen_run>/log.jsonl, results/<gen_run>/verify_meta.json
+#   results/<corpus_run>/corpus.jsonl
+# Runs every candidate against each problem-level artefact inside the same
+# network-namespace sandbox as ci.yml and uploads results/<gen_run>/ as the
+# artifact "exec-<gen_run>" (exec_records.jsonl + artefact_checks.jsonl).
+#   gh run download <run-id> -n exec-<gen_run> -D results/<gen_run>
+
+on:
+  push:
+    branches: ["exec/**"]
+
+jobs:
+  execute:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    env:
+      VERIFIER_CONFIG: configs/pilot_local.toml
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run id from branch
+        run: echo "RUN_ID=${GITHUB_REF_NAME#exec/}" >> "$GITHUB_ENV"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install
+        run: |
+          pip install -r requirements.txt
+          pip install -e ".[dev]" --no-deps
+      - name: Enable unprivileged user namespaces
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      - name: Require network-namespace sandbox
+        run: python -c "from verifier.sandbox import SubprocessSandbox; iso = SubprocessSandbox().network_isolation; print('isolation:', iso); assert iso == 'namespace', iso"
+      - name: Exec-strategy tests
+        run: pytest -q tests/test_exec_based.py tests/test_exec_verify.py
+      - name: Execute
+        run: python -m verifier.harness.exec_verify execute --run-id "$RUN_ID"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: exec-${{ env.RUN_ID }}
+          path: |
+            results/${{ env.RUN_ID }}/exec_records.jsonl
+            results/${{ env.RUN_ID }}/artefact_checks.jsonl
