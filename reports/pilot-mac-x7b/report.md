@@ -10,11 +10,12 @@ Verdict parsers: **v1** is the pre-registered run-time parser (`VERDICT: X`, els
 |---|---|---|---|---|---|---|---|---|
 | direct [v1] single call, seeds [0] | 400 | 72.5% [60.8%, 83.0%] | 83.8% [68.5%, 95.2%] | 0.4% [0.0%, 1.2%] | 0.324 [0.148, 0.480] | 0.0% | 7 | 1.8s |
 | direct-swapped [v1] single call, seeds [0] | 400 | 76.8% [66.2%, 86.2%] | 64.6% [45.4%, 81.2%] | 3.3% [0.6%, 7.7%] | 0.436 [0.229, 0.612] | 0.0% | 7 | 1.8s |
-| reason [v1] single call, seeds [0] | 400 | 69.5% [58.2%, 79.8%] | 83.1% [67.3%, 93.5%] | 5.2% [1.2%, 10.5%] | 0.192 [-0.007, 0.398] | 1.0% | 360 | 21.9s |
+| reason [v1] single call, seeds [0, 1, 2] | 1200 | 68.7% [58.2%, 78.2%] | 83.6% [76.3%, 89.7%] | 6.2% [3.2%, 10.0%] | 0.164 [0.050, 0.270] | 1.6% | 375 | 22.5s |
+| reason [v1] majority vote (3 seeds) | 400 | 68.5% [56.5%, 79.0%] | 90.8% [83.8%, 95.9%] | 3.0% [0.4%, 7.3%] | 0.135 [-0.015, 0.291] | – | ×3 | ×3 |
 | baseline: always accept | 400 | 67.5% | 100.0% | 0.0% | 0.000 | – | – | – |
 | baseline: always reject | 400 | 32.5% | 0.0% | 100.0% | 0.000 | – | – | – |
 
-Parser check: 1200 logged calls; re-parsing with v1 reproduces the logged verdict for all but 0; v2 changes direct: 0, direct-swapped: 0, reason: 0 calls.
+Parser check: 2000 logged calls; re-parsing with v1 reproduces the logged verdict for all but 0; v2 changes direct: 0, direct-swapped: 0, reason: 0 calls.
 
 ## direct [v1]
 
@@ -72,24 +73,24 @@ False-accept rate by failure category (incorrect code only):
 
 | Category | n calls | Accepted | FAR |
 |---|---|---|---|
-| error | 20 | 17 | 85.0% |
-| timeout | 9 | 8 | 88.9% |
-| wrong_output | 101 | 83 | 82.2% |
+| error | 60 | 53 | 88.3% |
+| timeout | 27 | 20 | 74.1% |
+| wrong_output | 303 | 253 | 83.5% |
 
 By sampling temperature of the candidate:
 
 | T | n | Accuracy | FAR | FRR | MCC |
 |---|---|---|---|---|---|
-| 0.2 | 200 | 71.5% | 82.8% | 6.3% | 0.169 |
-| 0.8 | 200 | 67.5% | 83.3% | 3.9% | 0.220 |
+| 0.2 | 600 | 70.2% | 85.1% | 7.3% | 0.119 |
+| 0.8 | 600 | 67.2% | 82.4% | 4.9% | 0.207 |
 
 FAR by whether the model's own code block parsed (sanitize repairs syntax errors):
 
-- parses=True: 108/130 accepted (83.1%)
+- parses=True: 326/390 accepted (83.6%)
 
-Across seeds (mean ± sd): accuracy 69.5% ± 0.0%; far 83.1% ± 0.0%; frr 5.2% ± 0.0%; mcc 0.192 ± 0.000
-With no-verdict calls excluded (4 dropped): accuracy 69.7%, FAR 84.4%, FRR 4.5%, MCC 0.191.
-Cost: 400 calls, mean 455 in / 360 out tokens, 1 truncated at max_tokens.
+Across seeds (mean ± sd): accuracy 68.7% ± 2.4%; far 83.6% ± 3.1%; frr 6.2% ± 2.0%; mcc 0.165 ± 0.083
+With no-verdict calls excluded (19 dropped): accuracy 69.0%, FAR 85.6%, FRR 5.0%, MCC 0.162.
+Cost: 1200 calls, mean 455 in / 375 out tokens, 13 truncated at max_tokens.
 
 ## Corpus
 
