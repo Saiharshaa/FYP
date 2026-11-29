@@ -1,0 +1,44 @@
+{
+  "run_id": "gen-pilot-mac-x7b",
+  "corpus_run": "pilot-mac-q15b",
+  "generator_models": [
+    "qwen2.5-coder-1.5b-instruct-q4km"
+  ],
+  "verifier_model": "qwen2.5-coder-7b-instruct-q4km",
+  "strategies": {
+    "selftest": {
+      "seeds": [
+        0,
+        1,
+        2
+      ],
+      "temperature": 0.7,
+      "max_tokens": 768,
+      "template_sha256": "58d0cb9e3221367f014b872efaad1a7b1c3106d9bd10181223c93fd0c643bc97",
+      "updated": "2026-11-29T07:08:33+00:00"
+    },
+    "diffref": {
+      "seeds": [
+        0,
+        1,
+        2
+      ],
+      "temperature": 0.7,
+      "max_tokens": 1024,
+      "template_sha256": "0f3d233de8fd49844643ee09170a0f82b260a1e4720fe7a75c831cdd0343b9f0",
+      "updated": "2026-11-29T07:37:31+00:00"
+    },
+    "diffref-v2": {
+      "seeds": [
+        0,
+        1,
+        2
+      ],
+      "temperature": 0.7,
+      "max_tokens": 1536,
+      "template_sha256": "7362b10019a605f4a07e46d7e775f7d8e702c2976a02ab0c5eea21c85f55bad0",
+      "updated": "2026-11-29T09:21:36+00:00"
+    }
+  },
+  "condition": "cross"
+}
