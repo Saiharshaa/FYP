@@ -399,3 +399,76 @@ Observations (not yet conclusions; n = 40 problems):
 - Is the direct-swapped improvement for the 7B real? Needs more seeds/problems.
 - Full scale (163 problems, larger verifiers) depends on the NSCC research
   project (email to the supervisor sent 2026-11-29).
+
+## 2026-11-29 (later): RQ4 selection; strategies (c) selftest and (d) diffref
+
+**Decisions (user, 2026-11-29)**
+- Run the RQ4 selection analysis on the existing logs.
+- Lift the hold on (c) and (d). Artefacts are written from the **problem only**
+  (signature + docstring); one artefact per (problem, seed) is shared by all 10
+  candidates. The verifier never sees candidate code in (c)/(d).
+- After inspecting the first (c)/(d) run: fix the setup and report the fix as
+  **v2 alongside v1** (post-hoc, see below).
+
+**RQ4 selection** (`verifier.analysis.selection`): one candidate per problem;
+random = uniform over all, verifier = uniform over accepted (all if none),
+oracle = a correct one if any. Random 67.5%, oracle 90.0%. Gain captured =
+(verifier − random) / (oracle − random), with a problem-level bootstrap.
+
+**(c)/(d) design.** Model stage on the Mac (`exec_verify generate`); execution
+on GitHub Actions in the network-namespace sandbox (`exec-verify.yml`), one
+process per (artefact, candidate), 2 s per call. Verdict rules were fixed in
+`strategies/exec_based.py` before any result: all tests pass / all outputs
+match the reference → CORRECT; any failure → INCORRECT; unusable artefact → no
+verdict (= reject). Diagnostic only: every artefact is also run on the
+canonical solution (`artefact_checks*.jsonl`), never used for verdicts.
+
+**First run (v1) problems, found on inspection.** Mostly setup, not model:
+- (d) 77/120 7B artefacts returned (input, expected) pairs from `gen_inputs`.
+  My prompt example `[([1, 2, 3], 2), ([], 0)]` reads exactly like that.
+- (c) 27/120 7B artefacts used pytest-style `test_*` functions; harness 1 only
+  ran top-level asserts.
+- (d) 10 NameErrors on typing names: the problem's imports were not provided.
+- (d) 5 cut off at max_tokens 1024 (docstrings copied).
+
+**v2 (post-hoc fix; v1 kept and reported).** Harness 2 runs `test_*`
+functions and provides the problem's imports. `selftest-v2` = the same
+selftest artefacts re-executed. `diffref-v2` = new prompt (inputs-only tuples,
+with one- and two-parameter examples, no docstring copy), max_tokens 1536,
+regenerated. Branches `exec-v2/<gen_run>`.
+
+**Results** (MCC [95% CI]; FAR / FRR; gain captured in selection)
+
+| Strategy | 7B MCC | 7B FAR / FRR | 7B gain | 1.5B MCC | 1.5B gain |
+|---|---|---|---|---|---|
+| direct | 0.32 [0.15, 0.48] | 84% / 0.4% | 0.14 | 0.00 | 0.00 |
+| direct-swapped | 0.44 [0.23, 0.61] | 65% / 3% | 0.30 | −0.13 | 0.00 |
+| reason (3 seeds) | 0.16 [0.05, 0.27] | 84% / 6% | 0.08 | 0.06 | −0.01 |
+| selftest v1 | 0.33 [0.22, 0.43] | 5% / 65% | 0.19 | 0.20 | 0.05 |
+| selftest-v2 | 0.38 [0.24, 0.52] | 6% / 56% | 0.25 | 0.20 | 0.05 |
+| diffref v1 | 0.03 [−0.22, 0.26] | 15% / 82% | 0.10 | 0.02 | 0.08 |
+| **diffref-v2** | **0.64 [0.47, 0.80]** | 27% / 10% | **0.57** | 0.21 [0.06, 0.32] | 0.06 |
+
+Artefact diagnostics (v2):
+- 7B selftest: 70/114 usable test sets reject the canonical solution, so
+  self-written expected values are often wrong (this drives FRR).
+- 7B diffref-v2: 96/118 references accept the canonical solution; 2/120
+  unusable.
+- 1.5B diffref-v2: 88/120 unusable even with the fixed prompt (extra
+  arguments, random large inputs, 9 truncated). A model limitation; no
+  further tuning.
+
+**Observations (n = 40 problems; v2 is post-hoc)**
+1. Reading-based strategies fail lenient (high FAR); test-based ones fail
+   strict (high FRR, driven by wrong expected values).
+2. A brute-force reference plus differential testing is the only strategy
+   with both error rates moderate, and it captures most of the selection gain
+   for the 7B. This is the headline candidate for RQ2, but it rests on a
+   post-hoc prompt fix: it needs confirmation on a fresh corpus / full set.
+3. Execution-based strategies need a capable model: the 1.5B mostly cannot
+   produce a usable oracle.
+
+**Open**
+- Confirm diffref-v2 on held-out problems (no further prompt changes).
+- How many 7B diffref false accepts share the candidate's bug, versus
+  inputs not covering it?
