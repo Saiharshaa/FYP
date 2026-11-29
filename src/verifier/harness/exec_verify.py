@@ -112,7 +112,7 @@ def execute_stage(results: str, gen_run: str, sandbox=None, memory_mb: int = 409
                 res = sandbox.run(script, SANDBOX_TIMEOUT_S, memory_mb)
                 return parse_result(res["stdout"], nonce), res
 
-            if (a.problem_id, strat.name, a.seed) not in checked:
+            if prob.get("canonical_solution") and (a.problem_id, strat.name, a.seed) not in checked:
                 canon = prob["prompt"] + prob["canonical_solution"]
                 parsed, res = run(canon)
                 chk.write(json.dumps({"problem_id": a.problem_id, "strategy": strat.name,

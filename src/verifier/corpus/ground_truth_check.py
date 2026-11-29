@@ -61,6 +61,15 @@ def run(workers: int | None = None, config: dict | None = None) -> dict:
     t0 = time.time()
     dataset = cfg["corpus"].get("dataset", "humaneval")
     problems = load_problems(cfg["corpus"].get("exclude", []), dataset)
+    if dataset == "lcb":  # no canonical solutions: tests must reject a do-nothing stub
+        from verifier.corpus.lcb import label_one
+        stubs = [label_one(p, f"def {p['entry_point']}(*args, **kwargs):\n    return None\n",
+                           sandbox, lab["memory_mb"]) for p in problems.values()]
+        return {**dataset_info(dataset), "mode": "lcb", "evalplus": evalplus_info(),
+                "machine": machine_info(sandbox), "n_problems": len(problems),
+                "stub_rejected": sum(not l.correct for l in stubs),
+                "stub_accepted": [l.task_id for l in stubs if l.correct],
+                "duration_s": round(time.time() - t0, 1)}
     expected = load_expected(problems, dataset)
 
     def labelled(items):
@@ -112,6 +121,8 @@ def main() -> int:
             f.write(text)
 
     n = report["n_problems"]
+    if report.get("mode") == "lcb":
+        return 0 if report["stub_rejected"] == n else 1
     ok = (report["canonical"]["base_pass"] == n and report["canonical"]["plus_pass"] == n
           and all(not w["correct"] and w["failure_category"] == w["expected_category"]
                   for w in report["wrong"])

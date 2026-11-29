@@ -48,14 +48,22 @@ DATASETS = {
 }
 
 
+LCB = "lcb"  # LiveCodeBench post-cutoff subset (verifier.corpus.lcb); not an evalplus dataset
+
+
 def current_dataset(dataset: str | None = None) -> str:
     """Explicit name, else `[corpus] dataset` from the run config, else humaneval."""
     if dataset is None:
         from verifier.config import load_config
         dataset = load_config().get("corpus", {}).get("dataset", "humaneval")
-    if dataset not in DATASETS:
-        raise ValueError(f"unknown dataset {dataset!r}; choose one of {sorted(DATASETS)}")
+    if dataset not in DATASETS and dataset != LCB:
+        raise ValueError(f"unknown dataset {dataset!r}; choose one of {sorted([*DATASETS, LCB])}")
     return dataset
+
+
+def _lcb_cfg() -> dict:
+    from verifier.config import load_config
+    return load_config().get("lcb", {})
 
 
 @dataclass(frozen=True)
@@ -91,7 +99,12 @@ def require_posix() -> None:
 def load_problems(exclude: list[str] | tuple[str, ...] = (),
                   dataset: str | None = None) -> dict[str, dict]:
     """Benchmark problems, minus any excluded task_ids (see [corpus] exclude)."""
-    problems = DATASETS[current_dataset(dataset)][0]()
+    dataset = current_dataset(dataset)
+    if dataset == LCB:
+        from verifier.corpus.lcb import load_subset
+        problems = load_subset(_lcb_cfg())
+    else:
+        problems = DATASETS[dataset][0]()
     unknown = set(exclude) - problems.keys()
     if unknown:
         raise ValueError(f"excluded task_ids not in dataset: {sorted(unknown)}")
@@ -107,14 +120,21 @@ def evalplus_info() -> dict[str, str | None]:
 def dataset_info(dataset: str | None = None) -> dict[str, str]:
     # md5 of the cached jsonl. evalplus writes it in text mode, so a Windows
     # cache (CRLF) hashes differently from Linux; the Linux value is canonical.
-    _, hash_fn, ver, name, _ = DATASETS[current_dataset(dataset)]
+    dataset = current_dataset(dataset)
+    if dataset == LCB:
+        from verifier.corpus.lcb import subset_info
+        return subset_info(_lcb_cfg())
+    _, hash_fn, ver, name, _ = DATASETS[dataset]
     return {"dataset": name, "version": ver, "md5": hash_fn()}
 
 
 def load_expected(problems: dict[str, dict], dataset: str | None = None) -> dict[str, dict]:
     # Cached by evalplus under its user cache dir, keyed by the hash of the FULL
     # dataset, so always compute on the full set and then subset.
-    loader, hash_fn, _, _, not_none = DATASETS[current_dataset(dataset)]
+    dataset = current_dataset(dataset)
+    if dataset == LCB:  # tests carry their own expected outputs
+        return {t: {} for t in problems}
+    loader, hash_fn, _, _, not_none = DATASETS[dataset]
     full = get_groundtruth(loader(), hash_fn(), not_none)
     return {t: full[t] for t in problems}
 
