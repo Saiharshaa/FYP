@@ -508,3 +508,29 @@ problems (`verifier.analysis.compare`, 2000 resamples, seed 0).
   direct accepts most incorrect code.
 
 An outcome that fails H1–H3 is reported as such.
+
+## 2026-11-30: RESULT: held-out confirmation (pre-registered b45a55b)
+
+Ran as pre-registered with no deviations. Corpus `heldout-mac-q15b`: 123
+problems, 1,230 candidates, **739 correct (60.1%)**; failures: wrong_output 418,
+error 66, timeout 7. Labelled on GitHub Actions (run 46293075155); executed
+(c)/(d) on CI (run 46323618948). Reports: `reports/heldout-mac-x7b/`; paired
+test: `compare_H1H2.json`.
+
+| Hypothesis | Pre-registered test | Result (95% paired CI) | Verdict |
+|---|---|---|---|
+| H1 | MCC(diffref-v2 s0) − MCC(direct-swapped s0) > 0 | +0.233 [0.112, 0.347] (0.763 vs 0.530) | **confirmed** |
+| H2 | FAR difference < 0 | −0.310 [−0.408, −0.216] (16.5% vs 47.5%) | **confirmed** |
+| H3 | diffref-v2 selection gain, CI lower bound > 0 | 0.69 [0.55, 0.80] | **confirmed** |
+
+Descriptive (7B, held-out; MCC [CI], FAR / FRR):
+- direct 0.40 [0.33, 0.49], 74% / 0.5%;
+- direct-swapped 0.53 [0.43, 0.63], 48% / 6%;
+- selftest-v2 0.43 [0.36, 0.50], 3% / 58% (strict, as predicted);
+- diffref-v2 (3 seeds) 0.75 [0.66, 0.83], 16% / 9%; with a vote, 0.80 [0.71, 0.89].
+- Selection: random 60.1%, oracle 81.3%; diffref-v2 gain 0.69, direct-swapped
+  0.25, selftest-v2 0.28.
+
+Note: diffref-v2 scored higher on held-out than on the pilot (0.75 vs 0.64),
+so the post-hoc fix did not overfit the pilot problems. Unlike for reason (b),
+the vote helps diffref-v2 slightly.
