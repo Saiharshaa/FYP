@@ -8,16 +8,45 @@ Verdict parsers: **v1** is the pre-registered run-time parser (`VERDICT: X`, els
 
 | Strategy | n | Accuracy | FAR (false accept) | FRR (false reject) | MCC | No verdict | Out tok | Latency |
 |---|---|---|---|---|---|---|---|---|
+| diffref [v1] single call, seeds [0, 1, 2] | 1200 | 34.4% [23.7%, 45.8%] | 4.1% [0.4%, 10.1%] | 95.2% [91.1%, 98.6%] | 0.016 [-0.144, 0.127] | 87.5% | 31 | 1.4s |
+| diffref [v1] majority vote (3 seeds) | 400 | 32.5% [21.2%, 44.8%] | 0.8% [0.0%, 2.4%] | 99.6% [98.7%, 100.0%] | -0.026 [-0.120, 0.060] | – | ×3 | ×3 |
 | direct [v1] single call, seeds [0] | 400 | 67.5% [55.2%, 78.8%] | 100.0% [100.0%, 100.0%] | 0.0% [0.0%, 0.0%] | 0.000 [0.000, 0.000] | 0.0% | 7 | 0.5s |
 | direct-swapped [v1] single call, seeds [0] | 400 | 63.5% [52.0%, 74.5%] | 99.2% [97.0%, 100.0%] | 6.3% [0.8%, 14.2%] | -0.125 [-0.196, -0.052] | 0.0% | 7 | 0.6s |
 | reason [v1] single call, seeds [0, 1, 2] | 1200 | 63.7% [55.9%, 72.2%] | 79.5% [72.4%, 87.0%] | 15.4% [10.6%, 20.6%] | 0.063 [-0.052, 0.178] | 13.6% | 386 | 7.2s |
 | reason [v1] majority vote (3 seeds) | 400 | 70.2% [60.5%, 79.8%] | 82.3% [70.6%, 93.1%] | 4.4% [0.8%, 9.2%] | 0.220 [0.029, 0.385] | – | ×3 | ×3 |
 | reason [v2] single call, seeds [0, 1, 2] | 1200 | 63.1% [54.6%, 71.9%] | 83.1% [77.4%, 89.0%] | 14.7% [10.0%, 19.7%] | 0.029 [-0.073, 0.133] | 11.9% | 386 | 7.2s |
 | reason [v2] majority vote (3 seeds) | 400 | 67.5% [56.5%, 78.2%] | 90.8% [81.3%, 98.3%] | 4.4% [0.8%, 9.2%] | 0.094 [-0.084, 0.273] | – | ×3 | ×3 |
+| selftest [v1] single call, seeds [0, 1, 2] | 1200 | 44.7% [34.9%, 54.5%] | 5.4% [0.0%, 14.0%] | 79.4% [70.3%, 87.8%] | 0.196 [0.053, 0.311] | 45.0% | 44 | 0.7s |
+| selftest [v1] majority vote (3 seeds) | 400 | 41.2% [29.2%, 53.5%] | 3.8% [0.0%, 12.0%] | 85.2% [70.5%, 96.5%] | 0.163 [-0.085, 0.321] | – | ×3 | ×3 |
 | baseline: always accept | 400 | 67.5% | 100.0% | 0.0% | 0.000 | – | – | – |
 | baseline: always reject | 400 | 32.5% | 0.0% | 100.0% | 0.000 | – | – | – |
 
-Parser check: 2000 logged calls; re-parsing with v1 reproduces the logged verdict for all but 0; v2 changes direct: 0, direct-swapped: 0, reason: 20 calls.
+Parser check: 4400 logged calls; re-parsing with v1 reproduces the logged verdict for all but 0; v2 changes diffref: 0, direct: 0, direct-swapped: 0, reason: 20, selftest: 0 calls.
+
+## diffref [v1]
+
+False-accept rate by failure category (incorrect code only):
+
+| Category | n calls | Accepted | FAR |
+|---|---|---|---|
+| error | 60 | 0 | 0.0% |
+| timeout | 27 | 0 | 0.0% |
+| wrong_output | 303 | 16 | 5.3% |
+
+By sampling temperature of the candidate:
+
+| T | n | Accuracy | FAR | FRR | MCC |
+|---|---|---|---|---|---|
+| 0.2 | 600 | 31.7% | 3.4% | 94.8% | 0.037 |
+| 0.8 | 600 | 37.2% | 4.6% | 95.6% | -0.005 |
+
+FAR by whether the model's own code block parsed (sanitize repairs syntax errors):
+
+- parses=True: 16/390 accepted (4.1%)
+
+Across seeds (mean ± sd): accuracy 34.4% ± 3.1%; far 4.1% ± 3.1%; frr 95.2% ± 5.1%; mcc -0.000 ± 0.087
+With no-verdict calls excluded (1050 dropped): accuracy 67.3%, FAR 20.5%, FRR 45.8%, MCC 0.349.
+Cost: 1200 calls, mean 32 in / 31 out tokens, 120 truncated at max_tokens.
 
 ## direct [v1]
 
@@ -118,6 +147,31 @@ FAR by whether the model's own code block parsed (sanitize repairs syntax errors
 Across seeds (mean ± sd): accuracy 63.1% ± 5.1%; far 83.1% ± 3.4%; frr 14.7% ± 9.1%; mcc 0.039 ± 0.076
 With no-verdict calls excluded (143 dropped): accuracy 66.2%, FAR 97.3%, FRR 4.6%, MCC -0.044.
 Cost: 1200 calls, mean 455 in / 386 out tokens, 32 truncated at max_tokens.
+
+## selftest [v1]
+
+False-accept rate by failure category (incorrect code only):
+
+| Category | n calls | Accepted | FAR |
+|---|---|---|---|
+| error | 60 | 0 | 0.0% |
+| timeout | 27 | 17 | 63.0% |
+| wrong_output | 303 | 4 | 1.3% |
+
+By sampling temperature of the candidate:
+
+| T | n | Accuracy | FAR | FRR | MCC |
+|---|---|---|---|---|---|
+| 0.2 | 600 | 40.8% | 7.5% | 80.3% | 0.151 |
+| 0.8 | 600 | 48.5% | 3.7% | 78.4% | 0.240 |
+
+FAR by whether the model's own code block parsed (sanitize repairs syntax errors):
+
+- parses=True: 21/390 accepted (5.4%)
+
+Across seeds (mean ± sd): accuracy 44.7% ± 1.8%; far 5.4% ± 1.5%; frr 79.4% ± 2.8%; mcc 0.196 ± 0.028
+With no-verdict calls excluded (540 dropped): accuracy 57.0%, FAR 9.1%, FRR 61.2%, MCC 0.314.
+Cost: 1200 calls, mean 31 in / 44 out tokens, 310 truncated at max_tokens.
 
 ## Corpus
 
