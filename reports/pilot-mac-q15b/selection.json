@@ -1,0 +1,129 @@
+{
+  "verify_run": "verify-pilot-mac-q15b",
+  "corpus_run": "pilot-mac-q15b",
+  "verifier_model": "qwen2.5-coder-1.5b-instruct-q4km",
+  "parser": "v1",
+  "strategies": {
+    "direct": {
+      "seeds": [
+        0
+      ],
+      "single_call": {
+        "random": 0.675,
+        "verifier": 0.675,
+        "oracle": 0.9,
+        "lift": 0.0,
+        "gain_captured": 0.0,
+        "fallback_rate": 0.0,
+        "mean_accepted": 10.0,
+        "ci95": {
+          "verifier": [
+            0.5525,
+            0.7875
+          ],
+          "lift": [
+            0.0,
+            0.0
+          ],
+          "gain_captured": [
+            0.0,
+            0.0
+          ]
+        },
+        "n_problems": 40,
+        "n_runs": 1
+      }
+    },
+    "direct-swapped": {
+      "seeds": [
+        0
+      ],
+      "single_call": {
+        "random": 0.675,
+        "verifier": 0.6747222222222222,
+        "oracle": 0.9,
+        "lift": -0.0002777777777778212,
+        "gain_captured": -0.001234567901234761,
+        "fallback_rate": 0.025,
+        "mean_accepted": 9.55,
+        "ci95": {
+          "verifier": [
+            0.5525,
+            0.7875
+          ],
+          "lift": [
+            -0.0008333333333333526,
+            0.0
+          ],
+          "gain_captured": [
+            -0.004901960784313837,
+            0.0
+          ]
+        },
+        "n_problems": 40,
+        "n_runs": 1
+      }
+    },
+    "reason": {
+      "seeds": [
+        0,
+        1,
+        2
+      ],
+      "single_call": {
+        "random": 0.675,
+        "verifier": 0.6729332010582011,
+        "oracle": 0.9,
+        "lift": -0.002066798941798953,
+        "gain_captured": -0.009185773074662014,
+        "fallback_rate": 0.016666666666666666,
+        "mean_accepted": 8.291666666666666,
+        "ci95": {
+          "verifier": [
+            0.5482969576719577,
+            0.7867658730158731
+          ],
+          "lift": [
+            -0.016501322751322767,
+            0.011111111111111183
+          ],
+          "gain_captured": [
+            -0.07936507936507972,
+            0.05262070105820129
+          ]
+        },
+        "n_problems": 40,
+        "n_runs": 3
+      },
+      "vote": {
+        "random": 0.675,
+        "verifier": 0.6825793650793651,
+        "oracle": 0.9,
+        "lift": 0.007579365079365075,
+        "gain_captured": 0.033686067019400336,
+        "fallback_rate": 0.0,
+        "mean_accepted": 9.125,
+        "ci95": {
+          "verifier": [
+            0.5599999999999999,
+            0.7944047619047618
+          ],
+          "lift": [
+            -0.0025396825396825085,
+            0.01900793650793653
+          ],
+          "gain_captured": [
+            -0.012813157391470277,
+            0.08454106280193256
+          ]
+        },
+        "n_problems": 40,
+        "n_runs": 1
+      }
+    }
+  },
+  "baselines": {
+    "random": 0.675,
+    "oracle": 0.9
+  }
+}
