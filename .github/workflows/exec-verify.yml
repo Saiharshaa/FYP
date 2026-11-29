@@ -25,7 +25,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Run id from branch
-        run: echo "RUN_ID=${GITHUB_REF_NAME#*/}" >> "$GITHUB_ENV"
+        run: |
+          echo "RUN_ID=${GITHUB_REF_NAME#*/}" >> "$GITHUB_ENV"
+          # optional per-run config, e.g. configs/mbpp_local.toml for MBPP+
+          f="results/${GITHUB_REF_NAME#*/}/verifier_config.txt"
+          if [ -s "$f" ]; then echo "VERIFIER_CONFIG=$(head -1 "$f")" >> "$GITHUB_ENV"; fi
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"

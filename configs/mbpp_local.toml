@@ -1,0 +1,10 @@
+# Second benchmark: EvalPlus MBPP+ (v0.2.0, 378 problems), same pilot settings
+# as configs/pilot_local.toml otherwise. Added 2026-11-30.
+#   export VERIFIER_CONFIG=configs/mbpp_local.toml
+# CI: put "configs/mbpp_local.toml" in results/<run>/verifier_config.txt so the
+# label / exec-verify workflows use it.
+extends = "pilot_local.toml"
+
+[corpus]
+dataset = "mbpp"
+exclude = []     # replaces the HumanEval exclude list inherited from default.toml
