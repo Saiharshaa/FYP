@@ -338,3 +338,64 @@ at T = 0.7. The log is clean: 0 duplicates, 0 missing.
    6. final report.
 
 **Results:** to be added when `reports/pilot-q15b/report.md` exists.
+
+## 2026-11-29: Self- vs cross-verification on a Mac-generated corpus
+
+**Context.** The Windows laptop (with the pilot `results/`, including phase 2)
+is unavailable for a week. Decision (user, 2026-11-29): rebuild the pilot
+corpus on the Mac rather than wait, and run the 7B cross-verifier on it. The
+old pilot logs become a replication check later.
+
+**Setup**
+- Inference: Homebrew llama.cpp (build 12774) on an Apple M5 (24 GB), Metal,
+  `scripts/serve_mac.sh` (same flags as the Docker server: `--parallel 1`,
+  `--jinja`, `-c 4096`, client `cache_prompt=false`). This build defaults to
+  CPU, so `--n-gpu-layers 999` is required. Same-seed outputs are identical.
+- Models (sha256 checked against HF): Qwen2.5-Coder-1.5B-Instruct q4_k_m
+  (cc324af0…), Qwen2.5-Coder-7B-Instruct q4_k_m (509287f7…).
+- The sandbox refuses to execute on macOS (no network namespace), as
+  designed, so labelling moved to GitHub Actions (`.github/workflows/label.yml`;
+  push `data/<run_id>` with the log force-added). Runner: AMD EPYC 7763,
+  4 vCPU, Python 3.12.16; the ground-truth check passed on that host first.
+- Corpus `pilot-mac-q15b`: the same 40 problems (sample_seed 2026), 400
+  candidates, all finish_reason=stop. **270/400 correct (67.5%)**:
+  wrong_output 101, error 20, timeout 9. Old pilot: 273/400.
+- Caveat: the candidates are not identical to the old pilot's (different
+  hardware numerics), and the labelling host differs (timing categories
+  near the limit may shift; correctness is unaffected).
+- Verification: `scripts/run_mac_crossverify.sh`, the pilot phase-2 strategy
+  set, identical prompts, parser and sampling; only the verifier model changes.
+
+**Results** (`reports/pilot-mac-q15b`, `reports/pilot-mac-x7b`; parser v1;
+MCC [95% bootstrap CI over problems])
+
+| Strategy | 1.5B self: FAR | 1.5B MCC | 7B cross: FAR | 7B MCC |
+|---|---|---|---|---|
+| direct s0 | 100% | 0.000 | 83.8% | 0.324 [0.148, 0.480] |
+| direct-swapped s0 | 99.2% | −0.125 [−0.196, −0.052] | 64.6% | 0.436 [0.229, 0.612] |
+| reason, 3 seeds pooled | 79.5% | 0.063 [−0.052, 0.178] | 83.6% | 0.164 [0.050, 0.270] |
+| reason, majority vote | 82.3% | 0.220 [0.029, 0.385] | 90.8% | 0.135 [−0.015, 0.291] |
+
+Observations (not yet conclusions; n = 40 problems):
+1. The 1.5B "always CORRECT" result replicates on a new corpus, hardware
+   and labelling host.
+2. Answer-order control: with INCORRECT listed first the 1.5B still accepts
+   99% of incorrect code, so (a)'s result is a yes-bias, not first-option
+   copying.
+3. The 7B is better than chance on both direct variants (CIs exclude 0) but
+   still accepts 65–84% of incorrect code; FRR stays low (0.4–6%).
+4. Reason-then-judge does not beat direct for the 7B.
+5. The majority vote raises the 7B's FAR (84% → 91%): with a yes-bias, split
+   votes resolve to CORRECT. The 1.5B's vote gain (MCC 0.22) is parser-
+   sensitive: under v2 it is 0.094 [−0.084, 0.273], because 13.6% of its
+   single calls give no verdict (counted as reject).
+6. By failure category (7B, direct-swapped): error 8/20 accepted, timeout
+   8/9, wrong_output 68/101.
+7. The 1.5B reason MCC moved from −0.18 (old pilot) to +0.06 here; the CIs
+   barely overlap. Report as unstable across corpora.
+
+**Open questions**
+- Replicate on the old pilot corpus once the Windows logs are back.
+- Is the direct-swapped improvement for the 7B real? Needs more seeds/problems.
+- Full scale (163 problems, larger verifiers) depends on the NSCC research
+  project (email to the supervisor sent 2026-11-29).
