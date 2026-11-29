@@ -472,3 +472,39 @@ Artefact diagnostics (v2):
 - Confirm diffref-v2 on held-out problems (no further prompt changes).
 - How many 7B diffref false accepts share the candidate's bug, versus
   inputs not covering it?
+
+## 2026-11-30: PRE-REGISTRATION: held-out confirmation of diffref-v2
+
+Written and committed **before** any held-out data exists. diffref-v2 was
+fixed post hoc on the pilot problems, so its pilot result may be optimistic.
+This run tests it on problems never used for any design decision.
+
+**Data.** New corpus `heldout-mac-q15b`: the 123 HumanEval+ problems not in
+the pilot (`configs/heldout_local.toml` excludes HumanEval/32 and the 40
+pilot problems), 10 candidates each from the same 1.5B generator with the
+same settings (T ∈ {0.2, 0.8} × 5). Labelled on GitHub Actions (label.yml),
+same as the pilot. Guard: class balance must be within 10–90%.
+
+**Verifier (frozen).** Qwen2.5-Coder-7B-Instruct q4_k_m (sha 509287f7…), Mac
+llama.cpp, T = 0.7, pilot serving settings. Prompts frozen at this commit
+(template sha256 prefixes): direct 783663de, direct-swapped cbfd2cac,
+selftest 58d0cb9e (executed as selftest-v2, harness 2), diffref-v2 7362b100
+(harness 2, max_tokens 1536). No prompt, harness, parser or verdict-rule
+changes after seeing held-out results; any deviation is reported as one.
+
+**Runs.** direct s0, direct-swapped s0, selftest→selftest-v2 s0–2,
+diffref-v2 s0–2. Not run, for cost: reason (about 22 h) and the 1.5B
+verifiers (already shown to be uninformative).
+
+**Hypotheses.** Parser v1; no verdict = reject; 95% paired bootstrap over
+problems (`verifier.analysis.compare`, 2000 resamples, seed 0).
+- **H1 (primary):** MCC(diffref-v2 s0) − MCC(direct-swapped s0) > 0, i.e.
+  the CI lower bound is above 0. Pilot: +0.22 [−0.06, 0.52], not significant.
+- **H2:** FAR(diffref-v2 s0) − FAR(direct-swapped s0) < 0 (CI upper bound
+  below 0). Pilot: −0.39 [−0.64, −0.11].
+- **H3:** diffref-v2 selection gain captured (single call, mean over seeds
+  0–2) has a CI lower bound above 0. Pilot: 0.57 [0.33, 0.81].
+- **Descriptive (no test):** selftest-v2 is strict (low FAR, high FRR);
+  direct accepts most incorrect code.
+
+An outcome that fails H1–H3 is reported as such.

@@ -1,0 +1,96 @@
+"""Paired comparison of two strategies in one verification run.
+
+    python -m verifier.analysis.compare --run-id verify-heldout-mac-x7b \
+        --a diffref-v2 --b direct-swapped --seed 0
+
+Both strategies are scored on the same candidates (one seed each); the 95% CI
+of the metric difference (a - b) comes from a paired bootstrap over problems:
+each resample draws whole problems and recomputes both metrics on them.
+No verdict counts as reject, as in the reliability report.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import math
+import random
+import sys
+from collections import defaultdict
+from pathlib import Path
+
+from verifier.analysis.metrics import Item, confusion, rates
+from verifier.harness.runlog import RunLog
+from verifier.harness.verify import load_corpus
+from verifier.strategies import PARSERS
+
+METRICS = ("mcc", "accuracy", "far", "frr")
+
+
+def paired(items_a: list[Item], items_b: list[Item], n_boot: int = 2000, seed: int = 0,
+           alpha: float = 0.05) -> dict:
+    by_a, by_b = defaultdict(list), defaultdict(list)
+    for it in items_a:
+        by_a[it.problem_id].append(it)
+    for it in items_b:
+        by_b[it.problem_id].append(it)
+    keys = sorted(by_a)
+    if keys != sorted(by_b):
+        raise ValueError("strategies cover different problems")
+    ra, rb = rates(confusion(items_a)), rates(confusion(items_b))
+    out = {m: {"a": ra[m], "b": rb[m],
+               "diff": None if ra[m] is None or rb[m] is None else ra[m] - rb[m]} for m in METRICS}
+    rng = random.Random(seed)
+    diffs = defaultdict(list)
+    for _ in range(n_boot):
+        pick = [rng.choice(keys) for _ in keys]
+        sa = rates(confusion([i for k in pick for i in by_a[k]]))
+        sb = rates(confusion([i for k in pick for i in by_b[k]]))
+        for m in METRICS:
+            if sa[m] is not None and sb[m] is not None:
+                diffs[m].append(sa[m] - sb[m])
+    for m in METRICS:
+        xs = sorted(diffs[m])
+        out[m]["diff_ci95"] = ((xs[int(math.floor(alpha / 2 * (len(xs) - 1)))],
+                                xs[int(math.ceil((1 - alpha / 2) * (len(xs) - 1)))]) if xs else None)
+    out["n_problems"], out["n_items"] = len(keys), len(items_a)
+    return out
+
+
+def load_items(results: str, run_id: str, strategy: str, seed: int, parser: str = "v1") -> list[Item]:
+    vmeta = json.loads((Path(results) / run_id / "verify_meta.json").read_text())
+    rows, _ = load_corpus(results, vmeta["corpus_run"])
+    parse = PARSERS[parser]
+    recs = {(r.problem_id, r.candidate_id): r for r in RunLog(run_id, results).records()
+            if r.strategy == strategy and r.seed == seed}
+    missing = [(r["problem_id"], r["candidate_id"]) for r in rows
+               if (r["problem_id"], r["candidate_id"]) not in recs]
+    if missing:
+        raise ValueError(f"{strategy} seed {seed}: {len(missing)} candidates have no record")
+    return [Item(r["problem_id"], r["candidate_id"], bool(r["correct"]),
+                 parse(recs[(r["problem_id"], r["candidate_id"])].response)) for r in rows]
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(prog="python -m verifier.analysis.compare")
+    ap.add_argument("--run-id", required=True)
+    ap.add_argument("--a", required=True)
+    ap.add_argument("--b", required=True)
+    ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--parser", choices=sorted(PARSERS), default="v1")
+    ap.add_argument("--results", default="results")
+    ap.add_argument("--n-boot", type=int, default=2000)
+    ap.add_argument("--out", help="write the JSON result here")
+    args = ap.parse_args(argv)
+    res = paired(load_items(args.results, args.run_id, args.a, args.seed, args.parser),
+                 load_items(args.results, args.run_id, args.b, args.seed, args.parser), args.n_boot)
+    res.update(run_id=args.run_id, a=args.a, b=args.b, seed=args.seed, parser=args.parser)
+    text = json.dumps(res, indent=2)
+    if args.out:
+        Path(args.out).parent.mkdir(parents=True, exist_ok=True)
+        Path(args.out).write_text(text)
+    print(text)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
