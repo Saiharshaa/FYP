@@ -134,8 +134,9 @@ def label(log: RunLog, cfg: dict, workers: int | None = None) -> dict:
     require_posix()
     lab = cfg["labelling"]
     excluded = cfg["corpus"].get("exclude", [])
-    problems = load_problems(excluded)
-    expected = load_expected(problems)
+    dataset = cfg["corpus"].get("dataset", "humaneval")
+    problems = load_problems(excluded, dataset)
+    expected = load_expected(problems, dataset)
     sandbox = make_sandbox(cfg["sandbox"])
     workers = workers or lab.get("workers") or 1  # serial default: see config
 
@@ -145,14 +146,24 @@ def label(log: RunLog, cfg: dict, workers: int | None = None) -> dict:
     solutions = [extract_solution(r.response, problems[r.problem_id]["entry_point"])
                  for r in records]
 
-    labels = label_many([(r.problem_id, s) for r, s in zip(records, solutions)],
-                        problems, expected, workers)
-    with ThreadPoolExecutor(max_workers=workers) as ex:  # sandbox re-runs of failures
-        labels = list(ex.map(
-            lambda ls: categorise(ls[0], problems[ls[0].task_id], ls[1],
-                                  expected[ls[0].task_id], sandbox,
-                                  lab["timeout_multiplier"], lab["memory_mb"]),
-            zip(labels, solutions)))
+    if dataset == "lcb":  # LiveCodeBench grader in the sandbox (verifier.corpus.lcb)
+        from verifier.corpus.lcb import label_one
+        per_test = cfg.get("lcb", {}).get("per_test_timeout_s", 6.0)
+        with ThreadPoolExecutor(max_workers=workers) as ex:
+            labels = list(ex.map(
+                lambda rs: label_one(problems[rs[0].problem_id], rs[1], sandbox,
+                                     lab["memory_mb"], per_test),
+                zip(records, solutions)))
+    else:
+        labels = label_many([(r.problem_id, s) for r, s in zip(records, solutions)],
+                            problems, expected, workers, dataset=dataset)
+        with ThreadPoolExecutor(max_workers=workers) as ex:  # sandbox re-runs of failures
+            labels = list(ex.map(
+                lambda ls: categorise(ls[0], problems[ls[0].task_id], ls[1],
+                                      expected[ls[0].task_id], sandbox,
+                                      lab["timeout_multiplier"], lab["memory_mb"],
+                                      dataset=dataset),
+                zip(labels, solutions)))
 
     rows = []
     for r, sol, l in zip(records, solutions, labels):
@@ -182,7 +193,7 @@ def label(log: RunLog, cfg: dict, workers: int | None = None) -> dict:
         "labelling_workers": workers,
         "excluded": excluded,
         "evalplus": evalplus_info(),
-        **{"dataset_" + k: v for k, v in dataset_info().items()},
+        **{"dataset_" + k: v for k, v in dataset_info(dataset).items()},
         "machine": machine_info(sandbox),
     }
     _atomic_write(log.path.with_name("corpus.jsonl"),

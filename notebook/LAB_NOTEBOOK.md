@@ -338,3 +338,233 @@ at T = 0.7. The log is clean: 0 duplicates, 0 missing.
    6. final report.
 
 **Results:** to be added when `reports/pilot-q15b/report.md` exists.
+
+## 2026-11-29: Self- vs cross-verification on a Mac-generated corpus
+
+**Context.** The Windows laptop (with the pilot `results/`, including phase 2)
+is unavailable for a week. Decision (user, 2026-11-29): rebuild the pilot
+corpus on the Mac rather than wait, and run the 7B cross-verifier on it. The
+old pilot logs become a replication check later.
+
+**Setup**
+- Inference: Homebrew llama.cpp (build 12774) on an Apple M5 (24 GB), Metal,
+  `scripts/serve_mac.sh` (same flags as the Docker server: `--parallel 1`,
+  `--jinja`, `-c 4096`, client `cache_prompt=false`). This build defaults to
+  CPU, so `--n-gpu-layers 999` is required. Same-seed outputs are identical.
+- Models (sha256 checked against HF): Qwen2.5-Coder-1.5B-Instruct q4_k_m
+  (cc324af0…), Qwen2.5-Coder-7B-Instruct q4_k_m (509287f7…).
+- The sandbox refuses to execute on macOS (no network namespace), as
+  designed, so labelling moved to GitHub Actions (`.github/workflows/label.yml`;
+  push `data/<run_id>` with the log force-added). Runner: AMD EPYC 7763,
+  4 vCPU, Python 3.12.16; the ground-truth check passed on that host first.
+- Corpus `pilot-mac-q15b`: the same 40 problems (sample_seed 2026), 400
+  candidates, all finish_reason=stop. **270/400 correct (67.5%)**:
+  wrong_output 101, error 20, timeout 9. Old pilot: 273/400.
+- Caveat: the candidates are not identical to the old pilot's (different
+  hardware numerics), and the labelling host differs (timing categories
+  near the limit may shift; correctness is unaffected).
+- Verification: `scripts/run_mac_crossverify.sh`, the pilot phase-2 strategy
+  set, identical prompts, parser and sampling; only the verifier model changes.
+
+**Results** (`reports/pilot-mac-q15b`, `reports/pilot-mac-x7b`; parser v1;
+MCC [95% bootstrap CI over problems])
+
+| Strategy | 1.5B self: FAR | 1.5B MCC | 7B cross: FAR | 7B MCC |
+|---|---|---|---|---|
+| direct s0 | 100% | 0.000 | 83.8% | 0.324 [0.148, 0.480] |
+| direct-swapped s0 | 99.2% | −0.125 [−0.196, −0.052] | 64.6% | 0.436 [0.229, 0.612] |
+| reason, 3 seeds pooled | 79.5% | 0.063 [−0.052, 0.178] | 83.6% | 0.164 [0.050, 0.270] |
+| reason, majority vote | 82.3% | 0.220 [0.029, 0.385] | 90.8% | 0.135 [−0.015, 0.291] |
+
+Observations (not yet conclusions; n = 40 problems):
+1. The 1.5B "always CORRECT" result replicates on a new corpus, hardware
+   and labelling host.
+2. Answer-order control: with INCORRECT listed first the 1.5B still accepts
+   99% of incorrect code, so (a)'s result is a yes-bias, not first-option
+   copying.
+3. The 7B is better than chance on both direct variants (CIs exclude 0) but
+   still accepts 65–84% of incorrect code; FRR stays low (0.4–6%).
+4. Reason-then-judge does not beat direct for the 7B.
+5. The majority vote raises the 7B's FAR (84% → 91%): with a yes-bias, split
+   votes resolve to CORRECT. The 1.5B's vote gain (MCC 0.22) is parser-
+   sensitive: under v2 it is 0.094 [−0.084, 0.273], because 13.6% of its
+   single calls give no verdict (counted as reject).
+6. By failure category (7B, direct-swapped): error 8/20 accepted, timeout
+   8/9, wrong_output 68/101.
+7. The 1.5B reason MCC moved from −0.18 (old pilot) to +0.06 here; the CIs
+   barely overlap. Report as unstable across corpora.
+
+**Open questions**
+- Replicate on the old pilot corpus once the Windows logs are back.
+- Is the direct-swapped improvement for the 7B real? Needs more seeds/problems.
+- Full scale (163 problems, larger verifiers) depends on the NSCC research
+  project (email to the supervisor sent 2026-11-29).
+
+## 2026-11-29 (later): RQ4 selection; strategies (c) selftest and (d) diffref
+
+**Decisions (user, 2026-11-29)**
+- Run the RQ4 selection analysis on the existing logs.
+- Lift the hold on (c) and (d). Artefacts are written from the **problem only**
+  (signature + docstring); one artefact per (problem, seed) is shared by all 10
+  candidates. The verifier never sees candidate code in (c)/(d).
+- After inspecting the first (c)/(d) run: fix the setup and report the fix as
+  **v2 alongside v1** (post-hoc, see below).
+
+**RQ4 selection** (`verifier.analysis.selection`): one candidate per problem;
+random = uniform over all, verifier = uniform over accepted (all if none),
+oracle = a correct one if any. Random 67.5%, oracle 90.0%. Gain captured =
+(verifier − random) / (oracle − random), with a problem-level bootstrap.
+
+**(c)/(d) design.** Model stage on the Mac (`exec_verify generate`); execution
+on GitHub Actions in the network-namespace sandbox (`exec-verify.yml`), one
+process per (artefact, candidate), 2 s per call. Verdict rules were fixed in
+`strategies/exec_based.py` before any result: all tests pass / all outputs
+match the reference → CORRECT; any failure → INCORRECT; unusable artefact → no
+verdict (= reject). Diagnostic only: every artefact is also run on the
+canonical solution (`artefact_checks*.jsonl`), never used for verdicts.
+
+**First run (v1) problems, found on inspection.** Mostly setup, not model:
+- (d) 77/120 7B artefacts returned (input, expected) pairs from `gen_inputs`.
+  My prompt example `[([1, 2, 3], 2), ([], 0)]` reads exactly like that.
+- (c) 27/120 7B artefacts used pytest-style `test_*` functions; harness 1 only
+  ran top-level asserts.
+- (d) 10 NameErrors on typing names: the problem's imports were not provided.
+- (d) 5 cut off at max_tokens 1024 (docstrings copied).
+
+**v2 (post-hoc fix; v1 kept and reported).** Harness 2 runs `test_*`
+functions and provides the problem's imports. `selftest-v2` = the same
+selftest artefacts re-executed. `diffref-v2` = new prompt (inputs-only tuples,
+with one- and two-parameter examples, no docstring copy), max_tokens 1536,
+regenerated. Branches `exec-v2/<gen_run>`.
+
+**Results** (MCC [95% CI]; FAR / FRR; gain captured in selection)
+
+| Strategy | 7B MCC | 7B FAR / FRR | 7B gain | 1.5B MCC | 1.5B gain |
+|---|---|---|---|---|---|
+| direct | 0.32 [0.15, 0.48] | 84% / 0.4% | 0.14 | 0.00 | 0.00 |
+| direct-swapped | 0.44 [0.23, 0.61] | 65% / 3% | 0.30 | −0.13 | 0.00 |
+| reason (3 seeds) | 0.16 [0.05, 0.27] | 84% / 6% | 0.08 | 0.06 | −0.01 |
+| selftest v1 | 0.33 [0.22, 0.43] | 5% / 65% | 0.19 | 0.20 | 0.05 |
+| selftest-v2 | 0.38 [0.24, 0.52] | 6% / 56% | 0.25 | 0.20 | 0.05 |
+| diffref v1 | 0.03 [−0.22, 0.26] | 15% / 82% | 0.10 | 0.02 | 0.08 |
+| **diffref-v2** | **0.64 [0.47, 0.80]** | 27% / 10% | **0.57** | 0.21 [0.06, 0.32] | 0.06 |
+
+Artefact diagnostics (v2):
+- 7B selftest: 70/114 usable test sets reject the canonical solution, so
+  self-written expected values are often wrong (this drives FRR).
+- 7B diffref-v2: 96/118 references accept the canonical solution; 2/120
+  unusable.
+- 1.5B diffref-v2: 88/120 unusable even with the fixed prompt (extra
+  arguments, random large inputs, 9 truncated). A model limitation; no
+  further tuning.
+
+**Observations (n = 40 problems; v2 is post-hoc)**
+1. Reading-based strategies fail lenient (high FAR); test-based ones fail
+   strict (high FRR, driven by wrong expected values).
+2. A brute-force reference plus differential testing is the only strategy
+   with both error rates moderate, and it captures most of the selection gain
+   for the 7B. This is the headline candidate for RQ2, but it rests on a
+   post-hoc prompt fix: it needs confirmation on a fresh corpus / full set.
+3. Execution-based strategies need a capable model: the 1.5B mostly cannot
+   produce a usable oracle.
+
+**Open**
+- Confirm diffref-v2 on held-out problems (no further prompt changes).
+- How many 7B diffref false accepts share the candidate's bug, versus
+  inputs not covering it?
+
+## 2026-11-30: PRE-REGISTRATION: held-out confirmation of diffref-v2
+
+Written and committed **before** any held-out data exists. diffref-v2 was
+fixed post hoc on the pilot problems, so its pilot result may be optimistic.
+This run tests it on problems never used for any design decision.
+
+**Data.** New corpus `heldout-mac-q15b`: the 123 HumanEval+ problems not in
+the pilot (`configs/heldout_local.toml` excludes HumanEval/32 and the 40
+pilot problems), 10 candidates each from the same 1.5B generator with the
+same settings (T ∈ {0.2, 0.8} × 5). Labelled on GitHub Actions (label.yml),
+same as the pilot. Guard: class balance must be within 10–90%.
+
+**Verifier (frozen).** Qwen2.5-Coder-7B-Instruct q4_k_m (sha 509287f7…), Mac
+llama.cpp, T = 0.7, pilot serving settings. Prompts frozen at this commit
+(template sha256 prefixes): direct 783663de, direct-swapped cbfd2cac,
+selftest 58d0cb9e (executed as selftest-v2, harness 2), diffref-v2 7362b100
+(harness 2, max_tokens 1536). No prompt, harness, parser or verdict-rule
+changes after seeing held-out results; any deviation is reported as one.
+
+**Runs.** direct s0, direct-swapped s0, selftest→selftest-v2 s0–2,
+diffref-v2 s0–2. Not run, for cost: reason (about 22 h) and the 1.5B
+verifiers (already shown to be uninformative).
+
+**Hypotheses.** Parser v1; no verdict = reject; 95% paired bootstrap over
+problems (`verifier.analysis.compare`, 2000 resamples, seed 0).
+- **H1 (primary):** MCC(diffref-v2 s0) − MCC(direct-swapped s0) > 0, i.e.
+  the CI lower bound is above 0. Pilot: +0.22 [−0.06, 0.52], not significant.
+- **H2:** FAR(diffref-v2 s0) − FAR(direct-swapped s0) < 0 (CI upper bound
+  below 0). Pilot: −0.39 [−0.64, −0.11].
+- **H3:** diffref-v2 selection gain captured (single call, mean over seeds
+  0–2) has a CI lower bound above 0. Pilot: 0.57 [0.33, 0.81].
+- **Descriptive (no test):** selftest-v2 is strict (low FAR, high FRR);
+  direct accepts most incorrect code.
+
+An outcome that fails H1–H3 is reported as such.
+
+## 2026-11-30: RESULT: held-out confirmation (pre-registered b45a55b)
+
+Ran as pre-registered with no deviations. Corpus `heldout-mac-q15b`: 123
+problems, 1,230 candidates, **739 correct (60.1%)**; failures: wrong_output 418,
+error 66, timeout 7. Labelled on GitHub Actions (run 46293075155); executed
+(c)/(d) on CI (run 46323618948). Reports: `reports/heldout-mac-x7b/`; paired
+test: `compare_H1H2.json`.
+
+| Hypothesis | Pre-registered test | Result (95% paired CI) | Verdict |
+|---|---|---|---|
+| H1 | MCC(diffref-v2 s0) − MCC(direct-swapped s0) > 0 | +0.233 [0.112, 0.347] (0.763 vs 0.530) | **confirmed** |
+| H2 | FAR difference < 0 | −0.310 [−0.408, −0.216] (16.5% vs 47.5%) | **confirmed** |
+| H3 | diffref-v2 selection gain, CI lower bound > 0 | 0.69 [0.55, 0.80] | **confirmed** |
+
+Descriptive (7B, held-out; MCC [CI], FAR / FRR):
+- direct 0.40 [0.33, 0.49], 74% / 0.5%;
+- direct-swapped 0.53 [0.43, 0.63], 48% / 6%;
+- selftest-v2 0.43 [0.36, 0.50], 3% / 58% (strict, as predicted);
+- diffref-v2 (3 seeds) 0.75 [0.66, 0.83], 16% / 9%; with a vote, 0.80 [0.71, 0.89].
+- Selection: random 60.1%, oracle 81.3%; diffref-v2 gain 0.69, direct-swapped
+  0.25, selftest-v2 0.28.
+
+Note: diffref-v2 scored higher on held-out than on the pilot (0.75 vs 0.64),
+so the post-hoc fix did not overfit the pilot problems. Unlike for reason (b),
+the vote helps diffref-v2 slightly.
+
+## 2026-12-04: MBPP+ ground-truth decision; 14B; RQ3
+
+**MBPP+ exclusions (user, 2026-12-04).** The all-378 ground-truth gate failed
+twice on GitHub runners (label run 46350470308, attempts 1 and 2). The
+canonical solutions of **Mbpp/255** and **Mbpp/392** return correct outputs but
+exceed EvalPlus's own per-test time limit (category "slow"; Mbpp/392 failed at
+plus index 5 both times, so it is reproducible). Both are excluded in
+`configs/mbpp_local.toml`, as HumanEval/32 was. The mbpp100 sample (seed 2026)
+was drawn before this exclusion, contains neither problem, and is unchanged.
+Re-labelled on branch `data-r2/mbpp100-mac-q15b`; `label.yml` now accepts
+`data-*/<run>` branches, so re-runs need no force-push.
+
+**14B verifier (pilot, 40 problems; `reports/pilot-mac-x14b`).**
+- diffref-v2: MCC 0.73 [0.56, 0.88], vote 0.79; selection gain 0.75 (vote 0.88).
+- direct-swapped: 0.55 (FRR 18%).
+- selftest-v2: 0.46 (FAR 1%, FRR 54%).
+- direct: 0.31.
+- diffref-v2 MCC by verifier size: 0.21 (1.5B), 0.64 (7B), 0.73 (14B).
+
+**RQ3 over all 163 HumanEval+ problems** (7B, pilot + held-out;
+`reports/humaneval163-x7b`; `analysis.by_category`). False accepts by failure
+category:
+
+| Strategy | wrong output | error | timeout |
+|---|---|---|---|
+| diffref-v2 | 20% | 3% | 46% |
+| selftest-v2 | 3% | 0% | 69% |
+| direct-swapped | 53% | 30% | 88% |
+
+Timeouts are the blind spot for every strategy, because verifier-written
+inputs are small. Cost per candidate: reading strategies use about 7 output
+tokens; diffref-v2 uses about 40 amortised (one artefact shared by 10
+candidates).

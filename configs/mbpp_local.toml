@@ -1,0 +1,15 @@
+# Second benchmark: EvalPlus MBPP+ (v0.2.0, 378 problems), same pilot settings
+# as configs/pilot_local.toml otherwise. Added 2026-11-30.
+#   export VERIFIER_CONFIG=configs/mbpp_local.toml
+# CI: put "configs/mbpp_local.toml" in results/<run>/verifier_config.txt so the
+# label / exec-verify workflows use it.
+extends = "pilot_local.toml"
+
+[corpus]
+dataset = "mbpp"
+# Replaces the HumanEval exclude list inherited from default.toml.
+# Mbpp/255, Mbpp/392: the canonical solutions return correct outputs but exceed
+# EvalPlus's own per-test time limit on GitHub's runners, reproducibly (label
+# runs 46350470308 attempts 1 and 2). Excluded like HumanEval/32 (user decision
+# 2026-12-04). Neither is in the mbpp100 sample, whose labels are unaffected.
+exclude = ["Mbpp/255", "Mbpp/392"]

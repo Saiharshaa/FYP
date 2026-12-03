@@ -1,0 +1,375 @@
+"""Execution-based strategies (c) self-generated tests and (d) brute-force
+reference + differential testing. Decision (user, 2026-11-29): the verifier
+writes its tests / reference from the PROBLEM ONLY (signature + docstring),
+never seeing a candidate; one artefact per (problem, seed) is shared by all
+candidates of that problem.
+
+Two stages, mirroring corpus generate/label:
+  1. model stage (safe anywhere): prompt -> artefact code, logged per problem
+     with candidate_id "*" (harness.exec_verify generate)
+  2. execution stage (sandbox; Linux only): every candidate is run against the
+     artefact inside one sandboxed process per (artefact, candidate)
+     (harness.exec_verify execute)
+
+Verdict rules (fixed before any execution result was seen):
+  selftest  all asserts pass -> CORRECT; any assert fails / errors / times out
+            -> INCORRECT; no usable asserts -> no verdict
+  diffref   candidate output equals the reference on every input where the
+            reference itself returns -> CORRECT; any mismatch, candidate error or
+            timeout -> INCORRECT; reference / gen_inputs unusable, or no input
+            the reference can evaluate -> no verdict
+  candidate code that crashes at definition time -> INCORRECT
+  sandbox kill / timeout of the whole process -> INCORRECT
+No verdict counts as reject in the reports, as for (a)/(b).
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import re
+from dataclasses import dataclass
+
+SELFTEST_TEMPLATE = """\
+You are writing tests for a Python function before it is used. Below is its \
+specification (signature and docstring). You have not seen any implementation.
+
+Specification:
+```python
+{problem}
+```
+
+Write between 5 and 15 test cases as plain `assert` statements that call \
+`{entry_point}` directly and compare the result with the exact expected value. \
+Cover the docstring examples, edge cases (empty or minimal inputs, boundaries, \
+duplicates, negative numbers where valid) and at least one less obvious case. \
+Use only valid inputs as described by the specification, and make sure every \
+expected value is correct.
+
+Reply with one ```python code block containing only the assert statements \
+(and any imports they need). Do not define `{entry_point}`.
+"""
+
+DIFFREF_TEMPLATE = """\
+You are building a test oracle for a Python function. Below is its \
+specification (signature and docstring). You have not seen any implementation.
+
+Specification:
+```python
+{problem}
+```
+
+Write, in one ```python code block:
+1. `def reference(...)`: a simple, obviously correct implementation of the \
+specification with the same parameters. Prefer brute force and clarity over speed.
+2. `def gen_inputs():` returning a list of 20 to 50 argument tuples, one tuple \
+per call (for example `[([1, 2, 3], 2), ([], 0)]`), covering the docstring \
+examples, edge cases and small varied cases. Use only valid inputs, and keep \
+them small so the brute-force reference finishes quickly.
+
+Do not define or call `{entry_point}`.
+"""
+
+_FENCED = re.compile(r"```(?:python|py)?[ \t]*\n(.*?)```", re.S)
+
+
+def extract_code(response: str) -> str:
+    """First fenced code block (python or bare); else the whole response."""
+    m = _FENCED.search(response or "")
+    return m.group(1) if m else (response or "")
+
+
+@dataclass(frozen=True)
+class ExecStrategy:
+    name: str
+    template: str
+    max_tokens: int
+    kind: str  # "selftest" | "diffref"
+    harness: int = 1          # sandbox script version (see build_script)
+    source: str | None = None  # execute another strategy's artefacts (no generation)
+
+    @property
+    def artefact_strategy(self) -> str:
+        return self.source or self.name
+
+    @property
+    def template_sha256(self) -> str:
+        return hashlib.sha256(self.template.encode()).hexdigest()
+
+    def build_prompt(self, problem: dict) -> str:
+        """Problem statement only: never a candidate, tests, labels or categories."""
+        return self.template.format(problem=problem["prompt"].strip(),
+                                    entry_point=problem["entry_point"])
+
+    def parse_verdict(self, text: str) -> None:
+        return None  # model stage has no verdict; execution decides
+
+
+# v2 (decision 2026-11-29, AFTER inspecting the first run; reported alongside
+# v1, never replacing it). First-run problems, mostly setup: the DIFFREF example
+# `[([1, 2, 3], 2), ([], 0)]` reads like (input, expected) pairs and 77/120 7B
+# artefacts returned such pairs; 27/120 selftest artefacts put their asserts in
+# pytest-style test_* functions, which harness 1 ignores; 10 references used
+# typing names without the problem's imports; 5 were cut off at max_tokens.
+DIFFREF_V2_TEMPLATE = """\
+You are building a test oracle for a Python function. Below is its \
+specification (signature and docstring). You have not seen any implementation.
+
+Specification:
+```python
+{problem}
+```
+
+Write, in one ```python code block:
+1. `def reference(...)`: a simple, obviously correct implementation of the \
+specification with the same parameters. Prefer brute force and clarity over speed. \
+Do not repeat the docstring.
+2. `def gen_inputs():` returning a list of 20 to 50 test inputs. Each element is a \
+tuple containing ONLY the arguments for one call, in parameter order, never the \
+expected result. For a function `f(xs, k)` an element looks like `([3, 1, 2], 2)`; \
+for a one-parameter function `g(s)` it looks like `("abc",)`. Cover the docstring \
+examples, edge cases and small varied cases. Use only valid inputs, and keep them \
+small so the brute-force reference finishes quickly.
+
+Do not define or call `{entry_point}`.
+"""
+
+SELFTEST = ExecStrategy("selftest", SELFTEST_TEMPLATE, max_tokens=768, kind="selftest")
+DIFFREF = ExecStrategy("diffref", DIFFREF_TEMPLATE, max_tokens=1024, kind="diffref")
+# harness 2: also runs pytest-style test_* functions; provides the problem's imports
+SELFTEST_V2 = ExecStrategy("selftest-v2", SELFTEST_TEMPLATE, max_tokens=768, kind="selftest",
+                           harness=2, source="selftest")
+DIFFREF_V2 = ExecStrategy("diffref-v2", DIFFREF_V2_TEMPLATE, max_tokens=1536, kind="diffref",
+                          harness=2)
+EXEC_STRATEGIES = {s.name: s for s in (SELFTEST, DIFFREF, SELFTEST_V2, DIFFREF_V2)}
+
+
+def problem_imports(prompt: str) -> str:
+    """Top-level import statements of the problem statement (e.g. `from typing
+    import List`), which the specification itself relies on."""
+    import ast
+    try:
+        tree = ast.parse(prompt)
+    except SyntaxError:
+        return ""
+    return "\n".join(ast.unparse(n) for n in tree.body if isinstance(n, (ast.Import, ast.ImportFrom)))
+
+# ------------------------------------------------------------ sandbox scripts
+# The script runs inside the sandbox. Candidate/artefact stdout goes to
+# /dev/null; the result is written to a duplicate of the original stdout fd,
+# prefixed with a per-run nonce so untrusted code cannot forge it.
+
+_PRELUDE = r'''
+import ast, copy, json, math, os, signal, sys
+_NONCE = __NONCE__
+_OUT = os.dup(1)
+_null = os.open(os.devnull, os.O_WRONLY)
+os.dup2(_null, 1); os.dup2(_null, 2)
+class _Timeout(Exception):
+    pass
+def _on_alarm(signum, frame):
+    raise _Timeout()
+signal.signal(signal.SIGALRM, _on_alarm)
+def _limited(fn, *args, limit=2.0):
+    signal.setitimer(signal.ITIMER_REAL, limit)
+    try:
+        return fn(*args)
+    finally:
+        signal.setitimer(signal.ITIMER_REAL, 0)
+def _emit(d):
+    os.write(_OUT, ("\n" + _NONCE + json.dumps(d) + "\n").encode())
+    os._exit(0)
+def _err(e):
+    return type(e).__name__
+_SOL = __SOL__
+_ART = __ART__
+_ENTRY = __ENTRY__
+_IMPORTS = __IMPORTS__
+'''
+
+_SELFTEST_BODY = r'''
+try:
+    _tree = ast.parse(_ART)
+except SyntaxError:
+    _emit({"status": "artefact_invalid", "why": "syntax"})
+_asserts = [n for n in _tree.body if isinstance(n, ast.Assert)][:20]
+if not _asserts:
+    _emit({"status": "artefact_invalid", "why": "no asserts"})
+_ns = {"__name__": "candidate"}
+try:
+    _limited(exec, compile(_SOL, "candidate", "exec"), _ns, limit=5.0)
+except BaseException as e:
+    _emit({"status": "candidate_error", "error": _err(e)})
+for _n in _tree.body:  # imports/helpers the tests rely on; never redefine the entry point
+    if isinstance(_n, ast.Assert):
+        continue
+    if isinstance(_n, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)) and _n.name == _ENTRY:
+        continue
+    try:
+        _limited(exec, compile(ast.Module([_n], []), "tests", "exec"), _ns, limit=2.0)
+    except BaseException:
+        pass
+_out = []
+for _a in _asserts:
+    _code = compile(ast.Module([_a], []), "tests", "exec")
+    try:
+        _limited(exec, _code, _ns, limit=2.0)
+        _out.append("pass")
+    except AssertionError:
+        _out.append("fail")
+    except _Timeout:
+        _out.append("timeout")
+    except BaseException:
+        _out.append("error")
+_emit({"status": "ok", "n": len(_out), "passed": _out.count("pass"), "outcomes": _out})
+'''
+
+_DIFFREF_BODY = r'''
+def _eq(a, b):
+    if isinstance(a, bool) or isinstance(b, bool):
+        return a == b
+    if isinstance(a, (int, float)) and isinstance(b, (int, float)):
+        if isinstance(a, float) or isinstance(b, float):
+            if math.isnan(a) and math.isnan(b):
+                return True
+            return math.isclose(a, b, rel_tol=1e-6, abs_tol=1e-9)
+        return a == b
+    if isinstance(a, (list, tuple)) and isinstance(b, (list, tuple)):
+        return len(a) == len(b) and all(_eq(x, y) for x, y in zip(a, b))
+    if isinstance(a, dict) and isinstance(b, dict):
+        return a.keys() == b.keys() and all(_eq(a[k], b[k]) for k in a)
+    try:
+        return bool(a == b)
+    except BaseException:
+        return False
+_rns = {"__name__": "reference"}
+try:
+    _limited(exec, compile(_ART, "reference", "exec"), _rns, limit=5.0)
+    _ref, _gen = _rns["reference"], _rns["gen_inputs"]
+    _inputs = list(_limited(_gen, limit=5.0))[:50]
+except BaseException as e:
+    _emit({"status": "artefact_invalid", "why": _err(e)})
+_ns = {"__name__": "candidate"}
+try:
+    _limited(exec, compile(_SOL, "candidate", "exec"), _ns, limit=5.0)
+    _fn = _ns[_ENTRY]
+except BaseException as e:
+    _emit({"status": "candidate_error", "error": _err(e)})
+_valid = _mismatch = _cerr = _ctime = 0
+for _args in _inputs:
+    if not isinstance(_args, tuple):
+        _args = (_args,)
+    try:
+        _exp = _limited(_ref, *copy.deepcopy(_args), limit=2.0)
+    except BaseException:
+        continue  # the reference cannot evaluate this input: skip it
+    _valid += 1
+    try:
+        _got = _limited(_fn, *copy.deepcopy(_args), limit=2.0)
+    except _Timeout:
+        _ctime += 1; _mismatch += 1; continue
+    except BaseException:
+        _cerr += 1; _mismatch += 1; continue
+    if not _eq(_got, _exp):
+        _mismatch += 1
+if not _valid:
+    _emit({"status": "artefact_invalid", "why": "no evaluable input", "n_inputs": len(_inputs)})
+_emit({"status": "ok", "n_inputs": len(_inputs), "n_valid": _valid, "mismatches": _mismatch,
+       "candidate_errors": _cerr, "candidate_timeouts": _ctime})
+'''
+
+
+# Harness 2 (selftest): the problem's imports are provided; tests = top-level
+# asserts (each one test) + top-level functions named test* (each call one test).
+_SELFTEST_BODY_V2 = r'''
+try:
+    _tree = ast.parse(_ART)
+except SyntaxError:
+    _emit({"status": "artefact_invalid", "why": "syntax"})
+_asserts = [n for n in _tree.body if isinstance(n, ast.Assert)]
+_tfuncs = [n.name for n in _tree.body
+           if isinstance(n, ast.FunctionDef) and n.name.startswith("test") and n.name != _ENTRY]
+if not _asserts and not _tfuncs:
+    _emit({"status": "artefact_invalid", "why": "no tests"})
+_ns = {"__name__": "candidate"}
+try:
+    exec(_IMPORTS, _ns)
+except BaseException:
+    pass
+try:
+    _limited(exec, compile(_SOL, "candidate", "exec"), _ns, limit=5.0)
+except BaseException as e:
+    _emit({"status": "candidate_error", "error": _err(e)})
+for _n in _tree.body:  # imports/helpers/test functions; never redefine the entry point
+    if isinstance(_n, ast.Assert):
+        continue
+    if isinstance(_n, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)) and _n.name == _ENTRY:
+        continue
+    try:
+        _limited(exec, compile(ast.Module([_n], []), "tests", "exec"), _ns, limit=2.0)
+    except BaseException:
+        pass
+def _one(thunk):
+    try:
+        _limited(thunk, limit=2.0)
+        return "pass"
+    except AssertionError:
+        return "fail"
+    except _Timeout:
+        return "timeout"
+    except BaseException:
+        return "error"
+_out = []
+for _a in _asserts[:20]:
+    _code = compile(ast.Module([_a], []), "tests", "exec")
+    _out.append(_one(lambda _c=_code: exec(_c, _ns)))
+for _name in _tfuncs[:20]:
+    _f = _ns.get(_name)
+    _out.append(_one(_f) if callable(_f) else "error")
+_emit({"status": "ok", "n": len(_out), "passed": _out.count("pass"), "outcomes": _out,
+       "n_asserts": min(len(_asserts), 20), "n_test_functions": min(len(_tfuncs), 20)})
+'''
+
+# Harness 2 (diffref): identical to harness 1 except that the problem's imports
+# are executed in the reference namespace first.
+_RNS_LINE = '_rns = {"__name__": "reference"}\n'
+assert _DIFFREF_BODY.count(_RNS_LINE) == 1
+_DIFFREF_BODY_V2 = _DIFFREF_BODY.replace(
+    _RNS_LINE, _RNS_LINE + "try:\n    exec(_IMPORTS, _rns)\nexcept BaseException:\n    pass\n")
+
+_BODIES = {("selftest", 1): _SELFTEST_BODY, ("diffref", 1): _DIFFREF_BODY,
+           ("selftest", 2): _SELFTEST_BODY_V2, ("diffref", 2): _DIFFREF_BODY_V2}
+
+
+def build_script(kind: str, solution: str, artefact: str, entry_point: str, nonce: str,
+                 harness: int = 1, imports: str = "") -> str:
+    body = _BODIES[(kind, harness)]
+    values = {"NONCE": nonce, "SOL": solution, "ART": artefact, "ENTRY": entry_point,
+              "IMPORTS": imports if harness >= 2 else ""}
+    # single pass, so code that happens to contain a placeholder is not re-substituted
+    prelude = re.sub(r"__(NONCE|SOL|ART|ENTRY|IMPORTS)__",
+                     lambda m: json.dumps(values[m.group(1)]), _PRELUDE)
+    return prelude + body
+
+
+def parse_result(stdout: str, nonce: str) -> dict | None:
+    for line in reversed((stdout or "").splitlines()):
+        if line.startswith(nonce):
+            try:
+                return json.loads(line[len(nonce):])
+            except ValueError:
+                return None
+    return None
+
+
+def decide(kind: str, result: dict | None) -> bool | None:
+    """Verdict from one execution result (rules in the module docstring)."""
+    if result is None:  # process killed / timed out / no result line
+        return False
+    status = result.get("status")
+    if status == "artefact_invalid":
+        return None
+    if status == "candidate_error":
+        return False
+    if kind == "selftest":
+        return result["passed"] == result["n"]
+    return result["mismatches"] == 0

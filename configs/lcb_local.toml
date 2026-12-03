@@ -1,0 +1,19 @@
+# Contamination check: LiveCodeBench problems released after the models'
+# training cut-off (decision 2026-11-30). See verifier/corpus/lcb.py.
+#   export VERIFIER_CONFIG=configs/lcb_local.toml
+# CI: put "configs/lcb_local.toml" in results/<run>/verifier_config.txt.
+extends = "pilot_local.toml"
+
+[corpus]
+dataset = "lcb"
+exclude = []
+
+[lcb]
+date_from = "2024-10-01"          # Qwen2.5-Coder released Sept 2024
+difficulties = ["easy", "medium"]
+n_problems = 50
+seed = 2026
+max_test_chars = 2000000
+per_test_timeout_s = 6.0
+cache_dir = "results/lcb_raw"      # pinned download (about 690 MB), gitignored
+subset_path = "results/lcb/subset.jsonl"

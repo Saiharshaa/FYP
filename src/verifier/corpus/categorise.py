@@ -56,11 +56,29 @@ def isfloats(x):
     return isinstance(x, float) or (isinstance(x, (list, tuple)) and len(x) > 0
                                     and all(isinstance(i, float) for i in x))
 def matches(out, exp):
-    # Mirrors evalplus unsafe_execute's comparison (pure Python; no numpy).
-    if P["entry_point"] == "find_zero":
+    # Mirrors evalplus unsafe_execute's comparison (pure Python; no numpy),
+    # including its MBPP special oracles (dataset "mbpp").
+    ds, ep = P.get("dataset", "humaneval"), P["entry_point"]
+    if ds == "humaneval" and ep == "find_zero":
         xs = P["input"][0]
         return abs(sum(c * math.pow(out, i) for i, c in enumerate(xs))) <= P["atol"]
-    if out == exp:
+    exact = out == exp
+    if ds == "mbpp":
+        if ep == "are_equivalent":
+            exact = True
+        elif ep == "sum_div":
+            exact = exact or out == 0
+        elif ep == "surface_Area":
+            from evalplus.eval._special_oracle import _surface_Area
+            exact = exact or abs(out - _surface_Area(*P["input"])) <= P["atol"]
+        elif ep == "digit_distance_nums":
+            from evalplus.eval._special_oracle import _digit_distance_nums
+            exact = exact or out == _digit_distance_nums(*P["input"])
+        elif P.get("special") == "set_eq":
+            exact = set(out) == set(exp)
+        elif P.get("special") == "not_none":
+            exact = (out == exp) if isinstance(out, bool) else (exp == (out is not None))
+    if exact:
         return True
     atol = P["atol"] or (1e-6 if isfloats(exp) else 0)
     if not atol or type(out) is not type(exp):
@@ -108,12 +126,26 @@ def evalplus_limit(expected: dict, suite: str, index: int) -> float:
     return max(DEFAULT_MIN_TIME_LIMIT, DEFAULT_GT_TIME_LIMIT_FACTOR * ref)
 
 
+def special_oracle(dataset: str, entry_point: str) -> str | None:
+    """Which evalplus MBPP special-oracle family a task uses (host side)."""
+    if dataset != "mbpp":
+        return None
+    from evalplus.eval._special_oracle import (MBPP_OUTPUT_NOT_NONE_TASKS,
+                                               MBPP_OUTPUT_SET_EQ_TASKS)
+    if entry_point in MBPP_OUTPUT_SET_EQ_TASKS:
+        return "set_eq"
+    if entry_point in MBPP_OUTPUT_NOT_NONE_TASKS:
+        return "not_none"
+    return None
+
+
 def rerun_script(problem: dict, solution: str, expected: dict, suite: str,
-                 index: int, limit_s: float) -> str:
+                 index: int, limit_s: float, dataset: str = "humaneval") -> str:
     payload = {"code": solution, "entry_point": problem["entry_point"],
                "input": problem[f"{suite}_input"][index],
                "expected": expected[suite][index],
-               "atol": problem["atol"], "limit_s": limit_s}
+               "atol": problem["atol"], "limit_s": limit_s, "dataset": dataset,
+               "special": special_oracle(dataset, problem["entry_point"])}
     b64 = base64.b64encode(pickle.dumps(payload)).decode()
     return _CHILD.format(payload=b64, marker=RESULT_MARKER)
 
@@ -127,7 +159,8 @@ def _parse(stdout: str) -> dict | None:
 
 def categorise(label: Label, problem: dict, solution: str, expected: dict,
                sandbox: Sandbox, timeout_multiplier: float,
-               memory_mb: int, startup_grace_s: float = 10.0) -> Label:
+               memory_mb: int, startup_grace_s: float = 10.0,
+               dataset: str = "humaneval") -> Label:
     """Return `label` with failure_category and rerun details filled in."""
     if label.correct:
         return label
@@ -137,7 +170,7 @@ def categorise(label: Label, problem: dict, solution: str, expected: dict,
 
     base_limit = evalplus_limit(expected, suite, index)
     limit = base_limit * timeout_multiplier
-    script = rerun_script(problem, solution, expected, suite, index, limit)
+    script = rerun_script(problem, solution, expected, suite, index, limit, dataset)
     r = sandbox.run(script, timeout_s=limit + startup_grace_s, memory_mb=memory_mb)
     res = _parse(r["stdout"])
 
