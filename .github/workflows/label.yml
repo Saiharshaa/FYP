@@ -10,7 +10,7 @@ name: label-corpus
 
 on:
   push:
-    branches: ["data/**"]
+    branches: ["data/**", "data-*/**"]
 
 jobs:
   label:
@@ -22,9 +22,9 @@ jobs:
       - uses: actions/checkout@v4
       - name: Run id from branch
         run: |
-          echo "RUN_ID=${GITHUB_REF_NAME#data/}" >> "$GITHUB_ENV"
+          echo "RUN_ID=${GITHUB_REF_NAME#*/}" >> "$GITHUB_ENV"
           # optional per-run config, e.g. configs/mbpp_local.toml for MBPP+
-          f="results/${GITHUB_REF_NAME#data/}/verifier_config.txt"
+          f="results/${GITHUB_REF_NAME#*/}/verifier_config.txt"
           if [ -s "$f" ]; then echo "VERIFIER_CONFIG=$(head -1 "$f")" >> "$GITHUB_ENV"; fi
       - uses: actions/setup-python@v5
         with:

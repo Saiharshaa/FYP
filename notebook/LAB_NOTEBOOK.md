@@ -534,3 +534,37 @@ Descriptive (7B, held-out; MCC [CI], FAR / FRR):
 Note: diffref-v2 scored higher on held-out than on the pilot (0.75 vs 0.64),
 so the post-hoc fix did not overfit the pilot problems. Unlike for reason (b),
 the vote helps diffref-v2 slightly.
+
+## 2026-12-04: MBPP+ ground-truth decision; 14B; RQ3
+
+**MBPP+ exclusions (user, 2026-12-04).** The all-378 ground-truth gate failed
+twice on GitHub runners (label run 46350470308, attempts 1 and 2). The
+canonical solutions of **Mbpp/255** and **Mbpp/392** return correct outputs but
+exceed EvalPlus's own per-test time limit (category "slow"; Mbpp/392 failed at
+plus index 5 both times, so it is reproducible). Both are excluded in
+`configs/mbpp_local.toml`, as HumanEval/32 was. The mbpp100 sample (seed 2026)
+was drawn before this exclusion, contains neither problem, and is unchanged.
+Re-labelled on branch `data-r2/mbpp100-mac-q15b`; `label.yml` now accepts
+`data-*/<run>` branches, so re-runs need no force-push.
+
+**14B verifier (pilot, 40 problems; `reports/pilot-mac-x14b`).**
+- diffref-v2: MCC 0.73 [0.56, 0.88], vote 0.79; selection gain 0.75 (vote 0.88).
+- direct-swapped: 0.55 (FRR 18%).
+- selftest-v2: 0.46 (FAR 1%, FRR 54%).
+- direct: 0.31.
+- diffref-v2 MCC by verifier size: 0.21 (1.5B), 0.64 (7B), 0.73 (14B).
+
+**RQ3 over all 163 HumanEval+ problems** (7B, pilot + held-out;
+`reports/humaneval163-x7b`; `analysis.by_category`). False accepts by failure
+category:
+
+| Strategy | wrong output | error | timeout |
+|---|---|---|---|
+| diffref-v2 | 20% | 3% | 46% |
+| selftest-v2 | 3% | 0% | 69% |
+| direct-swapped | 53% | 30% | 88% |
+
+Timeouts are the blind spot for every strategy, because verifier-written
+inputs are small. Cost per candidate: reading strategies use about 7 output
+tokens; diffref-v2 uses about 40 amortised (one artefact shared by 10
+candidates).

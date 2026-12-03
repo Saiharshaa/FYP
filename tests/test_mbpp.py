@@ -11,7 +11,8 @@ from verifier.corpus.labelling import Label
 
 def test_mbpp_config_selects_dataset_and_clears_excludes():
     cfg = load_config("configs/mbpp_local.toml")
-    assert cfg["corpus"]["dataset"] == "mbpp" and cfg["corpus"]["exclude"] == []
+    # HumanEval excludes are replaced; the two time-limit-flaky MBPP+ canonicals are excluded
+    assert cfg["corpus"]["dataset"] == "mbpp" and cfg["corpus"]["exclude"] == ["Mbpp/255", "Mbpp/392"]
     assert load_config("configs/pilot_local.toml")["corpus"].get("dataset", "humaneval") == "humaneval"
 
 

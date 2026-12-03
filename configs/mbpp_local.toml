@@ -7,4 +7,9 @@ extends = "pilot_local.toml"
 
 [corpus]
 dataset = "mbpp"
-exclude = []     # replaces the HumanEval exclude list inherited from default.toml
+# Replaces the HumanEval exclude list inherited from default.toml.
+# Mbpp/255, Mbpp/392: the canonical solutions return correct outputs but exceed
+# EvalPlus's own per-test time limit on GitHub's runners, reproducibly (label
+# runs 46350470308 attempts 1 and 2). Excluded like HumanEval/32 (user decision
+# 2026-12-04). Neither is in the mbpp100 sample, whose labels are unaffected.
+exclude = ["Mbpp/255", "Mbpp/392"]
