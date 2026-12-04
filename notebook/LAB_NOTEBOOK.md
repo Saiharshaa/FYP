@@ -568,3 +568,22 @@ Timeouts are the blind spot for every strategy, because verifier-written
 inputs are small. Cost per candidate: reading strategies use about 7 output
 tokens; diffref-v2 uses about 40 amortised (one artefact shared by 10
 candidates).
+
+## 2026-12-05: MBPP+ result (second benchmark)
+
+100 MBPP+ problems (seed 2026; Mbpp/255 and /392 excluded from the dataset, but
+neither was in the sample). 1,000 candidates from the 1.5B, **575 correct
+(57.5%)**; failures: wrong_output 342, error 65, timeout 18. 7B verifier.
+Reports: `reports/mbpp100-mac-x7b`.
+- diffref-v2: MCC 0.62 [0.51, 0.73] (vote 0.64), FAR 19.5%, FRR 18%;
+  no verdict 10.3% (vs 2% on HumanEval+; MBPP+ prompts carry no signature).
+- direct-swapped: 0.50, FAR 46%, FRR 8.5%.
+- selftest-v2: 0.47, FAR 6%, FRR 50%.
+- direct: 0.42.
+- Paired diffref-v2 − direct-swapped: MCC +0.16 [0.02, 0.30]; FAR −0.28
+  [−0.38, −0.18].
+- Selection: random 57.5%, oracle 73.0%; diffref-v2 gain 0.56, direct-swapped
+  0.26.
+- Ops note: the exec CI run succeeded (47388692103, 35 min), but
+  `gh run watch` exited early and the chain treated that as a failure.
+  Finished by hand; the chains now poll the run status instead.
