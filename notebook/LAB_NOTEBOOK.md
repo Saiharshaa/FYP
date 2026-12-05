@@ -568,3 +568,105 @@ Timeouts are the blind spot for every strategy, because verifier-written
 inputs are small. Cost per candidate: reading strategies use about 7 output
 tokens; diffref-v2 uses about 40 amortised (one artefact shared by 10
 candidates).
+
+## 2026-12-05: MBPP+ result (second benchmark)
+
+100 MBPP+ problems (seed 2026; Mbpp/255 and /392 excluded from the dataset, but
+neither was in the sample). 1,000 candidates from the 1.5B, **575 correct
+(57.5%)**; failures: wrong_output 342, error 65, timeout 18. 7B verifier.
+Reports: `reports/mbpp100-mac-x7b`.
+- diffref-v2: MCC 0.62 [0.51, 0.73] (vote 0.64), FAR 19.5%, FRR 18%;
+  no verdict 10.3% (vs 2% on HumanEval+; MBPP+ prompts carry no signature).
+- direct-swapped: 0.50, FAR 46%, FRR 8.5%.
+- selftest-v2: 0.47, FAR 6%, FRR 50%.
+- direct: 0.42.
+- Paired diffref-v2 − direct-swapped: MCC +0.16 [0.02, 0.30]; FAR −0.28
+  [−0.38, −0.18].
+- Selection: random 57.5%, oracle 73.0%; diffref-v2 gain 0.56, direct-swapped
+  0.26.
+- Ops note: the exec CI run succeeded (47388692103, 35 min), but
+  `gh run watch` exited early and the chain treated that as a failure.
+  Finished by hand; the chains now poll the run status instead.
+
+## 2026-12-05: LiveCodeBench corpus; balance-guard override (user decision)
+
+Corpus `lcb50-mac-q15b` (50 LeetCode easy/medium problems, 2024-10-12 to
+2025-03-29; labelled on CI run 47441954805): **38/500 correct (7.6%)**; only
+11/50 problems have at least one correct candidate; failures: wrong_output 400,
+error 59, timeout 3. 375 candidates fail on the very first public test.
+Grading was checked by hand on two all-failing easy problems
+(LCB/3617, LCB/3651): the tests match the problem examples, and the code is
+genuinely wrong. Finding: the 1.5B generator falls from 57–68% correct on
+HumanEval+/MBPP+ to 7.6% on post-cutoff problems, consistent with
+contamination and/or a difficulty gap.
+
+The pre-set 10–90% class-balance guard stopped verification. **Deviation
+(user, 2026-12-05):** verify anyway with the 7B (direct, direct-swapped s0;
+selftest-v2, diffref-v2 s0–2). FAR is the primary LCB metric (462 incorrect
+candidates). FRR/MCC are reported with a caveat: only 38 correct candidates
+on 11 problems.
+
+## 2026-12-05: Exploratory hybrid verifiers (from existing logs, no new calls)
+
+Designed after seeing results, so exploratory. `analysis.hybrid`; seeds 0–2
+for diffref-v2 and selftest-v2, seed 0 for direct-swapped. MCC:
+
+| Hybrid | held-out 7B | pilot 7B | pilot 14B | MBPP+ 7B |
+|---|---|---|---|---|
+| diffref-v2 alone (reference) | 0.75 | 0.64 | 0.73 | 0.62 |
+| diffref-v2, fallback to direct-swapped when no verdict | 0.77 | 0.63 | 0.73 | 0.65 |
+| vote(direct-swapped, selftest-v2, diffref-v2) | 0.74 | 0.68 | 0.68 | 0.65 |
+| and(diffref-v2, selftest-v2) | 0.45 | – | – | – |
+
+None clearly beats diffref-v2 alone. The fallback trades FRR for FAR (MBPP+:
+FRR 18% → 10%, FAR 19.5% → 27%), and AND inherits selftest's FRR. Remaining
+headroom is in diffref's specific weakness (timeouts), so the next strategy
+targets that.
+
+## 2026-12-05: PRE-REGISTRATION: diffref-perf (timeout fix)
+
+Written and committed **before** any diffref-perf artefact exists.
+Motivation (RQ3): diffref-v2 accepted 46% of timeout bugs. Strategy
+`diffref-perf` (template sha256 prefix 90b8b466) is the diffref-v2 prompt plus
+item 3, `gen_stress_inputs()` (1–3 inputs as large as the specification
+allows; about 10^4 elements if unstated). Verdict: the diffref-v2 verdict,
+except that a candidate exceeding 2.0 s on any stress input is rejected.
+Crashes on stress inputs are ignored; a missing or broken generator degrades to
+diffref-v2. Harness 2. Same 7B verifier, T = 0.7, seeds 0–2, max_tokens 1536.
+
+**Runs:** pilot, held-out and MBPP+ corpora (new gen runs `gen-*-perf`,
+executed on CI, merged into the existing verify runs).
+
+**Hypotheses** (paired bootstrap over problems, seeds 0–2 pooled, all three
+corpora pooled, `analysis.compare --run-id … --seeds 0 1 2`):
+- **P1 (primary):** on timeout-category candidates, FAR(diffref-perf) −
+  FAR(diffref-v2) < 0 (CI upper bound below 0). Power warning: only 34
+  timeout candidates (16 on 5 HumanEval+ problems, 18 on MBPP+), so a null
+  result is weak evidence.
+- **P2 (safety):** FRR(diffref-perf) − FRR(diffref-v2) ≤ +0.03 (point
+  estimate) on all candidates.
+- **Secondary:** overall MCC difference, reported whatever its sign.
+
+Note: diffref-perf regenerates its references, so differences also include
+sampling variation in the references themselves.
+
+## 2026-12-05: PRE-REGISTRATION: cross-family verifier (DeepSeek)
+
+Written before the model is downloaded or run. Purpose: rule out that the
+diffref advantage depends on the verifier sharing the generator's model family
+(Qwen). Verifier: **DeepSeek-Coder-V2-Lite-Instruct** (16B mixture-of-experts,
+2.4B active), Q4_K_M GGUF (bartowski; sha256 603bd3f8…), same llama.cpp
+serving settings, T = 0.7. Corpus: held-out `heldout-mac-q15b` (123 problems,
+1,230 candidates; never used to design anything for this verifier). Runs:
+direct and direct-swapped seed 0; selftest-v2 and diffref-v2 seeds 0–2 (same
+prompts and harness as for Qwen). Verify run `verify-heldout-mac-xds`.
+
+Hypotheses (paired bootstrap over problems, seed 0, `analysis.compare`):
+- **X1 (primary):** MCC(diffref-v2) − MCC(direct-swapped) > 0 (CI lower bound above 0).
+- **X2:** FAR(diffref-v2) − FAR(direct-swapped) < 0 (CI upper bound below 0).
+- **Descriptive:** the other strategies, and selection gain, for comparison with
+  Qwen-7B on the same corpus.
+
+If the DeepSeek chat template makes outputs unusable (the server smoke test
+fails, or more than 20% of direct answers give no verdict), that is reported
+and the run is stopped rather than the prompts adapted.
