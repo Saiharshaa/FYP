@@ -649,3 +649,24 @@ corpora pooled, `analysis.compare --run-id … --seeds 0 1 2`):
 
 Note: diffref-perf regenerates its references, so differences also include
 sampling variation in the references themselves.
+
+## 2026-12-05: PRE-REGISTRATION: cross-family verifier (DeepSeek)
+
+Written before the model is downloaded or run. Purpose: rule out that the
+diffref advantage depends on the verifier sharing the generator's model family
+(Qwen). Verifier: **DeepSeek-Coder-V2-Lite-Instruct** (16B mixture-of-experts,
+2.4B active), Q4_K_M GGUF (bartowski; sha256 603bd3f8…), same llama.cpp
+serving settings, T = 0.7. Corpus: held-out `heldout-mac-q15b` (123 problems,
+1,230 candidates; never used to design anything for this verifier). Runs:
+direct and direct-swapped seed 0; selftest-v2 and diffref-v2 seeds 0–2 (same
+prompts and harness as for Qwen). Verify run `verify-heldout-mac-xds`.
+
+Hypotheses (paired bootstrap over problems, seed 0, `analysis.compare`):
+- **X1 (primary):** MCC(diffref-v2) − MCC(direct-swapped) > 0 (CI lower bound above 0).
+- **X2:** FAR(diffref-v2) − FAR(direct-swapped) < 0 (CI upper bound below 0).
+- **Descriptive:** the other strategies, and selection gain, for comparison with
+  Qwen-7B on the same corpus.
+
+If the DeepSeek chat template makes outputs unusable (the server smoke test
+fails, or more than 20% of direct answers give no verdict), that is reported
+and the run is stopped rather than the prompts adapted.
