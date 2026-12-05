@@ -605,3 +605,20 @@ The pre-set 10–90% class-balance guard stopped verification. **Deviation
 selftest-v2, diffref-v2 s0–2). FAR is the primary LCB metric (462 incorrect
 candidates). FRR/MCC are reported with a caveat: only 38 correct candidates
 on 11 problems.
+
+## 2026-12-05: Exploratory hybrid verifiers (from existing logs, no new calls)
+
+Designed after seeing results, so exploratory. `analysis.hybrid`; seeds 0–2
+for diffref-v2 and selftest-v2, seed 0 for direct-swapped. MCC:
+
+| Hybrid | held-out 7B | pilot 7B | pilot 14B | MBPP+ 7B |
+|---|---|---|---|---|
+| diffref-v2 alone (reference) | 0.75 | 0.64 | 0.73 | 0.62 |
+| diffref-v2, fallback to direct-swapped when no verdict | 0.77 | 0.63 | 0.73 | 0.65 |
+| vote(direct-swapped, selftest-v2, diffref-v2) | 0.74 | 0.68 | 0.68 | 0.65 |
+| and(diffref-v2, selftest-v2) | 0.45 | – | – | – |
+
+None clearly beats diffref-v2 alone. The fallback trades FRR for FAR (MBPP+:
+FRR 18% → 10%, FAR 19.5% → 27%), and AND inherits selftest's FRR. Remaining
+headroom is in diffref's specific weakness (timeouts), so the next strategy
+targets that.
