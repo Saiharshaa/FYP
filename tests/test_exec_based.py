@@ -159,6 +159,42 @@ def test_problem_imports():
     assert problem_imports("def f(:\n") == ""
 
 
+SUMSQ_REF = ("def reference(xs):\n    return sum(x * x for x in xs)\n"
+             "def gen_inputs():\n    return [([1, 2, 3],), ([],), ([5],)]\n")
+STRESS = "def gen_stress_inputs():\n    return [(list(range(200000)),)]\n"
+SUMSQ_FAST = "def add(xs):\n    return sum(x * x for x in xs)\n"
+SUMSQ_SLOW = ("def add(xs):\n    t = 0\n    for i in range(len(xs)):\n"
+              "        for j in range(len(xs)):\n            if i == j:\n                t += xs[i] * xs[j]\n"
+              "    return t\n")
+
+
+def run_perf(sol, art):
+    nonce = "@@nonce123@@"
+    p = subprocess.run([sys.executable, "-c", build_script("diffperf", sol, art, "add", nonce, harness=2)],
+                       capture_output=True, text=True, timeout=120)
+    return parse_result(p.stdout, nonce)
+
+
+def test_diffperf_rejects_slow_candidate_on_stress_input():
+    fast, slow = run_perf(SUMSQ_FAST, SUMSQ_REF + STRESS), run_perf(SUMSQ_SLOW, SUMSQ_REF + STRESS)
+    assert fast["stress_n"] == 1 and fast["stress_timeouts"] == 0 and decide("diffperf", fast) is True
+    assert slow["mismatches"] == 0 and slow["stress_timeouts"] == 1 and decide("diffperf", slow) is False
+    assert decide("diffref", slow) is True  # plain diffref misses it: the blind spot
+
+
+def test_diffperf_ignores_crash_on_stress_and_missing_generator():
+    crashing_stress = "def gen_stress_inputs():\n    return [('not a list',)]\n"
+    r = run_perf(SUMSQ_FAST, SUMSQ_REF + crashing_stress)
+    assert r["stress_timeouts"] == 0 and decide("diffperf", r) is True
+    r2 = run_perf(SUMSQ_FAST, SUMSQ_REF)  # no gen_stress_inputs -> plain diffref
+    assert r2["stress_n"] == 0 and decide("diffperf", r2) is True
+
+
+def test_diffperf_registry():
+    s = EXEC_STRATEGIES["diffref-perf"]
+    assert s.kind == "diffperf" and s.harness == 2 and "gen_stress_inputs" in s.template
+
+
 def test_v2_registry():
     s2, d2 = EXEC_STRATEGIES["selftest-v2"], EXEC_STRATEGIES["diffref-v2"]
     assert s2.artefact_strategy == "selftest" and s2.harness == 2

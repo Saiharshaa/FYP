@@ -622,3 +622,30 @@ None clearly beats diffref-v2 alone. The fallback trades FRR for FAR (MBPP+:
 FRR 18% → 10%, FAR 19.5% → 27%), and AND inherits selftest's FRR. Remaining
 headroom is in diffref's specific weakness (timeouts), so the next strategy
 targets that.
+
+## 2026-12-05: PRE-REGISTRATION: diffref-perf (timeout fix)
+
+Written and committed **before** any diffref-perf artefact exists.
+Motivation (RQ3): diffref-v2 accepted 46% of timeout bugs. Strategy
+`diffref-perf` (template sha256 prefix 90b8b466) is the diffref-v2 prompt plus
+item 3, `gen_stress_inputs()` (1–3 inputs as large as the specification
+allows; about 10^4 elements if unstated). Verdict: the diffref-v2 verdict,
+except that a candidate exceeding 2.0 s on any stress input is rejected.
+Crashes on stress inputs are ignored; a missing or broken generator degrades to
+diffref-v2. Harness 2. Same 7B verifier, T = 0.7, seeds 0–2, max_tokens 1536.
+
+**Runs:** pilot, held-out and MBPP+ corpora (new gen runs `gen-*-perf`,
+executed on CI, merged into the existing verify runs).
+
+**Hypotheses** (paired bootstrap over problems, seeds 0–2 pooled, all three
+corpora pooled, `analysis.compare --run-id … --seeds 0 1 2`):
+- **P1 (primary):** on timeout-category candidates, FAR(diffref-perf) −
+  FAR(diffref-v2) < 0 (CI upper bound below 0). Power warning: only 34
+  timeout candidates (16 on 5 HumanEval+ problems, 18 on MBPP+), so a null
+  result is weak evidence.
+- **P2 (safety):** FRR(diffref-perf) − FRR(diffref-v2) ≤ +0.03 (point
+  estimate) on all candidates.
+- **Secondary:** overall MCC difference, reported whatever its sign.
+
+Note: diffref-perf regenerates its references, so differences also include
+sampling variation in the references themselves.

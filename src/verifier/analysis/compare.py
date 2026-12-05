@@ -56,34 +56,51 @@ def paired(items_a: list[Item], items_b: list[Item], n_boot: int = 2000, seed: i
     return out
 
 
-def load_items(results: str, run_id: str, strategy: str, seed: int, parser: str = "v1") -> list[Item]:
-    vmeta = json.loads((Path(results) / run_id / "verify_meta.json").read_text())
-    rows, _ = load_corpus(results, vmeta["corpus_run"])
+def load_items(results: str, run_ids: str | list[str], strategy: str, seeds: int | list[int],
+               parser: str = "v1", category: str | None = None) -> list[Item]:
+    """Items for one strategy, pooled over runs (distinct corpora) and seeds.
+    category: keep only candidates with that failure_category (e.g. "timeout")."""
+    run_ids = [run_ids] if isinstance(run_ids, str) else list(run_ids)
+    seeds = [seeds] if isinstance(seeds, int) else list(seeds)
     parse = PARSERS[parser]
-    recs = {(r.problem_id, r.candidate_id): r for r in RunLog(run_id, results).records()
-            if r.strategy == strategy and r.seed == seed}
-    missing = [(r["problem_id"], r["candidate_id"]) for r in rows
-               if (r["problem_id"], r["candidate_id"]) not in recs]
-    if missing:
-        raise ValueError(f"{strategy} seed {seed}: {len(missing)} candidates have no record")
-    return [Item(r["problem_id"], r["candidate_id"], bool(r["correct"]),
-                 parse(recs[(r["problem_id"], r["candidate_id"])].response)) for r in rows]
+    items: list[Item] = []
+    for run_id in run_ids:
+        vmeta = json.loads((Path(results) / run_id / "verify_meta.json").read_text())
+        rows, _ = load_corpus(results, vmeta["corpus_run"])
+        if category is not None:
+            rows = [r for r in rows if r.get("failure_category") == category]
+        recs = {(r.seed, r.problem_id, r.candidate_id): r for r in RunLog(run_id, results).records()
+                if r.strategy == strategy and r.seed in seeds}
+        for seed in seeds:
+            missing = [r for r in rows if (seed, r["problem_id"], r["candidate_id"]) not in recs]
+            if missing:
+                raise ValueError(f"{run_id}: {strategy} seed {seed}: {len(missing)} candidates have no record")
+            items += [Item(f"{vmeta['corpus_run']}:{r['problem_id']}", f"{r['candidate_id']}#s{seed}",
+                           bool(r["correct"]),
+                           parse(recs[(seed, r["problem_id"], r["candidate_id"])].response))
+                      for r in rows]
+    return items
 
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="python -m verifier.analysis.compare")
-    ap.add_argument("--run-id", required=True)
+    ap.add_argument("--run-id", nargs="+", required=True, help="one or more verification runs (pooled)")
     ap.add_argument("--a", required=True)
     ap.add_argument("--b", required=True)
-    ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--seed", type=int, help="single seed (default 0)")
+    ap.add_argument("--seeds", type=int, nargs="+", help="several seeds, pooled")
+    ap.add_argument("--category", help="only candidates with this failure_category, e.g. timeout")
     ap.add_argument("--parser", choices=sorted(PARSERS), default="v1")
     ap.add_argument("--results", default="results")
     ap.add_argument("--n-boot", type=int, default=2000)
     ap.add_argument("--out", help="write the JSON result here")
     args = ap.parse_args(argv)
-    res = paired(load_items(args.results, args.run_id, args.a, args.seed, args.parser),
-                 load_items(args.results, args.run_id, args.b, args.seed, args.parser), args.n_boot)
-    res.update(run_id=args.run_id, a=args.a, b=args.b, seed=args.seed, parser=args.parser)
+    seeds = args.seeds or [args.seed if args.seed is not None else 0]
+    res = paired(load_items(args.results, args.run_id, args.a, seeds, args.parser, args.category),
+                 load_items(args.results, args.run_id, args.b, seeds, args.parser, args.category),
+                 args.n_boot)
+    res.update(run_id=args.run_id, a=args.a, b=args.b, seeds=seeds, category=args.category,
+               parser=args.parser)
     text = json.dumps(res, indent=2)
     if args.out:
         Path(args.out).parent.mkdir(parents=True, exist_ok=True)

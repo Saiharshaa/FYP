@@ -140,7 +140,24 @@ SELFTEST_V2 = ExecStrategy("selftest-v2", SELFTEST_TEMPLATE, max_tokens=768, kin
                            harness=2, source="selftest")
 DIFFREF_V2 = ExecStrategy("diffref-v2", DIFFREF_V2_TEMPLATE, max_tokens=1536, kind="diffref",
                           harness=2)
-EXEC_STRATEGIES = {s.name: s for s in (SELFTEST, DIFFREF, SELFTEST_V2, DIFFREF_V2)}
+# diffref-perf (2026-12-05): diffref-v2 plus a stress check for the timeout blind
+# spot found in RQ3 (diffref-v2 accepted 46% of timeout bugs). Identical prompt
+# with one added item; the verdict is diffref's, except that a candidate exceeding
+# STRESS_LIMIT_S on any verifier-written stress input is rejected. A crash on a
+# stress input is ignored (the input itself may be invalid); a missing or broken
+# gen_stress_inputs degrades to plain diffref-v2.
+STRESS_LIMIT_S = 2.0
+DIFFREF_PERF_TEMPLATE = DIFFREF_V2_TEMPLATE.replace(
+    "\nDo not define or call `{entry_point}`.\n",
+    "3. `def gen_stress_inputs():` returning 1 to 3 argument tuples, in the same "
+    "format, that are as large as the specification allows, to check that an "
+    "implementation is fast enough. If no limit is stated, use sizes around 10,000 "
+    "elements (or values around 10**6). Build them quickly, without calling `reference`.\n"
+    "\nDo not define or call `{entry_point}`.\n")
+assert DIFFREF_PERF_TEMPLATE != DIFFREF_V2_TEMPLATE
+DIFFREF_PERF = ExecStrategy("diffref-perf", DIFFREF_PERF_TEMPLATE, max_tokens=1536,
+                            kind="diffperf", harness=2)
+EXEC_STRATEGIES = {s.name: s for s in (SELFTEST, DIFFREF, SELFTEST_V2, DIFFREF_V2, DIFFREF_PERF)}
 
 
 def problem_imports(prompt: str) -> str:
@@ -336,8 +353,35 @@ assert _DIFFREF_BODY.count(_RNS_LINE) == 1
 _DIFFREF_BODY_V2 = _DIFFREF_BODY.replace(
     _RNS_LINE, _RNS_LINE + "try:\n    exec(_IMPORTS, _rns)\nexcept BaseException:\n    pass\n")
 
+_FINAL_EMIT = '''_emit({"status": "ok", "n_inputs": len(_inputs), "n_valid": _valid, "mismatches": _mismatch,
+       "candidate_errors": _cerr, "candidate_timeouts": _ctime})'''
+assert _DIFFREF_BODY_V2.count(_FINAL_EMIT) == 1
+_STRESS = '''_stress = []
+try:
+    _gs = _rns.get("gen_stress_inputs")
+    if callable(_gs):
+        _stress = list(_limited(_gs, limit=10.0))[:3]
+except BaseException:
+    _stress = []
+_st_n = _st_to = 0
+for _args in _stress:
+    if not isinstance(_args, tuple):
+        _args = (_args,)
+    _st_n += 1
+    try:
+        _limited(_fn, *copy.deepcopy(_args), limit=__STRESS_LIMIT__)
+    except _Timeout:
+        _st_to += 1
+    except BaseException:
+        pass  # a crash on a stress input is ignored: the input itself may be invalid
+_emit({"status": "ok", "n_inputs": len(_inputs), "n_valid": _valid, "mismatches": _mismatch,
+       "candidate_errors": _cerr, "candidate_timeouts": _ctime,
+       "stress_n": _st_n, "stress_timeouts": _st_to})'''.replace("__STRESS_LIMIT__", repr(STRESS_LIMIT_S))
+_DIFFPERF_BODY = _DIFFREF_BODY_V2.replace(_FINAL_EMIT, _STRESS)
+
 _BODIES = {("selftest", 1): _SELFTEST_BODY, ("diffref", 1): _DIFFREF_BODY,
-           ("selftest", 2): _SELFTEST_BODY_V2, ("diffref", 2): _DIFFREF_BODY_V2}
+           ("selftest", 2): _SELFTEST_BODY_V2, ("diffref", 2): _DIFFREF_BODY_V2,
+           ("diffperf", 2): _DIFFPERF_BODY}
 
 
 def build_script(kind: str, solution: str, artefact: str, entry_point: str, nonce: str,
@@ -372,4 +416,6 @@ def decide(kind: str, result: dict | None) -> bool | None:
         return False
     if kind == "selftest":
         return result["passed"] == result["n"]
+    if kind == "diffperf":
+        return result["mismatches"] == 0 and result.get("stress_timeouts", 0) == 0
     return result["mismatches"] == 0
