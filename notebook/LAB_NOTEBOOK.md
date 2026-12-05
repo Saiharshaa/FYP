@@ -587,3 +587,21 @@ Reports: `reports/mbpp100-mac-x7b`.
 - Ops note: the exec CI run succeeded (47388692103, 35 min), but
   `gh run watch` exited early and the chain treated that as a failure.
   Finished by hand; the chains now poll the run status instead.
+
+## 2026-12-05: LiveCodeBench corpus; balance-guard override (user decision)
+
+Corpus `lcb50-mac-q15b` (50 LeetCode easy/medium problems, 2024-10-12 to
+2025-03-29; labelled on CI run 47441954805): **38/500 correct (7.6%)**; only
+11/50 problems have at least one correct candidate; failures: wrong_output 400,
+error 59, timeout 3. 375 candidates fail on the very first public test.
+Grading was checked by hand on two all-failing easy problems
+(LCB/3617, LCB/3651): the tests match the problem examples, and the code is
+genuinely wrong. Finding: the 1.5B generator falls from 57–68% correct on
+HumanEval+/MBPP+ to 7.6% on post-cutoff problems, consistent with
+contamination and/or a difficulty gap.
+
+The pre-set 10–90% class-balance guard stopped verification. **Deviation
+(user, 2026-12-05):** verify anyway with the 7B (direct, direct-swapped s0;
+selftest-v2, diffref-v2 s0–2). FAR is the primary LCB metric (462 incorrect
+candidates). FRR/MCC are reported with a caveat: only 38 correct candidates
+on 11 problems.
