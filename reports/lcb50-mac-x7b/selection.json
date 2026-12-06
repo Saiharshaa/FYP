@@ -1,0 +1,186 @@
+{
+  "verify_run": "verify-lcb50-mac-x7b",
+  "corpus_run": "lcb50-mac-q15b",
+  "verifier_model": "qwen2.5-coder-7b-instruct-q4km",
+  "parser": "v1",
+  "strategies": {
+    "diffref-v2": {
+      "seeds": [
+        0,
+        1,
+        2
+      ],
+      "single_call": {
+        "random": 0.076,
+        "verifier": 0.1855,
+        "oracle": 0.22,
+        "lift": 0.1095,
+        "gain_captured": 0.7604166666666666,
+        "fallback_rate": 0.72,
+        "mean_accepted": 0.9466666666666667,
+        "ci95": {
+          "verifier": [
+            0.088,
+            0.29550000000000004
+          ],
+          "lift": [
+            0.0455,
+            0.183
+          ],
+          "gain_captured": [
+            0.5083333333333333,
+            1.0
+          ]
+        },
+        "n_problems": 50,
+        "n_runs": 3
+      },
+      "vote": {
+        "random": 0.076,
+        "verifier": 0.204,
+        "oracle": 0.22,
+        "lift": 0.128,
+        "gain_captured": 0.8888888888888888,
+        "fallback_rate": 0.78,
+        "mean_accepted": 0.72,
+        "ci95": {
+          "verifier": [
+            0.1,
+            0.324
+          ],
+          "lift": [
+            0.05399999999999999,
+            0.21199999999999997
+          ],
+          "gain_captured": [
+            0.627906976744186,
+            1.0
+          ]
+        },
+        "n_problems": 50,
+        "n_runs": 1
+      }
+    },
+    "direct": {
+      "seeds": [
+        0
+      ],
+      "single_call": {
+        "random": 0.076,
+        "verifier": 0.09227777777777778,
+        "oracle": 0.22,
+        "lift": 0.01627777777777778,
+        "gain_captured": 0.11304012345679013,
+        "fallback_rate": 0.1,
+        "mean_accepted": 4.98,
+        "ci95": {
+          "verifier": [
+            0.038,
+            0.16383333333333333
+          ],
+          "lift": [
+            0.004444444444444431,
+            0.03138888888888888
+          ],
+          "gain_captured": [
+            0.040211640211640164,
+            0.22372372372372398
+          ]
+        },
+        "n_problems": 50,
+        "n_runs": 1
+      }
+    },
+    "direct-swapped": {
+      "seeds": [
+        0
+      ],
+      "single_call": {
+        "random": 0.076,
+        "verifier": 0.13233333333333333,
+        "oracle": 0.22,
+        "lift": 0.05633333333333333,
+        "gain_captured": 0.39120370370370366,
+        "fallback_rate": 0.6,
+        "mean_accepted": 1.56,
+        "ci95": {
+          "verifier": [
+            0.05366666666666666,
+            0.22366666666666668
+          ],
+          "lift": [
+            0.011666666666666659,
+            0.11266666666666668
+          ],
+          "gain_captured": [
+            0.1111111111111111,
+            0.702020202020202
+          ]
+        },
+        "n_problems": 50,
+        "n_runs": 1
+      }
+    },
+    "selftest-v2": {
+      "seeds": [
+        0,
+        1,
+        2
+      ],
+      "single_call": {
+        "random": 0.076,
+        "verifier": 0.09066666666666666,
+        "oracle": 0.22,
+        "lift": 0.014666666666666661,
+        "gain_captured": 0.1018518518518518,
+        "fallback_rate": 0.9733333333333334,
+        "mean_accepted": 0.06,
+        "ci95": {
+          "verifier": [
+            0.036000000000000004,
+            0.16
+          ],
+          "lift": [
+            0.0,
+            0.04133333333333333
+          ],
+          "gain_captured": [
+            0.0,
+            0.2790697674418604
+          ]
+        },
+        "n_problems": 50,
+        "n_runs": 3
+      },
+      "vote": {
+        "random": 0.076,
+        "verifier": 0.094,
+        "oracle": 0.22,
+        "lift": 0.018000000000000002,
+        "gain_captured": 0.125,
+        "fallback_rate": 0.98,
+        "mean_accepted": 0.02,
+        "ci95": {
+          "verifier": [
+            0.036000000000000004,
+            0.166
+          ],
+          "lift": [
+            0.0,
+            0.054000000000000006
+          ],
+          "gain_captured": [
+            0.0,
+            0.3913043478260869
+          ]
+        },
+        "n_problems": 50,
+        "n_runs": 1
+      }
+    }
+  },
+  "baselines": {
+    "random": 0.076,
+    "oracle": 0.22
+  }
+}

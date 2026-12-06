@@ -681,3 +681,19 @@ Claude (AI assistant), not the student: the verdicts were recorded
 opened. **Agreement 20/20.** Caveats: every incorrect candidate in the sample
 was wrong_output (no error or timeout cases), and an AI rater is not an
 independent human check. The student may add their own ratings via the page.
+
+## 2026-12-07: LiveCodeBench result (7B; deviation noted 2026-12-05)
+
+Execution on CI run 47683008291, after the silent push failure of 12-06 was
+fixed (pushes now retry and are verified with ls-remote). Reports:
+`reports/lcb50-mac-x7b`.
+
+| Strategy | Seeds | FAR | FRR | Note |
+|---|---|---|---|---|
+| diffref-v2 | 0–2 | 2.7% [1.2, 4.5] | 9% [1, 26] | MCC 0.80; vote MCC 0.94 |
+| selftest-v2 | 0–2 | 0.1% | 93% | |
+| direct-swapped | 0 | 11.5% | 34% | |
+| direct | 0 | 46% | 8% | |
+
+Paired diffref-v2 − direct-swapped (seed 0): FAR −0.087 [−0.166, −0.015].
+FRR is indicative only (38 correct candidates on 11 problems).
