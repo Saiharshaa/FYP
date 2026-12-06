@@ -670,3 +670,14 @@ Hypotheses (paired bootstrap over problems, seed 0, `analysis.compare`):
 If the DeepSeek chat template makes outputs unusable (the server smoke test
 fails, or more than 20% of direct answers give no verdict), that is reported
 and the run is stopped rather than the prompts adapted.
+
+## 2026-12-07: Label validity check (blind second rater)
+
+20 held-out candidates (10 EvalPlus-correct, 10 incorrect; seed 2026, shuffled)
+were reviewed blind. The rater saw only the problem and code (page data); the
+key was kept separately in `results/label_check/key.json`. The rater was
+Claude (AI assistant), not the student: the verdicts were recorded
+(`claude_verdicts.json`, 02:13:12, sha256 prefix 4e43db96) before the key was
+opened. **Agreement 20/20.** Caveats: every incorrect candidate in the sample
+was wrong_output (no error or timeout cases), and an AI rater is not an
+independent human check. The student may add their own ratings via the page.
