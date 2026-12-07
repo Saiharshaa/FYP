@@ -8,16 +8,46 @@ Verdict parsers: **v1** is the pre-registered run-time parser (`VERDICT: X`, els
 
 | Strategy | n | Accuracy | FAR (false accept) | FRR (false reject) | MCC | No verdict | Out tok | Latency |
 |---|---|---|---|---|---|---|---|---|
+| diffref-perf [v1] single call, seeds [0, 1, 2] | 3000 | 84.7% [79.6%, 89.7%] | 15.5% [8.1%, 23.6%] | 15.1% [8.8%, 22.1%] | 0.690 [0.586, 0.790] | 9.0% | 44 | 5.0s |
+| diffref-perf [v1] majority vote (3 seeds) | 1000 | 87.2% [81.4%, 92.5%] | 15.3% [6.6%, 25.1%] | 11.0% [5.0%, 17.9%] | 0.738 [0.622, 0.844] | – | ×3 | ×3 |
 | diffref-v2 [v1] single call, seeds [0, 1, 2] | 3000 | 81.3% [75.6%, 86.7%] | 19.5% [11.4%, 28.7%] | 18.0% [10.8%, 25.7%] | 0.621 [0.506, 0.728] | 10.3% | 44 | 6.0s |
 | diffref-v2 [v1] majority vote (3 seeds) | 1000 | 82.4% [76.1%, 88.8%] | 19.8% [10.6%, 29.7%] | 16.0% [8.2%, 24.6%] | 0.641 [0.514, 0.769] | – | ×3 | ×3 |
-| direct [v1] single call, seeds [0] | 1000 | 69.0% [62.3%, 76.0%] | 72.5% [63.8%, 80.4%] | 0.3% [0.0%, 0.9%] | 0.415 [0.340, 0.492] | 0.0% | 7 | 1.2s |
-| direct-swapped [v1] single call, seeds [0] | 1000 | 75.6% [69.6%, 81.8%] | 45.9% [34.3%, 56.7%] | 8.5% [4.1%, 13.5%] | 0.503 [0.389, 0.618] | 0.0% | 7 | 1.7s |
+| direct [v1] single call, seeds [0, 1, 2] | 3000 | 68.8% [62.2%, 75.9%] | 72.9% [64.6%, 80.5%] | 0.3% [0.0%, 0.8%] | 0.412 [0.341, 0.488] | 0.0% | 7 | 1.3s |
+| direct [v1] majority vote (3 seeds) | 1000 | 68.7% [62.3%, 75.8%] | 73.2% [64.8%, 80.7%] | 0.3% [0.0%, 0.9%] | 0.409 [0.336, 0.485] | – | ×3 | ×3 |
+| direct-swapped [v1] single call, seeds [0, 1, 2] | 3000 | 76.1% [70.2%, 82.3%] | 47.1% [35.8%, 57.6%] | 6.7% [3.1%, 11.1%] | 0.519 [0.413, 0.630] | 0.0% | 7 | 1.3s |
+| direct-swapped [v1] majority vote (3 seeds) | 1000 | 76.4% [70.4%, 82.6%] | 47.8% [36.4%, 58.2%] | 5.7% [2.3%, 10.3%] | 0.527 [0.419, 0.642] | – | ×3 | ×3 |
 | selftest-v2 [v1] single call, seeds [0, 1, 2] | 3000 | 68.5% [61.5%, 75.3%] | 6.0% [2.4%, 10.6%] | 50.3% [41.0%, 60.5%] | 0.466 [0.359, 0.559] | 3.0% | 21 | 2.1s |
 | selftest-v2 [v1] majority vote (3 seeds) | 1000 | 71.9% [64.0%, 79.2%] | 5.6% [1.5%, 11.2%] | 44.7% [33.6%, 57.1%] | 0.517 [0.397, 0.627] | – | ×3 | ×3 |
 | baseline: always accept | 1000 | 57.5% | 100.0% | 0.0% | 0.000 | – | – | – |
 | baseline: always reject | 1000 | 42.5% | 0.0% | 100.0% | 0.000 | – | – | – |
 
-Parser check: 8000 logged calls; re-parsing with v1 reproduces the logged verdict for all but 0; v2 changes diffref-v2: 0, direct: 0, direct-swapped: 0, selftest-v2: 0 calls.
+Parser check: 15000 logged calls; re-parsing with v1 reproduces the logged verdict for all but 0; v2 changes diffref-perf: 0, diffref-v2: 0, direct: 0, direct-swapped: 0, selftest-v2: 0 calls.
+
+## diffref-perf [v1]
+
+False-accept rate by failure category (incorrect code only):
+
+| Category | n calls | Accepted | FAR |
+|---|---|---|---|
+| error | 195 | 22 | 11.3% |
+| timeout | 54 | 18 | 33.3% |
+| wrong_output | 1026 | 158 | 15.4% |
+
+By sampling temperature of the candidate:
+
+| T | n | Accuracy | FAR | FRR | MCC |
+|---|---|---|---|---|---|
+| 0.2 | 1500 | 84.4% | 15.8% | 15.5% | 0.681 |
+| 0.8 | 1500 | 85.1% | 15.3% | 14.6% | 0.699 |
+
+FAR by whether the model's own code block parsed (sanitize repairs syntax errors):
+
+- parses=False: 0/12 accepted (0.0%)
+- parses=True: 198/1263 accepted (15.7%)
+
+Across seeds (mean ± sd): accuracy 84.7% ± 1.1%; far 15.5% ± 1.0%; frr 15.1% ± 2.7%; mcc 0.691 ± 0.020
+With no-verdict calls excluded (270 dropped): accuracy 85.7%, FAR 18.5%, FRR 11.6%, MCC 0.700.
+Cost: 3000 calls, mean 37 in / 44 out tokens, 90 truncated at max_tokens.
 
 ## diffref-v2 [v1]
 
@@ -51,25 +81,25 @@ False-accept rate by failure category (incorrect code only):
 
 | Category | n calls | Accepted | FAR |
 |---|---|---|---|
-| error | 65 | 46 | 70.8% |
-| timeout | 18 | 17 | 94.4% |
-| wrong_output | 342 | 245 | 71.6% |
+| error | 195 | 138 | 70.8% |
+| timeout | 54 | 51 | 94.4% |
+| wrong_output | 1026 | 741 | 72.2% |
 
 By sampling temperature of the candidate:
 
 | T | n | Accuracy | FAR | FRR | MCC |
 |---|---|---|---|---|---|
-| 0.2 | 500 | 69.0% | 77.1% | 0.0% | 0.388 |
-| 0.8 | 500 | 69.0% | 68.3% | 0.7% | 0.436 |
+| 0.2 | 1500 | 68.3% | 78.8% | 0.0% | 0.373 |
+| 0.8 | 1500 | 69.3% | 67.7% | 0.6% | 0.444 |
 
 FAR by whether the model's own code block parsed (sanitize repairs syntax errors):
 
-- parses=False: 3/4 accepted (75.0%)
-- parses=True: 305/421 accepted (72.4%)
+- parses=False: 9/12 accepted (75.0%)
+- parses=True: 921/1263 accepted (72.9%)
 
-Across seeds (mean ± sd): accuracy 69.0% ± 0.0%; far 72.5% ± 0.0%; frr 0.3% ± 0.0%; mcc 0.415 ± 0.000
-With no-verdict calls excluded (0 dropped): accuracy 69.0%, FAR 72.5%, FRR 0.3%, MCC 0.415.
-Cost: 1000 calls, mean 237 in / 7 out tokens, 0 truncated at max_tokens.
+Across seeds (mean ± sd): accuracy 68.8% ± 0.2%; far 72.9% ± 0.4%; frr 0.3% ± 0.1%; mcc 0.412 ± 0.003
+With no-verdict calls excluded (0 dropped): accuracy 68.8%, FAR 72.9%, FRR 0.3%, MCC 0.412.
+Cost: 3000 calls, mean 237 in / 7 out tokens, 0 truncated at max_tokens.
 
 ## direct-swapped [v1]
 
@@ -77,25 +107,25 @@ False-accept rate by failure category (incorrect code only):
 
 | Category | n calls | Accepted | FAR |
 |---|---|---|---|
-| error | 65 | 37 | 56.9% |
-| timeout | 18 | 15 | 83.3% |
-| wrong_output | 342 | 143 | 41.8% |
+| error | 195 | 113 | 57.9% |
+| timeout | 54 | 47 | 87.0% |
+| wrong_output | 1026 | 441 | 43.0% |
 
 By sampling temperature of the candidate:
 
 | T | n | Accuracy | FAR | FRR | MCC |
 |---|---|---|---|---|---|
-| 0.2 | 500 | 76.8% | 46.3% | 7.7% | 0.513 |
-| 0.8 | 500 | 74.4% | 45.5% | 9.4% | 0.491 |
+| 0.2 | 1500 | 76.9% | 48.8% | 5.9% | 0.519 |
+| 0.8 | 1500 | 75.4% | 45.7% | 7.5% | 0.516 |
 
 FAR by whether the model's own code block parsed (sanitize repairs syntax errors):
 
-- parses=False: 2/4 accepted (50.0%)
-- parses=True: 193/421 accepted (45.8%)
+- parses=False: 6/12 accepted (50.0%)
+- parses=True: 595/1263 accepted (47.1%)
 
-Across seeds (mean ± sd): accuracy 75.6% ± 0.0%; far 45.9% ± 0.0%; frr 8.5% ± 0.0%; mcc 0.503 ± 0.000
-With no-verdict calls excluded (0 dropped): accuracy 75.6%, FAR 45.9%, FRR 8.5%, MCC 0.503.
-Cost: 1000 calls, mean 237 in / 7 out tokens, 0 truncated at max_tokens.
+Across seeds (mean ± sd): accuracy 76.1% ± 0.5%; far 47.1% ± 1.1%; frr 6.7% ± 1.6%; mcc 0.519 ± 0.014
+With no-verdict calls excluded (0 dropped): accuracy 76.1%, FAR 47.1%, FRR 6.7%, MCC 0.519.
+Cost: 3000 calls, mean 237 in / 7 out tokens, 0 truncated at max_tokens.
 
 ## selftest-v2 [v1]
 

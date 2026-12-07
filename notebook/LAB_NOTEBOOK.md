@@ -713,3 +713,34 @@ exec runs 47739014661, 47739019839, 47739024902). `reports/diffref-perf/`.
 Interpretation: the stress check moves timeout acceptance in the expected
 direction at a small FRR cost, but the sample of timeout bugs is too small to
 confirm it, as warned at pre-registration. Reported as a null result on P1.
+
+## 2026-12-07: RESULTS: extra seeds (#7) and cross-family verifier (pre-registered efd56cc)
+
+**Extra seeds.** direct and direct-swapped now have seeds 0–2 on pilot,
+held-out and MBPP+. Pooled over all three corpora and seeds (Qwen-7B, 263
+problems, 7,890 paired calls): diffref-v2 vs direct-swapped, MCC 0.686 vs
+0.515, **+0.171 [0.091, 0.252]**; FAR −0.316 [−0.380, −0.252]; FRR +0.072
+[0.029, 0.116]. `reports/diffref-perf/diffref_vs_swapped_3seeds.json`.
+
+**Cross-family (DeepSeek-Coder-V2-Lite, held-out).** Ran as pre-registered;
+the stop rules did not trigger (direct no-verdict 0.0%). CI exec run
+47825007445. `reports/heldout-mac-xds`.
+
+| Test | Result [95% CI] | Verdict |
+|---|---|---|
+| X1: MCC diffref-v2 − direct-swapped (seed 0) | 0.473 vs 0.368 → +0.106 [−0.048, +0.250] | **not confirmed** |
+| X2: FAR diffref-v2 − direct-swapped (seed 0) | 0.179 vs 0.049 → +0.130 [+0.045, +0.225] | **not confirmed (reversed)** |
+
+Descriptive (3 seeds where available):
+- diffref-v2 MCC 0.51 [0.42, 0.60], vote 0.58; FAR 14%, FRR 34%; no verdict
+  24% (Qwen-7B: 2%); selection gain 0.37.
+- direct 0.40, FAR 49%, FRR 14%; gain 0.26.
+- direct-swapped 0.37, FAR 4.9%, FRR 63%; gain 0.09.
+- selftest-v2 0.31, FAR 1%, FRR 77%; gain 0.13.
+
+Interpretation: DeepSeek's reading verdicts swing with answer order (FAR 49%
+→ 5%, FRR 14% → 63%), so direct-swapped is not a stable baseline across
+families. diffref-v2 is still DeepSeek's best strategy by MCC and selection
+gain, but its paired advantage over direct-swapped is not significant, and
+DeepSeek's references are much more often unusable. The headline holds firmly
+for the Qwen family and only partially across families.
