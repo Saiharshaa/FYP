@@ -697,3 +697,19 @@ fixed (pushes now retry and are verified with ls-remote). Reports:
 
 Paired diffref-v2 − direct-swapped (seed 0): FAR −0.087 [−0.166, −0.015].
 FRR is indicative only (38 correct candidates on 11 problems).
+
+## 2026-12-07: RESULT: diffref-perf (pre-registered 2dcd5da)
+
+Ran as pre-registered (7B, seeds 0–2; pilot, held-out and MBPP+ pooled; CI
+exec runs 47739014661, 47739019839, 47739024902). `reports/diffref-perf/`.
+
+| Test | Result [95% CI] | Verdict |
+|---|---|---|
+| P1: timeout-category FAR, perf − v2 | 0.353 vs 0.500 → −0.147 [−0.365, +0.125] (102 calls, 9 problems) | **not confirmed** |
+| P2: FRR, perf − v2 ≤ +0.03 | 0.154 vs 0.126 → +0.028 [−0.008, +0.066] | met (point estimate) |
+| Secondary: MCC | 0.676 vs 0.686 → −0.010 [−0.058, +0.037] | no change |
+| Overall FAR (descriptive) | 0.163 vs 0.188 → −0.025 [−0.052, −0.001] | small improvement |
+
+Interpretation: the stress check moves timeout acceptance in the expected
+direction at a small FRR cost, but the sample of timeout bugs is too small to
+confirm it, as warned at pre-registration. Reported as a null result on P1.
