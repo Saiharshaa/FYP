@@ -1,0 +1,22 @@
+{
+  "run_id": "gen-mbpp100-mac-x7b-perf",
+  "corpus_run": "mbpp100-mac-q15b",
+  "generator_models": [
+    "qwen2.5-coder-1.5b-instruct-q4km"
+  ],
+  "verifier_model": "qwen2.5-coder-7b-instruct-q4km",
+  "strategies": {
+    "diffref-perf": {
+      "seeds": [
+        0,
+        1,
+        2
+      ],
+      "temperature": 0.7,
+      "max_tokens": 1536,
+      "template_sha256": "90b8b4667a443870453252c471e7a237c76881a0f1f23e55df7273e50f07d4d9",
+      "updated": "2026-12-06T23:28:50+00:00"
+    }
+  },
+  "condition": "cross"
+}
