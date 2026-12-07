@@ -1,0 +1,51 @@
+{
+  "mcc": {
+    "a": 0.0,
+    "b": 0.0,
+    "diff": 0.0,
+    "diff_ci95": [
+      0.0,
+      0.0
+    ]
+  },
+  "accuracy": {
+    "a": 0.6470588235294118,
+    "b": 0.5,
+    "diff": 0.1470588235294118,
+    "diff_ci95": [
+      -0.125,
+      0.3647798742138365
+    ]
+  },
+  "far": {
+    "a": 0.35294117647058826,
+    "b": 0.5,
+    "diff": -0.14705882352941174,
+    "diff_ci95": [
+      -0.3647798742138365,
+      0.125
+    ]
+  },
+  "frr": {
+    "a": null,
+    "b": null,
+    "diff": null,
+    "diff_ci95": null
+  },
+  "n_problems": 9,
+  "n_items": 102,
+  "run_id": [
+    "verify-pilot-mac-x7b",
+    "verify-heldout-mac-x7b",
+    "verify-mbpp100-mac-x7b"
+  ],
+  "a": "diffref-perf",
+  "b": "diffref-v2",
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "category": "timeout",
+  "parser": "v1"
+}
