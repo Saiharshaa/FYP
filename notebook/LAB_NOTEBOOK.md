@@ -760,3 +760,17 @@ version of the proposed re-run):** strategy `diffref-v2-long` is identical to
 diffref-v2 but with max_tokens 3072 (context 4096). It is regenerated for
 DeepSeek on held-out seeds 0–2 and reported alongside the pre-registered X1/X2
 result, never in place of it.
+
+## 2026-12-08/09: RESULT: DeepSeek diffref-v2-long (exploratory)
+
+With max_tokens doubled to 3072 (CI run 48076585109; `reports/heldout-mac-xds`):
+- no verdict 23.8% → 19.8%; MCC 0.513 → 0.532 (3 seeds); vote 0.582 → 0.616;
+- paired vs direct-swapped (seed 0): +0.130 [−0.021, +0.275], still not
+  significant; vs direct: +0.099 [−0.063, +0.252];
+- 56/369 artefacts still hit the 3072 limit (all IndentationError cases are
+  truncations).
+
+Conclusion: DeepSeek-Coder-V2-Lite often falls into repetitive input generation
+(15% of references even at 3,072 tokens), so a larger budget barely helps. The
+weaker cross-family result reflects this generation behaviour, not a harness
+fault. The pre-registered X1/X2 outcome stands as reported.
