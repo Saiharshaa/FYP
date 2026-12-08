@@ -1,0 +1,68 @@
+{
+  "verify_run": "verify-heldout-mac-x7b",
+  "gen_runs": [
+    "gen-heldout-mac-x7b",
+    "gen-heldout-mac-x7b-perf"
+  ],
+  "candidates": 1230,
+  "mean_candidates_per_problem": 10,
+  "strategies": {
+    "diffref-perf": {
+      "kind": "execution",
+      "n": 3690,
+      "artefacts": 369,
+      "artefact_source": "diffref-perf",
+      "model_calls_per_candidate": 0.1,
+      "out_tokens_per_candidate": 45.65718157181572,
+      "in_tokens_per_candidate": 44.80406504065041,
+      "median_call_latency_s": 39.676974,
+      "out_tokens_per_artefact": 456.57181571815715,
+      "truncated_artefacts": 4,
+      "sandbox_s_per_candidate": 0.2625753387533875
+    },
+    "diffref-v2": {
+      "kind": "execution",
+      "n": 3690,
+      "artefacts": 369,
+      "artefact_source": "diffref-v2",
+      "model_calls_per_candidate": 0.1,
+      "out_tokens_per_candidate": 40.66829268292683,
+      "in_tokens_per_candidate": 37.00406504065041,
+      "median_call_latency_s": 20.348628,
+      "out_tokens_per_artefact": 406.6829268292683,
+      "truncated_artefacts": 7,
+      "sandbox_s_per_candidate": 0.10834769647696477
+    },
+    "direct": {
+      "kind": "judgement",
+      "n": 3690,
+      "model_calls_per_candidate": 1.0,
+      "out_tokens_per_candidate": 7.106233062330623,
+      "in_tokens_per_candidate": 434.5032520325203,
+      "median_call_latency_s": 2.26369,
+      "sandbox_s_per_candidate": 0.0
+    },
+    "direct-swapped": {
+      "kind": "judgement",
+      "n": 3690,
+      "model_calls_per_candidate": 1.0,
+      "out_tokens_per_candidate": 7.222222222222222,
+      "in_tokens_per_candidate": 434.5032520325203,
+      "median_call_latency_s": 1.8945444999999999,
+      "sandbox_s_per_candidate": 0.0
+    },
+    "selftest-v2": {
+      "kind": "execution",
+      "n": 3690,
+      "artefacts": 369,
+      "artefact_source": "selftest",
+      "model_calls_per_candidate": 0.1,
+      "out_tokens_per_candidate": 23.494579945799458,
+      "in_tokens_per_candidate": 30.865853658536587,
+      "median_call_latency_s": 12.987068,
+      "out_tokens_per_artefact": 234.94579945799458,
+      "truncated_artefacts": 4,
+      "sandbox_s_per_candidate": 0.04921517615176151
+    }
+  }
+}
