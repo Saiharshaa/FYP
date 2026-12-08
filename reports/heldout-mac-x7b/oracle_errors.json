@@ -1,0 +1,33 @@
+{
+  "verify_run": "verify-heldout-mac-x7b",
+  "gen_run": "gen-heldout-mac-x7b",
+  "strategy": "diffref-v2",
+  "judgements": 3620,
+  "references": 369,
+  "references_wrong": 71,
+  "false_accepts": 235,
+  "false_accept_shared_error": 125,
+  "false_accept_coverage_gap": 110,
+  "false_rejects": 158,
+  "false_reject_wrong_reference": 154,
+  "false_reject_other": 4,
+  "p_accept_wrong_given_ref_wrong": 0.2880184331797235,
+  "p_accept_wrong_given_ref_consistent": 0.10805500982318271,
+  "accept_gap": 0.17996342335654075,
+  "accept_gap_ci95": [
+    0.027132551624978296,
+    0.34895517552588345
+  ],
+  "counts": {
+    "correct|ref_consistent": 1962,
+    "wrong|ref_consistent": 1018,
+    "false_reject|ref_wrong": 154,
+    "correct|ref_wrong": 206,
+    "wrong|ref_wrong": 434,
+    "false_accept|ref_consistent": 110,
+    "wrong_accepted|ref_consistent": 110,
+    "false_accept|ref_wrong": 125,
+    "wrong_accepted|ref_wrong": 125,
+    "false_reject|ref_consistent": 4
+  }
+}

@@ -774,3 +774,34 @@ Conclusion: DeepSeek-Coder-V2-Lite often falls into repetitive input generation
 (15% of references even at 3,072 tokens), so a larger budget barely helps. The
 weaker cross-family result reflects this generation behaviour, not a harness
 fault. The pre-registered X1/X2 outcome stands as reported.
+
+## 2026-12-09: Cost per candidate and sources of diffref errors (exploratory, post hoc, logged runs only)
+
+No new model calls; both analyses read existing logs.
+
+**Cost** (`analysis.cost`; `reports/{heldout-mac-x7b,mbpp100-mac-x7b}/cost.md`). A diffref-v2 reference is written once per
+(problem, seed) and shared by the problem's 10 candidates, so per candidate judged it costs 0.1 model calls and ~78
+tokens (held-out), versus 1 call and ~442 tokens for direct, plus ~0.1 s of sandbox time. The saving depends on having
+several candidates per problem; with a single candidate diffref costs ~10× more generated tokens than direct.
+
+**Sources of diffref-v2 errors** (`analysis.oracle_errors`; `reports/*/oracle_errors.md`). Each reference was also run
+against the canonical solution (`artefact_checks`). The errors split as follows:
+
+| run | wrong refs | false accepts: shared error / coverage gap | false rejects from wrong ref | P(accept wrong \| ref wrong) − P(… \| consistent) |
+|---|---|---|---|---|
+| held-out 7B | 71/369 | 53% / 47% | 97% | +0.18 [+0.03, +0.35] |
+| MBPP+ 7B | 102/300 | 61% / 39% | 82% | +0.12 [−0.05, +0.28] |
+| pilot 7B | 24/120 | 55% / 45% | 89% | +0.28 [−0.17, +0.61] |
+| pilot 14B | 16/120 | 15% / 85% | 100% | +0.03 [−0.29, +0.74] |
+
+Reading:
+1. For the 7B, about half of diffref's false accepts are **shared errors**: the wrong candidate agrees with a wrong
+   reference on every input, including one where the reference is wrong. Wrong candidates are more likely to pass a
+   wrong reference (significant on held-out). This is consistent with correlated errors between a same-family generator
+   and verifier (e.g. HumanEval/154, `reports/case_studies.md`).
+2. Almost all false rejects come from wrong references.
+3. With 14B, wrong references fall and the remaining false accepts are mostly coverage gaps, so input generation becomes
+   the bottleneck.
+
+Caveats: "wrong reference" can include inputs outside the spec; difficulty confounds the accept gap (association, not
+cause); the pilot CIs are wide. Exploratory only, not a confirmatory claim.

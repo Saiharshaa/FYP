@@ -1,0 +1,33 @@
+{
+  "verify_run": "verify-mbpp100-mac-x7b",
+  "gen_run": "gen-mbpp100-mac-x7b",
+  "strategy": "diffref-v2",
+  "judgements": 2690,
+  "references": 300,
+  "references_wrong": 102,
+  "false_accepts": 249,
+  "false_accept_shared_error": 151,
+  "false_accept_coverage_gap": 98,
+  "false_rejects": 152,
+  "false_reject_wrong_reference": 125,
+  "false_reject_other": 27,
+  "p_accept_wrong_given_ref_wrong": 0.28330206378986866,
+  "p_accept_wrong_given_ref_consistent": 0.1658206429780034,
+  "accept_gap": 0.11748142081186527,
+  "accept_gap_ci95": [
+    -0.04901096748922834,
+    0.2831554167443595
+  ],
+  "counts": {
+    "wrong|ref_consistent": 591,
+    "false_reject|ref_consistent": 27,
+    "correct|ref_consistent": 1389,
+    "wrong|ref_wrong": 533,
+    "false_accept|ref_consistent": 98,
+    "wrong_accepted|ref_consistent": 98,
+    "false_reject|ref_wrong": 125,
+    "correct|ref_wrong": 177,
+    "false_accept|ref_wrong": 151,
+    "wrong_accepted|ref_wrong": 151
+  }
+}
