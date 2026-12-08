@@ -805,3 +805,25 @@ Reading:
 
 Caveats: "wrong reference" can include inputs outside the spec; difficulty confounds the accept gap (association, not
 cause); the pilot CIs are wide. Exploratory only, not a confirmatory claim.
+
+## 2026-12-09: RESULT: NemoIR pilot (separate "NemoIR-wrapped" condition, exploratory)
+
+diffref-v2's instructions were run as the NemoIR workflow `nemoir/workflows/diffref_verdict.nemo` (compiler v0.1.10,
+nemoir-runtime 0.11.1; IR hash in `results/gen-pilot-mac-x7b-nemoir/verify_meta.json`) on the 40-problem pilot
+with the 7B, seeds 0–2. The workflow's `http.fetch` step went to a capture tool. Execution ran in the usual CI
+sandbox (run 48119158668) and the verdicts were merged into `verify-pilot-mac-x7b` as `diffref-nemoir`.
+
+- Artefacts: 118/120 workflow runs returned an artefact (2 `ModelOutputValidationError`: invalid JSON). 9/120 (7.5%)
+  were unusable overall, giving 90/1200 judgements with no verdict, against 20 for diffref-v2.
+- Paired against diffref-v2, 3 seeds (`reports/pilot-mac-x7b/compare_nemoir_vs_harness.json`):
+  - MCC 0.625 vs 0.643, −0.018 [−0.112, +0.071];
+  - FAR 21.3% vs 27.2%, −5.9 pts [−12.0, −1.1];
+  - FRR 14.8% vs 9.8%, +5.1 pts [−0.4, +11.3].
+- Agreement: identical verdicts on 982/1200 (81.8%).
+- RQ4 selection: 83.4% vs 80.2% problems solved; gain captured 0.71 vs 0.57 (CIs overlap).
+- Median time 31 s per workflow run.
+
+Reading: expressing the strategy as a declarative NemoIR workflow (JSON artefact, capability policy limiting the
+network to the sandbox endpoint) preserves its reliability: no MCC difference, with a small shift towards stricter
+verdicts. The extra no-verdict cases come from the JSON wrapping, a cost of the structured-output format.
+Exploratory, pilot-sized (40 problems), and a separate condition because the prompt wrapping differs.
