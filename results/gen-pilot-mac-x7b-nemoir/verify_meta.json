@@ -1,0 +1,24 @@
+{
+  "run_id": "gen-pilot-mac-x7b-nemoir",
+  "corpus_run": "pilot-mac-q15b",
+  "generator_models": [
+    "qwen2.5-coder-1.5b-instruct-q4km"
+  ],
+  "verifier_model": "qwen2.5-coder-7b-instruct-q4km",
+  "condition": "cross",
+  "strategies": {
+    "diffref-nemoir": {
+      "seeds": [
+        0,
+        1,
+        2
+      ],
+      "temperature": 0.7,
+      "max_tokens": 1536,
+      "template_sha256": "1217b7f17135be0419fd85c4a27512783a0b7dbbbb5ffff697e72d5d3ce17174",
+      "nemoir_ir_sha256": "sha256:4ae8b07ffe9aaa7433bae0bb7b5273a71989b356ba4b3dbe8a57a56f8a60105e",
+      "nemoir_compiler": "0.1.10",
+      "runtime": "nemoir-runtime 0.11.1"
+    }
+  }
+}
