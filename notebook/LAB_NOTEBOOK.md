@@ -782,7 +782,7 @@ No new model calls; both analyses read existing logs.
 **Cost** (`analysis.cost`; `reports/{heldout-mac-x7b,mbpp100-mac-x7b}/cost.md`). A diffref-v2 reference is written once per
 (problem, seed) and shared by the problem's 10 candidates, so per candidate judged it costs 0.1 model calls and ~78
 tokens (held-out), versus 1 call and ~442 tokens for direct, plus ~0.1 s of sandbox time. The saving depends on having
-several candidates per problem; with a single candidate diffref costs ~10× more generated tokens than direct.
+several candidates per problem. With a single candidate, one reference (~407 output + ~370 input tokens, median 20 s) costs ~1.8× the total tokens of a direct call, but ~58× the generated tokens and ~9× the wall-clock (2.3 s), since generation dominates latency.
 
 **Sources of diffref-v2 errors** (`analysis.oracle_errors`; `reports/*/oracle_errors.md`). Each reference was also run
 against the canonical solution (`artefact_checks`). The errors split as follows:
