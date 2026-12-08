@@ -157,7 +157,13 @@ DIFFREF_PERF_TEMPLATE = DIFFREF_V2_TEMPLATE.replace(
 assert DIFFREF_PERF_TEMPLATE != DIFFREF_V2_TEMPLATE
 DIFFREF_PERF = ExecStrategy("diffref-perf", DIFFREF_PERF_TEMPLATE, max_tokens=1536,
                             kind="diffperf", harness=2)
-EXEC_STRATEGIES = {s.name: s for s in (SELFTEST, DIFFREF, SELFTEST_V2, DIFFREF_V2, DIFFREF_PERF)}
+# diffref-v2-long (2026-12-08, exploratory, post-hoc): identical prompt and harness to
+# diffref-v2 with a larger output budget, after 75/369 DeepSeek diffref-v2 artefacts
+# were truncated at 1536 tokens by over-long gen_inputs lists.
+DIFFREF_V2_LONG = ExecStrategy("diffref-v2-long", DIFFREF_V2_TEMPLATE, max_tokens=3072,
+                               kind="diffref", harness=2)
+EXEC_STRATEGIES = {s.name: s for s in (SELFTEST, DIFFREF, SELFTEST_V2, DIFFREF_V2, DIFFREF_PERF,
+                                       DIFFREF_V2_LONG)}
 
 
 def problem_imports(prompt: str) -> str:

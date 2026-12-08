@@ -744,3 +744,19 @@ families. diffref-v2 is still DeepSeek's best strategy by MCC and selection
 gain, but its paired advantage over direct-swapped is not significant, and
 DeepSeek's references are much more often unusable. The headline holds firmly
 for the Qwen family and only partially across families.
+
+## 2026-12-08: DeepSeek unusable references, diagnosed
+
+All 73 DeepSeek diffref-v2 artefacts that failed with IndentationError hit
+max_tokens 1536 (finish_reason "length"; 75 of 369 truncated overall). The
+verifier wrote very long `gen_inputs` lists, so the code fence never closed.
+`extract_code` then fell back to the whole response, prose included, and the
+response's leading space raised IndentationError. This is not a harness
+indentation bug, so a dedent re-execution would change nothing (checked: 0/73
+parse after dedent or fence-stripping).
+
+**Follow-up (exploratory, post-hoc, approved by the user as the corrected
+version of the proposed re-run):** strategy `diffref-v2-long` is identical to
+diffref-v2 but with max_tokens 3072 (context 4096). It is regenerated for
+DeepSeek on held-out seeds 0–2 and reported alongside the pre-registered X1/X2
+result, never in place of it.
