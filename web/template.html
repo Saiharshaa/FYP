@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Verifier Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a lab instrument: exact, calm, evidence first.
+   IDEA: an inspection report per case: the ground truth, each checker's call, and the evidence it produced.
+   PICTURE: the case viewer itself, with a live side-by-side run of the verifier's reference against the candidate.
+   COLOUR and TYPE: steel panel, black, white, alarm red for wrong calls; Inter Tight + Inter, JetBrains Mono for code.
+   LAYOUT: title + finding, tab row, case list beside the report on wide screens, stacked below 900px. */
+:root{color-scheme:light dark;--bg:light-dark(#d5dbe0,#16191c);--card:light-dark(#fff,#1f2428);--ink:light-dark(#0e1114,#eef1f3);--mute:light-dark(#4c565f,#9aa4ad);--line:light-dark(#b9c2c9,#333b42);--code:light-dark(#f2f4f6,#121518);--red:#e8251a;--ok:light-dark(#0e1114,#eef1f3)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding:clamp(22px,4vw,44px) max(4vw,16px) 64px}
+h1{font:600 clamp(32px,5vw,48px)/1.05 "Inter Tight",Inter,sans-serif;margin:0 0 10px;text-wrap:balance}
+h2{font:600 22px/1.2 "Inter Tight",sans-serif;margin:0 0 6px}
+h3{font:600 16px/1.3 Inter,sans-serif;margin:18px 0 8px}
+.lede{color:var(--mute);margin:0 0 20px;max-width:70ch}
+.tabs{display:flex;gap:8px;margin:8px 0 18px;flex-wrap:wrap}
+button{font:500 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.grid{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:18px;align-items:start}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+.list{display:flex;flex-direction:column;gap:8px}
+.list button{text-align:left;padding:10px 14px;height:auto;line-height:1.35}
+.list small{display:block;color:var(--mute);font-weight:400}
+.list button[aria-selected=true] small{color:inherit;opacity:.8}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:clamp(14px,2.5vw,24px)}
+.truth{display:inline-block;font-weight:600;padding:3px 10px;border-radius:8px;border:1.5px solid var(--ink)}
+.truth.bad{border-color:var(--red);color:var(--red)}
+.calls{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}
+@media(max-width:600px){.calls{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.call{border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.call b{display:block;font-size:13px;color:var(--mute);font-weight:500}
+.call .v{font-weight:600}
+.call.wrong{border-color:var(--red)}.call.wrong .v{color:var(--red)}
+.note{font-size:14px;color:var(--mute)}
+pre{overflow-x:auto;margin:0;background:var(--code);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font:13px/1.5 "JetBrains Mono",ui-monospace,monospace;white-space:pre;max-height:340px}
+details summary{cursor:pointer;color:var(--mute);margin:12px 0 6px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+@media(max-width:900px){.two{grid-template-columns:minmax(0,1fr)}}
+.runrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:12px 0}
+.run{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+td code{font:12.5px "JetBrains Mono",monospace;overflow-wrap:anywhere}
+tr.diff td{color:var(--red)}
+.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:6px 0 18px}
+@media(max-width:700px){.kpis{grid-template-columns:minmax(0,1fr)}}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.kpi .n{font:600 clamp(28px,4vw,38px)/1.1 "Inter Tight",sans-serif}
+.kpi .l{color:var(--mute);font-size:14px}
+.bars{display:flex;flex-direction:column;gap:12px}
+.bar{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr);gap:12px;align-items:center}
+@media(max-width:600px){.bar{grid-template-columns:minmax(0,1fr)}}
+.track{background:var(--code);border:1px solid var(--line);border-radius:8px;height:26px;position:relative;overflow:hidden}
+.fill{position:absolute;inset:0 auto 0 0;background:var(--mute);border-radius:7px}
+.fill.best{background:var(--ink)}
+.track span{position:absolute;right:8px;top:3px;font-size:13px;font-variant-numeric:tabular-nums}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Can an LLM tell whether code is correct?</h1>
+  <p class="lede">Real cases from an NTU final-year project on LLM code verifiers. Each candidate solution was written by a small model, labelled correct or incorrect by EvalPlus's extended hidden tests, then judged by a 7B verifier using four strategies. Pick a case to see who got it right and why, and re-run the verifier's own brute-force reference in your browser.</p>
+  <div class="tabs" role="tablist">
+    <button role="tab" id="t-cases" aria-selected="true">Cases</button>
+    <button role="tab" id="t-results" aria-selected="false">Results</button>
+  </div>
+
+  <section id="p-cases">
+    <div class="grid">
+      <nav class="list" id="list" aria-label="Cases"></nav>
+      <article class="card" id="case"></article>
+    </div>
+  </section>
+
+  <section id="p-results" hidden>
+    <div class="kpis">
+      <div class="kpi"><div class="n">84%</div><div class="l">of incorrect code accepted by the 7B verifier when it judged by reading (direct, pilot)</div></div>
+      <div class="kpi"><div class="n">+0.23</div><div class="l">MCC advantage of the brute-force reference on 123 unseen problems, pre-registered (95% CI 0.11 to 0.35)</div></div>
+      <div class="kpi"><div class="n">46%</div><div class="l">of too-slow solutions still accepted by the reference: every strategy's blind spot</div></div>
+    </div>
+    <div class="card">
+      <h2>The brute-force reference beats judging by reading</h2>
+      <p class="note">MCC (0 = no better than a constant answer, 1 = perfect) for the best reading strategy (direct-swapped) and the reference strategy (diffref-v2), by setting.</p>
+      <div class="bars" id="bars"></div>
+      <p class="note">DeepSeek: a verifier from a different model family; its advantage was not statistically significant (pre-registered test). LiveCodeBench: problems released after the models' training, where only 7.6% of candidates were correct.</p>
+    </div>
+  </section>
+</div>
+<script type="application/json" id="data">__DATA__</script>
+<script>
+{
+  const cases = JSON.parse(document.getElementById('data').textContent);
+  const NAMES = {direct: 'Direct', 'direct-swapped': 'Direct (INCORRECT first)', 'selftest-v2': 'Self-written tests', 'diffref-v2': 'Brute-force reference'};
+  const BUCKETS = {'reading-fooled': 'Reading fooled, reference caught it', 'tests-too-strict': 'Self-tests reject correct code', 'reference-wrong': 'The reference itself was wrong', 'slow-slips-through': 'Too-slow code slips through', 'everyone-fooled': 'Every strategy fooled', 'all-agree-correct': 'Correct, and everyone agrees'};
+  const el = (tag, props = {}, kids = []) => { const e = document.createElement(tag); Object.assign(e, props); for (const k of [].concat(kids)) e.append(k); return e; };
+  const verdictText = v => v === true ? 'CORRECT' : v === false ? 'INCORRECT' : 'no verdict';
+
+  // tabs
+  const tabs = {cases: document.getElementById('t-cases'), results: document.getElementById('t-results')};
+  const show = name => { for (const [k, b] of Object.entries(tabs)) { b.setAttribute('aria-selected', String(k === name)); document.getElementById('p-' + k).hidden = k !== name; } };
+  tabs.cases.addEventListener('click', () => show('cases'));
+  tabs.results.addEventListener('click', () => show('results'));
+
+  // results bars (values from the project's committed reports)
+  const SETTINGS = [
+    ['HumanEval+ held-out (7B)', 0.53, 0.75], ['MBPP+ (7B)', 0.50, 0.62], ['14B verifier (pilot)', 0.55, 0.73],
+    ['LiveCodeBench, post-cutoff (7B)', 0.40, 0.80], ['DeepSeek verifier (held-out)', 0.37, 0.51]];
+  const bars = document.getElementById('bars');
+  for (const [label, swapped, diffref] of SETTINGS) {
+    for (const [name, val, best] of [['direct-swapped', swapped, false], ['diffref-v2', diffref, true]]) {
+      const fill = el('div', {className: 'fill' + (best ? ' best' : '')}); fill.style.width = Math.max(0, val) * 100 + '%';
+      const tr = el('div', {className: 'track'}, [fill, el('span', {textContent: val.toFixed(2)})]);
+      bars.append(el('div', {className: 'bar'}, [el('div', {textContent: (best ? '' : label + ': ') + NAMES[name]}), tr]));
+    }
+  }
+
+  // case list
+  const list = document.getElementById('list');
+  const caseEl = document.getElementById('case');
+  cases.forEach((c, i) => {
+    const b = el('button', {type: 'button'}, [c.problem_id + ' · ' + c.entry_point, el('small', {textContent: BUCKETS[c.bucket] || c.bucket})]);
+    b.addEventListener('click', () => select(i));
+    list.append(b);
+  });
+
+  function select(i) {
+    [...list.children].forEach((b, j) => b.setAttribute('aria-selected', String(i === j)));
+    const c = cases[i];
+    caseEl.replaceChildren();
+    caseEl.append(el('h2', {textContent: c.problem_id + ': ' + c.entry_point}));
+    const truth = el('span', {className: 'truth' + (c.correct ? '' : ' bad'),
+      textContent: c.correct ? 'Actually correct' : 'Actually incorrect' + (c.failure_category ? ' (' + c.failure_category.replace('_', ' ') + ')' : '')});
+    caseEl.append(el('p', {className: 'note'}, ['Ground truth from EvalPlus hidden tests: ', truth]));
+    const calls = el('div', {className: 'calls'});
+    for (const s of Object.keys(NAMES)) {
+      const v = c.verdicts[s], right = (v === true) === c.correct && v !== null;
+      calls.append(el('div', {className: 'call' + (right ? '' : ' wrong')}, [el('b', {textContent: NAMES[s]}),
+        el('span', {className: 'v', textContent: verdictText(v) + (right ? '' : ' · wrong call')})]));
+    }
+    caseEl.append(calls);
+    caseEl.append(el('details', {}, [el('summary', {textContent: 'Problem'}), el('pre', {textContent: c.prompt})]));
+    caseEl.append(el('h3', {textContent: 'Candidate solution'}), el('pre', {textContent: c.candidate}));
+    const st = c.selftest_result || {};
+    const stNote = st.status === 'ok' ? `${st.passed} of ${st.n} of its own tests passed in the sandbox` : 'Sandbox: ' + (st.status || 'no result') + (st.why ? ' (' + st.why + ')' : '');
+    const dr = c.diffref_result || {};
+    const drNote = dr.status === 'ok' ? `Sandbox: ${dr.mismatches} mismatches on ${dr.n_valid} inputs` : 'Sandbox: ' + (dr.status || 'no result') + (dr.why ? ' (' + dr.why + ')' : '');
+    caseEl.append(el('div', {className: 'two'}, [
+      el('div', {}, [el('h3', {textContent: 'Tests the verifier wrote'}), el('pre', {textContent: c.selftest_code || '(none)'}), el('p', {className: 'note', textContent: stNote})]),
+      el('div', {}, [el('h3', {textContent: 'Reference the verifier wrote'}), el('pre', {textContent: c.reference_code || '(none)'}), el('p', {className: 'note', textContent: drNote})])]));
+    const out = el('div', {className: 'scroll'});
+    const status = el('span', {className: 'note', textContent: 'Runs the reference and the candidate on the verifier’s inputs, inside your browser (Pyodide, 60 s limit).'});
+    const btn = el('button', {type: 'button', className: 'run', textContent: 'Run in your browser'});
+    btn.addEventListener('click', () => runCase(c, btn, status, out));
+    caseEl.append(el('div', {className: 'runrow'}, [btn, status]), out);
+    if (history.replaceState) try { history.replaceState(null, '', '#case-' + (i + 1)); } catch (e) {}
+  }
+
+  // Pyodide in a worker, killed after 60 s so a hanging candidate cannot freeze the page
+  const WORKER = `
+importScripts('https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js');
+let py = null;
+self.onmessage = async (e) => {
+  try {
+    if (!py) py = await loadPyodide();
+    py.globals.set('REF', e.data.ref); py.globals.set('CAND', e.data.cand); py.globals.set('ENTRY', e.data.entry); py.globals.set('PRE', e.data.pre);
+    const res = py.runPython(\`
+import json, copy, math
+def _eq(a, b):
+    if isinstance(a, bool) or isinstance(b, bool): return a == b
+    if isinstance(a, (int, float)) and isinstance(b, (int, float)):
+        if isinstance(a, float) or isinstance(b, float):
+            return (math.isnan(a) and math.isnan(b)) or math.isclose(a, b, rel_tol=1e-6, abs_tol=1e-9)
+        return a == b
+    if isinstance(a, (list, tuple)) and isinstance(b, (list, tuple)):
+        return len(a) == len(b) and all(_eq(x, y) for x, y in zip(a, b))
+    try: return bool(a == b)
+    except Exception: return False
+rows = []
+rns, cns = {}, {}
+exec(PRE, rns); exec(REF, rns)
+exec(PRE, cns); exec(CAND, cns)
+fn, ref = cns[ENTRY], rns['reference']
+for args in list(rns['gen_inputs']())[:50]:
+    if not isinstance(args, tuple): args = (args,)
+    try: exp = ref(*copy.deepcopy(args))
+    except Exception as ex: rows.append([repr(args), 'reference raised ' + type(ex).__name__, '', None]); continue
+    try: got = fn(*copy.deepcopy(args))
+    except Exception as ex: got = 'raised ' + type(ex).__name__; rows.append([repr(args), repr(exp), got, False]); continue
+    rows.append([repr(args), repr(exp), repr(got), _eq(got, exp)])
+json.dumps(rows)
+\`);
+    self.postMessage({ok: true, rows: JSON.parse(res)});
+  } catch (err) { self.postMessage({ok: false, error: String(err).split('\\n').slice(-3).join(' ')}); }
+};`;
+  let workerUrl = null;
+  function runCase(c, btn, status, out) {
+    if (!c.reference_code) { status.textContent = 'This case has no usable reference.'; return; }
+    if (!workerUrl) workerUrl = URL.createObjectURL(new Blob([WORKER], {type: 'text/javascript'}));
+    const w = new Worker(workerUrl);
+    btn.disabled = true; status.textContent = 'Loading Python in your browser (first run downloads about 10 MB)…';
+    const timer = setTimeout(() => { w.terminate(); btn.disabled = false; status.textContent = 'Stopped after the time limit: the candidate or reference took too long.'; }, 60000);
+    let started = null;
+    w.onmessage = (e) => {
+      clearTimeout(timer); w.terminate(); btn.disabled = false;
+      if (!e.data.ok) { status.textContent = 'Could not run: ' + e.data.error; return; }
+      const rows = e.data.rows, bad = rows.filter(r => r[3] === false).length, valid = rows.filter(r => r[3] !== null).length;
+      status.textContent = bad ? `${bad} of ${valid} inputs disagree: the reference strategy says INCORRECT.` : `All ${valid} inputs agree: the reference strategy says CORRECT.`;
+      const tb = el('tbody');
+      for (const [args, exp, got, ok] of rows)
+        tb.append(el('tr', {className: ok === false ? 'diff' : ''}, [el('td', {}, el('code', {textContent: args})), el('td', {}, el('code', {textContent: exp})), el('td', {}, el('code', {textContent: got})), el('td', {className: 'num', textContent: ok === null ? 'skipped' : ok ? 'match' : 'differs'})]));
+      out.replaceChildren(el('table', {}, [el('thead', {}, el('tr', {}, ['Input', 'Reference', 'Candidate', ''].map(t => el('th', {textContent: t})))), tb]));
+    };
+    const pre = 'from typing import *\nimport math, collections, itertools, functools, heapq, bisect, re, string\n';
+    w.postMessage({ref: c.reference_code, cand: c.candidate, entry: c.entry_point, pre});
+  }
+
+  const m = /^#case-(\d+)$/.exec(location.hash);
+  select(m ? Math.min(cases.length, Math.max(1, +m[1])) - 1 : 0);
+}
+</script>
+</body>
+</html>
