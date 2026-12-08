@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blind Label Check</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+/* VOICE: clinical and calm, a reviewer's answer sheet.
+   IDEA: an exam marking sheet: one question per card, one mark each, a tally on top.
+   PICTURE: the working sheet itself: cards with problem, code and three marks.
+   COLOUR and TYPE: steel panel, black, white, alarm red for "incorrect"; Inter Tight + Inter, JetBrains Mono for code.
+   LAYOUT: modest title, sticky tally bar, single column of cards up to 900px. */
+:root{color-scheme:light dark;--bg:light-dark(#d5dbe0,#16191c);--card:light-dark(#ffffff,#1f2428);--ink:light-dark(#0e1114,#eef1f3);--mute:light-dark(#4c565f,#9aa4ad);--line:light-dark(#b9c2c9,#333b42);--code:light-dark(#f2f4f6,#121518);--red:#e8251a;--ok:light-dark(#0e1114,#eef1f3)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:900px;margin:0 auto;padding:clamp(24px,4vw,48px) max(4vw,16px) 80px}
+h1{font:600 clamp(30px,5vw,44px)/1.05 "Inter Tight",Inter,sans-serif;margin:0 0 10px;text-wrap:balance}
+.lede{color:var(--mute);margin:0 0 22px;max-width:62ch}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);padding:12px 0;border-bottom:1px solid var(--line);display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.track{flex:1 1 220px;height:10px;background:var(--line);border-radius:6px;overflow:hidden}
+.fill{height:100%;width:0;background:var(--ink);transition:width .25s}
+.count{font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--mute)}
+button{font:500 15px Inter,sans-serif;min-height:44px;padding:0 18px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.copy{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px clamp(14px,3vw,24px);margin:18px 0}
+.head{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap}
+.n{font:600 20px "Inter Tight",sans-serif}.pid{color:var(--mute);font-size:14px}
+.lab{font-size:13px;color:var(--mute);margin:14px 0 6px}
+pre{overflow-x:auto;margin:0;background:var(--code);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font:13.5px/1.5 "JetBrains Mono",ui-monospace,monospace;white-space:pre;tab-size:4}
+details summary{cursor:pointer;color:var(--mute);font-size:14px;margin:10px 0 6px}
+.marks{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.marks button{flex:1 1 140px}
+.marks button[aria-pressed=true][data-v=C]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.marks button[aria-pressed=true][data-v=I]{background:var(--red);color:#fff;border-color:var(--red)}
+.marks button[aria-pressed=true][data-v=U]{border-color:var(--ink);border-style:dashed}
+.done{border-left:5px solid var(--ink)}
+.out{display:none;margin-top:16px}.out.show{display:block}
+textarea{width:100%;font:14px "JetBrains Mono",monospace;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--code);color:var(--ink)}
+.note{font-size:13px;color:var(--mute)}
+@media(prefers-reduced-motion:reduce){.fill{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Is each solution correct?</h1>
+  <p class="lede">Twenty candidate solutions from the FYP's held-out HumanEval+ corpus, with their labels hidden. Read the problem and the code, then mark it Correct, Incorrect or Unsure. A solution counts as correct only if it is right for every valid input, not just the examples.</p>
+  <div class="bar">
+    <div class="track" aria-hidden="true"><div class="fill" id="fill"></div></div>
+    <span class="count" id="count">0 of 20 marked</span>
+    <button class="copy" id="copy" type="button">Copy answers</button>
+  </div>
+  <div class="out" id="out">
+    <p class="note" id="copied">Paste this into the chat with Claude:</p>
+    <textarea id="ans" rows="3" readonly></textarea>
+  </div>
+  <div id="list"></div>
+  <p class="note">Your marks are kept in this browser until you finish. The answer key is not in this page.</p>
+</div>
+<script type="application/json" id="data">__DATA__</script>
+<script>
+{
+  const items = JSON.parse(document.getElementById('data').textContent);
+  const KEY = 'fyp-label-check-v1';
+  let marks = {};
+  try { marks = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { marks = {}; }
+  const list = document.getElementById('list');
+  const labels = {C: 'Correct', I: 'Incorrect', U: 'Unsure'};
+
+  for (const it of items) {
+    const card = document.createElement('section');
+    card.className = 'card'; card.id = 'item-' + it.n;
+    const head = document.createElement('div'); head.className = 'head';
+    const n = document.createElement('span'); n.className = 'n'; n.textContent = 'Solution ' + it.n;
+    const pid = document.createElement('span'); pid.className = 'pid'; pid.textContent = it.pid;
+    head.append(n, pid);
+    const det = document.createElement('details'); det.open = true;
+    const sum = document.createElement('summary'); sum.textContent = 'Problem';
+    const pp = document.createElement('pre'); pp.textContent = it.prompt;
+    det.append(sum, pp);
+    const lab = document.createElement('div'); lab.className = 'lab'; lab.textContent = 'Candidate solution';
+    const code = document.createElement('pre'); code.textContent = it.code;
+    const row = document.createElement('div'); row.className = 'marks';
+    for (const v of ['C', 'I', 'U']) {
+      const b = document.createElement('button');
+      b.type = 'button'; b.dataset.v = v; b.dataset.n = it.n; b.textContent = labels[v];
+      b.setAttribute('aria-pressed', marks[it.n] === v ? 'true' : 'false');
+      row.append(b);
+    }
+    card.append(head, det, lab, code, row);
+    if (marks[it.n]) card.classList.add('done');
+    list.append(card);
+  }
+
+  const answerString = () => 'FYP label check v1: ' +
+    items.map(it => String(it.n).padStart(2, '0') + (marks[it.n] || '-')).join(' ');
+
+  const refresh = () => {
+    const done = items.filter(it => marks[it.n]).length;
+    document.getElementById('count').textContent = done + ' of ' + items.length + ' marked';
+    document.getElementById('fill').style.width = (100 * done / items.length) + '%';
+  };
+
+  list.addEventListener('click', e => {
+    const b = e.target.closest('button[data-v]');
+    if (!b) return;
+    const n = b.dataset.n;
+    marks[n] = marks[n] === b.dataset.v ? undefined : b.dataset.v;
+    if (!marks[n]) delete marks[n];
+    try { localStorage.setItem(KEY, JSON.stringify(marks)); } catch (err) {}
+    for (const x of b.parentElement.children) x.setAttribute('aria-pressed', marks[n] === x.dataset.v ? 'true' : 'false');
+    b.closest('.card').classList.toggle('done', !!marks[n]);
+    refresh();
+  });
+
+  document.getElementById('copy').addEventListener('click', async () => {
+    const s = answerString();
+    const ta = document.getElementById('ans');
+    ta.value = s;
+    document.getElementById('out').classList.add('show');
+    try { await navigator.clipboard.writeText(s); document.getElementById('copied').textContent = 'Copied. Paste it into the chat with Claude:'; }
+    catch (err) { ta.focus(); ta.select(); document.getElementById('copied').textContent = 'Select and copy this, then paste it into the chat with Claude:'; }
+  });
+
+  refresh();
+}
+</script>
+</body>
+</html>
