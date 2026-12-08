@@ -1,0 +1,43 @@
+// FYP "diffref-v2" strategy as a NemoIR workflow.
+// The model writes a brute-force reference + input generator from the spec
+// ONLY. NOTE: entry stages implicitly read *every* workflow input
+// (docs/dsl-and-ir.md 4.3), so candidates are NOT a workflow input; the host
+// passes an opaque batch_id and the sandbox tool resolves it host-side.
+// A host-provided http.fetch tool runs every candidate against the artefact
+// in the isolated Linux CI sandbox; the verdict comes from execution.
+workflow DiffrefVerdict {
+  input {
+    problem: string
+    entry_point: string
+    batch_id: string
+    sandbox_url: string
+  }
+
+  policy {
+    // The only execution path is the host's sandbox endpoint, via POST.
+    deny http.fetch(url, method) if not (url.eq(sandbox_url) and method.eq("POST"))
+  }
+
+  stage @entry WriteArtefact {
+    prompt: """
+      From the problem specification only, write Python source containing
+      1. def reference(...): a simple, obviously correct (brute-force) solution
+         with the same signature as entry_point;
+      2. def gen_inputs(): returning 20 to 50 argument tuples covering edge cases.
+      Return it as {"code": "<python source>"} in the artefact field.
+    """
+    output: {
+      artefact: json
+    }
+  }
+
+  stage @exit RunSandbox {
+    prompt: "Run every candidate in batch_id against reference() on gen_inputs() in the sandbox."
+    exec: http.fetch(url: sandbox_url, method: "POST", body: WriteArtefact.artefact)
+    output: {
+      artefact_ok: bool
+      verdicts: json
+      log: string
+    }
+  }
+}

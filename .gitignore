@@ -24,3 +24,7 @@ results/*
 .idea/
 .DS_Store
 Thumbs.db
+
+# NemoIR generated packages and fetched compiler
+nemoir/build/
+nemoir/bin/

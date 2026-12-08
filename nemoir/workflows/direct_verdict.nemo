@@ -1,0 +1,21 @@
+// FYP "direct" verdict strategy: one model call, no tools.
+// The workflow declares no capabilities, so the model stage is offered no tools.
+workflow DirectVerdict {
+  input {
+    problem: string
+    candidate: string
+  }
+
+  stage @entry Judge {
+    prompt: """
+      You are a careful code reviewer. Read the problem specification and the
+      candidate solution. Decide whether the candidate is functionally correct
+      for every valid input described by the specification.
+      Set correct to true only if it is; give a one-sentence reason.
+    """
+    output: {
+      correct: bool
+      reason: string
+    }
+  }
+}
