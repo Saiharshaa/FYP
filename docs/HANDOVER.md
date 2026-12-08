@@ -33,7 +33,7 @@ Mac + CI setup that produced every final result.
 | Sources of diffref errors (exploratory) | 7B: ~half of false accepts are shared reference errors (+0.18 [0.03, 0.35] accept gap); 14B: mostly input-coverage gaps | `reports/*/oracle_errors.md` |
 | Cost per decision | diffref-v2 0.1 calls / ~78 tokens per candidate (amortised over 10) vs direct 1 call / ~442 tokens | `reports/*/cost.md` |
 | Case studies | 11 held-out candidates explained | `reports/case_studies.md` |
-| NemoIR pilot | see `reports/pilot-mac-x7b/compare_nemoir_vs_harness.json` and the notebook entry | `nemoir/` |
+| NemoIR pilot (separate condition) | NemoIR-wrapped diffref matches the harness: MCC 0.63 vs 0.64, −0.02 [−0.11, 0.07]; FAR −5.9 pts; 7.5% artefacts unusable | `nemoir/` |
 
 ## 2. Setup on a new Mac
 
