@@ -110,4 +110,4 @@ All are dated in the notebook; this list is the index.
 - Final report: the student rewrites it in their own voice, then adds acknowledgements and the NTU AI-use declaration.
 - Oral presentation: the Verifier Lab demo is in `web/` (`python web/build_data.py > web/data.json`, then open
   `web/index.html`). Publishing it on GitHub Pages is approved; it contains HumanEval data only, never LCB text.
-- Optional: a 32B verifier on NSCC ASPIRE 2A (needs an NSCC research project from the supervisor).
+- NSCC 32B verifier: dropped (no supervisor response); not needed for the results.
