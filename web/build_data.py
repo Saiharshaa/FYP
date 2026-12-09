@@ -1,0 +1,86 @@
+"""Build the Verifier Lab demo data from logged held-out runs (Qwen-7B verifier).
+
+Picks a small set of real candidates that illustrate each failure mode, and exports
+for each: the problem, the candidate, its EvalPlus label, every strategy's seed-0
+verdict, the selftest-v2 tests and the diffref-v2 reference the verifier wrote, and
+the sandbox execution summary. HumanEval+ only (MIT-licensed problems).
+
+    .venv/bin/python web/build_data.py > web/data.json
+"""
+from __future__ import annotations
+
+import json
+import random
+import sys
+from collections import defaultdict
+
+from verifier.corpus.labelling import load_problems
+from verifier.strategies import parse_verdict
+from verifier.strategies.exec_based import extract_code
+
+CORPUS, VERIFY, GEN = "heldout-mac-q15b", "verify-heldout-mac-x7b", "gen-heldout-mac-x7b"
+STRATS = ["direct", "direct-swapped", "selftest-v2", "diffref-v2"]
+
+
+def jl(path):
+    return [json.loads(l) for l in open(path) if l.strip()]
+
+
+def main() -> None:
+    rows = {(r["problem_id"], r["candidate_id"]): r for r in jl(f"results/{CORPUS}/corpus.jsonl")}
+    verdict, detail = defaultdict(dict), defaultdict(dict)
+    for rec in jl(f"results/{VERIFY}/log.jsonl"):
+        if rec["seed"] == 0 and rec["strategy"] in STRATS:
+            k = (rec["problem_id"], rec["candidate_id"])
+            verdict[k][rec["strategy"]] = parse_verdict(rec["response"])
+            if rec["strategy"] in ("selftest-v2", "diffref-v2"):
+                body = rec["response"].split("\n", 1)[1] if "\n" in rec["response"] else "{}"
+                try:
+                    detail[k][rec["strategy"]] = json.loads(body).get("result")
+                except ValueError:
+                    detail[k][rec["strategy"]] = None
+    art = {}
+    for rec in jl(f"results/{GEN}/log.jsonl"):
+        if rec["seed"] == 0 and rec["strategy"] in ("selftest", "diffref-v2"):
+            art[(rec["problem_id"], rec["strategy"])] = extract_code(rec["response"])
+    probs = load_problems(["HumanEval/32"], "humaneval")
+
+    def v(k, s):
+        return verdict[k].get(s)
+
+    buckets = {
+        "reading-fooled": lambda k, r: not r["correct"] and v(k, "direct") is True and v(k, "direct-swapped") is True
+                          and v(k, "diffref-v2") is False and r["failure_category"] == "wrong_output",
+        "tests-too-strict": lambda k, r: r["correct"] and v(k, "selftest-v2") is False and v(k, "diffref-v2") is True,
+        "reference-wrong": lambda k, r: r["correct"] and v(k, "diffref-v2") is False,
+        "slow-slips-through": lambda k, r: not r["correct"] and r["failure_category"] == "timeout" and v(k, "diffref-v2") is True,
+        "everyone-fooled": lambda k, r: not r["correct"] and all(v(k, s) is True for s in STRATS),
+        "all-agree-correct": lambda k, r: r["correct"] and all(v(k, s) is True for s in STRATS),
+    }
+    rng = random.Random(2026)
+    picked = []
+    for name, test in buckets.items():
+        pool = sorted(k for k, r in rows.items() if len(verdict[k]) == len(STRATS) and test(k, r))
+        # one candidate per problem, up to 2 per bucket
+        seen, chosen = set(), []
+        for k in rng.sample(pool, len(pool)):
+            if k[0] not in seen:
+                chosen.append(k); seen.add(k[0])
+            if len(chosen) == 2:
+                break
+        for k in chosen:
+            r, p = rows[k], probs[k[0]]
+            picked.append({
+                "bucket": name, "problem_id": k[0], "candidate_id": k[1], "entry_point": p["entry_point"],
+                "prompt": p["prompt"].strip("\n"), "candidate": r["solution"].strip("\n"),
+                "correct": r["correct"], "failure_category": r["failure_category"],
+                "verdicts": {s: v(k, s) for s in STRATS},
+                "selftest_code": art.get((k[0], "selftest"), ""), "reference_code": art.get((k[0], "diffref-v2"), ""),
+                "selftest_result": detail[k].get("selftest-v2"), "diffref_result": detail[k].get("diffref-v2"),
+            })
+        print(f"{name}: pool {len(pool)}, picked {len(chosen)}", file=sys.stderr)
+    json.dump(picked, sys.stdout, indent=1)
+
+
+if __name__ == "__main__":
+    main()

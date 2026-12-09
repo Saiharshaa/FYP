@@ -1,0 +1,32 @@
+{
+  "verify_run": "verify-pilot-mac-x14b",
+  "gen_run": "gen-pilot-mac-x14b",
+  "strategy": "diffref-v2",
+  "judgements": 1190,
+  "references": 120,
+  "references_wrong": 16,
+  "false_accepts": 71,
+  "false_accept_shared_error": 11,
+  "false_accept_coverage_gap": 60,
+  "false_rejects": 72,
+  "false_reject_wrong_reference": 72,
+  "false_reject_other": 0,
+  "p_accept_wrong_given_ref_wrong": 0.21568627450980393,
+  "p_accept_wrong_given_ref_consistent": 0.182370820668693,
+  "accept_gap": 0.033315453841110926,
+  "accept_gap_ci95": [
+    -0.2872727272727273,
+    0.7353436973215958
+  ],
+  "counts": {
+    "correct|ref_consistent": 711,
+    "wrong|ref_consistent": 329,
+    "correct|ref_wrong": 99,
+    "false_reject|ref_wrong": 72,
+    "false_accept|ref_consistent": 60,
+    "wrong_accepted|ref_consistent": 60,
+    "wrong|ref_wrong": 51,
+    "false_accept|ref_wrong": 11,
+    "wrong_accepted|ref_wrong": 11
+  }
+}

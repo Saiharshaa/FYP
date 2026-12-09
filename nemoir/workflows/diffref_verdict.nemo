@@ -1,0 +1,57 @@
+// FYP "diffref-v2" strategy as a NemoIR workflow (condition "diffref-nemoir").
+// The stage prompt carries the diffref-v2 instructions; the only intended
+// difference from the harness is NemoIR's own prompt wrapping (system message,
+// inputs as JSON, JSON output), so the code is returned inside a JSON field.
+// The model writes a brute-force reference + input generator from the spec
+// ONLY: entry stages read every workflow input (docs/dsl-and-ir.md 4.3), so
+// candidates are NOT inputs; the host passes an opaque batch_id instead.
+// The deterministic exec stage hands the artefact to the host's sandbox
+// endpoint; a deny policy makes that the only reachable URL and method.
+workflow DiffrefVerdict {
+  input {
+    problem: string
+    entry_point: string
+    batch_id: string
+    sandbox_url: string
+  }
+
+  policy {
+    deny http.fetch(url, method) if not (url.eq(sandbox_url) and method.eq("POST"))
+  }
+
+  stage @entry WriteArtefact {
+    prompt: """
+      You are building a test oracle for a Python function. The problem field is
+      its specification (signature and docstring). You have not seen any
+      implementation.
+
+      Write Python source containing:
+      1. def reference(...): a simple, obviously correct implementation of the
+         specification with the same parameters. Prefer brute force and clarity
+         over speed. Do not repeat the docstring.
+      2. def gen_inputs(): returning a list of 20 to 50 test inputs. Each element
+         is a tuple containing ONLY the arguments for one call, in parameter
+         order, never the expected result. For a function f(xs, k) an element
+         looks like ([3, 1, 2], 2); for a one-parameter function g(s) it looks
+         like ("abc",). Cover the docstring examples, edge cases and small varied
+         cases. Use only valid inputs, and keep them small so the brute-force
+         reference finishes quickly.
+
+      Do not define or call the function named in entry_point.
+      Return the source as {"code": "<python source>"} in the artefact field.
+    """
+    output: {
+      artefact: json
+    }
+  }
+
+  stage @exit RunSandbox {
+    prompt: "Run every candidate in batch_id against reference() on gen_inputs() in the sandbox."
+    exec: http.fetch(url: sandbox_url, method: "POST", body: WriteArtefact.artefact)
+    output: {
+      artefact_ok: bool
+      verdicts: json
+      log: string
+    }
+  }
+}

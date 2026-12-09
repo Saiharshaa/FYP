@@ -157,7 +157,19 @@ DIFFREF_PERF_TEMPLATE = DIFFREF_V2_TEMPLATE.replace(
 assert DIFFREF_PERF_TEMPLATE != DIFFREF_V2_TEMPLATE
 DIFFREF_PERF = ExecStrategy("diffref-perf", DIFFREF_PERF_TEMPLATE, max_tokens=1536,
                             kind="diffperf", harness=2)
-EXEC_STRATEGIES = {s.name: s for s in (SELFTEST, DIFFREF, SELFTEST_V2, DIFFREF_V2, DIFFREF_PERF)}
+# diffref-v2-long (2026-12-08, exploratory, post-hoc): identical prompt and harness to
+# diffref-v2 with a larger output budget, after 75/369 DeepSeek diffref-v2 artefacts
+# were truncated at 1536 tokens by over-long gen_inputs lists.
+DIFFREF_V2_LONG = ExecStrategy("diffref-v2-long", DIFFREF_V2_TEMPLATE, max_tokens=3072,
+                               kind="diffref", harness=2)
+# diffref-nemoir (2026-12-08): the diffref-v2 instructions run as a NemoIR workflow
+# (nemoir/workflows/diffref_verdict.nemo, compiler v0.1.10, nemoir-runtime 0.11.1).
+# Artefacts are produced by nemoir/run_diffref_pilot.py, not by exec_verify generate;
+# execution uses the same harness 2 as diffref-v2.
+DIFFREF_NEMOIR = ExecStrategy("diffref-nemoir", "NemoIR workflow nemoir/workflows/diffref_verdict.nemo",
+                              max_tokens=1536, kind="diffref", harness=2)
+EXEC_STRATEGIES = {s.name: s for s in (SELFTEST, DIFFREF, SELFTEST_V2, DIFFREF_V2, DIFFREF_PERF,
+                                       DIFFREF_V2_LONG, DIFFREF_NEMOIR)}
 
 
 def problem_imports(prompt: str) -> str:

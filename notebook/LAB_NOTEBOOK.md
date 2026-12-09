@@ -744,3 +744,86 @@ families. diffref-v2 is still DeepSeek's best strategy by MCC and selection
 gain, but its paired advantage over direct-swapped is not significant, and
 DeepSeek's references are much more often unusable. The headline holds firmly
 for the Qwen family and only partially across families.
+
+## 2026-12-08: DeepSeek unusable references, diagnosed
+
+All 73 DeepSeek diffref-v2 artefacts that failed with IndentationError hit
+max_tokens 1536 (finish_reason "length"; 75 of 369 truncated overall). The
+verifier wrote very long `gen_inputs` lists, so the code fence never closed.
+`extract_code` then fell back to the whole response, prose included, and the
+response's leading space raised IndentationError. This is not a harness
+indentation bug, so a dedent re-execution would change nothing (checked: 0/73
+parse after dedent or fence-stripping).
+
+**Follow-up (exploratory, post-hoc, approved by the user as the corrected
+version of the proposed re-run):** strategy `diffref-v2-long` is identical to
+diffref-v2 but with max_tokens 3072 (context 4096). It is regenerated for
+DeepSeek on held-out seeds 0–2 and reported alongside the pre-registered X1/X2
+result, never in place of it.
+
+## 2026-12-08/09: RESULT: DeepSeek diffref-v2-long (exploratory)
+
+With max_tokens doubled to 3072 (CI run 48076585109; `reports/heldout-mac-xds`):
+- no verdict 23.8% → 19.8%; MCC 0.513 → 0.532 (3 seeds); vote 0.582 → 0.616;
+- paired vs direct-swapped (seed 0): +0.130 [−0.021, +0.275], still not
+  significant; vs direct: +0.099 [−0.063, +0.252];
+- 56/369 artefacts still hit the 3072 limit (all IndentationError cases are
+  truncations).
+
+Conclusion: DeepSeek-Coder-V2-Lite often falls into repetitive input generation
+(15% of references even at 3,072 tokens), so a larger budget barely helps. The
+weaker cross-family result reflects this generation behaviour, not a harness
+fault. The pre-registered X1/X2 outcome stands as reported.
+
+## 2026-12-09: Cost per candidate and sources of diffref errors (exploratory, post hoc, logged runs only)
+
+No new model calls; both analyses read existing logs.
+
+**Cost** (`analysis.cost`; `reports/{heldout-mac-x7b,mbpp100-mac-x7b}/cost.md`). A diffref-v2 reference is written once per
+(problem, seed) and shared by the problem's 10 candidates, so per candidate judged it costs 0.1 model calls and ~78
+tokens (held-out), versus 1 call and ~442 tokens for direct, plus ~0.1 s of sandbox time. The saving depends on having
+several candidates per problem. With a single candidate, one reference (~407 output + ~370 input tokens, median 20 s) costs ~1.8× the total tokens of a direct call, but ~58× the generated tokens and ~9× the wall-clock (2.3 s), since generation dominates latency.
+
+**Sources of diffref-v2 errors** (`analysis.oracle_errors`; `reports/*/oracle_errors.md`). Each reference was also run
+against the canonical solution (`artefact_checks`). The errors split as follows:
+
+| run | wrong refs | false accepts: shared error / coverage gap | false rejects from wrong ref | P(accept wrong \| ref wrong) − P(… \| consistent) |
+|---|---|---|---|---|
+| held-out 7B | 71/369 | 53% / 47% | 97% | +0.18 [+0.03, +0.35] |
+| MBPP+ 7B | 102/300 | 61% / 39% | 82% | +0.12 [−0.05, +0.28] |
+| pilot 7B | 24/120 | 55% / 45% | 89% | +0.28 [−0.17, +0.61] |
+| pilot 14B | 16/120 | 15% / 85% | 100% | +0.03 [−0.29, +0.74] |
+
+Reading:
+1. For the 7B, about half of diffref's false accepts are **shared errors**: the wrong candidate agrees with a wrong
+   reference on every input, including one where the reference is wrong. Wrong candidates are more likely to pass a
+   wrong reference (significant on held-out). This is consistent with correlated errors between a same-family generator
+   and verifier (e.g. HumanEval/154, `reports/case_studies.md`).
+2. Almost all false rejects come from wrong references.
+3. With 14B, wrong references fall and the remaining false accepts are mostly coverage gaps, so input generation becomes
+   the bottleneck.
+
+Caveats: "wrong reference" can include inputs outside the spec; difficulty confounds the accept gap (association, not
+cause); the pilot CIs are wide. Exploratory only, not a confirmatory claim.
+
+## 2026-12-09: RESULT: NemoIR pilot (separate "NemoIR-wrapped" condition, exploratory)
+
+diffref-v2's instructions were run as the NemoIR workflow `nemoir/workflows/diffref_verdict.nemo` (compiler v0.1.10,
+nemoir-runtime 0.11.1; IR hash in `results/gen-pilot-mac-x7b-nemoir/verify_meta.json`) on the 40-problem pilot
+with the 7B, seeds 0–2. The workflow's `http.fetch` step went to a capture tool. Execution ran in the usual CI
+sandbox (run 48119158668) and the verdicts were merged into `verify-pilot-mac-x7b` as `diffref-nemoir`.
+
+- Artefacts: 118/120 workflow runs returned an artefact (2 `ModelOutputValidationError`: invalid JSON). 9/120 (7.5%)
+  were unusable overall, giving 90/1200 judgements with no verdict, against 20 for diffref-v2.
+- Paired against diffref-v2, 3 seeds (`reports/pilot-mac-x7b/compare_nemoir_vs_harness.json`):
+  - MCC 0.625 vs 0.643, −0.018 [−0.112, +0.071];
+  - FAR 21.3% vs 27.2%, −5.9 pts [−12.0, −1.1];
+  - FRR 14.8% vs 9.8%, +5.1 pts [−0.4, +11.3].
+- Agreement: identical verdicts on 982/1200 (81.8%).
+- RQ4 selection: 83.4% vs 80.2% problems solved; gain captured 0.71 vs 0.57 (CIs overlap).
+- Median time 31 s per workflow run.
+
+Reading: expressing the strategy as a declarative NemoIR workflow (JSON artefact, capability policy limiting the
+network to the sandbox endpoint) preserves its reliability: no MCC difference, with a small shift towards stricter
+verdicts. The extra no-verdict cases come from the JSON wrapping, a cost of the structured-output format.
+Exploratory, pilot-sized (40 problems), and a separate condition because the prompt wrapping differs.

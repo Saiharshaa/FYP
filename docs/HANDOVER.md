@@ -1,0 +1,113 @@
+# Handover: state of the project and how to reproduce it
+
+Last updated 2026-12-09. Read this first if you are picking the project up (a new machine, a new assistant
+session, or the examiner). The dated research log is `notebook/LAB_NOTEBOOK.md`, and the original plan is
+`docs/project_plan.md`. The root `README.md` describes the original Windows/WSL setup; this file describes the
+Mac + CI setup that produced every final result.
+
+## 1. Where things stand
+
+- **All core experiments are finished and frozen** at tag `v-experiments-frozen`. PR #1 and PR #2 are merged into `main`.
+- Work since the tag is on branch `worktree-mac-7b-verifier`:
+  - the NemoIR pilot (`nemoir/`);
+  - the Verifier Lab (`web/`);
+  - DeepSeek exploratory follow-ups;
+  - these handover docs.
+- Every result is logged in `notebook/LAB_NOTEBOOK.md` with its pre-registration, any deviation and the decision behind it.
+
+### Headline results
+
+7B verifier; MCC = Matthews correlation; paired bootstrap 95% CIs over problems.
+
+| Setting | Finding | Report |
+|---|---|---|
+| Pilot (40 problems, 1.5B generator) | direct judging is degenerate (FAR ~100% for 1.5B; 84% for 7B); diffref-v2 best, MCC 0.64 | `reports/pilot-mac-*` |
+| **Held-out (123 problems, pre-registered H1–H3)** | **all confirmed**. diffref-v2 vs direct-swapped: MCC +0.23 [0.11, 0.35]; FAR −31 pts [−41, −22]; selection gain 0.69 | `reports/heldout-mac-x7b/compare_H1H2.json` |
+| 14B verifier (pilot) | same ranking; diffref-v2 MCC 0.73 (vote 0.79) | `reports/pilot-mac-x14b` |
+| MBPP+ (100 problems) | diffref-v2 MCC 0.62 vs 0.50, +0.16 [0.02, 0.30] | `reports/mbpp100-mac-x7b` |
+| LiveCodeBench post-cutoff (50) | the generator collapses (7.6% correct); diffref-v2 FAR 2.7% vs 11.5% | `reports/lcb50-mac-x7b` |
+| RQ3 by failure category (163) | timeouts are the blind spot: diffref-v2 FAR 46% on timeouts vs 3% on crashes | `reports/humaneval163-x7b` |
+| diffref-perf (pre-registered P1/P2) | P1 not confirmed (timeout FAR −14.7 pts, CI includes 0); P2 met | `reports/diffref-perf` |
+| DeepSeek-Coder-V2-Lite (pre-registered X1/X2) | not confirmed. 73/369 references truncated at 1536 tokens; a 3072-token budget helps little (MCC 0.51 → 0.53) | `reports/heldout-mac-xds` |
+| Blind label check (20 candidates) | 20/20 agreement with EvalPlus; **the rater was an AI (Claude), disclosed** | `results/label_check/` |
+| Sources of diffref errors (exploratory) | 7B: ~half of false accepts are shared reference errors (+0.18 [0.03, 0.35] accept gap); 14B: mostly input-coverage gaps | `reports/*/oracle_errors.md` |
+| Cost per decision | diffref-v2 0.1 calls / ~78 tokens per candidate (amortised over 10) vs direct 1 call / ~442 tokens | `reports/*/cost.md` |
+| Case studies | 11 held-out candidates explained | `reports/case_studies.md` |
+| NemoIR pilot (separate condition) | NemoIR-wrapped diffref matches the harness: MCC 0.63 vs 0.64, −0.02 [−0.11, 0.07]; FAR −5.9 pts; 7.5% artefacts unusable | `nemoir/` |
+
+## 2. Setup on a new Mac
+
+```bash
+git clone https://github.com/Saiharshaa/FYP.git && cd FYP
+python3.12 -m venv .venv && .venv/bin/pip install -r requirements.txt && .venv/bin/pip install -e ".[dev]" --no-deps
+brew install llama.cpp gh && gh auth login           # gh needs the `workflow` scope to push data branches
+FILE=qwen2.5-coder-7b-instruct-q4_k_m.gguf bash scripts/serve_mac.sh download   # SHA-checked, into ~/models
+bash scripts/serve_mac.sh start && bash scripts/serve_mac.sh smoke
+. scripts/mac7b_env.sh
+```
+
+Models used, all in `~/models`, all q4_k_m GGUF:
+
+- Qwen2.5-Coder 1.5B, 7B and 14B Instruct;
+- DeepSeek-Coder-V2-Lite-Instruct (Q4_K_M).
+
+`serve_mac.sh` takes `REPO` / `FILE` / `ALIAS` overrides.
+
+Speed: ~20 s per call for the 7B on AC power, ~70 s on battery or in Low Power Mode. Keep the Mac plugged in and
+run long jobs under `caffeinate`.
+
+NemoIR (optional): `bash scripts/get_nemo.sh` (compiler v0.1.10, SHA-checked); then make a separate venv
+`nemoir/.venv` with `nemoir-runtime[trace]==0.11.1`. See `nemoir/README.md`.
+
+LiveCodeBench problem text is **never committed**. It is rebuilt on each host from the pinned HF revision
+(`configs/lcb_local.toml`).
+
+## 3. How a result is produced (the pipeline)
+
+Model calls run on the Mac. **Candidate code runs only in GitHub Actions**, in a network-namespace sandbox on Linux.
+
+| Step | Command (Mac) | Executes code? |
+|---|---|---|
+| generate candidates | `python -m verifier.corpus.build generate --run-id <corpus>` | no |
+| label | push `results/<corpus>/log.jsonl` to branch `data/<corpus>` → `label.yml` → download artifact `corpus-<corpus>` | CI |
+| judge (direct, reason, swapped, vote) | `python -m verifier.harness.verify --corpus <corpus> --run-id <verify> --strategy … --seeds 0 1 2` | no |
+| exec strategies: write tests or reference | `python -m verifier.harness.exec_verify generate --corpus <corpus> --run-id <gen> --strategy diffref-v2 --seeds 0 1 2` (once per strategy) | no |
+| exec strategies: run | push to `exec*/<gen>` → `exec-verify.yml` → download `exec-<gen>` | CI |
+| merge | `python -m verifier.harness.exec_verify merge --run-id <gen> --into <verify>` | no |
+| report | `python -m verifier.analysis.report --run-id <verify> --out reports/<name>` | no |
+| paired comparison | `python -m verifier.analysis.compare --run-id <verify> --a diffref-v2 --b direct-swapped --seeds 0 1 2 [--category timeout]` | no |
+| RQ4 selection | `python -m verifier.analysis.selection --run-id <verify>` | no |
+
+Every chain that ran these steps is kept in `scripts/chains/` (see its README). The configs are in `configs/`:
+
+- `pilot_local.toml`
+- `heldout_local.toml`
+- `mbpp_local.toml` (excludes Mbpp/255 and Mbpp/392)
+- `lcb_local.toml`
+
+Git rules used throughout:
+
+- no force-pushes;
+- data branches are pushed with a temporary index (`git commit-tree`), never a checkout;
+- nothing is merged by the assistant: the student merges PRs.
+
+## 4. Decisions and deviations
+
+All are dated in the notebook; this list is the index.
+
+- HumanEval/32 excluded (the canonical solution fails some plus tests). EvalPlus pinned at commit 6eb1e19.
+- Strategies (c) selftest and (d) diffref use problem-only artefacts. v1 had setup bugs, so v2 was fixed and is
+  reported alongside v1 (post hoc, logged).
+- Held-out confirmation was pre-registered before any held-out data existed (b45a55b).
+- MBPP: Mbpp/255 and Mbpp/392 excluded (their canonical solutions are reproducibly slow on CI).
+- LCB: the 10–90% correctness-balance guard was overridden (7.6% correct). FAR is the primary LCB metric.
+- diffref-perf (2dcd5da) and DeepSeek (efd56cc) were pre-registered; both are reported as not confirmed.
+- diffref-v2-long (3072 tokens) and the hybrid verifiers are labelled **exploratory**.
+- NemoIR-wrapped prompts (JSON output) are a **separate condition**, not a replication of diffref-v2.
+
+## 5. Open items
+
+- Final report: the student rewrites it in their own voice, then adds acknowledgements and the NTU AI-use declaration.
+- Oral presentation: the Verifier Lab demo is in `web/` (`python web/build_data.py > web/data.json`, then open
+  `web/index.html`). Publishing it on GitHub Pages is approved; it contains HumanEval data only, never LCB text.
+- Optional: a 32B verifier on NSCC ASPIRE 2A (needs an NSCC research project from the supervisor).

@@ -1,0 +1,68 @@
+{
+  "verify_run": "verify-mbpp100-mac-x7b",
+  "gen_runs": [
+    "gen-mbpp100-mac-x7b",
+    "gen-mbpp100-mac-x7b-perf"
+  ],
+  "candidates": 1000,
+  "mean_candidates_per_problem": 10,
+  "strategies": {
+    "diffref-perf": {
+      "kind": "execution",
+      "n": 3000,
+      "artefacts": 300,
+      "artefact_source": "diffref-perf",
+      "model_calls_per_candidate": 0.1,
+      "out_tokens_per_candidate": 44.449666666666666,
+      "in_tokens_per_candidate": 36.713,
+      "median_call_latency_s": 34.4650795,
+      "out_tokens_per_artefact": 444.49666666666667,
+      "truncated_artefacts": 9,
+      "sandbox_s_per_candidate": 0.857889
+    },
+    "diffref-v2": {
+      "kind": "execution",
+      "n": 3000,
+      "artefacts": 300,
+      "artefact_source": "diffref-v2",
+      "model_calls_per_candidate": 0.1,
+      "out_tokens_per_candidate": 43.659,
+      "in_tokens_per_candidate": 28.913,
+      "median_call_latency_s": 41.364873,
+      "out_tokens_per_artefact": 436.59,
+      "truncated_artefacts": 11,
+      "sandbox_s_per_candidate": 0.5507526666666667
+    },
+    "direct": {
+      "kind": "judgement",
+      "n": 3000,
+      "model_calls_per_candidate": 1.0,
+      "out_tokens_per_candidate": 7.107333333333333,
+      "in_tokens_per_candidate": 237.479,
+      "median_call_latency_s": 1.2543055,
+      "sandbox_s_per_candidate": 0.0
+    },
+    "direct-swapped": {
+      "kind": "judgement",
+      "n": 3000,
+      "model_calls_per_candidate": 1.0,
+      "out_tokens_per_candidate": 6.904333333333334,
+      "in_tokens_per_candidate": 237.479,
+      "median_call_latency_s": 1.3360555,
+      "sandbox_s_per_candidate": 0.0
+    },
+    "selftest-v2": {
+      "kind": "execution",
+      "n": 3000,
+      "artefacts": 300,
+      "artefact_source": "selftest",
+      "model_calls_per_candidate": 0.1,
+      "out_tokens_per_candidate": 20.610333333333333,
+      "in_tokens_per_candidate": 22.8,
+      "median_call_latency_s": 16.812134999999998,
+      "out_tokens_per_artefact": 206.10333333333332,
+      "truncated_artefacts": 2,
+      "sandbox_s_per_candidate": 0.085429
+    }
+  }
+}

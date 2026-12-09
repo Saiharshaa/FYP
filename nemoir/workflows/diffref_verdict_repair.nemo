@@ -1,0 +1,48 @@
+// Variant: if the artefact itself fails in the sandbox (reference crashes,
+// gen_inputs empty), loop back so the model rewrites it, seeing the log.
+// An exec arg takes a single ref, so the loop must re-enter the SAME stage
+// that writes the artefact. The loop is bounded only by the host's
+// RunOptions(max_steps=...); the DSL has no loop counter.
+workflow DiffrefVerdictRepair {
+  input {
+    problem: string
+    entry_point: string
+    batch_id: string
+    sandbox_url: string
+  }
+
+  policy {
+    deny http.fetch(url, method) if not (url.eq(sandbox_url) and method.eq("POST"))
+  }
+
+  stage @entry WriteArtefact {
+    prompt: """
+      From the problem specification only, write Python source with
+      def reference(...) (brute force, same signature as entry_point) and
+      def gen_inputs() (20 to 50 argument tuples). Return {"code": "..."} as artefact.
+      If a previous sandbox log is present, fix the artefact it reports.
+    """
+    input: RunSandbox.log?
+    output: {
+      artefact: json
+    }
+  }
+
+  stage RunSandbox {
+    prompt: "Run every candidate in batch_id against the artefact in the sandbox."
+    exec: http.fetch(url: sandbox_url, method: "POST", body: WriteArtefact.artefact)
+    output: {
+      artefact_ok: bool { true => Report false => WriteArtefact }
+      verdicts: json
+      log: string
+    }
+  }
+
+  stage @exit Report {
+    prompt: "Return the per-candidate verdicts unchanged."
+    input: RunSandbox.verdicts
+    output: {
+      verdicts: json
+    }
+  }
+}
