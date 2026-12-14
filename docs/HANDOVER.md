@@ -31,6 +31,7 @@ Mac + CI setup that produced every final result.
 | DeepSeek-Coder-V2-Lite (pre-registered X1/X2) | not confirmed. 73/369 references truncated at 1536 tokens; a 3072-token budget helps little (MCC 0.51 → 0.53) | `reports/heldout-mac-xds` |
 | Blind label check (20 candidates) | 20/20 agreement with EvalPlus; **the rater was an AI (Claude), disclosed** | `results/label_check/` |
 | **Frontier verifier, Claude Opus 5.5 (pre-registered F1–F3)** | F1 not confirmed: Claude reads as well as diffref (MCC 0.93 vs 0.91, −0.02 [−0.07, 0.03]); F2 confirmed: Claude diffref FAR 6.7% vs 7B 16.0% (−9.3 pts [−15.7, −2.3]); shared errors 10% vs 53%. Cost ~$8.40 | `reports/heldout-claude/` |
+| Claude scaling + replication (pre-registered S1–S3, R1–R2) | Haiku/Sonnet/Opus all read at MCC ≥ 0.89 and diffref adds nothing (S1 not confirmed, S2 as predicted); ρ = −0.60 across 5 verifiers; Claude diffref FAR below the 7B on held-out, MBPP+ and LCB. Total Claude cost ~$27 | `reports/verifier_strength/`, `reports/*-claude*` |
 | Sources of diffref errors (exploratory) | 7B: ~half of false accepts are shared reference errors (+0.18 [0.03, 0.35] accept gap); 14B: mostly input-coverage gaps | `reports/*/oracle_errors.md` |
 | Cost per decision | diffref-v2 0.1 calls / ~78 tokens per candidate (amortised over 10) vs direct 1 call / ~442 tokens | `reports/*/cost.md` |
 | Case studies | 11 held-out candidates explained | `reports/case_studies.md` |
