@@ -1,0 +1,126 @@
+{
+  "verify_run": "verify-mbpp100-claude",
+  "corpus_run": "mbpp100-mac-q15b",
+  "verifier_model": "claude-opus-5-5",
+  "parser": "v1",
+  "strategies": {
+    "diffref-v2": {
+      "seeds": [
+        0,
+        1,
+        2
+      ],
+      "single_call": {
+        "random": 0.575,
+        "verifier": 0.6906666666666667,
+        "oracle": 0.73,
+        "lift": 0.1156666666666667,
+        "gain_captured": 0.746236559139785,
+        "fallback_rate": 0.23,
+        "mean_accepted": 6.086666666666667,
+        "ci95": {
+          "verifier": [
+            0.604,
+            0.7763333333333333
+          ],
+          "lift": [
+            0.07333333333333336,
+            0.16400000000000003
+          ],
+          "gain_captured": [
+            0.5652173913043474,
+            0.9183222958057397
+          ]
+        },
+        "n_problems": 100,
+        "n_runs": 3
+      },
+      "vote": {
+        "random": 0.575,
+        "verifier": 0.696,
+        "oracle": 0.73,
+        "lift": 0.121,
+        "gain_captured": 0.7806451612903225,
+        "fallback_rate": 0.24,
+        "mean_accepted": 6.01,
+        "ci95": {
+          "verifier": [
+            0.607,
+            0.7829999999999999
+          ],
+          "lift": [
+            0.07899999999999996,
+            0.17099999999999993
+          ],
+          "gain_captured": [
+            0.6027397260273977,
+            0.9479768786127161
+          ]
+        },
+        "n_problems": 100,
+        "n_runs": 1
+      }
+    },
+    "direct-swapped": {
+      "seeds": [
+        0,
+        1,
+        2
+      ],
+      "single_call": {
+        "random": 0.575,
+        "verifier": 0.6966944444444444,
+        "oracle": 0.73,
+        "lift": 0.12169444444444444,
+        "gain_captured": 0.7851254480286737,
+        "fallback_rate": 0.19333333333333333,
+        "mean_accepted": 6.066666666666666,
+        "ci95": {
+          "verifier": [
+            0.6094166666666666,
+            0.7808611111111111
+          ],
+          "lift": [
+            0.07633333333333325,
+            0.16983333333333328
+          ],
+          "gain_captured": [
+            0.601457840819543,
+            0.9501424501424499
+          ]
+        },
+        "n_problems": 100,
+        "n_runs": 3
+      },
+      "vote": {
+        "random": 0.575,
+        "verifier": 0.6920000000000001,
+        "oracle": 0.73,
+        "lift": 0.1170000000000001,
+        "gain_captured": 0.75483870967742,
+        "fallback_rate": 0.2,
+        "mean_accepted": 6.05,
+        "ci95": {
+          "verifier": [
+            0.602,
+            0.778
+          ],
+          "lift": [
+            0.06699999999999995,
+            0.16800000000000004
+          ],
+          "gain_captured": [
+            0.5245901639344263,
+            0.9387755102040816
+          ]
+        },
+        "n_problems": 100,
+        "n_runs": 1
+      }
+    }
+  },
+  "baselines": {
+    "random": 0.575,
+    "oracle": 0.73
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "verify_run": "verify-mbpp100-claude",
+  "gen_run": "gen-mbpp100-claude",
+  "strategy": "diffref-v2",
+  "judgements": 2990,
+  "references": 300,
+  "references_wrong": 33,
+  "false_accepts": 183,
+  "false_accept_shared_error": 49,
+  "false_accept_coverage_gap": 134,
+  "false_rejects": 82,
+  "false_reject_wrong_reference": 44,
+  "false_reject_other": 38,
+  "p_accept_wrong_given_ref_wrong": 0.2149122807017544,
+  "p_accept_wrong_given_ref_consistent": 0.12921890067502412,
+  "accept_gap": 0.08569338002673027,
+  "accept_gap_ci95": [
+    -0.1363694348768976,
+    0.3296813059899491
+  ],
+  "counts": {
+    "false_accept|ref_consistent": 134,
+    "wrong|ref_consistent": 1037,
+    "wrong_accepted|ref_consistent": 134,
+    "correct|ref_consistent": 1633,
+    "false_reject|ref_consistent": 38,
+    "wrong|ref_wrong": 228,
+    "false_accept|ref_wrong": 49,
+    "wrong_accepted|ref_wrong": 49,
+    "false_reject|ref_wrong": 44,
+    "correct|ref_wrong": 92
+  }
+}

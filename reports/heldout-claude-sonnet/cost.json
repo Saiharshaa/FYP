@@ -1,0 +1,32 @@
+{
+  "verify_run": "verify-heldout-claude-sonnet",
+  "gen_runs": [
+    "gen-heldout-claude-sonnet"
+  ],
+  "candidates": 1230,
+  "mean_candidates_per_problem": 10,
+  "strategies": {
+    "diffref-v2": {
+      "kind": "execution",
+      "n": 3690,
+      "artefacts": 369,
+      "artefact_source": "diffref-v2",
+      "model_calls_per_candidate": 0.1,
+      "out_tokens_per_candidate": 48.91761517615176,
+      "in_tokens_per_candidate": 49.53577235772358,
+      "median_call_latency_s": 0.0,
+      "out_tokens_per_artefact": 489.1761517615176,
+      "truncated_artefacts": 0,
+      "sandbox_s_per_candidate": 0.04269945799457994
+    },
+    "direct-swapped": {
+      "kind": "judgement",
+      "n": 3690,
+      "model_calls_per_candidate": 1.0,
+      "out_tokens_per_candidate": 175.40758807588077,
+      "in_tokens_per_candidate": 569.5195121951219,
+      "median_call_latency_s": 0.0,
+      "sandbox_s_per_candidate": 0.0
+    }
+  }
+}
