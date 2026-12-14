@@ -905,3 +905,33 @@ the difference between unusable and useful (7B: FAR 49% → 16%). A frontier ver
 execution adds no accuracy overall. It still catches performance bugs that reading misses, and it costs less per
 decision when many candidates share a problem. Remaining diffref errors at the frontier are input coverage, not wrong
 references.
+
+## 2026-12-14 (later): PRE-REGISTRATION: Claude scaling (Haiku/Sonnet) and Opus replication (MBPP+, LCB)
+
+Written and committed before any of these held-out/MBPP+/LCB calls. The smoke tests for Haiku 5.5 and Sonnet 5.5 used
+3 *pilot* problems: 30/30 verdicts parsed and 3/3 references complete for each. The design, deviations, prompts and
+analysis code are identical to the Opus pre-registration (459a1da): effort `low`, Message Batches, direct-swapped
+seeds 0–2, diffref-v2 seeds 0–2 executed in the CI sandbox.
+
+**Runs**
+
+| run | verifier | corpus |
+|---|---|---|
+| `heldout-claude-haiku` | claude-haiku-5-5 | heldout-mac-q15b (123 problems) |
+| `heldout-claude-sonnet` | claude-sonnet-5-5 | heldout-mac-q15b (123 problems) |
+| `mbpp100-claude` | claude-opus-5-5 | mbpp100-mac-q15b (100 problems) |
+| `lcb50-claude` | claude-opus-5-5 | lcb50-mac-q15b (50 problems) |
+
+**Hypotheses** (paired problem bootstrap, 95% CI, seed 0 unless stated):
+- **S1 (Haiku):** MCC(diffref-v2) − MCC(direct-swapped) > 0. A weaker frontier-family reader still benefits from execution.
+- **S2 (Sonnet):** the same difference is close to zero, with a CI that includes 0, as for Opus (F1).
+- **S3 (descriptive):** across the held-out verifiers (Qwen 7B, DeepSeek-V2-Lite, Haiku, Sonnet, Opus), the diffref gain
+  shrinks as direct-swapped MCC rises. Plotted and reported with Spearman's ρ (n = 5, no test).
+- **R1 (MBPP+, Opus):** replicate F2: FAR(Opus diffref-v2) − FAR(7B diffref-v2) < 0 (seeds 0–2). Also report the F1
+  analogue (diffref − direct-swapped MCC), two-sided.
+- **R2 (LCB, Opus):** FAR is the primary metric (only 38/500 candidates are correct, see 2026-12-05). Report
+  FAR(diffref-v2) − FAR(direct-swapped) for Opus, two-sided, and FAR(Opus diffref-v2) − FAR(7B diffref-v2), predicted < 0.
+  This is likely underpowered because the 7B's diffref FAR is already 2.7%.
+
+Caveat for R2: LiveCodeBench problems (2024-10 to 2025-03) are after the Qwen generator's cutoff but probably before
+Claude's training cutoff, so LCB is not a contamination control for the Claude verifier.
