@@ -1171,3 +1171,40 @@ specification.
 Caveats:
 - With 23 affected problems, the evidence is effectively problem-level and the CIs are wide.
 - Some of these "errors" reflect the canonical solution's conventions as much as genuine bugs. This is a limitation of the ground truth as well as of the verifiers.
+
+## 2026-12-15: RESULT: generate–verify–repair loop (pre-registered be48b38, L1–L4)
+
+Coder: Claude Haiku 5.5; 173 problems; at most 2 repairs with binary feedback. Rejected at round 0 / after round 1 /
+after round 2:
+
+| condition | round 0 | after round 1 | after round 2 |
+|---|---|---|---|
+| oracle | 13 | 7 | 6 |
+| 7b-read | 45 | 23 | 21 |
+| 7b-ref | 55 | 53 | 53 |
+| opus-read | 6 | 3 | 0 |
+| opus-ref | 7 | 3 | 3 |
+
+Outputs: `reports/repair-loop/loop_results.md`.
+
+| condition | solve rate | coder calls / problem | repairs that fixed | correct code broken | round-0 verifier MCC |
+|---|---|---|---|---|---|
+| none | 92.5% | 1.00 | 0 | 0 | – |
+| oracle | 96.5% | 1.12 | 7 | 0 | 1.00 |
+| 7b-read | 93.6% | 1.39 | 4 | 2 | 0.08 |
+| 7b-ref | 95.4% | 1.62 | 5 | 0 | 0.13 |
+| opus-read | 96.0% | 1.05 | 6 | 0 | 0.66 |
+| opus-ref | 94.8% | 1.06 | 4 | 0 | 0.61 |
+
+- **L1, NOT confirmed:** 7b-ref − 7b-read = +1.7 pts [−0.6, +4.6]. Underpowered: the coder's first answer was already
+  right on 92.5% of problems, so at most about 7 problems could be fixed (oracle +4.0 pts).
+- **L2, confirmed:** opus-ref − none = +2.3 pts [+0.6, +4.6].
+- **L3 (descriptive):** Spearman ρ(round-0 verifier MCC, gain over none) = +0.80 across the four verifiers.
+- **L4 (descriptive):** 7b-ref's wrong references reject correct code that no repair can satisfy. 53 problems stayed
+  rejected, costing 1.62 coder calls per problem, but no correct code was broken (a repair that is still correct stays correct).
+  7b-read sent 2 correct answers into repairs that broke them. Opus verifiers added only about 5% more calls.
+
+Reading: in an end-to-end collaborative pipeline, the gain from adding a verifier tracks the verifier's reliability.
+Reliable verifiers approach the oracle (opus-read 96.0% vs oracle 96.5%) at little extra cost. Unreliable ones waste
+coder calls and can break correct code. The pipeline's ceiling is limited by errors no verifier catches (experiment 2),
+so even the oracle-gated pipeline tops out at 96.5% with two repairs.
