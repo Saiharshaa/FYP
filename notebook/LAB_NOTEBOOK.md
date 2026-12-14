@@ -1038,3 +1038,44 @@ None of the differences is significant. 15 of 120 artefacts (12.5%) were unusabl
 framing makes the small model wordier and slightly less format-compliant. Pattern as for NemoIR (MCC 0.63): packaging
 the verifier in an agent runtime preserves its reliability within the pilot's precision, at the cost of more unusable
 artefacts and, for OpenClaw, about 4× the input tokens.
+
+## 2026-12-15: PRE-REGISTRATION: OpenClaw skill with a tool-capable model (O1–O2) and a stronger generator (G1–G3)
+
+Written and committed before any data for these runs exists. Credits: TNB Anthropic promotional credit; the user
+confirmed TNB is still OK with this use.
+
+### Experiment 1: OpenClaw skill invocation with Claude Haiku 5.5
+On 14 Dec the 7B could not use OpenClaw's skill mechanism (no native tool calls).
+
+**Design.**
+- Model: Claude Haiku 5.5, which calls tools natively, in OpenClaw 2026.12.11.
+- Tools: `read` only, restricted to the workspace, so the agent can load `skills/diffref-oracle/SKILL.md`. Everything else is denied (no shell, write, web or browser).
+- Message: `/diffref-oracle` followed by the function name and specification. The diffref-v2 instructions are NOT in the message; they come only from the skill.
+- Scope: held-out 123 problems × seeds 0–2 (369 agent turns), standard API (OpenClaw does not batch).
+- Execution: artefacts executed in the CI sandbox, merged into `verify-heldout-claude-haiku` as `diffref-openclaw-skill`.
+
+**Hypotheses.**
+- **O1:** at least 90% of turns load the skill and return a usable artefact (reference + gen_inputs).
+- **O2:** MCC(diffref-openclaw-skill) does not differ from Haiku's harness diffref-v2 on the same candidates (3 seeds, paired). Reported with its CI; a CI inside ±0.10 counts as "no meaningful difference".
+
+### Experiment 2: a stronger generator (subtler bugs)
+"One generator" (Qwen2.5-Coder-1.5B) is a stated limitation.
+
+**Design.**
+- Generator: Claude Haiku 5.5, which writes 10 candidates per problem with the same generation instruction (API default sampling, ids T1-0..T1-9) for:
+  - the held-out problems (123, run `heldout-haiku-gen`);
+  - the LiveCodeBench subset (50, run `lcb50-haiku-gen`), whose post-cutoff problems should yield more incorrect candidates.
+- Labelling: by the same CI labelling.
+- Verifiers:
+  - the **existing** problem-level references, written before these candidates existed: Qwen 7B diffref-v2 (gen-heldout-mac-x7b, gen-lcb50-mac-x7b) and Claude Opus diffref-v2 (gen-heldout-claude, gen-lcb50-claude), re-executed on the new candidates;
+  - new reading verdicts: 7B direct-swapped (local, seed 0) and Opus direct-swapped (batch, seed 0).
+
+**Hypotheses** (paired problem bootstrap, held-out and LCB pooled, seed 0).
+- **G1:** 7B diffref-v2 MCC > 7B direct-swapped MCC (H1 replicated on a stronger generator's code).
+- **G2:** Opus: reading and reference do not differ meaningfully (|diff| CI within ±0.10), as F1.
+- **G3 (descriptive):** 7B diffref-v2 FAR on Haiku-written incorrect code compared with its FAR on 1.5B-written incorrect code for the same problems. Subtler bugs are expected to raise it.
+
+If too few incorrect candidates exist (fewer than 50 pooled), G1–G2 are reported as underpowered, not tested.
+
+### Experiment 3: end-to-end generate–verify–repair loop
+Designed after experiments 1–2; pre-registered separately before its data.

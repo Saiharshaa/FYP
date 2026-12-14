@@ -66,6 +66,18 @@ def build_tasks(kind: str, corpus: str, strategy_name: str, seeds: list[int], re
         pids = pids[:limit_problems]
         rows = [r for r in rows if r["problem_id"] in keep]
     problems = load_problems()
+    if kind == "corpus":
+        # candidate generation with the same instruction as the local generator; 10 samples per problem at the
+        # API default sampling (temperature cannot be sent), recorded as candidate ids T1-0 .. T1-9
+        from types import SimpleNamespace
+        from verifier.corpus.build import STRATEGY as GEN_STRATEGY, generation_tasks as corpus_tasks
+        from verifier.config import load_config
+        gen_cfg = load_config()["generation"]
+        n = gen_cfg["samples_per_temperature"] * len(gen_cfg["temperatures"])
+        probs = {pid: problems[pid] for pid in pids}
+        strat = SimpleNamespace(name=GEN_STRATEGY, max_tokens=gen_cfg["max_tokens"], source=None,
+                                template_sha256=None)
+        return corpus_tasks(probs, 1.0, n), strat, corpus_meta, None
     if kind == "verify":
         from verifier.strategies import STRATEGIES
         strat = STRATEGIES[strategy_name]
@@ -109,11 +121,20 @@ def submit(args) -> None:
         print(json.dumps({"would_submit": len(requests), "model": model, "effort": effort,
                           "max_tokens": max_tokens}))
         return
-    meta = _record_meta(log, args.corpus, corpus_meta, _ModelTag(model), strat, args.seeds,
-                        API_DEFAULT_TEMPERATURE)
-    meta["strategies"][strat.name].update(effort=effort, thinking_headroom=AnthropicClient.THINKING_HEADROOM,
+    if args.kind == "corpus":
+        pids = list(dict.fromkeys(t.problem_id for t in tasks))
+        pin = log.path.with_name("problems.json")
+        if pin.exists() and json.loads(pin.read_text()) != pids:
+            raise SystemExit(f"{pin} holds a different problem set; use a new run_id")
+        pin.write_text(json.dumps(pids, indent=1))
+        meta = None
+    else:
+        meta = _record_meta(log, args.corpus, corpus_meta, _ModelTag(model), strat, args.seeds,
+                            API_DEFAULT_TEMPERATURE)
+    if meta is not None:
+        meta["strategies"][strat.name].update(effort=effort, thinking_headroom=AnthropicClient.THINKING_HEADROOM,
                                           api="message-batches", sdk=f"anthropic {anthropic.__version__}")
-    log.path.with_name("verify_meta.json").write_text(json.dumps(meta, indent=2))
+        log.path.with_name("verify_meta.json").write_text(json.dumps(meta, indent=2))
     client = anthropic.Anthropic()
     batch = client.messages.batches.create(requests=requests)
     state["batches"].append({"batch_id": batch.id, "status": "submitted", "submitted": _now(),
@@ -189,7 +210,7 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="python -m verifier.harness.claude_batch")
     sub = ap.add_subparsers(dest="cmd", required=True)
     s = sub.add_parser("submit")
-    s.add_argument("--kind", choices=["verify", "generate"], required=True)
+    s.add_argument("--kind", choices=["verify", "generate", "corpus"], required=True)
     s.add_argument("--corpus", required=True)
     s.add_argument("--run-id", required=True)
     s.add_argument("--strategy", required=True)
