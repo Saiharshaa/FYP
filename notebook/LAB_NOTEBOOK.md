@@ -1079,3 +1079,36 @@ If too few incorrect candidates exist (fewer than 50 pooled), G1–G2 are report
 
 ### Experiment 3: end-to-end generate–verify–repair loop
 Designed after experiments 1–2; pre-registered separately before its data.
+
+## 2026-12-15: PRE-REGISTRATION: end-to-end generate–verify–repair loop (L1–L4)
+
+Written and committed before any loop data exists. It answers the second half of the research question: does
+verifier reliability determine the effectiveness of collaborative code design?
+
+**Pipeline.**
+- Coder agent: Claude Haiku 5.5.
+- Problems: the 173 problems of experiment 2 (123 held-out HumanEval+ and 50 LiveCodeBench).
+- Round 0: the coder's first candidate (`T1-0` from experiment 2).
+- Each round, the condition's verifier judges the current candidate. If it rejects, the coder receives the generation prompt, its previous solution and the single sentence "A reviewer checked this solution and judged it incorrect. Write a corrected, complete solution in a markdown code block." It then writes a new candidate.
+- At most 2 repair rounds. The pipeline's answer is the last candidate.
+- Feedback is the binary verdict only, identical for every verifier, so differences between conditions come from verifier reliability alone.
+
+**Conditions (verifier).**
+
+| condition | verifier |
+|---|---|
+| none | no verifier (answer = round-0 candidate) |
+| oracle | EvalPlus/LCB ground truth (upper bound) |
+| 7b-read | Qwen 7B direct-swapped |
+| 7b-ref | Qwen 7B diffref-v2, existing references, seed 0 |
+| opus-read | Opus direct-swapped |
+| opus-ref | Opus diffref-v2, existing references, seed 0 |
+
+Every repair candidate is labelled by the same CI ground truth and judged by the condition's verifier through the same
+paths as experiment 2.
+
+**Hypotheses** (paired problem bootstrap, 2000 resamples, the two corpora pooled):
+- **L1:** solve rate(7b-ref) > solve rate(7b-read). A more reliable small verifier makes the pipeline more effective.
+- **L2:** solve rate(opus-ref) > solve rate(none). A good verifier adds value over the coder alone.
+- **L3 (descriptive):** across the five verifier conditions, the solve-rate gain over "none" is plotted against the verifier's MCC on round-0 candidates (Spearman ρ).
+- **L4 (descriptive):** per condition, mean coder calls per problem and the number of correct candidates that a false reject sent into a repair that broke them (correct → incorrect).
