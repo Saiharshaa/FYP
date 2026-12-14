@@ -1,0 +1,31 @@
+{
+  "verify_run": "verify-heldout-claude-haiku",
+  "gen_run": "gen-heldout-claude-haiku",
+  "strategy": "diffref-v2",
+  "judgements": 3610,
+  "references": 369,
+  "references_wrong": 42,
+  "false_accepts": 90,
+  "false_accept_shared_error": 0,
+  "false_accept_coverage_gap": 90,
+  "false_rejects": 146,
+  "false_reject_wrong_reference": 124,
+  "false_reject_other": 22,
+  "p_accept_wrong_given_ref_wrong": 0.0,
+  "p_accept_wrong_given_ref_consistent": 0.06901840490797546,
+  "accept_gap": -0.06901840490797546,
+  "accept_gap_ci95": [
+    -0.1437335670464505,
+    -0.011669658886894075
+  ],
+  "counts": {
+    "wrong|ref_consistent": 1304,
+    "correct|ref_consistent": 1966,
+    "correct|ref_wrong": 171,
+    "false_reject|ref_wrong": 124,
+    "false_accept|ref_consistent": 90,
+    "wrong_accepted|ref_consistent": 90,
+    "false_reject|ref_consistent": 22,
+    "wrong|ref_wrong": 169
+  }
+}

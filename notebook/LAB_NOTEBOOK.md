@@ -935,3 +935,58 @@ seeds 0–2, diffref-v2 seeds 0–2 executed in the CI sandbox.
 
 Caveat for R2: LiveCodeBench problems (2024-10 to 2025-03) are after the Qwen generator's cutoff but probably before
 Claude's training cutoff, so LCB is not a contamination control for the Claude verifier.
+
+## 2026-12-14 (later): RESULTS: Claude scaling and Opus replication (pre-registered 4809cb6)
+
+All 13,068 batch requests succeeded. CI execution runs: 49235567835 (Haiku), 49236483462 (Sonnet), 49237153746 (MBPP+),
+49239519481 (LCB). Cost at batch prices: Haiku ~$0.40, Sonnet ~$6.40, Opus MBPP+ ~$5.65, Opus LCB ~$5.75, so ~$18 for
+this round and ~$27 including the first Opus run. This is above the ~$13 projected beforehand: Sonnet wrote more output,
+and LCB prompts are long.
+
+**S1 (Haiku): NOT confirmed, and the point estimate goes the other way.** MCC(diffref-v2) − MCC(direct-swapped) = −0.074
+[−0.158, +0.009]. Haiku 5.5 is not a weak reader (MCC 0.889, FAR 4.9%). Its diffref is held back by wrong references:
+42/369 disagree with the canonical solution, and FRR is 10.4% vs 5.7%.
+
+**S2 (Sonnet): as predicted**, −0.014 [−0.076, +0.045], CI includes 0.
+
+**S3 (descriptive), seed 0, held-out** (`reports/verifier_strength/strength.md`):
+
+| verifier | reading MCC | diffref MCC | gain [95% CI] |
+|---|---|---|---|
+| DeepSeek-V2-Lite | 0.368 | 0.473 | +0.106 [−0.048, +0.250] |
+| Qwen2.5-Coder 7B | 0.530 | 0.763 | +0.233 [+0.112, +0.347] |
+| Claude Haiku 5.5 | 0.889 | 0.815 | −0.074 [−0.158, +0.009] |
+| Claude Sonnet 5.5 | 0.922 | 0.908 | −0.014 [−0.076, +0.045] |
+| Claude Opus 5.5 | 0.931 | 0.913 | −0.017 [−0.074, +0.031] |
+
+Spearman's ρ(reading MCC, gain) = −0.60 (n = 5). The verifiers form two groups rather than a smooth curve. Small
+open models read poorly, and execution helps them (significantly for the 7B). All three Claude models already read at
+MCC ≥ 0.89, and execution adds nothing.
+
+**R1 (MBPP+, Opus): replicated.** FAR of Opus diffref − 7B diffref = −5.2 pts [−10.0, −0.8]; MCC +0.20 [+0.10, +0.30].
+The F1 analogue is a null again: +0.040 [−0.032, +0.124]. MBPP+ is harder for every verifier: Opus FAR is 14.4% with
+diffref and 15.4% reading, against ~6–7% on HumanEval held-out.
+
+**R2 (LCB, Opus): confirmed vs the 7B**, FAR 0.0% vs 2.7%, −2.7 pts [−4.5, −1.2]. Within Opus, the two strategies agree
+on every one of 1500 judgements: all 1386 wrong judgements rejected, 111 correct accepted and the same 3 correct ones
+rejected (checked directly, not an artefact). A ceiling effect: the 1.5B generator's LCB failures are gross, so LCB
+cannot separate strategies for a frontier verifier.
+
+**F2 across every frontier run:** Claude diffref beats the 7B's diffref on FAR every time.
+
+| run | FAR difference [95% CI] |
+|---|---|
+| Haiku, held-out | −9.8 pts [−15.7, −4.8] |
+| Sonnet, held-out | −9.2 pts [−15.1, −3.8] |
+| Opus, held-out | −9.3 pts |
+| Opus, MBPP+ | −5.2 pts |
+| Opus, LCB | −2.7 pts |
+
+**Shared errors** (exploratory): shared-error false accepts make up Haiku 0/90, Sonnet 33/100, Opus 10/98 on held-out
+and Opus MBPP+ 49/183. They are not monotone in model size, so the same-family explanation for the 7B's 53% stays
+tentative.
+
+**Overall reading.** Execution-based verification is a fix for weak readers, not a universal improvement. Its value
+depends on how well the verifier reads, and the frontier models tested already read about as well as they test. What
+execution still offers at the frontier: catching performance bugs (Opus held-out timeouts: FAR 86% reading vs 0%),
+lower cost when candidates share a problem, and a verdict that can be audited (an executable reference plus inputs).

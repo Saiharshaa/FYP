@@ -1,0 +1,126 @@
+{
+  "verify_run": "verify-lcb50-claude",
+  "corpus_run": "lcb50-mac-q15b",
+  "verifier_model": "claude-opus-5-5",
+  "parser": "v1",
+  "strategies": {
+    "diffref-v2": {
+      "seeds": [
+        0,
+        1,
+        2
+      ],
+      "single_call": {
+        "random": 0.076,
+        "verifier": 0.22,
+        "oracle": 0.22,
+        "lift": 0.14400000000000002,
+        "gain_captured": 1.0,
+        "fallback_rate": 0.78,
+        "mean_accepted": 0.74,
+        "ci95": {
+          "verifier": [
+            0.1,
+            0.34
+          ],
+          "lift": [
+            0.064,
+            0.23600000000000004
+          ],
+          "gain_captured": [
+            1.0,
+            1.0
+          ]
+        },
+        "n_problems": 50,
+        "n_runs": 3
+      },
+      "vote": {
+        "random": 0.076,
+        "verifier": 0.22,
+        "oracle": 0.22,
+        "lift": 0.14400000000000002,
+        "gain_captured": 1.0,
+        "fallback_rate": 0.78,
+        "mean_accepted": 0.74,
+        "ci95": {
+          "verifier": [
+            0.1,
+            0.34
+          ],
+          "lift": [
+            0.064,
+            0.23600000000000002
+          ],
+          "gain_captured": [
+            1.0,
+            1.0
+          ]
+        },
+        "n_problems": 50,
+        "n_runs": 1
+      }
+    },
+    "direct-swapped": {
+      "seeds": [
+        0,
+        1,
+        2
+      ],
+      "single_call": {
+        "random": 0.076,
+        "verifier": 0.22,
+        "oracle": 0.22,
+        "lift": 0.14400000000000002,
+        "gain_captured": 1.0,
+        "fallback_rate": 0.78,
+        "mean_accepted": 0.74,
+        "ci95": {
+          "verifier": [
+            0.1,
+            0.34
+          ],
+          "lift": [
+            0.064,
+            0.23600000000000004
+          ],
+          "gain_captured": [
+            1.0,
+            1.0
+          ]
+        },
+        "n_problems": 50,
+        "n_runs": 3
+      },
+      "vote": {
+        "random": 0.076,
+        "verifier": 0.22,
+        "oracle": 0.22,
+        "lift": 0.14400000000000002,
+        "gain_captured": 1.0,
+        "fallback_rate": 0.78,
+        "mean_accepted": 0.74,
+        "ci95": {
+          "verifier": [
+            0.1,
+            0.34
+          ],
+          "lift": [
+            0.064,
+            0.23600000000000002
+          ],
+          "gain_captured": [
+            1.0,
+            1.0
+          ]
+        },
+        "n_problems": 50,
+        "n_runs": 1
+      }
+    }
+  },
+  "baselines": {
+    "random": 0.076,
+    "oracle": 0.22
+  }
+}

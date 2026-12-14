@@ -1,0 +1,72 @@
+{
+  "seed": 0,
+  "rows": [
+    {
+      "run": "verify-heldout-mac-xds",
+      "verifier": "deepseek-coder-v2-lite-instruct-q4km",
+      "reading_mcc": 0.3679225043390048,
+      "diffref_mcc": 0.47347475406489764,
+      "gain": 0.10555224972589283,
+      "gain_ci95": [
+        -0.04809188676206866,
+        0.24971755179177985
+      ],
+      "reading_far": 0.048879837067209775,
+      "diffref_far": 0.17922606924643583
+    },
+    {
+      "run": "verify-heldout-mac-x7b",
+      "verifier": "qwen2.5-coder-7b-instruct-q4km",
+      "reading_mcc": 0.5301457717800315,
+      "diffref_mcc": 0.7631289978444376,
+      "gain": 0.23298322606440602,
+      "gain_ci95": [
+        0.11227415181290679,
+        0.3467262281537803
+      ],
+      "reading_far": 0.4745417515274949,
+      "diffref_far": 0.164969450101833
+    },
+    {
+      "run": "verify-heldout-claude-haiku",
+      "verifier": "claude-haiku-5-5",
+      "reading_mcc": 0.8892280772602946,
+      "diffref_mcc": 0.814864211430217,
+      "gain": -0.07436386583007759,
+      "gain_ci95": [
+        -0.15814446598949006,
+        0.009099940813953822
+      ],
+      "reading_far": 0.048879837067209775,
+      "diffref_far": 0.07128309572301425
+    },
+    {
+      "run": "verify-heldout-claude-sonnet",
+      "verifier": "claude-sonnet-5-5",
+      "reading_mcc": 0.9220343605818795,
+      "diffref_mcc": 0.908369974469265,
+      "gain": -0.013664386112614446,
+      "gain_ci95": [
+        -0.0760184982191342,
+        0.04477672613046624
+      ],
+      "reading_far": 0.06720977596741344,
+      "diffref_far": 0.059063136456211814
+    },
+    {
+      "run": "verify-heldout-claude",
+      "verifier": "claude-opus-5-5",
+      "reading_mcc": 0.9305430927619458,
+      "diffref_mcc": 0.9134376687066166,
+      "gain": -0.01710542405532922,
+      "gain_ci95": [
+        -0.07355513486823517,
+        0.03143394979659164
+      ],
+      "reading_far": 0.06109979633401222,
+      "diffref_far": 0.06924643584521385
+    }
+  ],
+  "spearman_rho_reading_mcc_vs_gain": -0.5999999999999999,
+  "note": "pre-registered S3: descriptive, no test"
+}

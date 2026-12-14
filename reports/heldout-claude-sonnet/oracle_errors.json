@@ -1,0 +1,32 @@
+{
+  "verify_run": "verify-heldout-claude-sonnet",
+  "gen_run": "gen-heldout-claude-sonnet",
+  "strategy": "diffref-v2",
+  "judgements": 3640,
+  "references": 369,
+  "references_wrong": 27,
+  "false_accepts": 100,
+  "false_accept_shared_error": 33,
+  "false_accept_coverage_gap": 67,
+  "false_rejects": 55,
+  "false_reject_wrong_reference": 55,
+  "false_reject_other": 0,
+  "p_accept_wrong_given_ref_wrong": 0.23404255319148937,
+  "p_accept_wrong_given_ref_consistent": 0.05068078668683813,
+  "accept_gap": 0.18336176650465125,
+  "accept_gap_ci95": [
+    -0.0757314974182444,
+    0.5992307692307692
+  ],
+  "counts": {
+    "correct|ref_wrong": 79,
+    "false_reject|ref_wrong": 55,
+    "wrong|ref_consistent": 1322,
+    "correct|ref_consistent": 2098,
+    "false_accept|ref_consistent": 67,
+    "wrong_accepted|ref_consistent": 67,
+    "wrong|ref_wrong": 141,
+    "false_accept|ref_wrong": 33,
+    "wrong_accepted|ref_wrong": 33
+  }
+}
