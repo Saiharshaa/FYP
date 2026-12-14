@@ -859,3 +859,49 @@ shared reference errors (exploratory, 2026-12-09). DeepSeek, the cross-family te
   reference errors (`analysis.oracle_errors`), compared with the 7B's 53%.
 
 Also reported, not tested: MCC of each strategy, FRR, RQ4 selection gain, cost per decision, and F1 on 3 pooled seeds.
+
+## 2026-12-14: RESULT: frontier cross-family verifier (pre-registered 459a1da)
+
+Claude Opus 5.5 (effort low, Message Batches) on held-out (123 problems, 1230 candidates).
+- Batches `msgbatch_01R2HW2ATBjbYDAEtJdx9cHr` (369 references) and `msgbatch_01SjFxkG3eePG5xJWU79wdXw` (3690 judgements).
+- CI execution run 49213931881.
+- 0 failed requests, 0 truncations, 0 refusals.
+- Tokens: 2.28M in, 0.38M out (about $8.40 at batch prices). Outputs in `reports/heldout-claude/`.
+
+| | MCC | FAR | FRR |
+|---|---|---|---|
+| Claude direct-swapped (3 seeds) | 0.932 | 6.1% | 1.4% |
+| Claude diffref-v2 (3 seeds) | 0.910 | 6.7% | 2.8% |
+| 7B direct-swapped (3 seeds) | 0.526 | 48.9% | 5.4% |
+| 7B diffref-v2 (3 seeds) | 0.750 | 16.0% | 9.3% |
+
+- **F1, NOT confirmed.** Claude diffref-v2 − direct-swapped (seed 0): MCC −0.017 [−0.074, +0.031]; 3 seeds: −0.022
+  [−0.079, +0.028]. For a frontier verifier, reading the code is as reliable as differential testing. The H1 advantage
+  (+0.23 for the 7B) does not transfer.
+- **F2, confirmed.** Claude diffref-v2 FAR − 7B diffref-v2 FAR = −9.3 pts [−15.7, −2.3]. MCC +0.16 [+0.07, +0.25];
+  FRR −6.6 pts [−11.8, −1.4]. (Reading: Claude vs 7B MCC +0.41 [+0.31, +0.50].)
+- **F3 (descriptive).** 14/369 Claude references disagree with the canonical solution on their own inputs (7B: 71/369).
+  Of Claude's diffref false accepts, 10% are shared errors and 90% are coverage gaps (7B: 53% / 47%). The accept gap of
+  +0.08 [−0.09, +0.91] is uninformative with so few wrong references.
+
+Exploratory (post hoc):
+- **By failure category, 3 seeds:**
+
+  | failure | direct-swapped FAR | diffref-v2 FAR |
+  |---|---|---|
+  | wrong_output | 5.3% | 7.6% |
+  | crash | 3.0% | 1.5% |
+  | timeout (7 candidates only) | 85.7% | 0% |
+
+  Reading still misses slowness; execution catches it.
+- **Hybrids:** AND (accept only if both accept) gives FAR 4.5%, FRR 3.6%, MCC 0.918. OR gives FAR 8.3%, MCC 0.925.
+  Neither beats reading alone on MCC.
+- **RQ4 selection:** both strategies capture ~0.9 of the oracle gain (79–80% of problems solved vs ~60% random).
+- **Cost per decision:** diffref-v2 ~50 input + ~53 output tokens (amortised over 10 candidates) vs direct-swapped
+  ~570 + ~51. At Claude prices diffref is ~2.6× cheaper for the same reliability.
+
+Reading: the benefit of execution-based verification depends on verifier strength. For weak, small verifiers it is
+the difference between unusable and useful (7B: FAR 49% → 16%). A frontier verifier reads accurately enough that
+execution adds no accuracy overall. It still catches performance bugs that reading misses, and it costs less per
+decision when many candidates share a problem. Remaining diffref errors at the frontier are input coverage, not wrong
+references.
