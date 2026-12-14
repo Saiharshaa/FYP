@@ -1,0 +1,23 @@
+{
+  "run_id": "gen-loop-r1-lcb-x7b",
+  "corpus_run": "loop-r1-lcb",
+  "generator_models": [
+    "qwen2.5-coder-1.5b-instruct-q4km"
+  ],
+  "verifier_model": "qwen2.5-coder-7b-instruct-q4km",
+  "strategies": {
+    "diffref-v2": {
+      "seeds": [
+        0,
+        1,
+        2
+      ],
+      "temperature": 0.7,
+      "max_tokens": 1536,
+      "template_sha256": "7362b10019a605f4a07e46d7e775f7d8e702c2976a02ab0c5eea21c85f55bad0",
+      "updated": "2026-12-05T14:21:44+00:00"
+    }
+  },
+  "condition": "cross",
+  "reused_from": "gen-lcb50-mac-x7b"
+}
