@@ -1019,3 +1019,22 @@ instructions must travel in the message.
 - Scope: pilot-mac-q15b (40 problems), 7B, seeds 0–2 (seed and cache_prompt=false passed via `extra_body`), T = 0.7, max_tokens 1536.
 - Execution: in the CI sandbox (exec-verify.yml), then merged into verify-pilot-mac-x7b and compared with diffref-v2 (paired, 3 seeds), as for NemoIR.
 - Expectation: no MCC difference. Any difference measures the effect of OpenClaw's agent framing on a small verifier.
+
+## 2026-12-15: RESULT: OpenClaw pilot (diffref-openclaw, exploratory)
+
+All 120 OpenClaw agent turns succeeded (openclaw@2026.12.11, text-only agent, 7B at 16K context). Median 36 s and
+2,298 input tokens per turn; the plain diffref-v2 prompt alone is about 500 tokens, so OpenClaw's agent system prompt
+adds roughly 1,800 tokens. CI execution run 49318373103; merged into verify-pilot-mac-x7b
+(`reports/pilot-mac-x7b/compare_openclaw_vs_harness.json`).
+
+Paired against diffref-v2 (3 seeds, 40 problems):
+- MCC 0.583 vs 0.643, −0.06 [−0.19, +0.08];
+- FAR 22.8% vs 27.2%, −4.4 pts [−14.5, +1.2];
+- FRR 17.2% vs 9.8%, +7.4 pts [−0.6, +16.1];
+- RQ4 gain captured 0.62 vs 0.57.
+
+None of the differences is significant. 15 of 120 artefacts (12.5%) were unusable, against about 2 for the harness:
+6 were truncated at 1536 tokens, and 9 lacked `reference` or `gen_inputs` or split them across blocks. The agent
+framing makes the small model wordier and slightly less format-compliant. Pattern as for NemoIR (MCC 0.63): packaging
+the verifier in an agent runtime preserves its reliability within the pilot's precision, at the cost of more unusable
+artefacts and, for OpenClaw, about 4× the input tokens.
