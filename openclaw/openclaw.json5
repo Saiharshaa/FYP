@@ -1,0 +1,38 @@
+// OpenClaw configuration for the FYP "diffref-openclaw" condition (pinned openclaw@2026.12.11).
+// Text-only agent: the model gets no tools at all (supportsTools false, every tool denied). The skill is
+// injected by the /diffref-oracle slash invocation, so no read tool is needed.
+{
+  agents: {
+    defaults: {
+      workspace: "WORKSPACE_DIR",
+      model: { primary: "fyp-llamacpp/qwen2.5-coder-7b-instruct-q4km" },
+      models: { "fyp-llamacpp/qwen2.5-coder-7b-instruct-q4km": { params: { temperature: 0.7, maxTokens: 1536 } } },
+      sandbox: { mode: "off" },
+    },
+  },
+  models: {
+    mode: "replace",
+    providers: {
+      "fyp-llamacpp": {
+        baseUrl: "http://127.0.0.1:8080/v1",
+        apiKey: "llamacpp-no-key",
+        api: "openai-completions",
+        timeoutSeconds: 600,
+        models: [{
+          id: "qwen2.5-coder-7b-instruct-q4km",
+          name: "Qwen2.5-Coder-7B-Instruct q4_k_m (llama-server)",
+          contextWindow: 16384, maxTokens: 1536,
+          compat: { supportsTools: false },
+        }],
+      },
+    },
+  },
+  tools: {
+    profile: "minimal",
+    deny: ["*", "group:runtime", "group:web", "group:ui", "group:automation", "group:sessions", "group:nodes",
+           "group:media", "group:plugins", "write", "edit", "apply_patch", "sessions_spawn", "sessions_send"],
+    fs: { workspaceOnly: true },
+    exec: { security: "deny" },
+    elevated: { enabled: false },
+  },
+}

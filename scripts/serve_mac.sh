@@ -56,7 +56,7 @@ case "${1:-}" in
     mkdir -p "$LOGDIR"
     [ -f "$PIDFILE" ] && kill "$(cat "$PIDFILE")" 2>/dev/null || true
     nohup llama-server -m "$MODELS/$FILE" --alias "$ALIAS" \
-      --host 127.0.0.1 --port "$PORT" --parallel 1 --jinja -c 4096 --n-gpu-layers 999 \
+      --host 127.0.0.1 --port "$PORT" --parallel 1 --jinja -c "${CTX:-4096}" --n-gpu-layers 999 \
       >"$LOGDIR/llama-server-$PORT.log" 2>&1 &
     echo $! >"$PIDFILE"
     for _ in $(seq 90); do

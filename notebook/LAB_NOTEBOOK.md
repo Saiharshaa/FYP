@@ -990,3 +990,32 @@ tentative.
 depends on how well the verifier reads, and the frontier models tested already read about as well as they test. What
 execution still offers at the frontier: catching performance bugs (Opus held-out timeouts: FAR 86% reading vs 0%),
 lower cost when candidates share a problem, and a verdict that can be audited (an executable reference plus inputs).
+
+## 2026-12-14 (night): OpenClaw integration (registered title; design fixed before pilot data)
+
+The registered project title is "Agentic Engineering for Collaborative Algorithm Design in OpenClaw", and the
+approved plan promised the verifier strategies as OpenClaw skills. OpenClaw had been out of scope since the first
+pilot. On the user's decision (14 Dec), the OpenClaw part is added now, exploratory and like the NemoIR pilot.
+
+**Setup.**
+- Runtime: openclaw@2026.12.11 (MIT), installed in an isolated prefix (~/openclaw-fyp, 722 MB). No daemon, gateway or chat channel.
+- Each verification is one headless agent turn (`openclaw agent exec --json`).
+- Config `openclaw/openclaw.json5` makes the agent text-only: model `compat.supportsTools: false`, `tools.deny: ["*", …]`, exec denied, fs workspace-only.
+- Model: the local 7B via llama-server, with the context raised to 16,384 (`CTX` in `scripts/serve_mac.sh`; default unchanged at 4096) because OpenClaw needs at least 16K.
+- Deliverable: `openclaw/workspace/skills/diffref-oracle/SKILL.md`, the diffref-v2 instructions as an OpenClaw skill.
+
+**Smoke tests (HumanEval/0, before the pilot).**
+1. Skill invoked by name (`$diffref-oracle`) with read allowed: the 7B answered with one sentence; it did not load the skill.
+2. Slash invocation (`/diffref-oracle …`) with read allowed: OpenClaw aborted with "the model wrote a tool call as text instead of calling the tool". Qwen2.5-Coder-7B through llama.cpp did not produce native tool calls in OpenClaw's format.
+3. Text-only agent with slash invocation: the skill body was not injected (257 input tokens), and the model wrote an ordinary solution.
+4. Instructions as workspace `AGENTS.md` (injected): the 7B still ignored the oracle format and wrote and "tested" a solution, apparently steered by OpenClaw's agentic system prompt ("act with tools, advance…"). The file is kept at `openclaw/smoke/AGENTS.md`.
+5. Frozen diffref-v2 prompt as the user message of the text-only agent: correct `reference` + `gen_inputs`. **This is the pilot condition.**
+
+Finding (qualitative): OpenClaw's skill mechanism needs native tool calling, which this small local model did not
+provide. A skill-based verifier in OpenClaw needs a tool-capable model; with a small model the verification
+instructions must travel in the message.
+
+**Pilot (condition `diffref-openclaw`, exploratory).**
+- Scope: pilot-mac-q15b (40 problems), 7B, seeds 0–2 (seed and cache_prompt=false passed via `extra_body`), T = 0.7, max_tokens 1536.
+- Execution: in the CI sandbox (exec-verify.yml), then merged into verify-pilot-mac-x7b and compared with diffref-v2 (paired, 3 seeds), as for NemoIR.
+- Expectation: no MCC difference. Any difference measures the effect of OpenClaw's agent framing on a small verifier.
