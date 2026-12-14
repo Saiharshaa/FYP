@@ -1,0 +1,33 @@
+{
+  "verify_run": "verify-heldout-claude",
+  "gen_run": "gen-heldout-claude",
+  "strategy": "diffref-v2",
+  "judgements": 3640,
+  "references": 369,
+  "references_wrong": 14,
+  "false_accepts": 98,
+  "false_accept_shared_error": 10,
+  "false_accept_coverage_gap": 88,
+  "false_rejects": 21,
+  "false_reject_wrong_reference": 9,
+  "false_reject_other": 12,
+  "p_accept_wrong_given_ref_wrong": 0.14084507042253522,
+  "p_accept_wrong_given_ref_consistent": 0.06321839080459771,
+  "accept_gap": 0.07762667961793751,
+  "accept_gap_ci95": [
+    -0.09141940657578188,
+    0.9050505050505051
+  ],
+  "counts": {
+    "correct|ref_consistent": 2158,
+    "wrong|ref_consistent": 1392,
+    "false_reject|ref_consistent": 12,
+    "false_accept|ref_consistent": 88,
+    "wrong_accepted|ref_consistent": 88,
+    "false_reject|ref_wrong": 9,
+    "correct|ref_wrong": 19,
+    "wrong|ref_wrong": 71,
+    "false_accept|ref_wrong": 10,
+    "wrong_accepted|ref_wrong": 10
+  }
+}

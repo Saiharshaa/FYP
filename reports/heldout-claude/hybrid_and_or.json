@@ -1,0 +1,23 @@
+{
+ "note": "exploratory, post hoc; seeds 0-2 pooled, no CI",
+ "direct-swapped": {
+  "mcc": 0.932,
+  "far": 0.061,
+  "frr": 0.014
+ },
+ "diffref-v2": {
+  "mcc": 0.91,
+  "far": 0.067,
+  "frr": 0.028
+ },
+ "AND (both accept)": {
+  "mcc": 0.918,
+  "far": 0.045,
+  "frr": 0.036
+ },
+ "OR (either accepts)": {
+  "mcc": 0.925,
+  "far": 0.083,
+  "frr": 0.005
+ }
+}

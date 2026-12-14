@@ -30,6 +30,7 @@ Mac + CI setup that produced every final result.
 | diffref-perf (pre-registered P1/P2) | P1 not confirmed (timeout FAR −14.7 pts, CI includes 0); P2 met | `reports/diffref-perf` |
 | DeepSeek-Coder-V2-Lite (pre-registered X1/X2) | not confirmed. 73/369 references truncated at 1536 tokens; a 3072-token budget helps little (MCC 0.51 → 0.53) | `reports/heldout-mac-xds` |
 | Blind label check (20 candidates) | 20/20 agreement with EvalPlus; **the rater was an AI (Claude), disclosed** | `results/label_check/` |
+| **Frontier verifier, Claude Opus 5.5 (pre-registered F1–F3)** | F1 not confirmed: Claude reads as well as diffref (MCC 0.93 vs 0.91, −0.02 [−0.07, 0.03]); F2 confirmed: Claude diffref FAR 6.7% vs 7B 16.0% (−9.3 pts [−15.7, −2.3]); shared errors 10% vs 53%. Cost ~$8.40 | `reports/heldout-claude/` |
 | Sources of diffref errors (exploratory) | 7B: ~half of false accepts are shared reference errors (+0.18 [0.03, 0.35] accept gap); 14B: mostly input-coverage gaps | `reports/*/oracle_errors.md` |
 | Cost per decision | diffref-v2 0.1 calls / ~78 tokens per candidate (amortised over 10) vs direct 1 call / ~442 tokens | `reports/*/cost.md` |
 | Case studies | 11 held-out candidates explained | `reports/case_studies.md` |
@@ -110,4 +111,4 @@ All are dated in the notebook; this list is the index.
 - Final report: the student rewrites it in their own voice, then adds acknowledgements and the NTU AI-use declaration.
 - Oral presentation: the Verifier Lab demo is in `web/` (`python web/build_data.py > web/data.json`, then open
   `web/index.html`). Publishing it on GitHub Pages is approved; it contains HumanEval data only, never LCB text.
-- Optional: a 32B verifier on NSCC ASPIRE 2A (needs an NSCC research project from the supervisor).
+- NSCC 32B verifier: dropped (no supervisor response); not needed for the results.
