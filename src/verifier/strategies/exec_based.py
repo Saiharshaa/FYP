@@ -168,8 +168,13 @@ DIFFREF_V2_LONG = ExecStrategy("diffref-v2-long", DIFFREF_V2_TEMPLATE, max_token
 # execution uses the same harness 2 as diffref-v2.
 DIFFREF_NEMOIR = ExecStrategy("diffref-nemoir", "NemoIR workflow nemoir/workflows/diffref_verdict.nemo",
                               max_tokens=1536, kind="diffref", harness=2)
+# diffref-openclaw (2026-12-14): the frozen diffref-v2 prompt sent as the user message of one headless OpenClaw
+# agent turn (openclaw@2026.12.11, text-only agent, config openclaw/openclaw.json5). Artefacts are produced by
+# openclaw/run_diffref_pilot.py; execution uses the same harness 2 as diffref-v2.
+DIFFREF_OPENCLAW = ExecStrategy("diffref-openclaw", "OpenClaw agent turn with the diffref-v2 prompt (openclaw/run_diffref_pilot.py)",
+                                max_tokens=1536, kind="diffref", harness=2)
 EXEC_STRATEGIES = {s.name: s for s in (SELFTEST, DIFFREF, SELFTEST_V2, DIFFREF_V2, DIFFREF_PERF,
-                                       DIFFREF_V2_LONG, DIFFREF_NEMOIR)}
+                                       DIFFREF_V2_LONG, DIFFREF_NEMOIR, DIFFREF_OPENCLAW)}
 
 
 def problem_imports(prompt: str) -> str:

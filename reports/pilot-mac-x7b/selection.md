@@ -12,6 +12,8 @@ Baselines: random **67.5%**, oracle **90.0%**.
 | diffref — majority vote | 1 | 70.4% [58.0%, 81.9%] | +2.9 pp [+0.5, +6.5] | 0.13 [0.02, 0.31] | 77.5% | 1.8 |
 | diffref-nemoir — single call, mean over seeds [0, 1, 2] | 3 | 83.4% [72.0%, 93.0%] | +15.9 pp [+9.0, +24.3] | 0.71 [0.51, 0.89] | 15.0% | 6.4 |
 | diffref-nemoir — majority vote | 1 | 84.2% [72.4%, 94.3%] | +16.7 pp [+9.2, +25.9] | 0.74 [0.50, 0.96] | 10.0% | 7.0 |
+| diffref-openclaw — single call, mean over seeds [0, 1, 2] | 3 | 81.4% [69.7%, 91.5%] | +13.9 pp [+7.1, +22.3] | 0.62 [0.39, 0.83] | 18.3% | 6.3 |
+| diffref-openclaw — majority vote | 1 | 82.2% [70.8%, 92.8%] | +14.7 pp [+7.3, +23.7] | 0.66 [0.40, 0.89] | 17.5% | 6.3 |
 | diffref-perf — single call, mean over seeds [0, 1, 2] | 3 | 80.2% [68.2%, 90.6%] | +12.7 pp [+6.5, +20.1] | 0.57 [0.35, 0.80] | 17.5% | 6.3 |
 | diffref-perf — majority vote | 1 | 79.6% [66.6%, 90.9%] | +12.1 pp [+5.0, +20.6] | 0.54 [0.25, 0.84] | 17.5% | 6.5 |
 | diffref-v2 — single call, mean over seeds [0, 1, 2] | 3 | 80.2% [68.0%, 91.0%] | +12.7 pp [+6.6, +20.2] | 0.57 [0.33, 0.81] | 9.2% | 7.0 |
