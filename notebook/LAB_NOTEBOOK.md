@@ -1112,3 +1112,18 @@ paths as experiment 2.
 - **L2:** solve rate(opus-ref) > solve rate(none). A good verifier adds value over the coder alone.
 - **L3 (descriptive):** across the five verifier conditions, the solve-rate gain over "none" is plotted against the verifier's MCC on round-0 candidates (Spearman ρ).
 - **L4 (descriptive):** per condition, mean coder calls per problem and the number of correct candidates that a false reject sent into a repair that broke them (correct → incorrect).
+
+## 2026-12-15: RESULT: OpenClaw skill with Claude Haiku (pre-registered 4dc5744, O1–O2)
+
+- Runs: 369/369 OpenClaw agent turns completed (openclaw@2026.12.11, Claude Haiku 5.5, `read` only, workspace-restricted).
+  The message held only `/diffref-oracle` plus the specification; the diffref instructions came from the skill. Median 15 s
+  and 1,185 output tokens per turn. CI exec run 49388907468; merged into verify-heldout-claude-haiku.
+- The first chain stopped before CI because helper functions were missing from the script, not a data issue; it was resumed with
+  `scripts/chains/openclaw_skill_finish.sh`. Generation was complete and untouched.
+- **O1, confirmed:** 369/369 replies had `reference` and `gen_inputs`, and 359/369 (97.3%) were executable (no verdict
+  for 100 of 3690 judgements, i.e. 10 artefacts; the harness had 8). Threshold: 90%.
+- **O2, confirmed (no meaningful difference):** MCC(openclaw-skill) − MCC(harness diffref-v2) = +0.043 [−0.003, +0.093],
+  3 seeds paired. The CI is within ±0.10. FAR 5.0% vs 6.1%; FRR 7.4% vs 10.2%; selection gain 0.91 vs 0.86.
+- Reading: with a tool-capable model, OpenClaw's skill mechanism works as the approved plan intended. The verifier
+  packaged as an OpenClaw skill is as reliable as the hand-written harness, and slightly better on the point estimate.
+  The 14 Dec failure was specific to the small local model's lack of native tool calling.
