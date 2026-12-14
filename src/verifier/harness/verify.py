@@ -91,7 +91,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--run-id", required=True, help="verification run_id")
     ap.add_argument("--strategy", required=True, choices=sorted(STRATEGIES))
     ap.add_argument("--seeds", type=int, nargs="+", help="default: [verification] seeds")
-    ap.add_argument("--backend", choices=["openai", "mock"], default="openai")
+    ap.add_argument("--backend", choices=["openai", "anthropic", "mock"], default="openai")
     ap.add_argument("--results", default="results")
     args = ap.parse_args(argv)
 
@@ -102,7 +102,7 @@ def main(argv: list[str] | None = None) -> int:
     rows, corpus_meta = load_corpus(args.results, args.corpus)
     problems = load_problems()
     client = (MockClient() if args.backend == "mock"
-              else make_client("openai", **cfg.get("model", {}).get("openai", {})))
+              else make_client(args.backend, **(cfg.get("model", {}).get("openai", {}) if args.backend == "openai" else {})))
     log = RunLog(args.run_id, args.results)
     made = verify(log, client, rows, problems, STRATEGIES[args.strategy],
                   args.seeds or vcfg["seeds"], vcfg["temperature"],

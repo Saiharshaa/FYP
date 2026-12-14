@@ -827,3 +827,35 @@ Reading: expressing the strategy as a declarative NemoIR workflow (JSON artefact
 network to the sandbox endpoint) preserves its reliability: no MCC difference, with a small shift towards stricter
 verdicts. The extra no-verdict cases come from the JSON wrapping, a cost of the structured-output format.
 Exploratory, pilot-sized (40 problems), and a separate condition because the prompt wrapping differs.
+
+## 2026-12-14: PRE-REGISTRATION: frontier cross-family verifier (Claude Opus 5.5) on held-out
+
+Written and committed before any held-out call to Claude. The smoke test used 3 *pilot* problems only (30 judgements and
+3 references, all parsed; tokens per call: judgement ~539 in / ~43 out, reference ~492 in / ~623 out).
+
+**Why.** Every verifier so far is an open model of 7–16B, and with the 7B about half of diffref's false accepts were
+shared reference errors (exploratory, 2026-12-09). DeepSeek, the cross-family test, was confounded by truncation.
+
+**Design.**
+- Verifier `claude-opus-5-5`, Message Batches API, adaptive thinking at effort `low`.
+- Corpus `heldout-mac-q15b` (123 problems, 1230 candidates; the generator is unchanged).
+- Strategies, with frozen prompts (unchanged templates):
+  - direct-swapped, seeds 0–2 → `verify-heldout-claude`;
+  - diffref-v2, seeds 0–2 → `gen-heldout-claude`, executed in the CI sandbox and merged.
+- Analysis code is unchanged (compare gained `--run-id-b` for cross-run pairing).
+
+**Deviations from the local-model protocol (unavoidable, stated up front).**
+1. Temperature and seed cannot be sent. Each "seed" is an independent sample at the API default (recorded as T = 1.0).
+2. Thinking is always on for this model. Each call gets the strategy's answer budget plus 8000 tokens of headroom.
+3. A refusal is logged as no verdict, with no fallback model.
+4. Latency is not measured (batch).
+
+**Hypotheses** (paired bootstrap over problems, 2000 resamples, 95% CI):
+- **F1:** within Claude, MCC(diffref-v2) − MCC(direct-swapped) > 0 on seed 0 (CI lower bound > 0). This replicates H1 for a
+  frontier verifier. A null is possible and would be informative: a strong reader may not need execution.
+- **F2:** Claude's diffref-v2 has a lower FAR than the 7B's diffref-v2 on the same candidates, seeds 0–2 pooled (CI upper
+  bound < 0).
+- **F3 (descriptive, reported whatever it shows):** the share of Claude diffref-v2 false accepts that are shared
+  reference errors (`analysis.oracle_errors`), compared with the 7B's 53%.
+
+Also reported, not tested: MCC of each strategy, FRR, RQ4 selection gain, cost per decision, and F1 on 3 pooled seeds.

@@ -141,9 +141,61 @@ class OpenAICompatibleClient:
         self._http.close()
 
 
+class AnthropicClient:
+    """Claude via the official Anthropic SDK (frontier cross-family verifier, 2026-12).
+
+    Credentials are resolved by the SDK itself (`ant auth login` profile or ANTHROPIC_API_KEY);
+    the model comes from VERIFIER_MODEL (default claude-opus-5-5).
+
+    Protocol differences from the local models, all recorded as deviations in the notebook:
+      * temperature and seed cannot be sent (the API rejects sampling parameters on current
+        models); each "seed" is an independent sample at the API's default sampling.
+      * thinking is always on for Claude Opus 5.5; depth is set by VERIFIER_EFFORT (default "low").
+        The answer budget `max_tokens` is kept for the visible answer, and THINKING_HEADROOM
+        tokens are added on top. Reported output_tokens include thinking (that is what is billed).
+      * a refusal is logged with finish_reason "refusal" and empty text (no verdict); there is no
+        automatic fallback to another model, so the condition stays a single model.
+    """
+
+    THINKING_HEADROOM = 8000
+
+    def __init__(self, timeout_s: float = 600.0, max_retries: int = 4, **_ignored):
+        import anthropic  # optional dependency, only needed for this backend
+        self.model = os.environ.get("VERIFIER_MODEL", "claude-opus-5-5")
+        self.effort = os.environ.get("VERIFIER_EFFORT", "low")
+        self._client = anthropic.Anthropic(timeout=timeout_s, max_retries=max_retries)
+
+    def __repr__(self) -> str:
+        return f"AnthropicClient(model={self.model!r}, effort={self.effort!r})"
+
+    def generate(self, prompt: str, temperature: float, seed: int,
+                 max_tokens: int) -> Generation:
+        t0 = time.perf_counter()
+        resp = self._client.messages.create(
+            model=self.model,
+            max_tokens=max_tokens + self.THINKING_HEADROOM,
+            output_config={"effort": self.effort},
+            messages=[{"role": "user", "content": prompt}],
+        )
+        latency = time.perf_counter() - t0
+        text = "".join(b.text for b in resp.content if b.type == "text")
+        finish = {"end_turn": "stop", "max_tokens": "length", "stop_sequence": "stop"}.get(
+            resp.stop_reason, resp.stop_reason)
+        if resp.stop_reason == "refusal":
+            text = ""
+        return Generation(text=text, input_tokens=resp.usage.input_tokens,
+                          output_tokens=resp.usage.output_tokens, latency_s=latency,
+                          model=resp.model, finish_reason=finish)
+
+    def close(self) -> None:
+        self._client.close()
+
+
 def make_client(backend: str, **kwargs) -> ModelClient:
     if backend == "mock":
         return MockClient(**kwargs)
     if backend == "openai":
         return OpenAICompatibleClient(**kwargs)
-    raise ValueError(f"unknown model backend {backend!r}; choose 'mock' or 'openai'")
+    if backend == "anthropic":
+        return AnthropicClient(**kwargs)
+    raise ValueError(f"unknown model backend {backend!r}; choose 'mock', 'openai' or 'anthropic'")

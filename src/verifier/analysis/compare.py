@@ -94,13 +94,18 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--results", default="results")
     ap.add_argument("--n-boot", type=int, default=2000)
     ap.add_argument("--out", help="write the JSON result here")
+    ap.add_argument("--run-id-b", nargs="+",
+                    help="take --b from these runs instead (e.g. another verifier on the same corpus)")
     args = ap.parse_args(argv)
     seeds = args.seeds or [args.seed if args.seed is not None else 0]
+    runs_b = args.run_id_b or args.run_id
     res = paired(load_items(args.results, args.run_id, args.a, seeds, args.parser, args.category),
-                 load_items(args.results, args.run_id, args.b, seeds, args.parser, args.category),
+                 load_items(args.results, runs_b, args.b, seeds, args.parser, args.category),
                  args.n_boot)
     res.update(run_id=args.run_id, a=args.a, b=args.b, seeds=seeds, category=args.category,
                parser=args.parser)
+    if args.run_id_b:
+        res["run_id_b"] = args.run_id_b
     text = json.dumps(res, indent=2)
     if args.out:
         Path(args.out).parent.mkdir(parents=True, exist_ok=True)

@@ -181,7 +181,7 @@ def main(argv: list[str] | None = None) -> int:
     g.add_argument("--run-id", required=True)
     g.add_argument("--strategy", required=True, choices=sorted(EXEC_STRATEGIES))
     g.add_argument("--seeds", type=int, nargs="+")
-    g.add_argument("--backend", choices=["openai", "mock"], default="openai")
+    g.add_argument("--backend", choices=["openai", "anthropic", "mock"], default="openai")
     e = sub.add_parser("execute", help="sandbox stage (Linux only)")
     e.add_argument("--run-id", required=True)
     e.add_argument("--limit", type=int, help="first N artefacts only (dry runs)")
@@ -208,7 +208,7 @@ def main(argv: list[str] | None = None) -> int:
             sys.exit(f"{strat.name} executes {strat.source}'s artefacts; nothing to generate")
         vcfg = cfg["verification"]
         client = (MockClient() if args.backend == "mock"
-                  else make_client("openai", **cfg.get("model", {}).get("openai", {})))
+                  else make_client(args.backend, **(cfg.get("model", {}).get("openai", {}) if args.backend == "openai" else {})))
         log = RunLog(args.run_id, args.results)
         seeds = args.seeds or vcfg["seeds"]
         _record_meta(log, args.corpus, corpus_meta, client, strat, seeds, vcfg["temperature"])
