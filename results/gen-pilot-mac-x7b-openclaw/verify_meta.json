@@ -1,0 +1,23 @@
+{
+  "run_id": "gen-pilot-mac-x7b-openclaw",
+  "corpus_run": "pilot-mac-q15b",
+  "generator_models": [
+    "qwen2.5-coder-1.5b-instruct-q4km"
+  ],
+  "verifier_model": "qwen2.5-coder-7b-instruct-q4km",
+  "condition": "cross",
+  "strategies": {
+    "diffref-openclaw": {
+      "seeds": [
+        0,
+        1,
+        2
+      ],
+      "temperature": 0.7,
+      "max_tokens": 1536,
+      "template_sha256": "7362b10019a605f4a07e46d7e775f7d8e702c2976a02ab0c5eea21c85f55bad0",
+      "openclaw_config_sha256": "382f3ffd8da5119ba3c37ee5f4f33be5a850726a106e72a57a71df404bb0e5f1",
+      "runtime": "OpenClaw 2026.12.11 (15f856a)"
+    }
+  }
+}
