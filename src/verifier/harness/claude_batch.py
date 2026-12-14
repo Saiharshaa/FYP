@@ -55,7 +55,7 @@ def _save_state(results: str, run_id: str, state: dict) -> None:
 
 
 def build_tasks(kind: str, corpus: str, strategy_name: str, seeds: list[int], results: str,
-                limit_problems: int | None = None):
+                limit_problems: int | None = None, tasks_file: str | None = None):
     """Returns (tasks, strategy, corpus_meta, parse_verdict)."""
     from verifier.corpus.labelling import load_problems
     from verifier.harness.verify import load_corpus, verification_tasks
@@ -66,6 +66,17 @@ def build_tasks(kind: str, corpus: str, strategy_name: str, seeds: list[int], re
         pids = pids[:limit_problems]
         rows = [r for r in rows if r["problem_id"] in keep]
     problems = load_problems()
+    if kind == "tasks":
+        # arbitrary candidate-generation prompts from a JSON file [{problem_id, candidate_id, prompt}], logged as
+        # ordinary candidates (strategy "generate") so labelling and verification work unchanged (repair loop)
+        from types import SimpleNamespace
+        from verifier.config import load_config
+        from verifier.corpus.build import STRATEGY as GEN_STRATEGY
+        items = json.loads(Path(tasks_file).read_text())
+        strat = SimpleNamespace(name=GEN_STRATEGY, max_tokens=load_config()["generation"]["max_tokens"], source=None,
+                                template_sha256=None)
+        return ([Task(problem_id=t["problem_id"], candidate_id=t["candidate_id"], strategy=GEN_STRATEGY, seed=0,
+                      prompt=t["prompt"]) for t in items], strat, corpus_meta, None)
     if kind == "corpus":
         # candidate generation with the same instruction as the local generator; 10 samples per problem at the
         # API default sampling (temperature cannot be sent), recorded as candidate ids T1-0 .. T1-9
@@ -98,7 +109,7 @@ def submit(args) -> None:
     model = os.environ.get("VERIFIER_MODEL", "claude-opus-5-5")
     effort = os.environ.get("VERIFIER_EFFORT", "low")
     tasks, strat, corpus_meta, _ = build_tasks(args.kind, args.corpus, args.strategy, args.seeds,
-                                               args.results, args.limit_problems)
+                                               args.results, args.limit_problems, args.tasks_file)
     log = RunLog(args.run_id, args.results)
 
     state = _load_state(args.results, args.run_id)
@@ -121,7 +132,7 @@ def submit(args) -> None:
         print(json.dumps({"would_submit": len(requests), "model": model, "effort": effort,
                           "max_tokens": max_tokens}))
         return
-    if args.kind == "corpus":
+    if args.kind in ("corpus", "tasks"):
         pids = list(dict.fromkeys(t.problem_id for t in tasks))
         pin = log.path.with_name("problems.json")
         if pin.exists() and json.loads(pin.read_text()) != pids:
@@ -210,7 +221,8 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="python -m verifier.harness.claude_batch")
     sub = ap.add_subparsers(dest="cmd", required=True)
     s = sub.add_parser("submit")
-    s.add_argument("--kind", choices=["verify", "generate", "corpus"], required=True)
+    s.add_argument("--kind", choices=["verify", "generate", "corpus", "tasks"], required=True)
+    s.add_argument("--tasks-file", help="JSON task list for --kind tasks")
     s.add_argument("--corpus", required=True)
     s.add_argument("--run-id", required=True)
     s.add_argument("--strategy", required=True)
