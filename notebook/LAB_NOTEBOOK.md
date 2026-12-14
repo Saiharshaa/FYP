@@ -1127,3 +1127,47 @@ paths as experiment 2.
 - Reading: with a tool-capable model, OpenClaw's skill mechanism works as the approved plan intended. The verifier
   packaged as an OpenClaw skill is as reliable as the hand-written harness, and slightly better on the point estimate.
   The 14 Dec failure was specific to the small local model's lack of native tool calling.
+
+## 2026-12-15: RESULT: stronger generator (pre-registered 4dc5744, G1–G3)
+
+**Corpora.** Claude Haiku 5.5 wrote 10 candidates per problem:
+- held-out (123 problems): 1147/1230 correct (93.3%); incorrect: 78 wrong output, 5 timeout;
+- LCB (50 problems): 470/500 correct (94.0%); incorrect: 26 wrong output, 4 timeout.
+
+The 113 incorrect candidates are **concentrated in 23 problems**: on 7 problems all 10 candidates are incorrect, on
+others a few are. Verdicts:
+- reading: 7B direct-swapped (local) and Opus direct-swapped (batch), seed 0;
+- references: the existing 7B and Opus diffref-v2 artefacts re-executed on the new candidates (CI runs 49384709780,
+  49386049162, 49386949830, 49394458466).
+
+**Results (seed 0, held-out + LCB pooled, 1730 candidates, 173 problems):**
+
+| verifier | reading MCC | reference MCC | reading FAR | reference FAR |
+|---|---|---|---|---|
+| Qwen 7B | 0.099 | 0.128 | 60.2% | 46.0% |
+| Claude Opus 5.5 | 0.505 | 0.517 | 65.5% | 61.1% |
+
+- **G1, NOT confirmed:** 7B diffref − reading MCC = +0.029 [−0.145, +0.192].
+- **G2, inconclusive:** Opus diffref − reading = +0.013 [−0.174, +0.231]. The CI is not within ±0.10, so "no meaningful difference" cannot be claimed; there is no evidence of a difference either.
+- **G3 (descriptive), strongly as expected:** on the same problems, the incorrect code accepted rises sharply when Haiku writes it:
+
+  | verifier | 1.5B-written code | Haiku-written code |
+  |---|---|---|
+  | 7B reference | 9.9% | 46.0% |
+  | 7B reading | 30.0% | 60.2% |
+  | Opus reference | 3.6% | 61.1% |
+  | Opus reading | 3.1% | 65.5% |
+
+**Interpretation (post hoc, with the evidence checked).** Haiku's errors are mostly systematic specification-level
+disagreements, not implementation slips. On HumanEval/103 every candidate rounds halves upward, a natural reading of
+"round to the nearest integer", while the canonical solution uses Python's round() (round half to even). Other
+all-wrong problems are known for under-specified rules (/99 rounding, /132 nesting, /91 sentence splitting).
+
+The verifiers share the generator's natural reading of the specification, so they accept: reading cannot see the
+disagreement, and a reference written from the same reading reproduces it. This bounds every verifier in the study.
+LLM verification catches implementation bugs, but not errors that come from a shared interpretation of an ambiguous
+specification.
+
+Caveats:
+- With 23 affected problems, the evidence is effectively problem-level and the CIs are wide.
+- Some of these "errors" reflect the canonical solution's conventions as much as genuine bugs. This is a limitation of the ground truth as well as of the verifiers.
