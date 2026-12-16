@@ -173,8 +173,12 @@ DIFFREF_NEMOIR = ExecStrategy("diffref-nemoir", "NemoIR workflow nemoir/workflow
 # openclaw/run_diffref_pilot.py; execution uses the same harness 2 as diffref-v2.
 DIFFREF_OPENCLAW = ExecStrategy("diffref-openclaw", "OpenClaw agent turn with the diffref-v2 prompt (openclaw/run_diffref_pilot.py)",
                                 max_tokens=1536, kind="diffref", harness=2)
+# diffref-openclaw-skill (pre-registered 2026-12-15, O1-O2): Claude Haiku 5.5 in OpenClaw loads the diffref-oracle skill
+# itself (message = /diffref-oracle + spec only; config openclaw/openclaw-claude.json5). Same harness 2 as diffref-v2.
+DIFFREF_OPENCLAW_SKILL = ExecStrategy("diffref-openclaw-skill", "OpenClaw skill diffref-oracle (openclaw/run_diffref_pilot.py --mode skill)",
+                                      max_tokens=1536, kind="diffref", harness=2)
 EXEC_STRATEGIES = {s.name: s for s in (SELFTEST, DIFFREF, SELFTEST_V2, DIFFREF_V2, DIFFREF_PERF,
-                                       DIFFREF_V2_LONG, DIFFREF_NEMOIR, DIFFREF_OPENCLAW)}
+                                       DIFFREF_V2_LONG, DIFFREF_NEMOIR, DIFFREF_OPENCLAW, DIFFREF_OPENCLAW_SKILL)}
 
 
 def problem_imports(prompt: str) -> str:

@@ -1,0 +1,22 @@
+// OpenClaw configuration for condition "diffref-openclaw-skill" (pinned openclaw@2026.12.11), pre-registered 2026-12-15.
+// Model: Claude Haiku 5.5 (native tool calls), key from ANTHROPIC_API_KEY in the process environment only.
+// The only tool is `read`, restricted to the workspace, so the agent can load skills/diffref-oracle/SKILL.md.
+// No shell, no writes, no web, no browser, no sessions.
+{
+  agents: {
+    defaults: {
+      workspace: "WORKSPACE_DIR",
+      model: { primary: "anthropic/claude-haiku-5-5" },
+      sandbox: { mode: "off" },
+    },
+  },
+  tools: {
+    profile: "coding",
+    allow: ["read"],
+    deny: ["group:runtime", "group:web", "group:ui", "group:automation", "group:sessions", "group:nodes",
+           "group:media", "group:plugins", "write", "edit", "apply_patch", "sessions_spawn", "sessions_send"],
+    fs: { workspaceOnly: true },
+    exec: { security: "deny" },
+    elevated: { enabled: false },
+  },
+}

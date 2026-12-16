@@ -1038,3 +1038,173 @@ None of the differences is significant. 15 of 120 artefacts (12.5%) were unusabl
 framing makes the small model wordier and slightly less format-compliant. Pattern as for NemoIR (MCC 0.63): packaging
 the verifier in an agent runtime preserves its reliability within the pilot's precision, at the cost of more unusable
 artefacts and, for OpenClaw, about 4× the input tokens.
+
+## 2026-12-15: PRE-REGISTRATION: OpenClaw skill with a tool-capable model (O1–O2) and a stronger generator (G1–G3)
+
+Written and committed before any data for these runs exists. Credits: TNB Anthropic promotional credit; the user
+confirmed TNB is still OK with this use.
+
+### Experiment 1: OpenClaw skill invocation with Claude Haiku 5.5
+On 14 Dec the 7B could not use OpenClaw's skill mechanism (no native tool calls).
+
+**Design.**
+- Model: Claude Haiku 5.5, which calls tools natively, in OpenClaw 2026.12.11.
+- Tools: `read` only, restricted to the workspace, so the agent can load `skills/diffref-oracle/SKILL.md`. Everything else is denied (no shell, write, web or browser).
+- Message: `/diffref-oracle` followed by the function name and specification. The diffref-v2 instructions are NOT in the message; they come only from the skill.
+- Scope: held-out 123 problems × seeds 0–2 (369 agent turns), standard API (OpenClaw does not batch).
+- Execution: artefacts executed in the CI sandbox, merged into `verify-heldout-claude-haiku` as `diffref-openclaw-skill`.
+
+**Hypotheses.**
+- **O1:** at least 90% of turns load the skill and return a usable artefact (reference + gen_inputs).
+- **O2:** MCC(diffref-openclaw-skill) does not differ from Haiku's harness diffref-v2 on the same candidates (3 seeds, paired). Reported with its CI; a CI inside ±0.10 counts as "no meaningful difference".
+
+### Experiment 2: a stronger generator (subtler bugs)
+"One generator" (Qwen2.5-Coder-1.5B) is a stated limitation.
+
+**Design.**
+- Generator: Claude Haiku 5.5, which writes 10 candidates per problem with the same generation instruction (API default sampling, ids T1-0..T1-9) for:
+  - the held-out problems (123, run `heldout-haiku-gen`);
+  - the LiveCodeBench subset (50, run `lcb50-haiku-gen`), whose post-cutoff problems should yield more incorrect candidates.
+- Labelling: by the same CI labelling.
+- Verifiers:
+  - the **existing** problem-level references, written before these candidates existed: Qwen 7B diffref-v2 (gen-heldout-mac-x7b, gen-lcb50-mac-x7b) and Claude Opus diffref-v2 (gen-heldout-claude, gen-lcb50-claude), re-executed on the new candidates;
+  - new reading verdicts: 7B direct-swapped (local, seed 0) and Opus direct-swapped (batch, seed 0).
+
+**Hypotheses** (paired problem bootstrap, held-out and LCB pooled, seed 0).
+- **G1:** 7B diffref-v2 MCC > 7B direct-swapped MCC (H1 replicated on a stronger generator's code).
+- **G2:** Opus: reading and reference do not differ meaningfully (|diff| CI within ±0.10), as F1.
+- **G3 (descriptive):** 7B diffref-v2 FAR on Haiku-written incorrect code compared with its FAR on 1.5B-written incorrect code for the same problems. Subtler bugs are expected to raise it.
+
+If too few incorrect candidates exist (fewer than 50 pooled), G1–G2 are reported as underpowered, not tested.
+
+### Experiment 3: end-to-end generate–verify–repair loop
+Designed after experiments 1–2; pre-registered separately before its data.
+
+## 2026-12-15: PRE-REGISTRATION: end-to-end generate–verify–repair loop (L1–L4)
+
+Written and committed before any loop data exists. It answers the second half of the research question: does
+verifier reliability determine the effectiveness of collaborative code design?
+
+**Pipeline.**
+- Coder agent: Claude Haiku 5.5.
+- Problems: the 173 problems of experiment 2 (123 held-out HumanEval+ and 50 LiveCodeBench).
+- Round 0: the coder's first candidate (`T1-0` from experiment 2).
+- Each round, the condition's verifier judges the current candidate. If it rejects, the coder receives the generation prompt, its previous solution and the single sentence "A reviewer checked this solution and judged it incorrect. Write a corrected, complete solution in a markdown code block." It then writes a new candidate.
+- At most 2 repair rounds. The pipeline's answer is the last candidate.
+- Feedback is the binary verdict only, identical for every verifier, so differences between conditions come from verifier reliability alone.
+
+**Conditions (verifier).**
+
+| condition | verifier |
+|---|---|
+| none | no verifier (answer = round-0 candidate) |
+| oracle | EvalPlus/LCB ground truth (upper bound) |
+| 7b-read | Qwen 7B direct-swapped |
+| 7b-ref | Qwen 7B diffref-v2, existing references, seed 0 |
+| opus-read | Opus direct-swapped |
+| opus-ref | Opus diffref-v2, existing references, seed 0 |
+
+Every repair candidate is labelled by the same CI ground truth and judged by the condition's verifier through the same
+paths as experiment 2.
+
+**Hypotheses** (paired problem bootstrap, 2000 resamples, the two corpora pooled):
+- **L1:** solve rate(7b-ref) > solve rate(7b-read). A more reliable small verifier makes the pipeline more effective.
+- **L2:** solve rate(opus-ref) > solve rate(none). A good verifier adds value over the coder alone.
+- **L3 (descriptive):** across the five verifier conditions, the solve-rate gain over "none" is plotted against the verifier's MCC on round-0 candidates (Spearman ρ).
+- **L4 (descriptive):** per condition, mean coder calls per problem and the number of correct candidates that a false reject sent into a repair that broke them (correct → incorrect).
+
+## 2026-12-15: RESULT: OpenClaw skill with Claude Haiku (pre-registered 4dc5744, O1–O2)
+
+- Runs: 369/369 OpenClaw agent turns completed (openclaw@2026.12.11, Claude Haiku 5.5, `read` only, workspace-restricted).
+  The message held only `/diffref-oracle` plus the specification; the diffref instructions came from the skill. Median 15 s
+  and 1,185 output tokens per turn. CI exec run 49388907468; merged into verify-heldout-claude-haiku.
+- The first chain stopped before CI because helper functions were missing from the script, not a data issue; it was resumed with
+  `scripts/chains/openclaw_skill_finish.sh`. Generation was complete and untouched.
+- **O1, confirmed:** 369/369 replies had `reference` and `gen_inputs`, and 359/369 (97.3%) were executable (no verdict
+  for 100 of 3690 judgements, i.e. 10 artefacts; the harness had 8). Threshold: 90%.
+- **O2, confirmed (no meaningful difference):** MCC(openclaw-skill) − MCC(harness diffref-v2) = +0.043 [−0.003, +0.093],
+  3 seeds paired. The CI is within ±0.10. FAR 5.0% vs 6.1%; FRR 7.4% vs 10.2%; selection gain 0.91 vs 0.86.
+- Reading: with a tool-capable model, OpenClaw's skill mechanism works as the approved plan intended. The verifier
+  packaged as an OpenClaw skill is as reliable as the hand-written harness, and slightly better on the point estimate.
+  The 14 Dec failure was specific to the small local model's lack of native tool calling.
+
+## 2026-12-15: RESULT: stronger generator (pre-registered 4dc5744, G1–G3)
+
+**Corpora.** Claude Haiku 5.5 wrote 10 candidates per problem:
+- held-out (123 problems): 1147/1230 correct (93.3%); incorrect: 78 wrong output, 5 timeout;
+- LCB (50 problems): 470/500 correct (94.0%); incorrect: 26 wrong output, 4 timeout.
+
+The 113 incorrect candidates are **concentrated in 23 problems**: on 7 problems all 10 candidates are incorrect, on
+others a few are. Verdicts:
+- reading: 7B direct-swapped (local) and Opus direct-swapped (batch), seed 0;
+- references: the existing 7B and Opus diffref-v2 artefacts re-executed on the new candidates (CI runs 49384709780,
+  49386049162, 49386949830, 49394458466).
+
+**Results (seed 0, held-out + LCB pooled, 1730 candidates, 173 problems):**
+
+| verifier | reading MCC | reference MCC | reading FAR | reference FAR |
+|---|---|---|---|---|
+| Qwen 7B | 0.099 | 0.128 | 60.2% | 46.0% |
+| Claude Opus 5.5 | 0.505 | 0.517 | 65.5% | 61.1% |
+
+- **G1, NOT confirmed:** 7B diffref − reading MCC = +0.029 [−0.145, +0.192].
+- **G2, inconclusive:** Opus diffref − reading = +0.013 [−0.174, +0.231]. The CI is not within ±0.10, so "no meaningful difference" cannot be claimed; there is no evidence of a difference either.
+- **G3 (descriptive), strongly as expected:** on the same problems, the incorrect code accepted rises sharply when Haiku writes it:
+
+  | verifier | 1.5B-written code | Haiku-written code |
+  |---|---|---|
+  | 7B reference | 9.9% | 46.0% |
+  | 7B reading | 30.0% | 60.2% |
+  | Opus reference | 3.6% | 61.1% |
+  | Opus reading | 3.1% | 65.5% |
+
+**Interpretation (post hoc, with the evidence checked).** Haiku's errors are mostly systematic specification-level
+disagreements, not implementation slips. On HumanEval/103 every candidate rounds halves upward, a natural reading of
+"round to the nearest integer", while the canonical solution uses Python's round() (round half to even). Other
+all-wrong problems are known for under-specified rules (/99 rounding, /132 nesting, /91 sentence splitting).
+
+The verifiers share the generator's natural reading of the specification, so they accept: reading cannot see the
+disagreement, and a reference written from the same reading reproduces it. This bounds every verifier in the study.
+LLM verification catches implementation bugs, but not errors that come from a shared interpretation of an ambiguous
+specification.
+
+Caveats:
+- With 23 affected problems, the evidence is effectively problem-level and the CIs are wide.
+- Some of these "errors" reflect the canonical solution's conventions as much as genuine bugs. This is a limitation of the ground truth as well as of the verifiers.
+
+## 2026-12-15: RESULT: generate–verify–repair loop (pre-registered be48b38, L1–L4)
+
+Coder: Claude Haiku 5.5; 173 problems; at most 2 repairs with binary feedback. Rejected at round 0 / after round 1 /
+after round 2:
+
+| condition | round 0 | after round 1 | after round 2 |
+|---|---|---|---|
+| oracle | 13 | 7 | 6 |
+| 7b-read | 45 | 23 | 21 |
+| 7b-ref | 55 | 53 | 53 |
+| opus-read | 6 | 3 | 0 |
+| opus-ref | 7 | 3 | 3 |
+
+Outputs: `reports/repair-loop/loop_results.md`.
+
+| condition | solve rate | coder calls / problem | repairs that fixed | correct code broken | round-0 verifier MCC |
+|---|---|---|---|---|---|
+| none | 92.5% | 1.00 | 0 | 0 | – |
+| oracle | 96.5% | 1.12 | 7 | 0 | 1.00 |
+| 7b-read | 93.6% | 1.39 | 4 | 2 | 0.08 |
+| 7b-ref | 95.4% | 1.62 | 5 | 0 | 0.13 |
+| opus-read | 96.0% | 1.05 | 6 | 0 | 0.66 |
+| opus-ref | 94.8% | 1.06 | 4 | 0 | 0.61 |
+
+- **L1, NOT confirmed:** 7b-ref − 7b-read = +1.7 pts [−0.6, +4.6]. Underpowered: the coder's first answer was already
+  right on 92.5% of problems, so at most about 7 problems could be fixed (oracle +4.0 pts).
+- **L2, confirmed:** opus-ref − none = +2.3 pts [+0.6, +4.6].
+- **L3 (descriptive):** Spearman ρ(round-0 verifier MCC, gain over none) = +0.80 across the four verifiers.
+- **L4 (descriptive):** 7b-ref's wrong references reject correct code that no repair can satisfy. 53 problems stayed
+  rejected, costing 1.62 coder calls per problem, but no correct code was broken (a repair that is still correct stays correct).
+  7b-read sent 2 correct answers into repairs that broke them. Opus verifiers added only about 5% more calls.
+
+Reading: in an end-to-end collaborative pipeline, the gain from adding a verifier tracks the verifier's reliability.
+Reliable verifiers approach the oracle (opus-read 96.0% vs oracle 96.5%) at little extra cost. Unreliable ones waste
+coder calls and can break correct code. The pipeline's ceiling is limited by errors no verifier catches (experiment 2),
+so even the oracle-gated pipeline tops out at 96.5% with two repairs.
