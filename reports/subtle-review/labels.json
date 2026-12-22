@@ -209,5 +209,68 @@
    "label": "contested",
    "why": "benchmark expects 0 for 'Aaa'"
   }
+ },
+ "haiku_rule": "Claude Haiku's incorrect HumanEval+ candidates: every failure reviewed (original and stricter tests). LiveCodeBench labels were not reviewed.",
+ "haiku_labels": {
+  "HumanEval/22 plus#2": {
+   "label": "contested",
+   "why": "whether True/False count as integers is not stated"
+  },
+  "HumanEval/76 plus#423": {
+   "label": "genuine",
+   "why": "(-2)^1 = -2"
+  },
+  "HumanEval/91 plus#124": {
+   "label": "contested",
+   "why": "the sentence 'I' starts with the word I; benchmark expects 0"
+  },
+  "HumanEval/92 base#9": {
+   "label": "contested",
+   "why": "whether 3.0 is an integer is not stated"
+  },
+  "HumanEval/99 plus#169": {
+   "label": "contested",
+   "why": "expected value is a floating-point rounding error"
+  },
+  "HumanEval/103 base#0": {
+   "label": "genuine",
+   "why": "averages wrongly"
+  },
+  "HumanEval/103 base#2": {
+   "label": "contested",
+   "why": "rounding of halves not stated"
+  },
+  "HumanEval/104 plus#12": {
+   "label": "genuine",
+   "why": "drops duplicates"
+  },
+  "HumanEval/109 plus#2": {
+   "label": "genuine",
+   "why": "rejects a sorted list"
+  },
+  "HumanEval/132 plus#3": {
+   "label": "contested",
+   "why": "the text's subsequence rule gives True"
+  },
+  "HumanEval/141 plus#104": {
+   "label": "contested",
+   "why": "text allows only a-z and A-Z; benchmark accepts an accented letter"
+  },
+  "HumanEval/151 plus#4": {
+   "label": "contested",
+   "why": "whether 1.0 is an integer is not stated"
+  },
+  "HumanEval/151 plus#856": {
+   "label": "contested",
+   "why": "booleans counted as integers"
+  },
+  "HumanEval/160 plus#28": {
+   "label": "genuine",
+   "why": "powers grouped left to right"
+  },
+  "HumanEval/163 plus#106": {
+   "label": "slow",
+   "why": ""
+  }
  }
 }

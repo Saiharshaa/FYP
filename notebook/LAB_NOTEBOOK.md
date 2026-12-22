@@ -1309,3 +1309,15 @@ CI run 51109807645 and its MBPP+ counterpart; 7B artefacts, seeds 0–2; `report
 
 - **A1, confirmed:** pooled gain, reference minus agreement: +0.40 [0.24, 0.55].
 - Picking the most common behaviour helps a little. Writing a reference on the same inputs captures more than twice as much.
+
+## 2026-12-22: EXPLORATORY: main results without contested labels
+
+`verifier.analysis.label_sensitivity` → `reports/subtle-review/label_sensitivity.json`. The review was extended to all 83 of
+Haiku's incorrect HumanEval+ candidates: 66 contested (8 problems), 5 slow, 12 genuine. LiveCodeBench labels were not reviewed.
+Dropping contested candidates:
+- H1 (7B, held-out): +0.25 [0.13, 0.37], was +0.23. MBPP+: +0.13 [−0.01, 0.28], was +0.16 [0.02, 0.30]; FAR still −24 points.
+- F1, S1, S2: unchanged nulls. F2, R1: still in favour of Opus's references.
+- G3: Opus's FAR by reading on Haiku's code is 45% (21 of 47), was 65.5%; on the 1.5B's code it was 3%.
+
+Rater: Claude (AI). Three verifiers and one generator are Claude models, so a human check of the contested labels is needed
+before these numbers are used as more than exploratory.
