@@ -1462,3 +1462,24 @@ references instead, because the first pass shows that the rater leaned one way. 
 - **Reported:** unsupported share per corpus, in Opus's false accepts, and the main comparisons without unsupported candidates, next to the raters' rules.
 - **Limits:** exploratory. Claude references decide on Claude verifiers' errors under "frontier". Majority support shows that the text can be read the
   benchmark's way, not that it must be; missing support can also mean the test is hard.
+
+## 2026-12-22: RESULT: labelling rule without a rater (second pass, plan e2b50cf; CI run 51199402978)
+
+1,836 runs on 236 further failing tests. `reports/reference-probe/auto_labels.json`. Unsupported = on none of its failing tests do most references
+give the benchmark's answer.
+
+| | first rater: contested | rule "frontier": unsupported | rule "either" |
+|---|---|---|---|
+| 1.5B, HumanEval+ held-out (52 subtle) | 16 | 10 | 10 |
+| 1.5B, MBPP+ (112 subtle) | 69 | 38 | 37 |
+| Haiku, HumanEval+ (83 failures) | 66 | 44 | 5 |
+| Opus's false accepts by reading, held-out (30) | 12 | 10 | 10 |
+| Opus's false accepts by reading, MBPP+ (64) | 37 | 32 | 31 |
+
+- All 69 candidates the first rater called genuine are supported. Of its 151 contested candidates, 59 are supported ("frontier") or 99 ("either").
+- **Main comparisons without unsupported candidates:** H1 +0.24 [0.12, 0.36]; 7B on MBPP+ +0.18 [0.03, 0.32]; Opus, Sonnet and Haiku unchanged nulls.
+- **The 29 candidates that every verifier accepted** (HumanEval/22, 99, 141, 151): 35 of 36 Claude references miss the benchmark's answer on the test they fail.
+  Except on HumanEval/22, every usable 7B reference gives it; the 7B's reference accepted them because its own inputs never tried the case. The report explained
+  all 29 by a shared reading. That was only half right and is corrected.
+- **Circularity:** Opus's false accepts are concentrated among unsupported MBPP+ candidates (32 of 38 against 15 of 58 supported), but Opus also wrote the
+  references that define support there. This is not evidence of enrichment.
