@@ -177,8 +177,12 @@ DIFFREF_OPENCLAW = ExecStrategy("diffref-openclaw", "OpenClaw agent turn with th
 # itself (message = /diffref-oracle + spec only; config openclaw/openclaw-claude.json5). Same harness 2 as diffref-v2.
 DIFFREF_OPENCLAW_SKILL = ExecStrategy("diffref-openclaw-skill", "OpenClaw skill diffref-oracle (openclaw/run_diffref_pilot.py --mode skill)",
                                       max_tokens=1536, kind="diffref", harness=2)
+# agree-v2 (pre-registered 2026-12-22, A1): reference-free baseline in the style of MBR-exec. Runs every candidate on
+# diffref-v2's own gen_inputs and records a digest of each output; it never judges a candidate (verdict None).
+# Selection by largest group of identical outputs is computed in verifier.analysis.agreement.
+AGREE_V2 = ExecStrategy("agree-v2", DIFFREF_V2_TEMPLATE, max_tokens=1536, kind="agree", harness=2, source="diffref-v2")
 EXEC_STRATEGIES = {s.name: s for s in (SELFTEST, DIFFREF, SELFTEST_V2, DIFFREF_V2, DIFFREF_PERF,
-                                       DIFFREF_V2_LONG, DIFFREF_NEMOIR, DIFFREF_OPENCLAW, DIFFREF_OPENCLAW_SKILL)}
+                                       DIFFREF_V2_LONG, DIFFREF_NEMOIR, DIFFREF_OPENCLAW, DIFFREF_OPENCLAW_SKILL, AGREE_V2)}
 
 
 def problem_imports(prompt: str) -> str:
@@ -400,7 +404,55 @@ _emit({"status": "ok", "n_inputs": len(_inputs), "n_valid": _valid, "mismatches"
        "stress_n": _st_n, "stress_timeouts": _st_to})'''.replace("__STRESS_LIMIT__", repr(STRESS_LIMIT_S))
 _DIFFPERF_BODY = _DIFFREF_BODY_V2.replace(_FINAL_EMIT, _STRESS)
 
-_BODIES = {("selftest", 1): _SELFTEST_BODY, ("diffref", 1): _DIFFREF_BODY,
+# agree: same inputs for every candidate (random is seeded before gen_inputs), outputs normalised like _eq
+# (numbers to 6 significant digits, list == tuple), then hashed. Errors and timeouts are outputs too.
+_GEN_LINES = '''    _ref, _gen = _rns["reference"], _rns["gen_inputs"]
+    _inputs = list(_limited(_gen, limit=5.0))[:50]
+'''
+assert _DIFFREF_BODY_V2.count(_GEN_LINES) == 1 and _DIFFREF_BODY_V2.count("_valid = _mismatch") == 1
+_AGREE_BODY = _DIFFREF_BODY_V2[:_DIFFREF_BODY_V2.index("_valid = _mismatch")].replace(
+    _GEN_LINES, '''    import random as _random
+    _random.seed(0)
+    _gen = _rns["gen_inputs"]
+    _inputs = list(_limited(_gen, limit=5.0))[:50]
+''') + r'''
+import hashlib
+def _norm(x, d=0):
+    if d > 20:
+        return "deep"
+    if isinstance(x, bool) or x is None:
+        return repr(x)
+    if isinstance(x, (int, float)):
+        try:
+            return "n" + (str(int(x)) if x == int(x) else format(x, ".6g"))
+        except BaseException:
+            return "n" + repr(x)
+    if isinstance(x, (list, tuple)):
+        return "[" + ",".join(_norm(y, d + 1) for y in x) + "]"
+    if isinstance(x, (set, frozenset)):
+        return "{" + ",".join(sorted(_norm(y, d + 1) for y in x)) + "}"
+    if isinstance(x, dict):
+        return "{" + ",".join(sorted(_norm(k, d + 1) + ":" + _norm(v, d + 1) for k, v in x.items())) + "}"
+    if isinstance(x, (str, bytes, complex)):
+        return repr(x)
+    return "obj:" + type(x).__name__
+_outs = []
+for _args in _inputs:
+    if not isinstance(_args, tuple):
+        _args = (_args,)
+    try:
+        _o = _limited(lambda: _norm(_fn(*copy.deepcopy(_args))), limit=2.0)
+    except _Timeout:
+        _o = "timeout"
+    except BaseException as e:
+        _o = "error:" + _err(e)
+    _outs.append(hashlib.sha256(_o.encode("utf-8", "replace")).hexdigest()[:10])
+if not _outs:
+    _emit({"status": "artefact_invalid", "why": "no inputs"})
+_emit({"status": "ok", "n_inputs": len(_outs), "outputs": _outs})
+'''
+
+_BODIES = {("agree", 2): _AGREE_BODY, ("selftest", 1): _SELFTEST_BODY, ("diffref", 1): _DIFFREF_BODY,
            ("selftest", 2): _SELFTEST_BODY_V2, ("diffref", 2): _DIFFREF_BODY_V2,
            ("diffperf", 2): _DIFFPERF_BODY}
 
@@ -428,6 +480,8 @@ def parse_result(stdout: str, nonce: str) -> dict | None:
 
 def decide(kind: str, result: dict | None) -> bool | None:
     """Verdict from one execution result (rules in the module docstring)."""
+    if kind == "agree":
+        return None  # records outputs only
     if result is None:  # process killed / timed out / no result line
         return False
     status = result.get("status")

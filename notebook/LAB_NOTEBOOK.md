@@ -1208,3 +1208,64 @@ Reading: in an end-to-end collaborative pipeline, the gain from adding a verifie
 Reliable verifiers approach the oracle (opus-read 96.0% vs oracle 96.5%) at little extra cost. Unreliable ones waste
 coder calls and can break correct code. The pipeline's ceiling is limited by errors no verifier catches (experiment 2),
 so even the oracle-gated pipeline tops out at 96.5% with two repairs.
+
+## 2026-12-22: EXPLORATORY: subtle and obvious bugs, reliability threshold
+
+Post hoc, from logged verdicts only (`verifier.analysis.plan_checks` → `reports/plan-checks/`). The project plan (H3)
+predicted that verifiers do worst on plausible code that fails only on edge cases. EvalPlus keeps each benchmark's
+original tests separate, so an incorrect candidate is **subtle** if it passes the original tests and fails only the
+stricter ones, and **obvious** otherwise.
+
+- Opus, reading, held-out: accepts 0.2% of obvious bugs and 55.8% [15, 80] of subtle ones (its reference: 43.6%).
+- MBPP+: 0.5% and 56.8% [35, 77]. The same pattern holds for the 7B, 14B, Haiku and Sonnet, not for the 1.5B, and is
+  unclear for DeepSeek.
+- Few problems carry subtle bugs (15 held-out, 23 MBPP+), so this needs confirmation.
+- 80% of Haiku's incorrect candidates are subtle, against 8% of the 1.5B's on the same problems. That mix accounts for a
+  little under half of the rise in Opus's false accepts in experiment 2; the rest is within the subtle group.
+
+Correction to earlier entries: "timeout" covers both slow but correct algorithms and endless loops. The diffref-v2 prompt
+itself asks for small inputs, which contributes to missed slow code.
+
+## 2026-12-22: PRE-REGISTRATION: subtle bugs on unseen problems (B1–B4) and agreement baseline (A1)
+
+Written and committed before any of the data below exists. Analysis code is frozen at the same commit:
+`verifier.analysis.subtle_confirm`, `verifier.analysis.agreement`.
+
+### B: subtle-bug confirmation
+
+**Data.** New corpus `mbpp150-unseen-q15b`: 150 MBPP+ problems sampled (seed 2026) from the 276 never used in this
+project (`configs/mbpp_unseen.toml` excludes Mbpp/255, Mbpp/392 and the 100 of `mbpp100-mac-q15b`). Ten candidates each
+from the same 1.5B generator and settings; labelled by the same CI workflow. The other 126 problems stay unused.
+
+**Verifiers (frozen prompts and harness).** Qwen 7B: direct-swapped (cbfd2cac) and diffref-v2 (7362b100), seed 0. Qwen 14B:
+direct-swapped, seed 0. T = 0.7, parser v1, no verdict = reject.
+
+**Definitions.** Subtle: incorrect, `base_status` = pass. Obvious: any other incorrect candidate. Timeouts stay in; the
+result without them is reported as a sensitivity check.
+
+**Hypotheses** (95% bootstrap over problems, 2000 resamples):
+- **B1 (primary):** 7B reading: FAR(subtle) − FAR(obvious) > 0. Earlier MBPP+ sample: +65 points [53, 75].
+- **B2:** 7B diffref-v2: the same. Earlier: +48 [24, 69].
+- **B3:** on subtle bugs, 7B FAR(diffref-v2) − FAR(direct-swapped) < 0. The reference helps with subtle bugs, even if it does not
+  solve them.
+- **B4:** 14B reading: the same as B1.
+
+**Guards.** Class balance 10–90%. With fewer than 30 subtle candidates, or fewer than 10 problems with one, the tests are
+reported as underpowered.
+
+**Limit.** These verifiers are local models. The frontier part of the finding stays exploratory, because no API runs are
+planned here.
+
+### A: is a reference better than agreement?
+
+**Question.** diffref-v2 executes candidates against a reference. A cheaper use of the same inputs needs no reference: pick
+from the largest group of candidates with identical outputs (`agree-v2`, in the style of MBR-exec).
+
+**Data.** Existing 7B diffref-v2 artefacts, seeds 0–2, on held-out (123 problems) and MBPP+ (100). The candidates are re-run on
+the verifier's `gen_inputs` in the CI sandbox to record outputs. diffref-v2's own gains on these corpora are already known
+(0.69 and 0.56); the baseline's are not.
+
+- **A1:** pooled selection gain, diffref-v2 minus agree-v2, > 0 (paired bootstrap over problems).
+
+If A1 fails, the report says that a reference adds nothing for selection beyond running the candidates. Agreement cannot judge
+a single candidate, so it does not replace a verifier in either case.
