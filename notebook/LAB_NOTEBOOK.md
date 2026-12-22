@@ -1378,3 +1378,33 @@ failures on all corpora, and all of Haiku's HumanEval+ failures) on every test, 
   counted as a genuine failure in a second version of the results. Further failing tests are judged under the same rule.
 - The first five failing tests are run again with 50 s instead of about 1 s. A *slow* label is confirmed if they then pass.
 - It runs through `exec-verify.yml` with `execute --probe`; no workflow file changes.
+
+## 2026-12-22: RESULT: blind second rating of the reviewed labels (plan of the same day)
+
+Raters: Claude Opus 5.6 and Claude Sonnet 5.6, separate fresh instances, 121 cases each (91 reviewed, 30 hidden controls).
+Outputs: `reports/label-agreement/`.
+
+- **Controls:** both raters called all 30 genuine.
+- **Agreement, contested or not:** first rater with Opus 5.6 92% (kappa 0.84), with Sonnet 5.6 88% (0.75), the two new raters with
+  each other 96% (0.91).
+- **Contested share** (first rater / majority / all three agree / Sonnet's clear cases only): HumanEval+ subtle 23 / 15 / 15 / 0%;
+  MBPP+ 100 problems 62 / 62 / 49 / 29%; MBPP+ 150 new problems 71 / 70 / 58 / 51%; Haiku's HumanEval+ failures 80 / 69 / 69 / 36%.
+- **Main comparisons without contested candidates:** H1 stays between +0.23 and +0.25 under every rule, interval above zero. 7B on
+  MBPP+: +0.13 [-0.01, 0.28] (first rater, majority) to +0.17 [0.02, 0.31] (strict). F1, S1 and S2 stay null under every rule.
+- **The first rater was wrong at least once.** HumanEval/103 (nine of Haiku's candidates round halves up) was labelled contested. The
+  problem's own example rounds 26.5 to 26, so the candidates are wrong; both new raters said so. As planned the label is not edited, but
+  the report must not use this problem as an example of an unclear specification.
+- **Consequence for the text:** "most of the strongest verifier's errors are contested" depends on the rule. On the held-out problems
+  contested labels are 12, 10 or 0 of Opus's 30 seed-0 false accepts by reading. The report gives the range.
+
+## 2026-12-22: Review of the report; extra tables (exploratory)
+
+Two fresh readers reviewed the report and the paper draft. `verifier.analysis.review_tables` adds what they found missing
+(`reports/review-tables/`). Findings that change the text:
+- **MBPP+, 7B, three seeds:** reference minus reading +0.10 MCC [-0.03, 0.22]. Seed 0 alone gave +0.16 [0.02, 0.30]. The report said the
+  advantage "held on MBPP+"; it holds for false accepts (-28 points [-38, -18]) but not clearly for MCC.
+- **Haiku-written code:** all four verifier-strategy pairs accepted 29 of 113 incorrect candidates, all from four HumanEval+ problems
+  and all contested by majority. "Errors that escape every verifier" was wrong for genuine errors.
+- **Repair loop:** four problems separate the best and worst verifier, and the 7B reference (MCC 0.13) solved one more than the Opus reference
+  (0.61). "Gain tracks reliability" is withdrawn. A pipeline that always rejects was never run.
+- **Timing check (P2):** passed on the registered point estimate, but on the held-out problems false rejects rose from 9% to 16%.
