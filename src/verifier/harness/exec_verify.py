@@ -187,6 +187,7 @@ def main(argv: list[str] | None = None) -> int:
     e.add_argument("--limit", type=int, help="first N artefacts only (dry runs)")
     e.add_argument("--strategies", nargs="+", choices=sorted(EXEC_STRATEGIES))
     e.add_argument("--suffix", default="", help="output file suffix, e.g. .v2")
+    e.add_argument("--probe", action="store_true", help="run verifier.analysis.reference_probe on results/<run-id> instead")
     m = sub.add_parser("merge", help="append verdicts to a verification run")
     m.add_argument("--run-id", required=True)
     m.add_argument("--into", required=True)
@@ -215,6 +216,9 @@ def main(argv: list[str] | None = None) -> int:
         made = run_tasks(log, generation_tasks(problems, pids, strat, seeds), client,
                          temperature=vcfg["temperature"], max_tokens=strat.max_tokens)
         print(f"{made} model calls; log at {log.path}")
+    elif args.cmd == "execute" and args.probe:
+        from verifier.analysis.reference_probe import launch
+        return launch(str(Path(args.results, args.run_id)))
     elif args.cmd == "execute":
         print(json.dumps(execute_stage(args.results, args.run_id,
                                        memory_mb=cfg["labelling"].get("memory_mb", 4096),

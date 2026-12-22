@@ -1371,3 +1371,10 @@ model calls. The benchmark's own checker decides equality; limit 10 s. The new c
   and the 7B separately. References that crash, do not parse or run out of time are excluded and counted.
 - **Limits:** a genuine but hard case also gives a low share, so this supports the labels and does not replace them. The frontier
   references come from one model family. The input format in `gen_inputs` told models to use valid inputs only.
+
+**Added before the run:** the same job executes all 295 distinct solutions whose failure was reviewed (370 candidates; the 1.5B's subtle
+failures on all corpora, and all of Haiku's HumanEval+ failures) on every test, because labelling stopped at the first failure.
+- A contested candidate that also fails a test the text does determine is wrong whatever one thinks of the first test. It is then
+  counted as a genuine failure in a second version of the results. Further failing tests are judged under the same rule.
+- The first five failing tests are run again with 50 s instead of about 1 s. A *slow* label is confirmed if they then pass.
+- It runs through `exec-verify.yml` with `execute --probe`; no workflow file changes.
