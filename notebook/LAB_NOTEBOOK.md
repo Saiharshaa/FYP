@@ -1341,3 +1341,20 @@ has been read, and none will be read until the second corpus is screened too.
 - The deciding tests are **B1g, B2g and B4g pooled over both corpora** (276 problems), with the same thresholds. If fewer than 10
   problems qualify even then, they are reported as underpowered; no MBPP+ problems are left to add.
 - B1–B4 are reported on the 150 problems as registered.
+
+## 2026-12-22: PLAN: blind second rating of the reviewed labels (fixed before any second rating exists)
+
+The contested/genuine/slow labels come from one AI rater, whose rule sends doubtful cases to *contested*. That choice favours
+the finding that many errors are contested. `verifier.analysis.second_rater` tests how much rests on it.
+- **Cases:** all 91 reviewed groups (51 subtle groups of the 1.5B's code, 15 of Claude Haiku's failures, 25 from
+  `mbpp150-unseen`) plus 30 controls: obvious failures of the 1.5B's code from other problems. Order is shuffled (seed 20261222).
+- **Raters:** two fresh model instances of different sizes, working separately. They see the problem text, the failing input, the
+  expected output and the code. They do not see the first labels, any verdict, which model wrote the code, that there are
+  controls, or what the labels are for. They give a label and say whether it is clear or doubtful.
+- **Reported:** agreement and Cohen's kappa for each pair (three labels, and contested or not); the contested share, and the
+  main comparisons without contested candidates, under each rater, majority, unanimous, any, and clear cases only; and how
+  often the controls are called contested.
+- **Use:** exploratory. The first rater's labels stay the primary ones and are not edited. The deciding tests B1g, B2g and B4g keep
+  the first rater's labels, as registered.
+- **Limit:** the raters are again Claude models. This checks consistency, not independence from the model family; the human
+  check is still needed.
