@@ -1358,3 +1358,16 @@ the finding that many errors are contested. `verifier.analysis.second_rater` tes
   the first rater's labels, as registered.
 - **Limit:** the raters are again Claude models. This checks consistency, not independence from the model family; the human
   check is still needed.
+
+## 2026-12-22: PLAN: reference probe, a check of the contested labels without a rater (fixed before it is run)
+
+`verifier.analysis.reference_probe` runs existing diffref-v2 references on the exact inputs that incorrect candidates failed first:
+248 cases (55 stricter tests, 193 original tests) from the held-out and MBPP+ corpora. References were written from the problem
+text alone, before any label review: three Claude models (3 seeds each) and the 7B on held-out, Opus and the 7B on MBPP+. No new
+model calls. The benchmark's own checker decides equality; limit 10 s. The new corpora are not touched.
+- **Expected if the review is right:** references mostly give the benchmark's answer on original tests and on *genuine* cases, and
+  often miss it on *contested* cases. A contested label whose expected output most references do produce is doubtful.
+- **Reported:** mean share of usable references that match, per label; cases where most agree on another answer. Frontier models
+  and the 7B separately. References that crash, do not parse or run out of time are excluded and counted.
+- **Limits:** a genuine but hard case also gives a low share, so this supports the labels and does not replace them. The frontier
+  references come from one model family. The input format in `gen_inputs` told models to use valid inputs only.
