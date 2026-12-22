@@ -29,3 +29,12 @@ def test_summary_groups():
     mk = lambda g, acc, c: {"problem": "p" + c, "cand": c, "group": g, "acc": acc}
     s = summarise([mk("genuine", True, "1"), mk("contested", True, "2"), mk("obvious", False, "3")])
     assert s["subtle"]["candidates"] == 2 and s["genuine_minus_obvious"]["diff"] == 1.0
+
+
+def test_screened_gap_and_power():
+    from verifier.analysis.screened_confirm import summarise as s
+    xs = [{"problem": f"p{i}", "group": "genuine", "acc": True} for i in range(3)] + \
+         [{"problem": f"q{i}", "group": "obvious", "acc": False} for i in range(3)]
+    r = s(xs)
+    assert r["gap"]["diff"] == 1.0 and r["gap"]["confirmed"] and not r["gap"]["powered"]
+    assert r["genuine"]["far_problem_weighted"] == 1.0 and len(r["genuine"]["accepts_by_problem"]) == 3

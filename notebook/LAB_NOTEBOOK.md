@@ -1321,3 +1321,8 @@ Dropping contested candidates:
 
 Rater: Claude (AI). Three verifiers and one generator are Claude models, so a human check of the contested labels is needed
 before these numbers are used as more than exploratory.
+
+## 2026-12-22: B1g, B2g, B4g: analysis code fixed before labels exist
+
+`verifier.analysis.screened_confirm`. Generation resumed at 12:16 on a 30 W charger; the corpus still has no labels. A test
+is reported as underpowered with fewer than 30 genuine subtle candidates or fewer than 10 problems that have one.
