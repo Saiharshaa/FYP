@@ -1,0 +1,206 @@
+{
+ "rater": "Claude (AI), blind to the subtle/obvious key and to every verifier's verdict",
+ "recorded": "2026-12-22T11:46:24-05:00",
+ "answers": [
+  {
+   "n": 1,
+   "type": "algorithm",
+   "why": "treats letters as digits"
+  },
+  {
+   "n": 2,
+   "type": "edge",
+   "why": "negative cube roots crash"
+  },
+  {
+   "n": 3,
+   "type": "spec",
+   "why": "benchmark drops names with inner capitals; the text does not say so"
+  },
+  {
+   "n": 4,
+   "type": "bug",
+   "why": "returns power - 1"
+  },
+  {
+   "n": 5,
+   "type": "algorithm",
+   "why": "looks for a second balanced group, not nesting"
+  },
+  {
+   "n": 6,
+   "type": "algorithm",
+   "why": "returns the first path found, never compares"
+  },
+  {
+   "n": 7,
+   "type": "algorithm",
+   "why": "compares counts, not sets of characters"
+  },
+  {
+   "n": 8,
+   "type": "spec",
+   "why": "case rule not stated; code ignores case"
+  },
+  {
+   "n": 9,
+   "type": "bug",
+   "why": "splits only on comma plus space"
+  },
+  {
+   "n": 10,
+   "type": "spec",
+   "why": "benchmark expects '0...' for 0.0.0.0"
+  },
+  {
+   "n": 11,
+   "type": "spec",
+   "why": "benchmark expects 0 for 'Aaa'; the code's 1 is right"
+  },
+  {
+   "n": 12,
+   "type": "bug",
+   "why": "two spaces become '--', and long runs repeat '-'"
+  },
+  {
+   "n": 13,
+   "type": "algorithm",
+   "why": "returns a comparison, never counts"
+  },
+  {
+   "n": 14,
+   "type": "spec",
+   "why": "input mixes lists and numbers; text says lists only"
+  },
+  {
+   "n": 15,
+   "type": "spec",
+   "why": "input is a list; text says a string"
+  },
+  {
+   "n": 16,
+   "type": "edge",
+   "why": "empty list crashes"
+  },
+  {
+   "n": 17,
+   "type": "bug",
+   "why": "records every depth instead of each group's maximum"
+  },
+  {
+   "n": 18,
+   "type": "edge",
+   "why": "off by one at -99"
+  },
+  {
+   "n": 19,
+   "type": "bug",
+   "why": "uses the index instead of the count"
+  },
+  {
+   "n": 20,
+   "type": "bug",
+   "why": "never sorts back to ascending"
+  },
+  {
+   "n": 21,
+   "type": "slow",
+   "why": "trial division up to n"
+  },
+  {
+   "n": 22,
+   "type": "bug",
+   "why": "searches prefixes instead of suffixes"
+  },
+  {
+   "n": 23,
+   "type": "bug",
+   "why": "condition reversed and reads past the end"
+  },
+  {
+   "n": 24,
+   "type": "algorithm",
+   "why": "checks containment the wrong way round"
+  },
+  {
+   "n": 25,
+   "type": "bug",
+   "why": "no absolute value"
+  },
+  {
+   "n": 26,
+   "type": "bug",
+   "why": "omits the reverse replacement"
+  },
+  {
+   "n": 27,
+   "type": "slow",
+   "why": "loops to n"
+  },
+  {
+   "n": 28,
+   "type": "edge",
+   "why": "punctuation kept in words"
+  },
+  {
+   "n": 29,
+   "type": "slow",
+   "why": "exponential recursion"
+  },
+  {
+   "n": 30,
+   "type": "edge",
+   "why": "negative exponent"
+  },
+  {
+   "n": 31,
+   "type": "edge",
+   "why": "empty text between quotes dropped"
+  },
+  {
+   "n": 32,
+   "type": "bug",
+   "why": "enumerate pair swapped"
+  },
+  {
+   "n": 33,
+   "type": "edge",
+   "why": "other whitespace and repeated spaces lost"
+  },
+  {
+   "n": 34,
+   "type": "edge",
+   "why": "empty dictionary crashes"
+  },
+  {
+   "n": 35,
+   "type": "slow",
+   "why": "trial division on large primes"
+  },
+  {
+   "n": 36,
+   "type": "edge",
+   "why": "modulus 1"
+  },
+  {
+   "n": 37,
+   "type": "edge",
+   "why": "True and False count as integers"
+  },
+  {
+   "n": 38,
+   "type": "edge",
+   "why": "29 February outside leap years"
+  },
+  {
+   "n": 39,
+   "type": "algorithm",
+   "why": "hard-coded list of primes"
+  },
+  {
+   "n": 40,
+   "type": "edge",
+   "why": "zero gives an empty string"
+  }
+ ]
+}

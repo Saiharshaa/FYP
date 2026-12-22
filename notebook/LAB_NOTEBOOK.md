@@ -1269,3 +1269,43 @@ the verifier's `gen_inputs` in the CI sandbox to record outputs. diffref-v2's ow
 
 If A1 fails, the report says that a reference adds nothing for selection beyond running the candidates. Agreement cannot judge
 a single candidate, so it does not replace a verifier in either case.
+
+## 2026-12-22: CORRECTION: most subtle "bugs" the frontier models accept are disputed labels or slow code
+
+The exploratory entry above overstated the subtle-bug result. While sorting 40 failures by type (AI rater, blind to the
+groups and verdicts, `results/failure_types/`), several "incorrect" candidates turned out to follow the problem text while
+the benchmark's expected output did not (Mbpp/806 expects 0 for the longest run of capitals in `'Aaa'`; Mbpp/593 expects
+`'0...'` for `0.0.0.0`). Every subtle failure of the 1.5B's code was then reviewed (52 groups of problem and first failing
+test, 43 problems) with a rule fixed beforehand; doubtful cases count as contested. Labels, rule and reasons:
+`reports/subtle-review/labels.json`; analysis: `verifier.analysis.subtle_review`.
+
+- Contested: 16 of 71 subtle candidates on HumanEval+ and 69 of 112 on MBPP+. Slow but correct algorithms: 13 and 16.
+- Opus, reading, genuine subtle bugs: 36.7% [4, 72] on held-out and 40.7% [0, 68] on MBPP+, against 0.2% and 0.5% of obvious
+  bugs. These rates come from few problems: 27 of 33 held-out accepts are HumanEval/44 (zero input), and all 33 on MBPP+ are
+  Mbpp/93 (negative exponent) and Mbpp/743 (empty list). Weighting problems equally gives 17% and 16%.
+- Of all Opus false accepts by reading, contested labels and slow code make up 60% on held-out and 81% on MBPP+.
+
+What stands: genuine subtle bugs are harder than obvious ones for every verifier tested. What does not: that a frontier
+verifier accepts about half of subtle bugs.
+
+## 2026-12-22: AMENDMENT to B1–B4, before any label or verdict exists
+
+At this point `mbpp150-unseen-q15b` has 512 of 1,500 generations and no labels (paused: the laptop's charger could not sustain the
+load). B1–B4 stay as registered. Because MBPP+ labels are often contested, the following are added:
+- **Screening.** Once the corpus is labelled, and before any verifier output on it is read, every subtle group gets a label
+  (genuine, slow, contested) under the rule in `reports/subtle-review/labels.json`.
+- **B1g, B2g, B4g:** B1, B2 and B4 with genuine subtle bugs only. These, not B1–B4, decide whether the claim about genuine
+  subtle bugs is confirmed.
+- Problem-weighted rates are reported next to candidate-weighted ones, with the number of problems that drive each rate.
+
+## 2026-12-22: RESULT: agreement baseline (pre-registered a684ba4, A1)
+
+CI run 51109807645 and its MBPP+ counterpart; 7B artefacts, seeds 0–2; `reports/agreement/agreement.json`.
+
+| corpus | random | agreement | reference | oracle | gain, agreement | gain, reference |
+|---|---|---|---|---|---|---|
+| held-out (123) | 60.1% | 65.5% | 74.7% | 81.3% | 0.26 [0.10, 0.43] | 0.69 [0.55, 0.80] |
+| MBPP+ (100) | 57.5% | 60.7% | 66.2% | 73.0% | 0.21 [0.07, 0.42] | 0.56 [0.38, 0.76] |
+
+- **A1, confirmed:** pooled gain, reference minus agreement: +0.40 [0.24, 0.55].
+- Picking the most common behaviour helps a little. Writing a reference on the same inputs captures more than twice as much.
