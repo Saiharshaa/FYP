@@ -1,4 +1,7 @@
 # Sourced by chains: push data without a checkout (verified on the remote) and wait for CI. Needs say().
+# No git identity is configured globally on the Mac: reuse the branch's own, so scheduled launches match manual ones.
+export GIT_AUTHOR_NAME="${GIT_AUTHOR_NAME:-$(git log -1 --format=%an)}" GIT_AUTHOR_EMAIL="${GIT_AUTHOR_EMAIL:-$(git log -1 --format=%ae)}"
+export GIT_COMMITTER_NAME="${GIT_COMMITTER_NAME:-$GIT_AUTHOR_NAME}" GIT_COMMITTER_EMAIL="${GIT_COMMITTER_EMAIL:-$GIT_AUTHOR_EMAIL}"
 push_files() {
   local br=$1 msg=$2 idx tree commit; shift 2
   idx=$(mktemp)
