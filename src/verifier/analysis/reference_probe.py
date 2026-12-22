@@ -156,6 +156,36 @@ def launch(folder: str) -> int:
                            "--dir", folder]).returncode
 
 
+def _first_labels() -> dict:
+    """"Mbpp/3 plus#4" -> first rater's label, for every reviewed failure."""
+    main, new = (json.loads(Path("reports", f).read_text()) for f in ("subtle-review/labels.json", "mbpp150-unseen/labels.json"))
+    out = {k: v["label"] for k, v in main["haiku_labels"].items()}
+    for lab in (main["labels"], new["labels"]):
+        for k, v in lab.items():
+            pid, i = k.split("#")
+            out[f"{pid} plus#{i}"] = v["label"]
+    return out
+
+
+def full_report(folder: str, label: dict) -> dict:
+    """What the first failing test hid. Slow: does the solution pass its failing tests with LONG_S? Contested: which other tests
+    does it fail, that nobody has judged yet or that were already judged genuine?"""
+    slow, contested, partial = [], [], 0
+    for line in Path(folder, FULL).open():
+        r = json.loads(line)
+        first = {f"{r['problem']} {suite}#{i}" for _, _, suite, i in r["candidates"]}
+        labs = {label[k] for k in first if k in label}
+        partial += r["tests_run"] < r["tests"]
+        n, more = len(r["candidates"]), r["passes_with_more_time"]
+        if "slow" in labs:
+            slow.append({"problem": r["problem"], "candidates": n, "failing": len(r["failing"]), "rerun": len(more), "pass_with_more_time": sum(more.values())})
+        if "contested" in labs:
+            other = [t for t in r["failing"] if label.get(f"{r['problem']} {t}") != "contested"]
+            contested.append({"problem": r["problem"], "candidates": n, "first": sorted(first), "failing": len(r["failing"]), "not_contested": other[:40],
+                              "known_genuine": [t for t in other if label.get(f"{r['problem']} {t}") == "genuine"]})
+    return {"solutions_not_run_on_all_tests": partial, "slow": slow, "contested": contested}
+
+
 def report(folder: str, out: str) -> dict:
     L = json.loads(Path("reports/subtle-review/labels.json").read_text())
     by_case = defaultdict(list)
@@ -194,6 +224,8 @@ def report(folder: str, out: str) -> dict:
                 "cases": len(xs), "problems": len({p for p, _ in xs}), "mean_share_matching": sum(share) / len(share),
                 "cases_majority_match": sum(s > .5 for s in share), "cases_none_match": sum(s == 0 for s in share),
                 "cases_majority_agree_on_another_answer": sum(x["most_common_other"] > x["usable"] / 2 for _, x in xs)}
+    if Path(folder, FULL).exists():
+        rep["all_tests"] = full_report(folder, _first_labels())
     o = Path(out); o.mkdir(parents=True, exist_ok=True)
     (o / "reference_probe.json").write_text(json.dumps(rep, indent=1))
     return rep
