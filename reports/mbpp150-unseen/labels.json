@@ -1,0 +1,108 @@
+{
+ "rater": "Claude (AI)",
+ "recorded": "2026-12-22T13:07:45-05:00",
+ "rule": "as in reports/subtle-review/labels.json",
+ "blinding": "no verifier output on this corpus had been read",
+ "labels": {
+  "Mbpp/16#0": {
+   "label": "genuine",
+   "why": "contains a_b"
+  },
+  "Mbpp/16#3": {
+   "label": "genuine",
+   "why": "nothing is joined"
+  },
+  "Mbpp/77#2": {
+   "label": "genuine",
+   "why": "negative numbers crash"
+  },
+  "Mbpp/102#0": {
+   "label": "contested",
+   "why": "leading underscores not stated"
+  },
+  "Mbpp/109#0": {
+   "label": "genuine",
+   "why": "counts ones, not rotations"
+  },
+  "Mbpp/137#0": {
+   "label": "contested",
+   "why": "ratio with no non-zero elements not stated"
+  },
+  "Mbpp/142#3": {
+   "label": "contested",
+   "why": "lists of different lengths not stated"
+  },
+  "Mbpp/267#0": {
+   "label": "contested",
+   "why": "input is a float; text says an integer"
+  },
+  "Mbpp/278#9": {
+   "label": "contested",
+   "why": "no inner tuple; not stated"
+  },
+  "Mbpp/300#6": {
+   "label": "contested",
+   "why": "benchmark expects a rounded float; the exact integer is rejected"
+  },
+  "Mbpp/397#1": {
+   "label": "genuine",
+   "why": "wrong for descending input"
+  },
+  "Mbpp/440#1": {
+   "label": "genuine",
+   "why": "returns a length instead of an end position"
+  },
+  "Mbpp/446#1": {
+   "label": "contested",
+   "why": "repeated list items not stated"
+  },
+  "Mbpp/459#2": {
+   "label": "contested",
+   "why": "benchmark also removes symbols"
+  },
+  "Mbpp/558#1": {
+   "label": "contested",
+   "why": "numbers of different length not stated"
+  },
+  "Mbpp/563#4": {
+   "label": "contested",
+   "why": "empty values not stated"
+  },
+  "Mbpp/563#5": {
+   "label": "contested",
+   "why": "nested quotes not stated"
+  },
+  "Mbpp/576#1": {
+   "label": "contested",
+   "why": "which list is the sublist is not stated"
+  },
+  "Mbpp/576#3": {
+   "label": "contested",
+   "why": "contiguous or not is not stated"
+  },
+  "Mbpp/597#1": {
+   "label": "genuine",
+   "why": "wrong when one list is empty"
+  },
+  "Mbpp/597#6": {
+   "label": "contested",
+   "why": "input is not sorted numbers"
+  },
+  "Mbpp/597#7": {
+   "label": "contested",
+   "why": "input is not sorted"
+  },
+  "Mbpp/598#10": {
+   "label": "genuine",
+   "why": "uses cubes for one digit"
+  },
+  "Mbpp/785#6": {
+   "label": "contested",
+   "why": "malformed input"
+  },
+  "Mbpp/794#7": {
+   "label": "genuine",
+   "why": "text allows the 'a' anywhere"
+  }
+ }
+}

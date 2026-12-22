@@ -1326,3 +1326,18 @@ before these numbers are used as more than exploratory.
 
 `verifier.analysis.screened_confirm`. Generation resumed at 12:16 on a 30 W charger; the corpus still has no labels. A test
 is reported as underpowered with fewer than 30 genuine subtle candidates or fewer than 10 problems that have one.
+
+## 2026-12-22: Labels for mbpp150-unseen screened; EXTENSION registered before any verdict is read
+
+**Corpus.** CI run 51129438077: 920 of 1,500 correct (61.3%); 476 obvious and 104 subtle failures (27 groups, 20 problems).
+**Screening** (`reports/mbpp150-unseen/labels.json`, AI rater, no verifier output read): 30 genuine candidates from 8 problems, 74
+contested from 13 problems, none slow. Contested labels are again the majority of subtle failures (71%).
+
+**Consequence.** B1g, B2g and B4g need at least 10 problems with a genuine subtle bug, so this sample alone is underpowered.
+
+**Extension.** The same procedure runs on all 126 remaining unused MBPP+ problems (`configs/mbpp_rest.toml`, corpus
+`mbpp126-rest-q15b`, `scripts/chains/subtle_ext_chain.sh`). The decision rests on label counts only; no verdict on either corpus
+has been read, and none will be read until the second corpus is screened too.
+- The deciding tests are **B1g, B2g and B4g pooled over both corpora** (276 problems), with the same thresholds. If fewer than 10
+  problems qualify even then, they are reported as underpowered; no MBPP+ problems are left to add.
+- B1–B4 are reported on the 150 problems as registered.

@@ -1,10 +1,10 @@
 """Amendment of 2026-12-22 (ec84916): B1g, B2g, B4g. The B tests with genuine subtle bugs only.
 
-    python -m verifier.analysis.screened_confirm --run7 V7 [--run14 V14] --labels FILE --out DIR
+    python -m verifier.analysis.screened_confirm --run7 V7 [V7b] [--run14 V14 [V14b]] --labels FILE [FILE] --out DIR
 
 FILE holds labels for the new corpus under the rule in reports/subtle-review/labels.json, fixed before any verdict on
 it is read. Seed 0. Gap = FAR(genuine subtle) - FAR(obvious); 95% bootstrap over problems. Problem-weighted rates and
-the problems that supply the accepts are reported next to the candidate-weighted ones.
+the problems that supply the accepts are reported next to the candidate-weighted ones. Several runs are pooled (disjoint problems).
 """
 from __future__ import annotations
 
@@ -63,17 +63,23 @@ def summarise(xs: list[dict]) -> dict:
 
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="python -m verifier.analysis.screened_confirm")
-    ap.add_argument("--run7", required=True)
-    ap.add_argument("--run14")
-    ap.add_argument("--labels", required=True)
+    ap.add_argument("--run7", nargs="+", required=True)
+    ap.add_argument("--run14", nargs="+")
+    ap.add_argument("--labels", nargs="+", required=True)
     ap.add_argument("--results", default="results")
     ap.add_argument("--out", required=True)
     a = ap.parse_args(argv)
-    labels = json.loads(Path(a.labels).read_text())["labels"]
-    rep = {"B1g_7b_reading": summarise(rows_for(a.results, a.run7, "direct-swapped", labels)),
-           "B2g_7b_reference": summarise(rows_for(a.results, a.run7, "diffref-v2", labels))}
+    labels = {}
+    for f in a.labels:
+        new = json.loads(Path(f).read_text())["labels"]
+        if labels.keys() & new.keys():
+            raise ValueError("the label files overlap")
+        labels.update(new)
+    pool = lambda runs, s: [x for run in runs for x in rows_for(a.results, run, s, labels)]
+    rep = {"B1g_7b_reading": summarise(pool(a.run7, "direct-swapped")),
+           "B2g_7b_reference": summarise(pool(a.run7, "diffref-v2"))}
     if a.run14:
-        rep["B4g_14b_reading"] = summarise(rows_for(a.results, a.run14, "direct-swapped", labels))
+        rep["B4g_14b_reading"] = summarise(pool(a.run14, "direct-swapped"))
     out = Path(a.out); out.mkdir(parents=True, exist_ok=True)
     (out / "screened_confirm.json").write_text(json.dumps(rep, indent=2))
     print(json.dumps(rep, indent=2))
