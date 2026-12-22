@@ -1408,3 +1408,23 @@ Two fresh readers reviewed the report and the paper draft. `verifier.analysis.re
 - **Repair loop:** four problems separate the best and worst verifier, and the 7B reference (MCC 0.13) solved one more than the Opus reference
   (0.61). "Gain tracks reliability" is withdrawn. A pipeline that always rejects was never run.
 - **Timing check (P2):** passed on the registered point estimate, but on the held-out problems false rejects rose from 9% to 16%.
+
+## 2026-12-22: PRE-REGISTRATION: does the 7B's reference beat its reading on unused MBPP+ problems? (C1, C2)
+
+**Why.** On the earlier MBPP+ sample (100 problems) the MCC gain was +0.16 [0.02, 0.30] on seed 0 but +0.10 [-0.03, 0.22] over three
+seeds, and it was never registered. The runs for B1-B4 use the same two strategies on 276 problems nobody has used, so they can settle it.
+
+**What exists now.** For `mbpp150-unseen` the 7B's reading and reference runs are finished and the 14B's is under way. No one has read a
+verdict, and no summary of them has been produced (`reports/mbpp150-unseen/` holds only the labels). `mbpp126-rest` has no
+labels and no verdicts. This entry and the code (`verifier.analysis.mbpp_confirm`) are pushed before any of them is read.
+
+**Test.** 7B, seed 0, direct-swapped against diffref-v2, both corpora pooled (276 problems), the benchmark's own labels, no verdict =
+reject, 95% bootstrap over problems (2,000 resamples).
+- **C1 (primary):** MCC, reference minus reading, > 0.
+- **C2:** FAR, reference minus reading, < 0. Expected about -28 points.
+- **Descriptive:** the false-reject rate (expected to rise by about 10 points); C1 and C2 without contested candidates (first rater's
+  labels, fixed before the verdicts are read); all 376 MBPP+ problems together.
+
+**Power.** Scaling the earlier interval to 276 problems gives a standard error near 0.045. A true gain of 0.16 would almost always be
+confirmed, a true gain of 0.10 about 60% of the time. If C1 is not confirmed, the report says the gain in MCC is not established on MBPP+
+and gives the interval. If the second corpus fails to finish, the result on 150 problems is reported as underpowered.
