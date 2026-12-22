@@ -1428,3 +1428,37 @@ reject, 95% bootstrap over problems (2,000 resamples).
 **Power.** Scaling the earlier interval to 276 problems gives a standard error near 0.045. A true gain of 0.16 would almost always be
 confirmed, a true gain of 0.10 about 60% of the time. If C1 is not confirmed, the report says the gain in MCC is not established on MBPP+
 and gives the interval. If the second corpus fails to finish, the result on 150 problems is reported as underpowered.
+
+## 2026-12-22: RESULT: reference probe, first pass (plan of the same day; CI run 51190438598)
+
+2,430 runs of existing references on 248 first failing tests, and 295 reviewed solutions on every test. `reports/reference-probe/reference_probe.json`.
+
+| first failing test | cases | Claude references that give the benchmark's answer | cases where most do | cases where none does |
+|---|---|---|---|---|
+| original test, not reviewed | 190 | 98.8% | 188 | 2 |
+| genuine | 28 | 95.6% | 27 | 0 |
+| contested | 25 | 55.8% | 14 | 8 |
+
+- **The direction is as expected, but the first rater was too ready to call a label contested.** In 14 of 25 contested cases most
+  references written from the text alone give the benchmark's answer. The plan said such labels are doubtful. Five of them are cases that
+  both second raters had already called genuine (HumanEval/103, 154, 64 and two of 48).
+- **Clear support** for the label in 11 cases, among them Mbpp/806, 593, 427, 792 and HumanEval/22, 132, 141 and 99.
+- **Model families read some texts differently.** On HumanEval/132, 141, 99 and one test of 151 the Claude references miss the benchmark's answer
+  (1 of 36) while all usable 7B references give it (11 of 11). These are failures of Haiku's code, so "every checker agrees" there
+  partly means "every Claude model agrees".
+- **Slow labels:** with 50 s, all five copies of HumanEval/39 and three of five for HumanEval/163 pass their first failing tests; four more pass some. The other 22
+  (HumanEval/55, Mbpp/752, 781, 739) still do not finish, so they are slow or wrong for all this run can tell.
+- 4 of 295 solutions were not run on all tests within the time budget.
+
+## 2026-12-22: PLAN: second pass, a labelling rule without a rater (fixed before it is run; the first pass is known)
+
+The plan above said that further failing tests of contested candidates would be judged by the rater. **Deviation:** they are decided by
+references instead, because the first pass shows that the rater leaned one way. `verifier.analysis.auto_labels`:
+- A test is *supported* if at least half of the problem's references are usable on it and more than half of those give the benchmark's answer.
+- An incorrect candidate is a *supported* failure if it fails at least one supported test, otherwise *unsupported*. Slow candidates stay separate.
+- **Rule "frontier":** Claude references. **Rule "either":** support from the 7B's references also counts, so fewer are unsupported.
+- The second pass runs the references on up to 20 further failing tests of each of the 106 candidates with no supported failing test so far: 236 tests,
+  1,836 runs, 14 problems. No new model calls. `mbpp150-unseen` and `mbpp126-rest` are not touched.
+- **Reported:** unsupported share per corpus, in Opus's false accepts, and the main comparisons without unsupported candidates, next to the raters' rules.
+- **Limits:** exploratory. Claude references decide on Claude verifiers' errors under "frontier". Majority support shows that the text can be read the
+  benchmark's way, not that it must be; missing support can also mean the test is hard.
