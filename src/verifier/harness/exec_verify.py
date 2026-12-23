@@ -102,19 +102,19 @@ def execute_stage(results: str, gen_run: str, sandbox=None, memory_mb: int = 409
             prob = problems[a.problem_id]
             code = extract_code(a.response)
             imports = problem_imports(prob["prompt"])
+            official = prob["prompt"] + prob["canonical_solution"] if prob.get("canonical_solution") else None
             cands = by_problem[a.problem_id]
             k = len(cands)
 
             def run(solution: str) -> tuple[dict | None, dict]:
                 nonce = "@@" + secrets.token_hex(16) + "@@"
                 script = build_script(strat.kind, solution, code, prob["entry_point"], nonce,
-                                      harness=strat.harness, imports=imports)
+                                      harness=strat.harness, imports=imports, official=official)
                 res = sandbox.run(script, SANDBOX_TIMEOUT_S, memory_mb)
                 return parse_result(res["stdout"], nonce), res
 
-            if prob.get("canonical_solution") and (a.problem_id, strat.name, a.seed) not in checked:
-                canon = prob["prompt"] + prob["canonical_solution"]
-                parsed, res = run(canon)
+            if official and (a.problem_id, strat.name, a.seed) not in checked:
+                parsed, res = run(official)
                 chk.write(json.dumps({"problem_id": a.problem_id, "strategy": strat.name,
                                       "seed": a.seed, "canonical_accepted": decide(strat.kind, parsed),
                                       "result": parsed, "timed_out": res["timed_out"]}) + "\n")

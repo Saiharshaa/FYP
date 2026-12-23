@@ -1700,3 +1700,31 @@ models never do on these two benchmarks. So the Claude models have seen the prob
 MBPP+ 0.86 against 0.87. A reply can also recall a problem without naming it, so this does not rule out an effect of training data.
 
 **Also today.** Tests marked `linux` now skip on other systems instead of failing (the sandbox refuses to run there by design); CI still runs them all. The README was rewritten. The reports were cut to about half their length.
+
+## 2026-12-23: PLAN: can the error model be wrong? (fixed before it is run)
+
+**Why.** FAR = w s + r g and FRR = u + w d + r e are true by definition, so they cannot be tested. The claim drawn from them can: references that are never wrong would bring the
+total error down to g + e. That figure takes g and e from the problems whose reference was right. If the inputs written for the other problems, which may be harder, expose fewer bugs, it is too low.
+
+**Test.** New harness variant `diffref-v2-official`: each verifier's own inputs, with the benchmark's official solution as the reference. CI only, no model calls, the same eight runs, all
+three seeds. It is not a strategy, because a real verifier has no official solution. Analysis: `verifier.analysis.official_check`, committed with this entry. Judgements for
+which the verifier wrote no usable inputs are counted and left out, since the claim is about references and not inputs. 95% bootstrap over problems.
+
+**Predictions** (total error, from `reports/error-model/error_model.md`).
+
+| | reading | own reference | predicted with official solutions |
+|---|---|---|---|
+| 7B, held-out | 0.544 | 0.253 | 0.110 |
+| 7B, first 100 MBPP+ | 0.538 | 0.376 | 0.185 |
+| 14B, pilot | 0.432 | 0.271 | 0.182 |
+| DeepSeek, held-out | 0.678 | 0.470 | 0.164 |
+| Haiku, held-out | 0.097 | 0.127 | 0.080 |
+| Sonnet, held-out | 0.082 | 0.093 | 0.051 |
+| Opus, held-out | 0.075 | 0.076 | 0.069 |
+| Opus, first 100 MBPP+ | 0.212 | 0.191 | 0.152 |
+
+1. **The prediction** is wrong for a run if the interval of observed minus predicted excludes zero.
+2. **What the report concludes from it.** (a) For the 7B on the held-out problems, official solutions lower the total error below that of its own references (interval below zero). (b) For Haiku, Sonnet
+   and Opus on the held-out problems, they do not clearly lower it below that of reading (interval includes zero). If (b) fails for a model, the report will say that better references would help that model.
+
+This is a check of an exploratory analysis with a plan, like the reference probe. It is not added to the register of thirty-four. All eight runs are reported.

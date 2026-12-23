@@ -1,0 +1,39 @@
+"""Official solutions in place of the references, on a made-up log: P1 has a right reference, P2 a wrong one, P3 no usable inputs."""
+import json
+
+import pytest
+
+from verifier.analysis.official_check import analyse
+
+
+def _write(path, recs):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("\n".join(json.dumps(r) for r in recs) + "\n")
+
+
+def _logs(tmp, official):
+    ps, cs = ("P1", "P2", "P3"), ("ok", "bad")
+    _write(tmp / "c" / "corpus.jsonl", [{"problem_id": p, "candidate_id": c, "correct": c == "ok"} for p in ps for c in cs])
+    _write(tmp / "g" / "artefact_checks.jsonl", [{"problem_id": p, "strategy": "diffref-v2", "seed": 0, "canonical_accepted": a} for p, a in zip(ps, (True, False, None))])
+    own = {("P1", "ok"): "CORRECT", ("P1", "bad"): "INCORRECT", ("P2", "ok"): "INCORRECT", ("P2", "bad"): "CORRECT"}
+    log = [{"problem_id": p, "candidate_id": c, "strategy": "diffref-v2", "seed": 0, "response": f"VERDICT: {own[p, c]}" if (p, c) in own else "NO VERDICT"} for p in ps for c in cs]
+    log += [{"problem_id": p, "candidate_id": c, "strategy": "direct-swapped", "seed": 0, "response": "VERDICT: CORRECT"} for p in ps for c in cs]
+    _write(tmp / "v" / "log.jsonl", log)
+    _write(tmp / "g" / "exec_records.official.jsonl", [{"problem_id": p, "candidate_id": c, "strategy": "diffref-v2-official", "seed": 0, "verdict": v} for (p, c), v in official.items()])
+
+
+def test_observed_and_predicted(tmp_path):
+    # the inputs written with the wrong reference (P2) do not expose the bug, so the prediction of the error model is too low
+    _logs(tmp_path, {("P1", "ok"): True, ("P1", "bad"): False, ("P2", "ok"): True, ("P2", "bad"): True, ("P3", "ok"): None, ("P3", "bad"): None})
+    d = analyse(tmp_path, {"x": ("v", "g", "c")})["x"]
+    assert (d["predicted"], d["reading"]) == (0.0, 1.0)
+    assert (d["far"], d["frr"], d["minus_predicted"]) == (0.5, 0.0, 0.5)
+    assert d["incorrect_accepted_by_state"] == {"right": 0.0, "wrong": 1.0, "unusable": None}
+    assert (d["judgements_without_inputs"], d["judgements"]) == (2, 6)
+    assert d["own_reference"] == pytest.approx(1 / 3 + 2 / 3) and d["minus_own_reference"] == pytest.approx(-0.5)
+
+
+def test_every_candidate_must_be_judged(tmp_path):
+    _logs(tmp_path, {("P1", "ok"): True})
+    with pytest.raises(ValueError):
+        analyse(tmp_path, {"x": ("v", "g", "c")})

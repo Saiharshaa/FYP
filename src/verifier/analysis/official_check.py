@@ -1,0 +1,119 @@
+"""Is the error model right? Official solutions in place of each verifier's own references (plan of 2026-12-23, fixed before the runs).
+
+verifier.analysis.error_model says what references that are never wrong would achieve with the same inputs: a total error of g + e. It takes
+g and e from the problems whose reference was right. If the inputs written for the other problems expose fewer bugs, the prediction is too low.
+Here the official solution judges every candidate on the verifier's own inputs (strategy diffref-v2-official, sandbox only, no model calls).
+
+  observed   FAR + FRR of the official solution on judgements with usable inputs (a reply without usable gen_inputs is counted, not scored)
+  predicted  g + e
+  by state   share of incorrect code accepted on the inputs written with a right, a wrong and an unusable reference
+
+All intervals are 95% bootstrap intervals over problems (2,000 resamples).
+
+    python -m verifier.analysis.official_check --out reports/error-model
+"""
+from __future__ import annotations
+
+import argparse
+import json
+from collections import Counter
+from pathlib import Path
+
+from verifier.analysis.by_category import _ci
+from verifier.analysis.error_model import REFERENCE, RUNS, _jl, _share, add, count, load, model
+
+OFFICIAL = "diffref-v2-official"
+
+
+def official_counts(results, gen: str, rows: dict[str, list[dict]]) -> dict[str, Counter]:
+    """Per problem: c["off", correct?, state of the verifier's own reference, accepted?] and c["no inputs", correct?]."""
+    own = {(r["id"], r["seed"]): r for rs in rows.values() for r in rs if r["strategy"] == REFERENCE}
+    out, seen = {p: Counter() for p in rows}, set()
+    for r in _jl(Path(results) / gen / "exec_records.official.jsonl"):
+        if r["strategy"] != OFFICIAL:
+            continue
+        key = ((r["problem_id"], r["candidate_id"]), r["seed"])
+        o = own[key]
+        seen.add(key)
+        if r["verdict"] is None:
+            out[r["problem_id"]]["no inputs", o["ok"]] += 1
+        else:
+            out[r["problem_id"]]["off", o["ok"], o["state"], r["verdict"]] += 1
+    if seen != set(own):
+        raise ValueError(f"{gen}: official solutions judged {len(seen)} of {len(own)} candidates")
+    return out
+
+
+def observed(c: Counter, states=("right", "wrong", "unusable")) -> tuple[float | None, float | None]:
+    n = lambda ok, acc: sum(c["off", ok, s, acc] for s in states)
+    return _share(n(False, True), n(False, True) + n(False, False)), _share(n(True, False), n(True, True) + n(True, False))
+
+
+def _diff(kind: str):
+    def f(counts):
+        c = add(counts)
+        far, frr = observed(c)
+        m = model(c)
+        if far is None or frr is None or kind not in m:
+            return None
+        return far + frr - m[kind]
+    return f
+
+
+def _by_state(counts):
+    c = add(counts)
+    a, b = observed(c, ("wrong",))[0], observed(c, ("right",))[0]
+    return None if a is None or b is None else a - b
+
+
+def analyse(results, runs=RUNS) -> dict:
+    out = {}
+    for name, (verify, gen, corpus) in runs.items():
+        rows = load(results, verify, gen, corpus)
+        off = official_counts(results, gen, rows)
+        per = {p: [count(rs) + off[p]] for p, rs in rows.items()}
+        c = add(x[0] for x in per.values())
+        far, frr = observed(c)
+        d = {"far": far, "frr": frr, "observed": far + frr, "predicted": model(c)["error_perfect_references"],
+             "reading": model(c)["error_reading"], "own_reference": model(c)["error_reference"],
+             "judgements_without_inputs": c["no inputs", True] + c["no inputs", False],
+             "judgements": sum(v for k, v in c.items() if k[0] in ("off", "no inputs")),
+             "incorrect_accepted_by_state": {s: observed(c, (s,))[0] for s in ("right", "wrong", "unusable")},
+             "wrong_minus_right": _by_state([c]), "wrong_minus_right_ci": _ci(per, _by_state)}
+        for key, kind in (("minus_predicted", "error_perfect_references"), ("minus_reading", "error_reading"), ("minus_own_reference", "error_reference")):
+            d[key], d[key + "_ci"] = _diff(kind)([c]), _ci(per, _diff(kind))
+        out[name] = d
+    return out
+
+
+def to_markdown(rep: dict) -> str:
+    iv = lambda d, k: f"{d[k]:+.3f} [{d[k + '_ci'][0]:+.3f}, {d[k + '_ci'][1]:+.3f}]"
+    pc = lambda x: "-" if x is None else f"{100 * x:.1f}%"
+    L = ["# Official solutions in place of the references, on the verifier's own inputs", "",
+         "Total error is FAR + FRR. The plan and the predictions were committed before the runs.", "",
+         "| Verifier | reading | own reference | predicted (g + e) | observed | observed - predicted | observed - reading | observed - own reference | incorrect accepted: inputs of right / wrong / unusable references | no usable inputs |",
+         "|---|---|---|---|---|---|---|---|---|---|"]
+    for n, d in rep.items():
+        s = d["incorrect_accepted_by_state"]
+        L.append(f"| {n} | {d['reading']:.3f} | {d['own_reference']:.3f} | {d['predicted']:.3f} | {d['observed']:.3f} | {iv(d, 'minus_predicted')} | {iv(d, 'minus_reading')} | "
+                 f"{iv(d, 'minus_own_reference')} | {pc(s['right'])} / {pc(s['wrong'])} / {pc(s['unusable'])} | {d['judgements_without_inputs']} of {d['judgements']} |")
+    return "\n".join(L) + "\n"
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(prog="python -m verifier.analysis.official_check")
+    ap.add_argument("--results", default="results")
+    ap.add_argument("--out", default="reports/error-model")
+    a = ap.parse_args(argv)
+    ready = {n: r for n, r in RUNS.items() if (Path(a.results) / r[1] / "exec_records.official.jsonl").exists()}
+    rep = analyse(a.results, ready)
+    out = Path(a.out); out.mkdir(parents=True, exist_ok=True)
+    (out / "official_check.json").write_text(json.dumps(rep, indent=2))
+    (out / "official_check.md").write_text(to_markdown(rep))
+    print(to_markdown(rep))
+    if len(ready) < len(RUNS):
+        print("not run yet:", ", ".join(n for n in RUNS if n not in ready))
+
+
+if __name__ == "__main__":
+    main()

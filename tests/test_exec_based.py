@@ -117,6 +117,29 @@ def test_extract_code():
     assert extract_code("no fence") == "no fence"
 
 
+def test_official_harness_replaces_the_reference_but_keeps_the_inputs():
+    official = "def add(a, b):\n    return a + b\n"
+    wrong_ref = "def reference(a, b):\n    return a - b\n\ndef gen_inputs():\n    return [(1, 2), (3, 4)]\n"
+    no_ref = "def gen_inputs():\n    return [(1, 2)]\n"
+    blind = "def reference(a, b):\n    return a + b\n\ndef gen_inputs():\n    return [(0, 0)]\n"
+    no_inputs = "def reference(a, b):\n    return a + b\n"
+    good, bad = "def add(a, b):\n    return b + a\n", "def add(a, b):\n    return a - b\n"
+    for sol, art, own, off in ((good, wrong_ref, False, True), (bad, wrong_ref, True, False), (good, no_ref, None, True),
+                               (bad, blind, True, True), (good, no_inputs, None, None)):
+        for harness, want in ((2, own), (4, off)):
+            nonce = "@@n@@"
+            script = build_script("diffref", sol, art, "add", nonce, harness=harness, official=official)
+            p = subprocess.run([sys.executable, "-c", script], capture_output=True, text=True, timeout=60)
+            assert decide("diffref", parse_result(p.stdout, nonce)) is want, (sol, art, harness)
+    with pytest.raises(ValueError):
+        build_script("diffref", good, blind, "add", "@@n@@", harness=4)
+
+
+def test_other_harnesses_ignore_the_official_solution():
+    for kind, h in (("diffref", 1), ("diffref", 2), ("diffref", 3), ("selftest", 2), ("diffperf", 2), ("agree", 2)):
+        assert build_script(kind, "s", "a", "f", "n", harness=h, official="secret") == build_script(kind, "s", "a", "f", "n", harness=h)
+
+
 # ---------------------------------------------------------------- harness 2
 from verifier.strategies.exec_based import EXEC_STRATEGIES, problem_imports  # noqa: E402
 
