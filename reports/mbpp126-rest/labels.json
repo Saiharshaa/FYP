@@ -1,0 +1,160 @@
+{
+ "rater": "Claude (AI)",
+ "recorded": "2026-12-22T19:37:00-05:00",
+ "rule": "as in reports/subtle-review/labels.json",
+ "blinding": "no verifier output on this corpus or on mbpp150-unseen had been read",
+ "labels": {
+  "Mbpp/6#0": {
+   "label": "genuine",
+   "why": "equal numbers differ at no position"
+  },
+  "Mbpp/6#1": {
+   "label": "contested",
+   "why": "how negative numbers are written in bits is not stated"
+  },
+  "Mbpp/11#1": {
+   "label": "genuine",
+   "why": "removes every occurrence"
+  },
+  "Mbpp/11#10": {
+   "label": "genuine",
+   "why": "removes the first two, not first and last"
+  },
+  "Mbpp/99#0": {
+   "label": "genuine",
+   "why": "zero becomes an empty string"
+  },
+  "Mbpp/99#1": {
+   "label": "genuine",
+   "why": "negative numbers give 'b101' or an empty string, wrong in any notation"
+  },
+  "Mbpp/113#0": {
+   "label": "contested",
+   "why": "expects None from a yes/no check"
+  },
+  "Mbpp/118#0": {
+   "label": "contested",
+   "why": "splitting an empty string is not stated"
+  },
+  "Mbpp/119#0": {
+   "label": "contested",
+   "why": "an empty array has no such element"
+  },
+  "Mbpp/120#0": {
+   "label": "genuine",
+   "why": "ignores absolute value"
+  },
+  "Mbpp/130#15": {
+   "label": "contested",
+   "why": "ties are not stated"
+  },
+  "Mbpp/223#1": {
+   "label": "contested",
+   "why": "the given length does not match the array"
+  },
+  "Mbpp/244#0": {
+   "label": "genuine",
+   "why": "the next perfect square after -5 is 0"
+  },
+  "Mbpp/264#1": {
+   "label": "genuine",
+   "why": "age 0 returns an error message"
+  },
+  "Mbpp/264#10": {
+   "label": "contested",
+   "why": "input is a boolean; the yearly factor is not stated"
+  },
+  "Mbpp/287#3": {
+   "label": "contested",
+   "why": "benchmark expects a rounded float; the exact integer is rejected"
+  },
+  "Mbpp/391#2": {
+   "label": "contested",
+   "why": "lists of different lengths not stated"
+  },
+  "Mbpp/435#0": {
+   "label": "genuine",
+   "why": "the last digit of -987 is 7"
+  },
+  "Mbpp/454#0": {
+   "label": "genuine",
+   "why": "needs a '.' after the z"
+  },
+  "Mbpp/559#0": {
+   "label": "contested",
+   "why": "the empty list is not stated"
+  },
+  "Mbpp/560#3": {
+   "label": "genuine",
+   "why": "the result is not sorted"
+  },
+  "Mbpp/577#3": {
+   "label": "contested",
+   "why": "factorial of 2.5 is outside the domain"
+  },
+  "Mbpp/589#0": {
+   "label": "genuine",
+   "why": "negative ranges crash"
+  },
+  "Mbpp/607#2": {
+   "label": "contested",
+   "why": "what to return without a match is not stated"
+  },
+  "Mbpp/620#1": {
+   "label": "genuine",
+   "why": "returns the last entry, not the largest"
+  },
+  "Mbpp/620#23": {
+   "label": "contested",
+   "why": "benchmark expects 4; the largest valid subset has 3"
+  },
+  "Mbpp/626#1": {
+   "label": "genuine",
+   "why": "wrong formula"
+  },
+  "Mbpp/630#0": {
+   "label": "contested",
+   "why": "only two coordinates are shown"
+  },
+  "Mbpp/741#0": {
+   "label": "contested",
+   "why": "the empty string is not stated"
+  },
+  "Mbpp/754#18": {
+   "label": "genuine",
+   "why": "crashes when the first list is longer; the text defines this case"
+  },
+  "Mbpp/762#4": {
+   "label": "genuine",
+   "why": "April is missing"
+  },
+  "Mbpp/771#0": {
+   "label": "contested",
+   "why": "the empty expression is not stated; it is usually called balanced"
+  },
+  "Mbpp/786#9": {
+   "label": "contested",
+   "why": "the list is not sorted"
+  },
+  "Mbpp/786#21": {
+   "label": "contested",
+   "why": "the list is not sorted"
+  },
+  "Mbpp/790#0": {
+   "label": "contested",
+   "why": "benchmark also requires odd numbers at odd indexes"
+  },
+  "Mbpp/803#0": {
+   "label": "genuine",
+   "why": "negative numbers crash"
+  },
+  "Mbpp/805#19": {
+   "label": "genuine",
+   "why": "fails when all sums are negative"
+  },
+  "Mbpp/808#0": {
+   "label": "genuine",
+   "why": "crashes on list elements"
+  }
+ }
+}

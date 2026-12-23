@@ -1483,3 +1483,12 @@ give the benchmark's answer.
   all 29 by a shared reading. That was only half right and is corrected.
 - **Circularity:** Opus's false accepts are concentrated among unsupported MBPP+ candidates (32 of 38 against 15 of 58 supported), but Opus also wrote the
   references that define support there. This is not evidence of enrichment.
+
+## 2026-12-22: Labels for mbpp126-rest screened, before any verdict is read
+
+**Corpus.** 706 of 1,260 correct (56.0%); 403 obvious and 151 subtle failures (39 groups, 32 problems).
+**Screening** (`reports/mbpp126-rest/labels.json`, same rater and rule): 61 genuine candidates from 17 problems, 90 contested, none slow.
+Contested labels are again the majority of subtle failures (60%).
+**Power.** Pooled with mbpp150-unseen: 91 genuine candidates from 25 problems, above both minimums (30 and 10). B1g, B2g and B4g can be decided.
+No verifier output on either corpus has been read. The reference probe showed that this rater leans towards *contested*; the labels are still
+made by the registered rule, so that lean may remain here.
