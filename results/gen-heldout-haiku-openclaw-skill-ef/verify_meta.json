@@ -1,0 +1,24 @@
+{
+  "run_id": "gen-heldout-haiku-openclaw-skill",
+  "corpus_run": "heldout-mac-q15b",
+  "generator_models": [
+    "qwen2.5-coder-1.5b-instruct-q4km"
+  ],
+  "verifier_model": "claude-haiku-5-5",
+  "condition": "cross",
+  "strategies": {
+    "diffref-openclaw-skill": {
+      "mode": "skill",
+      "seeds": [
+        0,
+        1,
+        2
+      ],
+      "temperature": 0.7,
+      "max_tokens": 1536,
+      "template_sha256": "7362b10019a605f4a07e46d7e775f7d8e702c2976a02ab0c5eea21c85f55bad0",
+      "openclaw_config_sha256": "542fc1e27db6cc4feb67adf5df3e13160ab062a03529b6f5bb985f6cece027f0",
+      "runtime": "OpenClaw 2026.12.11 (15f856a)"
+    }
+  }
+}
