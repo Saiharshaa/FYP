@@ -1,0 +1,1 @@
+--strategies diffref-v2-strict --suffix .strict
