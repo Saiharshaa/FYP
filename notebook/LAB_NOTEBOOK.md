@@ -1516,3 +1516,39 @@ of three and with the cautious rater's confident cases only.
 **Second raters, result (before any verdict on mbpp126-rest is read).** 38 groups. On contested or not, the first rater agrees with Opus on 95% (kappa 0.89) and
 with Sonnet on 97% (0.95). The majority of three gives exactly the first rater's labels: 90 of 151 candidates contested; the strict rule gives 66. Controls: Sonnet called
 12 of 12 genuine, Opus 11 of 12. `reports/label-agreement/mbpp126-rest/`, `reports/mbpp276-unseen/`.
+
+## 2026-12-22: RESULT: C1, C2 and B1g, B2g, B4g on 276 unused MBPP+ problems (pre-registered 1d94a32 and ec84916)
+
+Both corpora pooled, seed 0, labels fixed before any verdict was read (second corpus: 7285baf). `reports/mbpp276-unseen/`.
+
+**Reference against reading, 7B, benchmark labels, 2,760 candidates (registered)**
+
+| | reference | reading | difference |
+|---|---|---|---|
+| MCC (C1, primary) | 0.61 | 0.48 | **+0.13 [0.05, 0.22], confirmed** |
+| false accepts (C2) | 19.5% | 44.6% | **-25 points [-31, -19], confirmed** |
+| false rejects (descriptive) | 18.9% | 10.8% | +8 points [2, 14] |
+
+- Without contested candidates: MCC +0.11 [0.03, 0.19]. All 376 MBPP+ problems: +0.14 [0.06, 0.21].
+- The gain is smaller than on held-out HumanEval+ (+0.22), and it still costs correct programs.
+
+**Genuine subtle bugs against obvious bugs (registered; 91 candidates from 25 problems, 879 obvious)**
+
+| | genuine subtle accepted | obvious accepted | gap | |
+|---|---|---|---|---|
+| B1g, 7B reading | 71.4% | 33.6% | +38 points [15, 53] | confirmed |
+| B2g, 7B reference | 44.0% | 10.2% | +34 points [5, 55] | confirmed, but fragile |
+| B4g, 14B reading | 63.7% | 19.0% | +45 points [21, 64] | confirmed |
+
+**Robustness** (`robustness.json`; the two other label sets were planned, the rest is exploratory)
+
+| gap | majority of three | strict rule | every problem weighted equally | without any one problem |
+|---|---|---|---|---|
+| B1g | +38 [16, 54] | +44 [28, 57] | +25 [7, 44] | interval always above 0 |
+| B2g | **+23 [-3, 47]** | +25 [4, 45] | **+16 [-1, 33]** | reaches 0 without Mbpp/99, 120, 435, 794 or 803 |
+| B4g | +45 [21, 65] | +51 [32, 66] | +31 [12, 51] | interval always above 0 |
+
+- **B2g passes its registered test and should not be leaned on.** Five problems supply 39 of the reference's 40 accepted genuine bugs. The majority of three
+  differs from the first rater on two groups only (Mbpp/794#7 and 142#3), and that is enough to take the interval below zero.
+- On genuine subtle bugs the reference accepts 27 points less than reading [10, 48] (38 under the majority, 43 under the strict rule; exploratory).
+- Contested failures are accepted most of all: 89% (7B reading), 55% (7B reference), 80% (14B reading).
