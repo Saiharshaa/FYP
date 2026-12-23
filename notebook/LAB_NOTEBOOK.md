@@ -1492,3 +1492,23 @@ Contested labels are again the majority of subtle failures (60%).
 **Power.** Pooled with mbpp150-unseen: 91 genuine candidates from 25 problems, above both minimums (30 and 10). B1g, B2g and B4g can be decided.
 No verifier output on either corpus has been read. The reference probe showed that this rater leans towards *contested*; the labels are still
 made by the registered rule, so that lean may remain here.
+
+## 2026-12-22: RESULT: B1-B4 on mbpp150-unseen (pre-registered a684ba4)
+
+Read after both corpora were screened (7285baf). 150 unused MBPP+ problems, seed 0, benchmark labels; 104 subtle candidates from 20 problems, 476 obvious.
+`reports/mbpp150-unseen/subtle_confirm.json`.
+
+| | subtle accepted | obvious accepted | difference | |
+|---|---|---|---|---|
+| B1, 7B reading (primary) | 79.8% | 31.5% | +48 points [31, 61] | confirmed |
+| B2, 7B reference | 41.3% | 5.7% | +36 points [9, 62] | confirmed |
+| B4, 14B reading | 68.3% | 14.3% | +54 points [30, 73] | confirmed |
+
+- **B3, confirmed:** on subtle failures the reference accepts 38 points less than reading [18, 60].
+- There are no timeouts among them worth noting: the gaps without timeouts are the same to a tenth of a point.
+- 71% of these subtle failures have contested labels, so B1-B4 say that both kinds of verifier accept what only the stricter tests reject. Whether that holds
+  for genuine bugs is decided by B1g, B2g and B4g on all 276 problems.
+
+**Second raters for mbpp126-rest (exploratory, planned here before their labels exist).** Two fresh Claude instances (Opus, Sonnet) label its 38 groups and 12
+hidden controls with the same instructions as before. B1g, B2g and B4g are decided with the first rater's labels, as registered; they are repeated with the majority
+of three and with the cautious rater's confident cases only.

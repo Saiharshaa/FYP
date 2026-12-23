@@ -1,0 +1,113 @@
+{
+  "powered": true,
+  "B1_7b_reading": {
+    "n_subtle": 104,
+    "n_subtle_problems": 20,
+    "n_obvious": 476,
+    "far_subtle": 0.7980769230769231,
+    "far_subtle_ci": [
+      0.6623376623376623,
+      0.9067796610169492
+    ],
+    "far_obvious": 0.31512605042016806,
+    "far_obvious_ci": [
+      0.2291220556745182,
+      0.41164658634538154
+    ],
+    "diff": 0.48295087265675507,
+    "diff_ci": [
+      0.30823502197548,
+      0.6130252100840337
+    ],
+    "diff_without_timeouts": 0.4822874493927126,
+    "diff_without_timeouts_ci": [
+      0.3077829292391882,
+      0.6123262670223221
+    ],
+    "confirmed": true
+  },
+  "B2_7b_reference": {
+    "n_subtle": 104,
+    "n_subtle_problems": 20,
+    "n_obvious": 476,
+    "far_subtle": 0.41346153846153844,
+    "far_subtle_ci": [
+      0.16666666666666666,
+      0.6666666666666666
+    ],
+    "far_obvious": 0.05672268907563025,
+    "far_obvious_ci": [
+      0.018367346938775512,
+      0.1073943661971831
+    ],
+    "diff": 0.35673884938590816,
+    "diff_ci": [
+      0.09430290162774241,
+      0.616326530612245
+    ],
+    "diff_without_timeouts": 0.3566194331983805,
+    "diff_without_timeouts_ci": [
+      0.09430290162774241,
+      0.616326530612245
+    ],
+    "confirmed": true
+  },
+  "B3_reference_minus_reading_on_subtle": {
+    "diff": -0.3846153846153847,
+    "ci": [
+      -0.5981308411214953,
+      -0.18000000000000005
+    ],
+    "confirmed": true
+  },
+  "B4_14b_reading": {
+    "n_subtle": 104,
+    "n_subtle_problems": 20,
+    "n_obvious": 476,
+    "far_subtle": 0.6826923076923077,
+    "far_subtle_ci": [
+      0.4642857142857143,
+      0.8632478632478633
+    ],
+    "far_obvious": 0.14285714285714285,
+    "far_obvious_ci": [
+      0.087527352297593,
+      0.21252796420581654
+    ],
+    "diff": 0.5398351648351649,
+    "diff_ci": [
+      0.30349794238683125,
+      0.7246178416609628
+    ],
+    "diff_without_timeouts": 0.5395344129554656,
+    "diff_without_timeouts_ci": [
+      0.3033332356131453,
+      0.7246178416609628
+    ],
+    "confirmed": true
+  },
+  "confusion_7b": {
+    "direct-swapped": {
+      "seeds": 1,
+      "tp": 805,
+      "fp": 233,
+      "tn": 347,
+      "fn": 115,
+      "accuracy": 0.768,
+      "precision": 0.7755298651252408,
+      "recall": 0.875,
+      "mcc": 0.49923221377838084
+    },
+    "diffref-v2": {
+      "seeds": 1,
+      "tp": 760,
+      "fp": 70,
+      "tn": 510,
+      "fn": 160,
+      "accuracy": 0.8466666666666667,
+      "precision": 0.9156626506024096,
+      "recall": 0.8260869565217391,
+      "mcc": 0.6909796493326839
+    }
+  }
+}

@@ -41,8 +41,8 @@ def _short(x, n=300) -> str:
     return s if len(s) <= n else s[:n] + f"... ({len(s)} characters)"
 
 
-def groups(results: str) -> list[dict]:
-    """One entry per reviewed group, then the controls."""
+def groups(results: str, only: tuple[str, str, str] | None = None, controls: int = CONTROLS) -> list[dict]:
+    """One entry per reviewed group, then the controls. `only` = (corpus, dataset, label file) restricts it to one new corpus."""
     first = json.loads(Path("reports/subtle-review/labels.json").read_text())
     out, obvious = [], defaultdict(list)
 
@@ -57,6 +57,8 @@ def groups(results: str) -> list[dict]:
 
     sources = [(c, d, first["labels"]) for c, d in SMALL]
     sources += [(c, d, json.loads(Path(f).read_text())["labels"]) for c, d, f in NEW]
+    if only:
+        sources = [(only[0], only[1], json.loads(Path(only[2]).read_text())["labels"])]
     for corpus, dataset, labels in sources:
         g = defaultdict(list)
         for r in rows(corpus):
@@ -68,7 +70,7 @@ def groups(results: str) -> list[dict]:
         for k, rs in sorted(g.items()):
             add(rs, dataset, corpus, labels[k]["label"])
     g = defaultdict(list)
-    for r in rows("heldout-haiku-gen"):
+    for r in [] if only else rows("heldout-haiku-gen"):
         if not r["correct"]:
             g[f"{r['problem_id']} {r['failing_suite']}#{r['failing_index']}"].append(r)
     for k, rs in sorted(g.items()):
@@ -76,17 +78,17 @@ def groups(results: str) -> list[dict]:
     used = {x["problem"] for x in out}
     pool = sorted(k for k in obvious if k[1] not in used)
     rng = random.Random(SEED)
-    for k in rng.sample(pool, CONTROLS):
+    for k in rng.sample(pool, controls):
         add([rng.choice(sorted(obvious[k], key=lambda r: r["candidate_id"]))], k[0], "control", None)
     rng.shuffle(out)
     return out
 
 
-def packet(results: str, out: str) -> None:
+def packet(results: str, out: str, only=None, controls: int = CONTROLS) -> None:
     from verifier.corpus.labelling import load_problems
     sys.setrecursionlimit(5000)
     probs = {d: load_problems([], d) for d in ("humaneval", "mbpp")}
-    cases, md = groups(results), []
+    cases, md = groups(results, only, controls), []
     for i, c in enumerate(cases, 1):
         c["case"] = f"c{i:03d}"
         p = probs[c["dataset"]][c["problem"]]
@@ -178,11 +180,12 @@ def main(argv=None):
     ap = argparse.ArgumentParser(prog="python -m verifier.analysis.second_rater")
     sub = ap.add_subparsers(dest="cmd", required=True)
     p = sub.add_parser("packet"); p.add_argument("--out", required=True); p.add_argument("--results", default="results")
+    p.add_argument("--only", nargs=3, metavar=("CORPUS", "DATASET", "LABELS")); p.add_argument("--controls", type=int, default=CONTROLS)
     g = sub.add_parser("agree"); g.add_argument("--key", required=True); g.add_argument("--rater", nargs="+", required=True)
     g.add_argument("--out", default="reports/label-agreement"); g.add_argument("--results", default="results")
     a = ap.parse_args(argv)
     if a.cmd == "packet":
-        packet(a.results, a.out)
+        packet(a.results, a.out, a.only and tuple(a.only), a.controls)
     else:
         print(json.dumps(agree(a.key, dict(r.split("=", 1) for r in a.rater), a.out, a.results), indent=1))
 
