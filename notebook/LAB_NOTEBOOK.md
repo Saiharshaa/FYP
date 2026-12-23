@@ -1631,3 +1631,10 @@ verifier, and that conclusion has to be tested again.
 decision rules stay as they are. Every other verdict stays as it was. The files as first run are kept (`*.before-emoji-fix.jsonl`, and the reports in git history).
 All registered comparisons that use an affected run (X1-X2, F1-F3, S1-S3, O1-O2, G2, P1-P2, B2, B3, B2g, C1, C2, D1, D2, D4, L2-L4) are computed again with the same code. The register will show both
 values, the first run's and the corrected one. If an outcome changes, the report says so.
+
+## 2026-12-23: Plan (exploratory): bugs that right references accept, with a strict comparison
+
+While splitting errors by reference state, HumanEval/148 stood out: nine of ten candidates return a list where the benchmark wants a tuple. The harness has always
+treated a list and a tuple with the same items as equal (rule fixed on 2026-11-29, before any result), so every verifier's reference accepts them. "The inputs never
+exposed the bug" is not true for such cases. New variant `diffref-v2-strict`: the same references and inputs, only the comparison changes (a list is not a tuple). CI only, no model
+calls, eight runs. It shows how many accepted bugs and how many extra false rejects come from this rule. The registered strategy and its numbers stay as they are.

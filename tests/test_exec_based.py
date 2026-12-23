@@ -91,6 +91,16 @@ def test_code_with_emoji_is_not_broken():
     assert decide("selftest", run_trusted("selftest", ADD_OK + "# \U0001F600\n", TESTS + "assert add('\U0001F600', '') == '\U0001F600'\n")) is True
 
 
+def test_strict_harness_separates_list_and_tuple():
+    ref = "def reference(a, b):\n    return (a, [b])\ndef gen_inputs():\n    return [(1, 2)]\n"
+    same, outer, inner = ("def add(a, b):\n    return " + x + "\n" for x in ("(a, [b])", "[a, [b]]", "(a, (b,))"))
+    for sol, loose, strict in ((same, True, True), (outer, True, False), (inner, True, False)):
+        for harness, want in ((2, loose), (3, strict)):
+            nonce = "@@nonce123@@"
+            p = subprocess.run([sys.executable, "-c", build_script("diffref", sol, ref, "add", nonce, harness=harness)], capture_output=True, text=True, timeout=60)
+            assert decide("diffref", parse_result(p.stdout, nonce)) is want
+
+
 def test_no_result_line_is_reject():
     assert decide("selftest", None) is False
 

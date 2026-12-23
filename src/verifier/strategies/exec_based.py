@@ -181,8 +181,10 @@ DIFFREF_OPENCLAW_SKILL = ExecStrategy("diffref-openclaw-skill", "OpenClaw skill 
 # diffref-v2's own gen_inputs and records a digest of each output; it never judges a candidate (verdict None).
 # Selection by largest group of identical outputs is computed in verifier.analysis.agreement.
 AGREE_V2 = ExecStrategy("agree-v2", DIFFREF_V2_TEMPLATE, max_tokens=1536, kind="agree", harness=2, source="diffref-v2")
-EXEC_STRATEGIES = {s.name: s for s in (SELFTEST, DIFFREF, SELFTEST_V2, DIFFREF_V2, DIFFREF_PERF,
-                                       DIFFREF_V2_LONG, DIFFREF_NEMOIR, DIFFREF_OPENCLAW, DIFFREF_OPENCLAW_SKILL, AGREE_V2)}
+# diffref-v2-strict (exploratory, 2026-12-23): diffref-v2's own references, but a list is not equal to a tuple, as in the benchmark.
+DIFFREF_V2_STRICT = ExecStrategy("diffref-v2-strict", DIFFREF_V2_TEMPLATE, max_tokens=1536, kind="diffref", harness=3, source="diffref-v2")
+EXEC_STRATEGIES = {s.name: s for s in (SELFTEST, DIFFREF, SELFTEST_V2, DIFFREF_V2, DIFFREF_PERF, DIFFREF_V2_LONG, DIFFREF_NEMOIR,
+                                       DIFFREF_OPENCLAW, DIFFREF_OPENCLAW_SKILL, AGREE_V2, DIFFREF_V2_STRICT)}
 
 
 def problem_imports(prompt: str) -> str:
@@ -452,7 +454,11 @@ if not _outs:
 _emit({"status": "ok", "n_inputs": len(_outs), "outputs": _outs})
 '''
 
-_BODIES = {("agree", 2): _AGREE_BODY, ("selftest", 1): _SELFTEST_BODY, ("diffref", 1): _DIFFREF_BODY,
+_LIST_LINE = "        return len(a) == len(b) and all(_eq(x, y) for x, y in zip(a, b))\n"
+assert _DIFFREF_BODY_V2.count(_LIST_LINE) == 1
+_STRICT_BODY = _DIFFREF_BODY_V2.replace(_LIST_LINE, _LIST_LINE.replace("return ", "return isinstance(a, list) == isinstance(b, list) and "))
+
+_BODIES = {("diffref", 3): _STRICT_BODY, ("agree", 2): _AGREE_BODY, ("selftest", 1): _SELFTEST_BODY, ("diffref", 1): _DIFFREF_BODY,
            ("selftest", 2): _SELFTEST_BODY_V2, ("diffref", 2): _DIFFREF_BODY_V2,
            ("diffperf", 2): _DIFFPERF_BODY}
 
