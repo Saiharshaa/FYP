@@ -1638,3 +1638,31 @@ While splitting errors by reference state, HumanEval/148 stood out: nine of ten 
 treated a list and a tuple with the same items as equal (rule fixed on 2026-11-29, before any result), so every verifier's reference accepts them. "The inputs never
 exposed the bug" is not true for such cases. New variant `diffref-v2-strict`: the same references and inputs, only the comparison changes (a list is not a tuple). CI only, no model
 calls, eight runs. It shows how many accepted bugs and how many extra false rejects come from this rule. The registered strategy and its numbers stay as they are.
+
+## 2026-12-23: RESULT: the affected verdicts after the emoji fix (plan d9bbb9d)
+
+CI ran 35 replies again in nine runs; only verdicts from those replies changed. `reports/emoji-fix/before_after.md` lists every affected registered test, first run and
+corrected. All reports were then recomputed from the logs with one script (`scripts/recompute_reports.py`); before the fix it reproduced every number we had reported.
+
+- **Every affected reference but one was right.** Their correct candidates are now accepted: Opus 40 verdicts, Sonnet 40, Haiku 80, Haiku in OpenClaw 80, Opus on Haiku's code 40, DeepSeek 20 in each of
+  its two runs, the 7B 10 (Mbpp/796, seed 0). The exceptions still reject: the timing reference for Mbpp/725 is wrong, and the 14B's test set for HumanEval/23 fails one assert.
+- **No false accept changed.** H1-H3, A1, F2, F3, R1, R2, X1, X2, P1, P2, B1-B4, B1g, B2g, B4g, C2, D2-D4 and every selection figure are as before.
+- **No registered outcome changed.** F1 and S1 stay "not confirmed", S2 stays "no difference", G2 stays inconclusive, O1, O2, C1 and D1 hold.
+
+| reference minus reading, MCC | first run | corrected |
+|---|---|---|
+| Opus, seed 0 (F1) / three seeds | -0.02 [-0.07, 0.03] / -0.02 [-0.08, 0.03] | 0.00 [-0.05, 0.04] / 0.00 [-0.04, 0.04] |
+| Haiku, seed 0 (S1) / three seeds | -0.07 [-0.16, 0.01] / -0.07 [-0.15, 0.00] | -0.03 [-0.10, 0.04] / -0.03 [-0.10, 0.03] |
+| Sonnet, seed 0 (S2) / three seeds | -0.01 [-0.08, 0.04] / -0.04 [-0.10, 0.02] | 0.00 [-0.05, 0.05] / -0.01 [-0.07, 0.04] |
+| Opus on Haiku's code (G2) | +0.01 [-0.17, 0.23] | +0.07 [-0.07, 0.27] |
+| 7B, 276 unused MBPP+ (C1) / three seeds (D1) | +0.13 [0.05, 0.22] / +0.09 [0.02, 0.17] | +0.13 [0.05, 0.22] / +0.09 [0.02, 0.17] |
+
+- **What does change is the reading of the nulls.** For Claude the reference is now level with reading, not slightly behind it. "Haiku's false rejects doubled" is withdrawn: 6.6% against 5.1% by reading (first run 10.2%).
+- **OpenClaw:** 99.5% usable references (97.3%); MCC +0.04 [0.005, 0.09] against the harness, still inside the registered +-0.10.
+- **Repair loop** (`scripts/loop/rejudge.py`): one Opus-reference history changes. Its first answer to HumanEval/28 was right and is now accepted, so two later answers are dropped. Solve rates, L1 and L2 are the
+  same; coder calls 1.06 to 1.05; the Opus reference's MCC on first answers 0.61 to 0.66; L3 0.80 to 0.63 (four points, descriptive).
+
+**Correction: wrong and unusable references were counted together.** `oracle_errors` called every reference that the official solution did not match "wrong", including ones that never ran.
+Wrong / unusable are: 7B held-out 64 / 7 (reported as 71 wrong), 7B MBPP+ 71 / 31 (102), 14B pilot 15 / 1 (16), Haiku 34 / 0 (42), Sonnet 22 / 1 (27), Opus 9 / 1 (14), Opus MBPP+ 32 / 1 (33).
+The shares of false accepts (shared error against coverage gap) were always right, because an unusable reference accepts nothing. "97% of the 7B's false rejects come from wrong
+references" left out those with no verdict: of 207 false rejects on the held-out problems, 154 come from wrong references, 49 from unusable ones and 4 from neither.

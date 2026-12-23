@@ -68,7 +68,7 @@
 | Qwen 14B, pilot | selftest-v2 | easy (8-10) | 26 | 7.0 [0.0, 21.1] | 52.0 [36.6, 67.6] |
 | DeepSeek, held-out | diffref-v2 | hard (0-3 of 10 correct) | 42 | 16.5 [8.8, 25.3] | 40.0 [23.2, 60.2] |
 | DeepSeek, held-out | diffref-v2 | medium (4-7) | 19 | 5.2 [2.0, 9.5] | 59.2 [47.2, 71.2] |
-| DeepSeek, held-out | diffref-v2 | easy (8-10) | 62 | 7.2 [0.0, 19.7] | 28.8 [21.8, 35.7] |
+| DeepSeek, held-out | diffref-v2 | easy (8-10) | 62 | 7.2 [0.0, 19.7] | 27.6 [21.0, 34.1] |
 | DeepSeek, held-out | direct | hard (0-3 of 10 correct) | 42 | 53.0 [40.2, 65.4] | 25.7 [6.5, 46.4] |
 | DeepSeek, held-out | direct | medium (4-7) | 19 | 32.5 [20.7, 44.9] | 18.7 [7.5, 31.7] |
 | DeepSeek, held-out | direct | easy (8-10) | 62 | 43.5 [23.8, 65.2] | 12.6 [6.2, 20.2] |
@@ -107,19 +107,19 @@
 | Qwen 7B, MBPP+ | selftest-v2 | easy (8-10) | 55 | 12.4 [1.1, 26.7] | 50.4 [39.3, 61.4] |
 | Claude Haiku, held-out | diffref-v2 | hard (0-3 of 10 correct) | 42 | 7.1 [0.6, 14.7] | 10.5 [0.0, 29.3] |
 | Claude Haiku, held-out | diffref-v2 | medium (4-7) | 19 | 2.0 [0.0, 4.9] | 8.1 [0.6, 19.7] |
-| Claude Haiku, held-out | diffref-v2 | easy (8-10) | 62 | 4.3 [0.0, 15.0] | 10.6 [4.1, 18.3] |
+| Claude Haiku, held-out | diffref-v2 | easy (8-10) | 62 | 4.3 [0.0, 15.0] | 6.1 [1.4, 12.1] |
 | Claude Haiku, held-out | direct-swapped | hard (0-3 of 10 correct) | 42 | 5.3 [0.6, 11.7] | 8.6 [0.0, 20.4] |
 | Claude Haiku, held-out | direct-swapped | medium (4-7) | 19 | 1.6 [0.0, 4.1] | 5.6 [0.0, 15.5] |
 | Claude Haiku, held-out | direct-swapped | easy (8-10) | 62 | 4.3 [0.0, 15.0] | 4.8 [1.4, 8.9] |
 | Claude Sonnet, held-out | diffref-v2 | hard (0-3 of 10 correct) | 42 | 8.4 [1.6, 15.9] | 8.6 [0.0, 27.3] |
 | Claude Sonnet, held-out | diffref-v2 | medium (4-7) | 19 | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] |
-| Claude Sonnet, held-out | diffref-v2 | easy (8-10) | 62 | 4.3 [0.0, 15.0] | 4.8 [0.6, 10.5] |
+| Claude Sonnet, held-out | diffref-v2 | easy (8-10) | 62 | 4.3 [0.0, 15.0] | 2.6 [0.0, 6.7] |
 | Claude Sonnet, held-out | direct-swapped | hard (0-3 of 10 correct) | 42 | 7.5 [1.3, 15.3] | 2.9 [0.0, 9.1] |
 | Claude Sonnet, held-out | direct-swapped | medium (4-7) | 19 | 0.8 [0.0, 2.4] | 3.7 [0.0, 11.2] |
 | Claude Sonnet, held-out | direct-swapped | easy (8-10) | 62 | 13.0 [0.0, 34.6] | 1.1 [0.0, 2.8] |
 | Claude Opus, held-out | diffref-v2 | hard (0-3 of 10 correct) | 42 | 8.1 [1.0, 16.0] | 8.6 [0.0, 27.3] |
 | Claude Opus, held-out | diffref-v2 | medium (4-7) | 19 | 0.8 [0.0, 2.0] | 0.0 [0.0, 0.0] |
-| Claude Opus, held-out | diffref-v2 | easy (8-10) | 62 | 4.3 [0.0, 15.0] | 2.9 [0.0, 7.2] |
+| Claude Opus, held-out | diffref-v2 | easy (8-10) | 62 | 4.3 [0.0, 15.0] | 0.7 [0.0, 2.0] |
 | Claude Opus, held-out | direct-swapped | hard (0-3 of 10 correct) | 42 | 7.0 [0.6, 14.7] | 0.0 [0.0, 0.0] |
 | Claude Opus, held-out | direct-swapped | medium (4-7) | 19 | 2.4 [0.0, 5.6] | 3.4 [0.0, 11.2] |
 | Claude Opus, held-out | direct-swapped | easy (8-10) | 62 | 4.3 [0.0, 15.0] | 1.1 [0.1, 2.8] |
@@ -143,7 +143,7 @@
 | Qwen 14B, pilot | direct | 65.4 | 9.6 | 0.25 | 0.30 | 0.13 |
 | Qwen 14B, pilot | direct-swapped | 25.4 | 17.8 | 0.57 | 0.37 | 0.44 |
 | Qwen 14B, pilot | selftest-v2 | 1.0 | 53.7 | 0.45 | 0.33 | 0.73 |
-| DeepSeek, held-out | diffref-v2 | 14.2 | 33.7 | 0.52 | 0.37 | 0.53 |
+| DeepSeek, held-out | diffref-v2 | 14.2 | 32.8 | 0.53 | 0.37 | 0.54 |
 | DeepSeek, held-out | direct | 49.1 | 14.1 | 0.37 | 0.26 | 0.21 |
 | DeepSeek, held-out | direct-swapped | 4.9 | 62.9 | 0.32 | 0.09 | 0.54 |
 | DeepSeek, held-out | selftest-v2 | 1.2 | 76.6 | 0.22 | 0.13 | 0.49 |
@@ -156,11 +156,11 @@
 | Qwen 7B, MBPP+ | direct | 72.9 | 0.3 | 0.27 | 0.13 | 0.14 |
 | Qwen 7B, MBPP+ | direct-swapped | 47.1 | 6.7 | 0.46 | 0.26 | 0.29 |
 | Qwen 7B, MBPP+ | selftest-v2 | 6.0 | 50.3 | 0.44 | 0.31 | 0.65 |
-| Claude Haiku, held-out | diffref-v2 | 6.1 | 10.2 | 0.84 | 0.86 | 0.80 |
+| Claude Haiku, held-out | diffref-v2 | 6.1 | 6.6 | 0.87 | 0.86 | 0.82 |
 | Claude Haiku, held-out | direct-swapped | 4.6 | 5.1 | 0.90 | 0.86 | 0.86 |
-| Claude Sonnet, held-out | diffref-v2 | 6.8 | 4.3 | 0.89 | 0.92 | 0.81 |
+| Claude Sonnet, held-out | diffref-v2 | 6.8 | 2.5 | 0.91 | 0.92 | 0.81 |
 | Claude Sonnet, held-out | direct-swapped | 6.7 | 1.5 | 0.92 | 0.90 | 0.82 |
-| Claude Opus, held-out | diffref-v2 | 6.7 | 2.8 | 0.91 | 0.92 | 0.82 |
+| Claude Opus, held-out | diffref-v2 | 6.7 | 0.9 | 0.92 | 0.92 | 0.82 |
 | Claude Opus, held-out | direct-swapped | 6.1 | 1.4 | 0.92 | 0.90 | 0.83 |
 | Claude Opus, MBPP+ | diffref-v2 | 14.4 | 4.8 | 0.81 | 0.75 | 0.68 |
 | Claude Opus, MBPP+ | direct-swapped | 15.4 | 5.9 | 0.79 | 0.79 | 0.66 |
@@ -178,7 +178,7 @@
 | Qwen 14B, pilot | direct | 1 | 244 | 85 | 45 | 26 | 72.2 | 74.2 | 90.4 | 0.31 |
 | Qwen 14B, pilot | direct-swapped | 1 | 222 | 33 | 97 | 48 | 79.8 | 87.1 | 82.2 | 0.55 |
 | Qwen 14B, pilot | selftest-v2 | 3 | 375 | 4 | 386 | 435 | 63.4 | 98.9 | 46.3 | 0.46 |
-| DeepSeek, held-out | diffref-v2 | 3 | 1470 | 209 | 1264 | 747 | 74.1 | 87.6 | 66.3 | 0.51 |
+| DeepSeek, held-out | diffref-v2 | 3 | 1490 | 209 | 1264 | 727 | 74.6 | 87.7 | 67.2 | 0.52 |
 | DeepSeek, held-out | direct | 1 | 635 | 241 | 250 | 104 | 72.0 | 72.5 | 85.9 | 0.40 |
 | DeepSeek, held-out | direct-swapped | 1 | 274 | 24 | 467 | 465 | 60.2 | 91.9 | 37.1 | 0.37 |
 | DeepSeek, held-out | selftest-v2 | 3 | 519 | 17 | 1456 | 1698 | 53.5 | 96.8 | 23.4 | 0.31 |
@@ -191,11 +191,11 @@
 | Qwen 7B, MBPP+ | direct | 3 | 1720 | 930 | 345 | 5 | 68.8 | 64.9 | 99.7 | 0.41 |
 | Qwen 7B, MBPP+ | direct-swapped | 3 | 1610 | 601 | 674 | 115 | 76.1 | 72.8 | 93.3 | 0.52 |
 | Qwen 7B, MBPP+ | selftest-v2 | 3 | 858 | 77 | 1198 | 867 | 68.5 | 91.8 | 49.7 | 0.47 |
-| Claude Haiku, held-out | diffref-v2 | 3 | 1991 | 90 | 1383 | 226 | 91.4 | 95.7 | 89.8 | 0.83 |
+| Claude Haiku, held-out | diffref-v2 | 3 | 2071 | 90 | 1383 | 146 | 93.6 | 95.8 | 93.4 | 0.87 |
 | Claude Haiku, held-out | direct-swapped | 3 | 2104 | 68 | 1405 | 113 | 95.1 | 96.9 | 94.9 | 0.90 |
-| Claude Sonnet, held-out | diffref-v2 | 3 | 2122 | 100 | 1373 | 95 | 94.7 | 95.5 | 95.7 | 0.89 |
+| Claude Sonnet, held-out | diffref-v2 | 3 | 2162 | 100 | 1373 | 55 | 95.8 | 95.6 | 97.5 | 0.91 |
 | Claude Sonnet, held-out | direct-swapped | 3 | 2183 | 98 | 1375 | 34 | 96.4 | 95.7 | 98.5 | 0.93 |
-| Claude Opus, held-out | diffref-v2 | 3 | 2156 | 98 | 1375 | 61 | 95.7 | 95.7 | 97.2 | 0.91 |
+| Claude Opus, held-out | diffref-v2 | 3 | 2196 | 98 | 1375 | 21 | 96.8 | 95.7 | 99.1 | 0.93 |
 | Claude Opus, held-out | direct-swapped | 3 | 2186 | 90 | 1383 | 31 | 96.7 | 96.0 | 98.6 | 0.93 |
 | Claude Opus, MBPP+ | diffref-v2 | 3 | 1643 | 183 | 1092 | 82 | 91.2 | 90.0 | 95.2 | 0.82 |
 | Claude Opus, MBPP+ | direct-swapped | 3 | 1624 | 196 | 1079 | 101 | 90.1 | 89.2 | 94.1 | 0.80 |
@@ -275,7 +275,7 @@
    "n": 173,
    "wrong_sent": 8,
    "fixed": 4,
-   "right_sent": 2,
+   "right_sent": 0,
    "broken": 0
   }
  },
@@ -284,29 +284,29 @@
   "n": 1038,
   "wrong_sent": 52,
   "fixed": 26,
-  "right_sent": 163,
+  "right_sent": 161,
   "broken": 2
  },
  "p_fix": 0.5,
- "p_break": 0.012269938650306749,
- "p_break_upper95": 0.0436185383434376,
+ "p_break": 0.012422360248447204,
+ "p_break_upper95": 0.044151592319638,
  "coder_accuracy": 0.9248554913294798,
  "break_even_frr": {
   "far=0.0": {
-   "at_estimate": 3.310937500000001,
-   "at_upper_break_rate": 0.9313700445469428
+   "at_estimate": 3.2703125000000015,
+   "at_upper_break_rate": 0.9201253650353758
   },
   "far=0.5": {
-   "at_estimate": 1.6554687500000005,
-   "at_upper_break_rate": 0.4656850222734714
+   "at_estimate": 1.6351562500000008,
+   "at_upper_break_rate": 0.4600626825176879
   },
   "far=0.75": {
-   "at_estimate": 0.8277343750000002,
-   "at_upper_break_rate": 0.2328425111367357
+   "at_estimate": 0.8175781250000004,
+   "at_upper_break_rate": 0.23003134125884395
   },
   "far=0.9": {
-   "at_estimate": 0.33109374999999996,
-   "at_upper_break_rate": 0.09313700445469425
+   "at_estimate": 0.32703125000000005,
+   "at_upper_break_rate": 0.09201253650353756
   }
  }
 }

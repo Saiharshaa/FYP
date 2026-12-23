@@ -50,7 +50,8 @@ def tasks(o):
         if d in ("pilot-mac-x7b", "pilot-mac-x14b", "heldout-mac-x7b", "mbpp100-mac-x7b"):
             add("hybrid", "--run-id", v, "--out", f"{o}/{d}")
         if gens and "xds" not in d and d != "lcb50-mac-x7b":
-            add("oracle_errors", "--verify", v, "--gen", gens[0], "--corpus", corpus, "--out", f"{o}/{d}/oracle_errors")
+            checks = ["--checks", "artefact_checks.v2.jsonl"] if d == "pilot-mac-x7b" else []  # the pilot's first file holds version 1
+            add("oracle_errors", "--verify", v, "--gen", gens[0], "--corpus", corpus, *checks, "--out", f"{o}/{d}/oracle_errors")
         if d in ("heldout-mac-x7b", "mbpp100-mac-x7b") or "claude" in d:
             add("cost", "--verify", v, "--gen", *gens, "--out", f"{o}/{d}/cost")
         if "claude" in d:
@@ -97,6 +98,7 @@ def tasks(o):
     add("unseen_robustness", "--out", f"{o}/mbpp276-unseen")
     add("mbpp_seeds", "--out", f"{o}/mbpp276-unseen")
     add("error_model", "--out", f"{o}/error-model")
+    add("strict_compare", "--out", f"{o}/error-model")
     T.sort(key=lambda t: t[0] not in ("second_rater", "mbpp_seeds", "unseen_robustness"))  # the slowest first: 2-3 minutes each
     return T, [("review_tables", ["--reports", "reports", "--out", f"{o}/review-tables"])]
 
@@ -151,7 +153,7 @@ def main():
     ap.add_argument("--only", help="only commands whose arguments contain this text, e.g. a run name or a report folder")
     a = ap.parse_args()
     bad = 0
-    for d in [*Q, *ONLY_REPORT, "review-tables", "subtle-review"]:
+    for d in [*Q, *ONLY_REPORT, "review-tables", "subtle-review", "mbpp276-unseen", "mbpp150-unseen", "label-agreement", "reference-probe", "error-model"]:
         Path(a.out, d).mkdir(parents=True, exist_ok=True)
     if Path(a.out).resolve() != Path("reports").resolve():
         shutil.copy("reports/subtle-review/labels.json", Path(a.out, "subtle-review"))

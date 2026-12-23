@@ -18,7 +18,7 @@
       "median_call_latency_s": 34.4650795,
       "out_tokens_per_artefact": 444.49666666666667,
       "truncated_artefacts": 9,
-      "sandbox_s_per_candidate": 0.857889
+      "sandbox_s_per_candidate": 0.858365
     },
     "diffref-v2": {
       "kind": "execution",
