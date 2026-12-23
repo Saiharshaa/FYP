@@ -1666,3 +1666,37 @@ corrected. All reports were then recomputed from the logs with one script (`scri
 Wrong / unusable are: 7B held-out 64 / 7 (reported as 71 wrong), 7B MBPP+ 71 / 31 (102), 14B pilot 15 / 1 (16), Haiku 34 / 0 (42), Sonnet 22 / 1 (27), Opus 9 / 1 (14), Opus MBPP+ 32 / 1 (33).
 The shares of false accepts (shared error against coverage gap) were always right, because an unusable reference accepts nothing. "97% of the 7B's false rejects come from wrong
 references" left out those with no verdict: of 207 false rejects on the held-out problems, 154 come from wrong references, 49 from unusable ones and 4 from neither.
+
+## 2026-12-23: RESULT (exploratory): an error model, the strict comparison, and replies that name the benchmark
+
+All three were designed after the results were known. No model was called. Reports are in `reports/error-model/`; run them again with
+`python -m verifier.analysis.{error_model,strict_compare,recall_scan}`.
+
+**1. Error model.** Each reference is right, wrong or unusable, judged by the official solution. With r, w and u the shares of judgements by each kind,
+FAR = w s + r g and FRR = u + w d + r e, where s and g are the shares of incorrect code accepted by wrong and by right references, and d and e the shares of correct code they reject.
+If no reference were wrong or unusable, the total error FAR + FRR would be g + e.
+
+| total error | reading | reference | references never wrong |
+|---|---|---|---|
+| 7B, held-out | 0.54 | 0.25 | 0.11 |
+| 7B, first 100 MBPP+ | 0.54 | 0.38 | 0.19 |
+| 14B, pilot | 0.43 | 0.27 | 0.18 |
+| DeepSeek, held-out | 0.68 | 0.47 | 0.16 |
+| Haiku, held-out | 0.10 | 0.13 | 0.08 |
+| Sonnet, held-out | 0.08 | 0.09 | 0.05 |
+| Opus, held-out | 0.08 | 0.08 | 0.07 |
+| Opus, first 100 MBPP+ | 0.21 | 0.19 | 0.15 |
+
+- For the open models, references that are never wrong would help a lot. For the Claude models the difference from reading cannot be told from zero in any run.
+- What is left for Claude is g, bugs that the inputs never expose. They repeat: 87-92% of its held-out false accepts happen on all three seeds (7B: 51%). So more references would not remove them. Better inputs might.
+- Limits: g and e come from problems whose reference was right, which may be the easier ones. A reference counted as wrong may differ from the official solution only outside the specification.
+
+**2. Strict comparison** (plan above). HumanEval/148 is the only problem where it matters: 27 more bugs caught (nine candidates, three seeds) by the 7B and by each Claude model on the held-out problems, and no
+correct candidate newly rejected in any run. Opus's reference goes from MCC 0.93 to 0.95 against 0.93 for reading (+0.02 [-0.01, 0.05]), so no conclusion changes. The 14B pilot and Opus on MBPP+ are unchanged.
+One verdict moved the other way, which a stricter rule cannot cause: the 7B on Mbpp/20 (candidate T0.8-1, seed 2). That candidate hit the time limit on one input in the first run and finished inside it in the second.
+
+**3. Replies that name the benchmark.** No prompt names HumanEval or MBPP, but some Claude references do: Sonnet 47 of 369 held-out replies (19 problems), Opus 35 (20 problems) and 36 of 300 on MBPP+ (19), Haiku 1. The open
+models never do on these two benchmarks. So the Claude models have seen the problems. Without those problems the comparison is the same: Opus 0.97 by reading against 0.97, Sonnet 0.93 against 0.93, Haiku 0.90 against 0.87, Opus on
+MBPP+ 0.86 against 0.87. A reply can also recall a problem without naming it, so this does not rule out an effect of training data.
+
+**Also today.** Tests marked `linux` now skip on other systems instead of failing (the sandbox refuses to run there by design); CI still runs them all. The README was rewritten. The reports were cut to about half their length.

@@ -1,0 +1,261 @@
+{
+  "Qwen 7B, held-out": {
+    "replies": 369,
+    "name_the_benchmark": 0,
+    "problems": []
+  },
+  "Qwen 7B, MBPP+": {
+    "replies": 300,
+    "name_the_benchmark": 0,
+    "problems": []
+  },
+  "Qwen 7B, LiveCodeBench": {
+    "replies": 150,
+    "name_the_benchmark": 3,
+    "problems": [
+      "LCB/3684"
+    ]
+  },
+  "DeepSeek, held-out": {
+    "replies": 369,
+    "name_the_benchmark": 0,
+    "problems": []
+  },
+  "Claude Haiku, held-out": {
+    "replies": 369,
+    "name_the_benchmark": 1,
+    "problems": [
+      "HumanEval/104"
+    ],
+    "without_named_problems": {
+      "problems": 122,
+      "rates": {
+        "direct-swapped": {
+          "far": 0.04625850340136054,
+          "frr": 0.051598173515981734,
+          "mcc": 0.8979172176870824,
+          "false_accepts": 68,
+          "false_rejects": 113
+        },
+        "diffref-v2": {
+          "far": 0.061224489795918366,
+          "frr": 0.06666666666666667,
+          "mcc": 0.8671154828551251,
+          "false_accepts": 90,
+          "false_rejects": 146
+        }
+      },
+      "reference_minus_reading": {
+        "mcc": [
+          -0.03080173483195736,
+          -0.09674346575080417,
+          0.0316866371993656
+        ],
+        "far": [
+          0.014965986394557824,
+          -0.010995370370370364,
+          0.05755395683453237
+        ],
+        "frr": [
+          0.015068493150684932,
+          -0.030384271671134944,
+          0.06596767147225861
+        ]
+      }
+    }
+  },
+  "Claude Sonnet, held-out": {
+    "replies": 369,
+    "name_the_benchmark": 47,
+    "problems": [
+      "HumanEval/103",
+      "HumanEval/11",
+      "HumanEval/122",
+      "HumanEval/124",
+      "HumanEval/126",
+      "HumanEval/130",
+      "HumanEval/132",
+      "HumanEval/140",
+      "HumanEval/145",
+      "HumanEval/157",
+      "HumanEval/160",
+      "HumanEval/163",
+      "HumanEval/22",
+      "HumanEval/40",
+      "HumanEval/75",
+      "HumanEval/76",
+      "HumanEval/81",
+      "HumanEval/91",
+      "HumanEval/93"
+    ],
+    "without_named_problems": {
+      "problems": 104,
+      "rates": {
+        "direct-swapped": {
+          "far": 0.05474095796676442,
+          "frr": 0.016213638531235097,
+          "mcc": 0.934310982740251,
+          "false_accepts": 56,
+          "false_rejects": 34
+        },
+        "diffref-v2": {
+          "far": 0.0469208211143695,
+          "frr": 0.026227944682880304,
+          "mcc": 0.9252419372710565,
+          "false_accepts": 48,
+          "false_rejects": 55
+        }
+      },
+      "reference_minus_reading": {
+        "mcc": [
+          -0.009069045469194514,
+          -0.07639592480866997,
+          0.05575527744643338
+        ],
+        "far": [
+          -0.007820136852394917,
+          -0.08181818181818182,
+          0.06935817805383024
+        ],
+        "frr": [
+          0.010014306151645207,
+          -0.010752688172043012,
+          0.03396409509946628
+        ]
+      }
+    }
+  },
+  "Claude Opus, held-out": {
+    "replies": 369,
+    "name_the_benchmark": 35,
+    "problems": [
+      "HumanEval/103",
+      "HumanEval/124",
+      "HumanEval/13",
+      "HumanEval/130",
+      "HumanEval/140",
+      "HumanEval/145",
+      "HumanEval/151",
+      "HumanEval/157",
+      "HumanEval/163",
+      "HumanEval/22",
+      "HumanEval/44",
+      "HumanEval/47",
+      "HumanEval/57",
+      "HumanEval/6",
+      "HumanEval/75",
+      "HumanEval/91",
+      "HumanEval/92",
+      "HumanEval/93",
+      "HumanEval/94",
+      "HumanEval/95"
+    ],
+    "without_named_problems": {
+      "problems": 103,
+      "rates": {
+        "direct-swapped": {
+          "far": 0.02680965147453083,
+          "frr": 0.0091324200913242,
+          "mcc": 0.9663319045200446,
+          "false_accepts": 30,
+          "false_rejects": 18
+        },
+        "diffref-v2": {
+          "far": 0.03306523681858802,
+          "frr": 0.0045662100456621,
+          "mcc": 0.9677897238296757,
+          "false_accepts": 37,
+          "false_rejects": 9
+        }
+      },
+      "reference_minus_reading": {
+        "mcc": [
+          0.0014578193096310699,
+          -0.05325491000505922,
+          0.04860191415695758
+        ],
+        "far": [
+          0.00625558534405719,
+          -0.045950155763239874,
+          0.06984969053934571
+        ],
+        "frr": [
+          -0.0045662100456621,
+          -0.020892687559354226,
+          0.010351966873706004
+        ]
+      }
+    }
+  },
+  "Claude Opus, MBPP+": {
+    "replies": 300,
+    "name_the_benchmark": 36,
+    "problems": [
+      "Mbpp/131",
+      "Mbpp/235",
+      "Mbpp/240",
+      "Mbpp/286",
+      "Mbpp/308",
+      "Mbpp/388",
+      "Mbpp/395",
+      "Mbpp/57",
+      "Mbpp/602",
+      "Mbpp/639",
+      "Mbpp/643",
+      "Mbpp/737",
+      "Mbpp/743",
+      "Mbpp/751",
+      "Mbpp/759",
+      "Mbpp/792",
+      "Mbpp/800",
+      "Mbpp/801",
+      "Mbpp/92"
+    ],
+    "without_named_problems": {
+      "problems": 81,
+      "rates": {
+        "direct-swapped": {
+          "far": 0.13355048859934854,
+          "frr": 0.027833001988071572,
+          "mcc": 0.8554598626528508,
+          "false_accepts": 123,
+          "false_rejects": 42
+        },
+        "diffref-v2": {
+          "far": 0.10097719869706841,
+          "frr": 0.03313452617627568,
+          "mcc": 0.874466501648943,
+          "false_accepts": 93,
+          "false_rejects": 50
+        }
+      },
+      "reference_minus_reading": {
+        "mcc": [
+          0.01900663899609223,
+          -0.032692306422325346,
+          0.07599089629999556
+        ],
+        "far": [
+          -0.03257328990228013,
+          -0.08914728682170542,
+          0.011714589989350363
+        ],
+        "frr": [
+          0.005301524188204107,
+          -0.01763668430335097,
+          0.03410852713178295
+        ]
+      }
+    }
+  },
+  "Claude Opus, LiveCodeBench": {
+    "replies": 150,
+    "name_the_benchmark": 10,
+    "problems": [
+      "LCB/3627",
+      "LCB/3684",
+      "LCB/3805",
+      "LCB/3811"
+    ]
+  }
+}

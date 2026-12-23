@@ -1,15 +1,19 @@
 # Handover: state of the project and how to reproduce it
 
-Last updated 2026-12-22. Read this first if you are picking the project up (a new machine, a new assistant
+Last updated 2026-12-23. Read this first if you are picking the project up (a new machine, a new assistant
 session, or the examiner). The dated research log is `notebook/LAB_NOTEBOOK.md`, and the original plan is
-`docs/project_plan.md`. The root `README.md` describes the original Windows/WSL setup; this file describes the
-Mac + CI setup that produced every final result.
+`docs/project_plan.md`. The root `README.md` is the short overview; this file describes the Mac + CI setup that
+produced every final result.
 
 ## 1. Where things stand
 
 - **The core experiments are finished and frozen** at tag `v-experiments-frozen`. Later work is merged into `main` through PRs.
-- PR #8 (branch `subtle-bugs-and-plan-checks`) holds the 22 December work: what the remaining errors are, two blind second raters, a test against
+- PR #8 (merged 23 December) added the 22 December work: what the remaining errors are, two blind second raters, a test against
   output agreement (A1), and pre-registered tests on 276 unused MBPP+ problems (B1-B4, C1-C2: all confirmed, B2g fragile). A planned three-seed check (D1-D4) holds, with a smaller MCC gain.
+- Branch `harness-emoji-fix` (23 December) corrects a fault in the harness: verifier code with an emoji could not run and was counted as unusable. 35 logged replies were
+  executed again, no model was called, and every report was recomputed. No false accept and no registered outcome changed, but Claude's reference is now level with reading instead of slightly behind.
+  `reports/emoji-fix/before_after.md` has both values. The branch also adds the error model, the strict comparison and the benchmark-recall scan (`reports/error-model/`).
+- `python scripts/recompute_reports.py` recomputes every report from the logs.
 - Every result is logged in `notebook/LAB_NOTEBOOK.md` with its pre-registration, any deviation and the decision behind it.
 
 ### Headline results
@@ -26,14 +30,17 @@ Mac + CI setup that produced every final result.
 | LiveCodeBench post-cutoff (50) | the generator collapses (7.6% correct); diffref-v2 FAR 2.7% vs 11.5% | `reports/lcb50-mac-x7b` |
 | RQ3 by failure category (163) | timeouts are the blind spot: diffref-v2 FAR 46% on timeouts vs 3% on crashes | `reports/humaneval163-x7b` |
 | diffref-perf (pre-registered P1/P2) | P1 not confirmed (timeout FAR −14.7 pts, CI includes 0); P2 met on its point estimate (+2.8 pts [-0.8, +6.6]) | `reports/diffref-perf` |
-| DeepSeek-Coder-V2-Lite (pre-registered X1/X2) | not confirmed. 73/369 references truncated at 1536 tokens; a 3072-token budget helps little (MCC 0.51 → 0.53) | `reports/heldout-mac-xds` |
+| DeepSeek-Coder-V2-Lite (pre-registered X1/X2) | not confirmed. 73/369 references truncated at 1536 tokens; a 3072-token budget helps little (MCC 0.52 → 0.54) | `reports/heldout-mac-xds` |
 | Blind label check (20 candidates) | 20/20 agreement with EvalPlus; **the rater was an AI (Claude), disclosed** | `results/label_check/` |
-| **Frontier verifier, Claude Opus 5.5 (pre-registered F1–F3)** | F1 not confirmed: Claude reads as well as diffref (MCC 0.93 vs 0.91, −0.02 [−0.07, 0.03]); F2 confirmed: Claude diffref FAR 6.7% vs 7B 16.0% (−9.3 pts [−15.7, −2.3]); shared errors 10% vs 53%. Cost ~$8.40 | `reports/heldout-claude/` |
+| **Frontier verifier, Claude Opus 5.5 (pre-registered F1–F3)** | F1 not confirmed: Claude reads as well as diffref (MCC 0.93 vs 0.93, 0.00 [−0.05, 0.04]); F2 confirmed: Claude diffref FAR 6.7% vs 7B 16.0% (−9.3 pts [−15.7, −2.3]); shared errors 10% vs 53%. Cost ~$8.40 | `reports/heldout-claude/` |
 | Claude scaling + replication (pre-registered S1–S3, R1–R2) | Haiku/Sonnet/Opus all read at MCC ≥ 0.89 and diffref adds nothing (S1 not confirmed, S2 as predicted); ρ = −0.60 across 5 verifiers; Claude diffref FAR below the 7B on held-out, MBPP+ and LCB. Total Claude cost ~$27 | `reports/verifier_strength/`, `reports/*-claude*` |
 | OpenClaw integration (registered title) | diffref-oracle skill + text-only OpenClaw agent (openclaw@2026.12.11); skill invocation failed with the 7B (needs native tool calls); pilot with the prompt in the message: MCC 0.58 vs harness 0.64 (−0.06 [−0.19, 0.08]), 15/120 unusable | `openclaw/`, `reports/pilot-mac-x7b/compare_openclaw_vs_harness.json` |
-| OpenClaw skill (Claude Haiku), stronger generator, repair loop (pre-registered O1–O2, G1–G3, L1–L4, 15 Dec) | Skill works with a tool-capable model (97% usable, MCC +0.04 vs harness); Haiku-written errors are accepted far more often (Opus reference FAR 3.6% → 61%), but most of its HumanEval+ failures have contested labels, and all 29 candidates that every verifier accepted are contested by majority; repair loop: only 13 of 173 problems were fixable, so the ranking of verifiers there is not established. ~$5 | `reports/heldout-claude-haiku/`, `reports/haiku-generator/`, `reports/repair-loop/` |
+| OpenClaw skill (Claude Haiku), stronger generator, repair loop (pre-registered O1–O2, G1–G3, L1–L4, 15 Dec) | Skill works with a tool-capable model (99.5% usable, MCC +0.04 vs harness); Haiku-written errors are accepted far more often (Opus reference FAR 3.6% → 61%), but most of its HumanEval+ failures have contested labels, and all 29 candidates that every verifier accepted are contested by majority; repair loop: only 13 of 173 problems were fixable, so the ranking of verifiers there is not established. ~$5 | `reports/heldout-claude-haiku/`, `reports/haiku-generator/`, `reports/repair-loop/` |
 | Reference vs output agreement (pre-registered A1, 22 Dec) | confirmed: the 7B's reference captures more selection gain than the largest group of identical outputs, +0.40 [0.24, 0.55] | `reports/agreement/` |
 | What strong verifiers still get wrong (exploratory, 22 Dec) | subtle failures split into genuine, slow and contested labels. Contested labels are 12, 10 or 0 of Opus's 30 held-out false accepts, depending on the labelling rule. H1 holds under every rule | `reports/subtle-review/`, `reports/label-agreement/` |
+| Error model (exploratory, 23 Dec) | total error split into wrong references, shared mistakes and missed inputs. With references that are never wrong, the 7B's total error on held-out problems would fall from 0.25 to 0.11; for Claude the change cannot be told from zero | `reports/error-model/error_model.md` |
+| Strict comparison (exploratory, 23 Dec) | a list no longer equals a tuple: catches HumanEval/148 for every verifier, rejects no further correct code, changes no conclusion | `reports/error-model/strict_compare.md` |
+| Benchmark recall (exploratory, 23 Dec) | up to 13% of Claude's reference replies name the benchmark, which no prompt mentions. Without those problems the conclusions are the same | `reports/error-model/recall_scan.md` |
 | Sources of diffref errors (exploratory) | 7B: ~half of false accepts are shared reference errors (+0.18 [0.03, 0.35] accept gap); 14B: mostly input-coverage gaps | `reports/*/oracle_errors.md` |
 | Cost per decision | diffref-v2 0.1 calls / ~78 tokens per candidate (amortised over 10) vs direct 1 call / ~442 tokens | `reports/*/cost.md` |
 | Case studies | 11 held-out candidates explained | `reports/case_studies.md` |

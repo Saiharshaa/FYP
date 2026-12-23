@@ -132,21 +132,23 @@ def analyse(results, runs) -> dict:
         m["perfect_minus_reading_ci"] = _ci(per, lambda x: model(add(x)).get("perfect_minus_reading"))
         rec["share_ci"] = _ci(per, lambda x: (recurring(add(x)) or {}).get("share"))
         states = {(r["id"][0], r["seed"]): r["state"] for rs in rows.values() for r in rs if r["strategy"] == REFERENCE}
-        out[name] = {"references": dict(Counter(states.values())), "model": m, "recurring": rec}
+        missed = Counter(p for p, rs in rows.items() for r in rs if r["strategy"] == REFERENCE and r["state"] == "right" and r["acc"] and not r["ok"])
+        out[name] = {"references": dict(Counter(states.values())), "model": m, "recurring": rec, "missed_by_right_references": dict(missed.most_common())}
     return out
 
 
 def to_markdown(rep: dict) -> str:
     L = ["# Error model of the reference strategy (exploratory, post hoc)", "",
          "Total error is FAR + FRR. 'Perfect references' keeps the inputs and assumes no reference is wrong or unusable.", "",
-         "| Verifier | references right / wrong / unusable | s | g | reading | reference | perfect references | perfect minus reading | false accepts recurring in all 3 seeds |",
-         "|---|---|---|---|---|---|---|---|---|"]
+         "| Verifier | references right / wrong / unusable | s | g | reading | reference | perfect references | perfect minus reading | false accepts recurring in all 3 seeds | bugs missed by right references |",
+         "|---|---|---|---|---|---|---|---|---|---|"]
     for n, d in rep.items():
         m, r, k = d["model"], d["recurring"], d["references"]
         ci, rc = m["perfect_minus_reading_ci"], r["share_ci"]
         L.append(f"| {n} | {k.get('right', 0)} / {k.get('wrong', 0)} / {k.get('unusable', 0)} | {m['s']:.2f} | {m['g']:.3f} | {m['error_reading']:.3f} | "
                  f"{m['error_reference']:.3f} | {m['error_perfect_references']:.3f} | {m['perfect_minus_reading']:+.3f} [{ci[0]:+.3f}, {ci[1]:+.3f}] | "
-                 f"{100 * r['share']:.0f}% [{100 * rc[0]:.0f}, {100 * rc[1]:.0f}] (FAR {100 * r['far_single']:.1f} to {100 * r['far_all']:.1f}%) |")
+                 f"{100 * r['share']:.0f}% [{100 * rc[0]:.0f}, {100 * rc[1]:.0f}] (FAR {100 * r['far_single']:.1f} to {100 * r['far_all']:.1f}%) | "
+                 f"{sum(d['missed_by_right_references'].values())} in {len(d['missed_by_right_references'])} problems |")
     return "\n".join(L) + "\n"
 
 

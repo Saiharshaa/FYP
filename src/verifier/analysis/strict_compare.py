@@ -90,6 +90,9 @@ def to_markdown(rep: dict) -> str:
         L.append(f"| {n} | {r[REFERENCE]['false_accepts']} / {r[STRICT]['false_accepts']} | {sum(d['bugs_caught'].values())} in {len(d['bugs_caught'])} problems | "
                  f"{sum(d['correct_now_rejected'].values())} in {len(d['correct_now_rejected'])} problems | "
                  f"{r[READING]['mcc']:.3f} / {r[REFERENCE]['mcc']:.3f} / {r[STRICT]['mcc']:.3f} | {f(d['strict_minus_reading']['mcc'])} |")
+    # A stricter rule can only reject more. A verdict that moved the other way comes from running the code again.
+    other = [f"{n}: {k.replace('_', ' ')}, {p} ({c})" for n, d in rep.items() for k, v in d["other_changes"].items() for p, c in v.items()]
+    L += ["", "Verdicts that became more lenient, which the rule cannot cause (a time limit hit in only one of the two runs): " + ("; ".join(other) or "none") + "."]
     return "\n".join(L) + "\n"
 
 
