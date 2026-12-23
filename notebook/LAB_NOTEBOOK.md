@@ -1745,3 +1745,20 @@ One problem, HumanEval/148, makes the difference.
 The official solutions are therefore also run with the strict rule (`diffref-v2-official-strict`), on the five held-out runs. Predicted total error: 7B 0.084, Haiku 0.059, Sonnet 0.030, Opus 0.049; DeepSeek's
 strict run is not finished, so it has no prediction yet and is descriptive. Expected from the table above: with official solutions and the strict rule, the total error of all three Claude models is below that of reading.
 
+## 2026-12-23: PRE-REGISTRATION: does the 14B's reference also beat its own reading on the unused MBPP+ problems? (M1, M2)
+
+**Why.** Every confirmed advantage of the reference is for one verifier, the 7B. The 14B's advantage rests on 40 pilot problems (seed 0: MCC +0.23 [0.00, 0.45]; false accepts -11.5 points
+[-27.4, 1.3]). The advice for mid-size models needs a second verifier, tested on enough problems.
+
+**What is known.** The 14B's reading verdicts on these 276 problems (seed 0), used for B4 and B4g, and the 7B's results there (C1, C2, D1-D4). The 14B has written no references for these problems.
+
+**Test.** Qwen2.5-Coder-14B-Instruct (4-bit, T = 0.7), `diffref-v2` with the frozen prompt, seed 0, against its existing `direct-swapped` seed 0. The benchmark's labels, no verdict = reject, 95% bootstrap
+over problems (2,000 resamples), with the code used for C1 and C2 (`verifier.analysis.mbpp_confirm`).
+- **M1 (primary):** MCC, reference minus reading, > 0.
+- **M2:** false-accept rate, reference minus reading, < 0.
+- **Descriptive:** the false-reject rate, and both tests without contested candidates (first rater's labels).
+
+**If M1 fails,** the report says that the advantage on MBPP+ is confirmed for the 7B only. M1 and M2 join the register, which then has thirty-six entries, whatever the outcome.
+
+Run: `scripts/chains/x14b_chain.sh`, overnight. References on the Mac, execution in CI.
+
