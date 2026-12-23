@@ -8,7 +8,9 @@ Here the official solution judges every candidate on the verifier's own inputs (
   predicted  g + e
   by state   share of incorrect code accepted on the inputs written with a right, a wrong and an unusable reference
 
-All intervals are 95% bootstrap intervals over problems (2,000 resamples).
+Two comparisons are run: the usual one, in which a list equals a tuple with the same items, and (held-out problems only) a strict one, in which
+it does not, as in the benchmark. The strict prediction comes from the error model with strict verdicts. All intervals are 95% bootstrap intervals
+over problems (2,000 resamples).
 
     python -m verifier.analysis.official_check --out reports/error-model
 """
@@ -25,12 +27,12 @@ from verifier.analysis.error_model import REFERENCE, RUNS, _jl, _share, add, cou
 OFFICIAL = "diffref-v2-official"
 
 
-def official_counts(results, gen: str, rows: dict[str, list[dict]]) -> dict[str, Counter]:
+def official_counts(results, gen: str, rows: dict[str, list[dict]], strict: bool = False) -> dict[str, Counter]:
     """Per problem: c["off", correct?, state of the verifier's own reference, accepted?] and c["no inputs", correct?]."""
     own = {(r["id"], r["seed"]): r for rs in rows.values() for r in rs if r["strategy"] == REFERENCE}
     out, seen = {p: Counter() for p in rows}, set()
-    for r in _jl(Path(results) / gen / "exec_records.official.jsonl"):
-        if r["strategy"] != OFFICIAL:
+    for r in _jl(Path(results) / gen / records(strict)):
+        if r["strategy"] != OFFICIAL + ("-strict" if strict else ""):
             continue
         key = ((r["problem_id"], r["candidate_id"]), r["seed"])
         o = own[key]
@@ -66,11 +68,11 @@ def _by_state(counts):
     return None if a is None or b is None else a - b
 
 
-def analyse(results, runs=RUNS) -> dict:
+def analyse(results, runs=RUNS, strict: bool = False) -> dict:
     out = {}
     for name, (verify, gen, corpus) in runs.items():
-        rows = load(results, verify, gen, corpus)
-        off = official_counts(results, gen, rows)
+        rows = load(results, verify, gen, corpus, strict)
+        off = official_counts(results, gen, rows, strict)
         per = {p: [count(rs) + off[p]] for p, rs in rows.items()}
         c = add(x[0] for x in per.values())
         far, frr = observed(c)
@@ -86,10 +88,14 @@ def analyse(results, runs=RUNS) -> dict:
     return out
 
 
-def to_markdown(rep: dict) -> str:
+def records(strict: bool) -> str:
+    return f"exec_records.official{'-strict' if strict else ''}.jsonl"
+
+
+def to_markdown(rep: dict, note: str = "") -> str:
     iv = lambda d, k: f"{d[k]:+.3f} [{d[k + '_ci'][0]:+.3f}, {d[k + '_ci'][1]:+.3f}]"
     pc = lambda x: "-" if x is None else f"{100 * x:.1f}%"
-    L = ["# Official solutions in place of the references, on the verifier's own inputs", "",
+    L = ["# Official solutions in place of the references, on the verifier's own inputs" + note, "",
          "Total error is FAR + FRR. The plan and the predictions were committed before the runs.", "",
          "| Verifier | reading | own reference | predicted (g + e) | observed | observed - predicted | observed - reading | observed - own reference | incorrect accepted: inputs of right / wrong / unusable references | no usable inputs |",
          "|---|---|---|---|---|---|---|---|---|---|"]
@@ -105,14 +111,15 @@ def main(argv=None):
     ap.add_argument("--results", default="results")
     ap.add_argument("--out", default="reports/error-model")
     a = ap.parse_args(argv)
-    ready = {n: r for n, r in RUNS.items() if (Path(a.results) / r[1] / "exec_records.official.jsonl").exists()}
-    rep = analyse(a.results, ready)
     out = Path(a.out); out.mkdir(parents=True, exist_ok=True)
-    (out / "official_check.json").write_text(json.dumps(rep, indent=2))
-    (out / "official_check.md").write_text(to_markdown(rep))
-    print(to_markdown(rep))
-    if len(ready) < len(RUNS):
-        print("not run yet:", ", ".join(n for n in RUNS if n not in ready))
+    for strict, name, note in ((False, "official_check", ""), (True, "official_check_strict", ", strict comparison")):
+        ready = {n: r for n, r in RUNS.items() if (Path(a.results) / r[1] / records(strict)).exists()}
+        rep = analyse(a.results, ready, strict)
+        (out / f"{name}.json").write_text(json.dumps(rep, indent=2))
+        (out / f"{name}.md").write_text(to_markdown(rep, note))
+        print(to_markdown(rep, note))
+        wanted = [n for n in RUNS if not strict or "held-out" in n]
+        print("not run yet:", ", ".join(n for n in wanted if n not in ready) or "none", "\n")
 
 
 if __name__ == "__main__":

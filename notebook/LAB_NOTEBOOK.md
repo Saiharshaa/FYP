@@ -1728,3 +1728,20 @@ which the verifier wrote no usable inputs are counted and left out, since the cl
    and Opus on the held-out problems, they do not clearly lower it below that of reading (interval includes zero). If (b) fails for a model, the report will say that better references would help that model.
 
 This is a check of an exploratory analysis with a plan, like the reference probe. It is not added to the register of thirty-four. All eight runs are reported.
+
+**Addendum, before any result of these runs is read: the same test with a strict comparison.** An outside reading of the report pointed out that the error model was computed with the harness's usual rule, in
+which a list equals a tuple. `error_model` now repeats it with the verdicts of `diffref-v2-strict`. **The conclusion for Claude depends on this rule.** Total error with references that are never wrong, minus reading:
+
+| | usual rule | strict rule |
+|---|---|---|
+| Haiku, held-out | -0.02 [-0.07, 0.04] | -0.04 [-0.08, -0.01] |
+| Sonnet, held-out | -0.03 [-0.10, 0.04] | -0.05 [-0.11, 0.00] (upper limit -0.004) |
+| Opus, held-out | -0.01 [-0.05, 0.05] | -0.03 [-0.06, 0.00] (upper limit -0.001) |
+| 7B, held-out | -0.43 [-0.53, -0.33] | -0.46 [-0.55, -0.35] |
+
+So "never-wrong references would not clearly beat reading" is not a safe conclusion. What holds under both rules is the size: at most 0.05 of total error for each Claude model against more than 0.4 for the 7B. The report will say that.
+One problem, HumanEval/148, makes the difference.
+
+The official solutions are therefore also run with the strict rule (`diffref-v2-official-strict`), on the five held-out runs. Predicted total error: 7B 0.084, Haiku 0.059, Sonnet 0.030, Opus 0.049; DeepSeek's
+strict run is not finished, so it has no prediction yet and is descriptive. Expected from the table above: with official solutions and the strict rule, the total error of all three Claude models is below that of reading.
+

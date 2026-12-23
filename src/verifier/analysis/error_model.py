@@ -48,20 +48,23 @@ def _jl(path: Path):
     return [json.loads(line) for line in path.open() if line.strip()]
 
 
-def load(results, verify: str, gen: str, corpus: str) -> dict[str, list[dict]]:
-    """Per problem, one row per candidate, strategy and seed. state: right / wrong / unusable (reference only)."""
+def load(results, verify: str, gen: str, corpus: str, strict: bool = False) -> dict[str, list[dict]]:
+    """Per problem, one row per candidate, strategy and seed. state: right / wrong / unusable (reference only).
+
+    strict: the reference's verdicts and states when a list is not equal to a tuple (verifier.analysis.strict_compare)."""
     results = Path(results)
+    name, suffix = (REFERENCE + "-strict", ".strict") if strict else (REFERENCE, "")
     label = {(r["problem_id"], r["candidate_id"]): bool(r["correct"]) for r in _jl(results / corpus / "corpus.jsonl")}
     right = {(r["problem_id"], r["seed"]): bool(r["canonical_accepted"])
-             for r in _jl(results / gen / "artefact_checks.jsonl") if r["strategy"] == REFERENCE}
+             for r in _jl(results / gen / f"artefact_checks{suffix}.jsonl") if r["strategy"] == name}
     rows = defaultdict(list)
-    for r in _jl(results / verify / "log.jsonl"):
-        if r["strategy"] not in (READING, REFERENCE):
+    for r in _jl(results / verify / "log.jsonl") + (_jl(results / gen / "exec_records.strict.jsonl") if strict else []):
+        if r["strategy"] not in (READING, name):
             continue
         v, state = parse_verdict(r["response"]), None
-        if r["strategy"] == REFERENCE:
+        if r["strategy"] == name:
             state = "unusable" if v is None else ("right" if right[(r["problem_id"], r["seed"])] else "wrong")
-        rows[r["problem_id"]].append({"id": (r["problem_id"], r["candidate_id"]), "seed": r["seed"], "strategy": r["strategy"],
+        rows[r["problem_id"]].append({"id": (r["problem_id"], r["candidate_id"]), "seed": r["seed"], "strategy": REFERENCE if state else READING,
                                       "ok": label[(r["problem_id"], r["candidate_id"])], "acc": v is True, "state": state})
     return rows
 
@@ -122,10 +125,10 @@ def recurring(c: Counter) -> dict | None:
             "frr_single": 1 - c["one accepts", True] / good, "frr_all": 1 - c["all accept", True] / good}
 
 
-def analyse(results, runs) -> dict:
+def analyse(results, runs, strict: bool = False) -> dict:
     out = {}
     for name, (verify, gen, corpus) in runs.items():
-        rows = load(results, verify, gen, corpus)
+        rows = load(results, verify, gen, corpus, strict)
         per = {p: [count(rs)] for p, rs in rows.items()}
         c = add(x[0] for x in per.values())
         m, rec = model(c), recurring(c)
@@ -137,8 +140,8 @@ def analyse(results, runs) -> dict:
     return out
 
 
-def to_markdown(rep: dict) -> str:
-    L = ["# Error model of the reference strategy (exploratory, post hoc)", "",
+def to_markdown(rep: dict, note: str = "") -> str:
+    L = ["# Error model of the reference strategy (exploratory, post hoc)" + note, "",
          "Total error is FAR + FRR. 'Perfect references' keeps the inputs and assumes no reference is wrong or unusable.", "",
          "| Verifier | references right / wrong / unusable | s | g | reading | reference | perfect references | perfect minus reading | false accepts recurring in all 3 seeds | bugs missed by right references |",
          "|---|---|---|---|---|---|---|---|---|---|"]
@@ -162,6 +165,11 @@ def main(argv=None):
     (out / "error_model.json").write_text(json.dumps(rep, indent=2))
     (out / "error_model.md").write_text(to_markdown(rep))
     print(to_markdown(rep))
+    ready = {n: r for n, r in RUNS.items() if (Path(a.results) / r[1] / "exec_records.strict.jsonl").exists()}
+    strict = analyse(a.results, ready, strict=True)
+    (out / "error_model_strict.json").write_text(json.dumps(strict, indent=2))
+    (out / "error_model_strict.md").write_text(to_markdown(strict, ", with a strict comparison: a list is not a tuple"))
+    print(to_markdown(strict, " (strict)"))
 
 
 if __name__ == "__main__":

@@ -186,8 +186,10 @@ DIFFREF_V2_STRICT = ExecStrategy("diffref-v2-strict", DIFFREF_V2_TEMPLATE, max_t
 # diffref-v2-official (2026-12-23): the verifier's own inputs, but the benchmark's official solution as the reference. This is a test of
 # the error model and not a strategy: a real verifier has no official solution.
 DIFFREF_V2_OFFICIAL = ExecStrategy("diffref-v2-official", DIFFREF_V2_TEMPLATE, max_tokens=1536, kind="diffref", harness=4, source="diffref-v2")
+DIFFREF_V2_OFFICIAL_STRICT = ExecStrategy("diffref-v2-official-strict", DIFFREF_V2_TEMPLATE, max_tokens=1536, kind="diffref", harness=5, source="diffref-v2")
 EXEC_STRATEGIES = {s.name: s for s in (SELFTEST, DIFFREF, SELFTEST_V2, DIFFREF_V2, DIFFREF_PERF, DIFFREF_V2_LONG, DIFFREF_NEMOIR,
-                                       DIFFREF_OPENCLAW, DIFFREF_OPENCLAW_SKILL, AGREE_V2, DIFFREF_V2_STRICT, DIFFREF_V2_OFFICIAL)}
+                                       DIFFREF_OPENCLAW, DIFFREF_OPENCLAW_SKILL, AGREE_V2, DIFFREF_V2_STRICT, DIFFREF_V2_OFFICIAL,
+                                       DIFFREF_V2_OFFICIAL_STRICT)}
 
 
 def problem_imports(prompt: str) -> str:
@@ -469,7 +471,11 @@ _OFFICIAL_BODY = _DIFFREF_BODY_V2.replace(_REF_LINE, '''    _gen, _ons = _rns["g
     _ref = _ons[_ENTRY]
 ''')
 
-_BODIES = {("diffref", 4): _OFFICIAL_BODY, ("diffref", 3): _STRICT_BODY, ("agree", 2): _AGREE_BODY, ("selftest", 1): _SELFTEST_BODY, ("diffref", 1): _DIFFREF_BODY,
+_STRICT_LINE = _LIST_LINE.replace("return ", "return isinstance(a, list) == isinstance(b, list) and ")
+_OFFICIAL_STRICT_BODY = _OFFICIAL_BODY.replace(_LIST_LINE, _STRICT_LINE)  # harness 5: both changes
+assert _OFFICIAL_STRICT_BODY != _OFFICIAL_BODY and _STRICT_LINE in _STRICT_BODY
+
+_BODIES = {("diffref", 5): _OFFICIAL_STRICT_BODY, ("diffref", 4): _OFFICIAL_BODY, ("diffref", 3): _STRICT_BODY, ("agree", 2): _AGREE_BODY, ("selftest", 1): _SELFTEST_BODY, ("diffref", 1): _DIFFREF_BODY,
            ("selftest", 2): _SELFTEST_BODY_V2, ("diffref", 2): _DIFFREF_BODY_V2,
            ("diffperf", 2): _DIFFPERF_BODY}
 
@@ -477,9 +483,9 @@ _BODIES = {("diffref", 4): _OFFICIAL_BODY, ("diffref", 3): _STRICT_BODY, ("agree
 def build_script(kind: str, solution: str, artefact: str, entry_point: str, nonce: str,
                  harness: int = 1, imports: str = "", official: str | None = None) -> str:
     body = _BODIES[(kind, harness)]
-    if harness == 4:
+    if harness in (4, 5):
         if not official:
-            raise ValueError("harness 4 needs the official solution")
+            raise ValueError("harnesses 4 and 5 need the official solution")
         body = body.replace("__OFFICIAL__", ascii(official))
     values = {"NONCE": nonce, "SOL": solution, "ART": artefact, "ENTRY": entry_point,
               "IMPORTS": imports if harness >= 2 else ""}

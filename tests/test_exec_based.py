@@ -135,6 +135,16 @@ def test_official_harness_replaces_the_reference_but_keeps_the_inputs():
         build_script("diffref", good, blind, "add", "@@n@@", harness=4)
 
 
+def test_official_strict_harness_makes_both_changes():
+    official = "def pair(a, b):\n    return (a, b)\n"
+    art = "def reference(a, b):\n    return [b, a]\n\ndef gen_inputs():\n    return [(1, 2)]\n"  # a wrong reference
+    for sol, usual, strict in (("def pair(a, b):\n    return (a, b)\n", True, True), ("def pair(a, b):\n    return [a, b]\n", True, False),
+                               ("def pair(a, b):\n    return (b, a)\n", False, False)):
+        for harness, want in ((4, usual), (5, strict)):
+            p = subprocess.run([sys.executable, "-c", build_script("diffref", sol, art, "pair", "@@n@@", harness=harness, official=official)], capture_output=True, text=True, timeout=60)
+            assert decide("diffref", parse_result(p.stdout, "@@n@@")) is want, (sol, harness)
+
+
 def test_other_harnesses_ignore_the_official_solution():
     for kind, h in (("diffref", 1), ("diffref", 2), ("diffref", 3), ("selftest", 2), ("diffperf", 2), ("agree", 2)):
         assert build_script(kind, "s", "a", "f", "n", harness=h, official="secret") == build_script(kind, "s", "a", "f", "n", harness=h)
