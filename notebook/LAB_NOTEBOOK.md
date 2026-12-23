@@ -1502,7 +1502,7 @@ Read after both corpora were screened (7285baf). 150 unused MBPP+ problems, seed
 |---|---|---|---|---|
 | B1, 7B reading (primary) | 79.8% | 31.5% | +48 points [31, 61] | confirmed |
 | B2, 7B reference | 41.3% | 5.7% | +36 points [9, 62] | confirmed |
-| B4, 14B reading | 68.3% | 14.3% | +54 points [30, 73] | confirmed |
+| B4, 14B reading | 68.3% | 14.3% | +54 points [30, 72] | confirmed |
 
 - **B3, confirmed:** on subtle failures the reference accepts 38 points less than reading [18, 60].
 - There are no timeouts among them worth noting: the gaps without timeouts are the same to a tenth of a point.
@@ -1567,3 +1567,17 @@ may flatter the reference. B2g is also fragile. Seeds 1 and 2 of the 7B's readin
 **What this is and is not.** A third of the data is already known, so this is a planned robustness check and not an independent confirmation. C1, C2 and
 B1g-B4g keep their registered outcomes whatever happens. If D1 fails, the report says that the MCC gain on MBPP+ depends on the seed.
 The new runs have their own ids (`-s12`); the registered runs are not touched.
+
+## 2026-12-22: Two cold reviews of the report and the paper; what was wrong
+
+Two fresh AI readers checked both documents against the result files. Corrected in both, and here:
+- **The HumanEval+ range for contested false accepts rests on one problem.** Of Opus's 12 contested false accepts on the held-out problems, 10 are copies of one mistake on
+  HumanEval/22 (do True and False count as integers?). Under every other rule only those 10 are left, or 0 where Sonnet marked the case as doubtful. Haiku and Sonnet
+  accepted the same 10. On MBPP+ the 37 come from 8 problems. New: `verifier.analysis.accept_breakdown`, `reports/review-tables/accept_breakdown.json` (exploratory).
+- **The check without a rater is not independent of Opus on MBPP+:** its three Claude references per problem are Opus's own. Adding the 7B's changes 32 of 64 to 31.
+- **The first rater helped to run the experiments and knew the hypotheses.** The documents now say so.
+- **Extension:** they did not say that B1g, B2g and B4g were planned on 150 problems and extended to 276 on label counts (f3f3c43). They do now, and also that the
+  7B's outputs for 150 problems existed, unread, when C1 and C2 were registered.
+- **X2 depends on the prompt:** with CORRECT listed first, DeepSeek's reading accepts 49% and its reference 31 points less, the opposite direction.
+- Opus's references are better than the 7B's on the 1.5B's code only. On Haiku's code they accepted more (57 against 38 of 83).
+- B4's interval was rounded twice: the upper limit is 72 (0.7246), not 73. Corrected above.
