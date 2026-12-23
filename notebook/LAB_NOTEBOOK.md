@@ -1581,3 +1581,32 @@ Two fresh AI readers checked both documents against the result files. Corrected 
 - **X2 depends on the prompt:** with CORRECT listed first, DeepSeek's reading accepts 49% and its reference 31 points less, the opposite direction.
 - Opus's references are better than the 7B's on the 1.5B's code only. On Haiku's code they accepted more (57 against 38 of 83).
 - B4's interval was rounded twice: the upper limit is 72 (0.7246), not 73. Corrected above.
+
+## 2026-12-23: RESULT: D1-D4, three seeds of the 7B on 276 unused MBPP+ problems (plan dd682a9)
+
+Seeds 1-2 finished at 02:58. 2,760 verdicts per strategy and seed, no errors. `reports/mbpp276-unseen/three_seeds.json`; the main numbers were recomputed from the raw
+logs with separate code and agree.
+
+| reference minus reading | MCC | false accepts | false rejects |
+|---|---|---|---|
+| seeds 0-2 (D1, D2) | **+0.09 [0.02, 0.17], holds** (0.59 against 0.50) | **-24 points [-30, -19], holds** | +11 points [6, 15] |
+| seed 0 (C1, C2, known) | +0.13 [0.05, 0.22] | -25 [-31, -19] | +8 [2, 14] |
+| seed 1 alone | +0.07 [-0.02, 0.16] | -26 [-33, -20] | +15 [8, 21] |
+| seed 2 alone | +0.08 [-0.001, 0.17] | -22 [-28, -16] | +9 [4, 15] |
+| seeds 1-2 without seed 0 | +0.07 [-0.002, 0.15] | -24 [-30, -19] | +12 [7, 17] |
+
+- **Seed 0 flattered the reference, as suspected.** It was the best of three seeds for the reference (MCC 0.61, 0.56, 0.59) and the worst for reading (0.48, 0.50, 0.51).
+  The two new seeds alone do not establish the MCC gain. The reports now give +0.09 next to the registered +0.13.
+- The trade is clear on every seed: far fewer false accepts, more false rejects.
+- Over three seeds the gain on held-out HumanEval+ is +0.22 [0.11, 0.34], so the gain here is well under half of it. "A little over half" (seed 0) is replaced.
+
+| genuine subtle minus obvious | first rater | majority | strict |
+|---|---|---|---|
+| D3, reading | 73% against 34%, +39 [20, 54] | +40 [20, 55] | +45 [30, 57] |
+| D4, reference | 43% against 10%, +33 [6, 54] | +27 [3, 47] | +25 [6, 42] |
+
+- D3 and D4 hold under all three label sets. With one seed, D4 failed under the majority labels.
+- **Not planned:** with problems weighted equally D4 is +16 [0.3, 32] (majority +13 [-0.2, 28]), and the interval still reaches zero without Mbpp/99 or Mbpp/794. More seeds
+  do not add problems (still 25), so the reference's result stays fragile. D3 holds in all of these checks.
+- **Not planned:** MCC without contested candidates +0.09 [0.02, 0.16]; all 376 MBPP+ problems over three seeds +0.09 [0.03, 0.16].
+- D1-D4 are not added to the count of confirmed predictions, because a third of their data was known.

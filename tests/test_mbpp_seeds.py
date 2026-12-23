@@ -25,3 +25,14 @@ def test_refuses_an_unfinished_seed(monkeypatch):
     monkeypatch.setattr(ms, "verdicts", lambda results, run: runs[run])
     with pytest.raises(ValueError, match="three seeds"):
         ms.load("results")
+
+
+def test_unplanned_checks_drop_contested_and_add_the_earlier_sample():
+    v = {s: {k: x for p in ("P/1", "P/2", "P/4", "P/5") for k, x in fake(p, [0, 1, 2])[s].items()} for s in (ms.READ, ms.REF)}
+    groups = {"first": {("P/1", "1"): "contested", ("P/2", "1"): "obvious", ("P/4", "1"): "genuine", ("P/5", "1"): "genuine"}}
+    r = ms.unplanned(v, fake("P/3", [0, 1, 2]), groups)
+    assert r["without_contested"]["calls"] == 21 and r["with_the_earlier_sample"]["calls"] == 30
+    with pytest.raises(ValueError, match="other problems"):
+        ms.unplanned(v, fake("P/1", [0, 1, 2]), groups)
+    with pytest.raises(ValueError, match="three seeds"):
+        ms.unplanned(v, fake("P/3", [0]), groups)

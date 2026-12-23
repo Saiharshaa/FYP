@@ -9,7 +9,7 @@ Mac + CI setup that produced every final result.
 
 - **The core experiments are finished and frozen** at tag `v-experiments-frozen`. Later work is merged into `main` through PRs.
 - PR #8 (branch `subtle-bugs-and-plan-checks`) holds the 22 December work: what the remaining errors are, two blind second raters, a test against
-  output agreement (A1), and pre-registered tests on 276 unused MBPP+ problems (B1-B4, C1-C2: all confirmed, B2g fragile; seeds 1-2 = D1-D4).
+  output agreement (A1), and pre-registered tests on 276 unused MBPP+ problems (B1-B4, C1-C2: all confirmed, B2g fragile). A planned three-seed check (D1-D4) holds, with a smaller MCC gain.
 - Every result is logged in `notebook/LAB_NOTEBOOK.md` with its pre-registration, any deviation and the decision behind it.
 
 ### Headline results
@@ -22,7 +22,7 @@ Mac + CI setup that produced every final result.
 | **Held-out (123 problems, pre-registered H1–H3)** | **all confirmed**. diffref-v2 vs direct-swapped: MCC +0.23 [0.11, 0.35]; FAR −31 pts [−41, −22]; selection gain 0.69 | `reports/heldout-mac-x7b/compare_H1H2.json` |
 | 14B verifier (pilot) | same ranking; diffref-v2 MCC 0.73 (vote 0.79) | `reports/pilot-mac-x14b` |
 | MBPP+ (100 problems) | false accepts clearly fall (-28 pts [-38, -18], three seeds). MCC gain not established: +0.16 [0.02, 0.30] on seed 0, +0.10 [-0.03, 0.22] over three seeds | `reports/mbpp100-mac-x7b` |
-| MBPP+ unused (276 problems, pre-registered) | C1 MCC +0.13 [0.05, 0.22], C2 false accepts -25 pts [-31, -19]; genuine subtle bugs vs obvious: 7B reading 71% vs 34%, 14B 64% vs 19%, 7B reference 44% vs 10% (fragile) | `reports/mbpp276-unseen` |
+| MBPP+ unused (276 problems, pre-registered) | C1 MCC +0.13 [0.05, 0.22], C2 false accepts -25 pts [-31, -19] (seed 0); over three seeds +0.09 [0.02, 0.17] and -24 pts [-30, -19], seeds 1-2 alone +0.07 [-0.002, 0.15]; genuine subtle bugs vs obvious: 7B reading 71% vs 34%, 14B 64% vs 19%, 7B reference 44% vs 10% (fragile) | `reports/mbpp276-unseen` |
 | LiveCodeBench post-cutoff (50) | the generator collapses (7.6% correct); diffref-v2 FAR 2.7% vs 11.5% | `reports/lcb50-mac-x7b` |
 | RQ3 by failure category (163) | timeouts are the blind spot: diffref-v2 FAR 46% on timeouts vs 3% on crashes | `reports/humaneval163-x7b` |
 | diffref-perf (pre-registered P1/P2) | P1 not confirmed (timeout FAR −14.7 pts, CI includes 0); P2 met on its point estimate (+2.8 pts [-0.8, +6.6]) | `reports/diffref-perf` |

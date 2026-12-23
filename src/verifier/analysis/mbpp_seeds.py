@@ -5,6 +5,8 @@
 Pools the seed-0 runs with the seed 1-2 runs. D1: MCC(reference) - MCC(reading) > 0. D2: FAR difference < 0. Benchmark labels, no verdict = reject,
 95% bootstrap over problems. D3 (reading) and D4 (reference): FAR(genuine subtle) - FAR(obvious) > 0 with the first rater's labels, also reported for
 the majority of three and the strict rule. The new seeds on their own are descriptive.
+Not planned, added after the results ("unplanned" in the output): D1-D2 without contested candidates and with the earlier 100 MBPP+ problems (376 in
+all), and D3-D4 with every problem weighted equally and with one problem left out at a time.
 """
 from __future__ import annotations
 
@@ -16,11 +18,12 @@ from verifier.analysis.by_category import _ci
 from verifier.analysis.plan_checks import by_problem, rate
 from verifier.analysis.review_tables import READ, REF, counts, paired, verdicts
 from verifier.analysis.subtle_review import label_of
-from verifier.analysis.unseen_robustness import LABELS, gap
+from verifier.analysis.unseen_robustness import LABELS, check, gap
 from verifier.harness.verify import load_corpus
 
 RUNS = {"mbpp150-unseen-q15b": ("verify-mbpp150-unseen-x7b", "verify-mbpp150-unseen-x7b-s12"),
         "mbpp126-rest-q15b": ("verify-mbpp126-rest-x7b", "verify-mbpp126-rest-x7b-s12")}
+EARLIER = "verify-mbpp100-mac-x7b"
 
 
 def load(results: str) -> dict[str, dict]:
@@ -46,13 +49,27 @@ def compare(v: dict, seeds=(0, 1, 2)) -> dict:
     return {"calls": len(a), "reference": counts(a.values()), "reading": counts(b.values()), "difference": paired(a, b)}
 
 
+def incorrect(v: dict, group: dict) -> dict[str, list[dict]]:
+    return {name: [{"problem": k[0], "group": group[k[:2]], "acc": acc} for k, (ok, acc) in v[s].items() if not ok]
+            for name, s in (("D3_reading", READ), ("D4_reference", REF))}
+
+
 def gaps(v: dict, group: dict) -> dict:
     out = {}
-    for name, s in (("D3_reading", READ), ("D4_reference", REF)):
-        xs = [{"problem": k[0], "group": group[k[:2]], "acc": acc} for k, (ok, acc) in v[s].items() if not ok]
+    for name, xs in incorrect(v, group).items():
         far = {g: rate([x for x in xs if x["group"] == g]) for g in ("obvious", "genuine", "contested")}
         out[name] = {"far": far, "gap": gap(xs), "ci": _ci(by_problem(xs), gap)}
     return out
+
+
+def unplanned(v: dict, earlier: dict, groups: dict) -> dict:
+    """`groups`: labelling rule -> candidate -> failure group."""
+    e = {s: earlier[s] for s in (REF, READ)}
+    if {k[0] for k in e[READ]} & {k[0] for k in v[READ]} or {k[2] for k in e[READ]} != {0, 1, 2} or e[READ].keys() != e[REF].keys():
+        raise ValueError("the earlier sample must have other problems and the same three seeds")
+    keep = {s: {k: x for k, x in v[s].items() if groups["first"].get(k[:2]) != "contested"} for s in (REF, READ)}
+    return {"without_contested": compare(keep), "with_the_earlier_sample": compare({s: {**v[s], **e[s]} for s in e}),
+            "gaps": {rule: {name: check(xs) for name, xs in incorrect(v, g).items()} for rule, g in groups.items()}}
 
 
 def main(argv=None):
@@ -64,9 +81,12 @@ def main(argv=None):
     d = rep["three_seeds"]["difference"]
     rep["D1_confirmed"], rep["D2_confirmed"] = d["mcc"]["ci"][0] > 0, d["far"]["ci"][1] < 0
     bad = [r for c in RUNS for r in load_corpus(a.results, c)[0] if not r["correct"]]
+    groups = {}
     for name, files in LABELS.items():
         labels = {k: x for f in files for k, x in json.loads(Path(f).read_text())["labels"].items()}
-        rep["gaps"][name] = gaps(v, {(r["problem_id"], r["candidate_id"]): label_of(r, labels) for r in bad})
+        groups[name] = {(r["problem_id"], r["candidate_id"]): label_of(r, labels) for r in bad}
+        rep["gaps"][name] = gaps(v, groups[name])
+    rep["unplanned"] = unplanned(v, verdicts(a.results, EARLIER), groups)
     (Path(a.out) / "three_seeds.json").write_text(json.dumps(rep, indent=1))
     print(json.dumps(rep, indent=1))
 
