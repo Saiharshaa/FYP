@@ -1512,3 +1512,7 @@ Read after both corpora were screened (7285baf). 150 unused MBPP+ problems, seed
 **Second raters for mbpp126-rest (exploratory, planned here before their labels exist).** Two fresh Claude instances (Opus, Sonnet) label its 38 groups and 12
 hidden controls with the same instructions as before. B1g, B2g and B4g are decided with the first rater's labels, as registered; they are repeated with the majority
 of three and with the cautious rater's confident cases only.
+
+**Second raters, result (before any verdict on mbpp126-rest is read).** 38 groups. On contested or not, the first rater agrees with Opus on 95% (kappa 0.89) and
+with Sonnet on 97% (0.95). The majority of three gives exactly the first rater's labels: 90 of 151 candidates contested; the strict rule gives 66. Controls: Sonnet called
+12 of 12 genuine, Opus 11 of 12. `reports/label-agreement/mbpp126-rest/`, `reports/mbpp276-unseen/`.

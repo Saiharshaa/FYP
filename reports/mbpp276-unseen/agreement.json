@@ -1,0 +1,57 @@
+{
+ "groups": 38,
+ "candidates": 151,
+ "controls_genuine": {
+  "a": 11,
+  "b": 12
+ },
+ "controls": 12,
+ "contested_or_not": {
+  "r1 / a": {
+   "agreement": 0.9473684210526315,
+   "kappa": 0.894736842105263
+  },
+  "r1 / b": {
+   "agreement": 0.9736842105263158,
+   "kappa": 0.9473684210526316
+  },
+  "a / b": {
+   "agreement": 0.9210526315789473,
+   "kappa": 0.8429752066115702
+  }
+ },
+ "contested_candidates": {
+  "r1": 90,
+  "majority": 90,
+  "strict": 66
+ },
+ "disagreements": [
+  {
+   "key": "Mbpp/264#1",
+   "n": 1,
+   "r1": "genuine",
+   "a": "contested",
+   "b": "genuine",
+   "b_clear": false,
+   "a_clear": false
+  },
+  {
+   "key": "Mbpp/99#1",
+   "n": 8,
+   "r1": "genuine",
+   "a": "contested",
+   "b": "genuine",
+   "b_clear": false,
+   "a_clear": false
+  },
+  {
+   "key": "Mbpp/118#0",
+   "n": 7,
+   "r1": "contested",
+   "a": "contested",
+   "b": "genuine",
+   "b_clear": false,
+   "a_clear": false
+  }
+ ]
+}
