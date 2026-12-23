@@ -1610,3 +1610,24 @@ logs with separate code and agree.
   do not add problems (still 25), so the reference's result stays fragile. D3 holds in all of these checks.
 - **Not planned:** MCC without contested candidates +0.09 [0.02, 0.16]; all 376 MBPP+ problems over three seeds +0.09 [0.03, 0.16].
 - D1-D4 are not added to the count of confirmed predictions, because a third of their data was known.
+
+## 2026-12-23: Harness fault found: replies with an emoji were broken. Plan for the re-run (written before any new verdict)
+
+**What was wrong.** `build_script` put the verifier's code into the sandbox script with `json.dumps`. JSON writes a character outside the basic plane, such as an
+emoji, as two `\u` escapes. Python reads those as two broken characters, so the code no longer compiled (`UnicodeEncodeError`) and the harness called a valid
+reference unusable. No verdict counts as a reject, so all ten candidates were rejected, the correct ones too. Found while splitting unusable from wrong references.
+
+**What it touched.** Every logged reply and candidate was scanned. No candidate and no LiveCodeBench test contains such a character, so no label is affected. Affected replies:
+- Claude's references on the held-out problems: Opus 4 of 369, Sonnet 4, Haiku 8 (HumanEval/14, 28, 162); the same 4 Opus references on Haiku's code; Haiku in OpenClaw 8 of 369.
+- DeepSeek: 2 of 369, and the same 2 in the longer-budget run. 7B: 1 of 300 with the timing check, 1 of 828 on unused MBPP+ (Mbpp/796, seed 0, the registered seed).
+- 14B pilot: one self-test set. The 7B's pilot, held-out and first MBPP+ runs are not affected (H1-H3 and A1 cannot change).
+
+**Direction.** The fault can only lower the reference's score, most of all for Claude. So it favours the reports' conclusion that a reference adds nothing for a frontier
+verifier, and that conclusion has to be tested again.
+
+**Fix.** `ascii()` instead of `json.dumps` (regression test added). For all 10,602 logged replies checked, both give the same code unless there is an emoji.
+
+**Plan.** `scripts/chains/emoji_fix.py`: only the affected replies are executed again, in CI, in new run folders (`-ef`). No model is called; prompts, labels, verdict rules and
+decision rules stay as they are. Every other verdict stays as it was. The files as first run are kept (`*.before-emoji-fix.jsonl`, and the reports in git history).
+All registered comparisons that use an affected run (X1-X2, F1-F3, S1-S3, O1-O2, G2, P1-P2, B2, B3, B2g, C1, C2, D1, D2, D4, L2-L4) are computed again with the same code. The register will show both
+values, the first run's and the corrected one. If an outcome changes, the report says so.

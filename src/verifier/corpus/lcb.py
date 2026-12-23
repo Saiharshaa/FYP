@@ -266,7 +266,7 @@ _emit({"status": "pass", "index": len(_TESTS), "n": len(_TESTS)})
 def grader_script(problem: dict, solution: str, nonce: str, per_test_s: float = 6.0) -> str:
     values = {"NONCE": nonce, "SOL": solution, "TESTS": problem["tests"],
               "ENTRY": problem["entry_point"], "LIMIT": per_test_s}
-    return re.sub(r"__(NONCE|SOL|TESTS|ENTRY|LIMIT)__", lambda m: json.dumps(values[m.group(1)]),
+    return re.sub(r"__(NONCE|SOL|TESTS|ENTRY|LIMIT)__", lambda m: ascii(values[m.group(1)]),
                   _GRADER)
 
 

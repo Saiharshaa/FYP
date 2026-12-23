@@ -462,9 +462,10 @@ def build_script(kind: str, solution: str, artefact: str, entry_point: str, nonc
     body = _BODIES[(kind, harness)]
     values = {"NONCE": nonce, "SOL": solution, "ART": artefact, "ENTRY": entry_point,
               "IMPORTS": imports if harness >= 2 else ""}
-    # single pass, so code that happens to contain a placeholder is not re-substituted
+    # single pass, so code that happens to contain a placeholder is not re-substituted. ascii(), not json.dumps: JSON
+    # writes an emoji as two \u escapes, which Python reads as two broken characters (runs before 2026-12-23 had this fault)
     prelude = re.sub(r"__(NONCE|SOL|ART|ENTRY|IMPORTS)__",
-                     lambda m: json.dumps(values[m.group(1)]), _PRELUDE)
+                     lambda m: ascii(values[m.group(1)]), _PRELUDE)
     return prelude + body
 
 

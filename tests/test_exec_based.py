@@ -83,6 +83,14 @@ def test_placeholders_in_code_are_not_resubstituted():
     assert decide("selftest", run_trusted("selftest", sol, TESTS)) is True
 
 
+def test_code_with_emoji_is_not_broken():
+    ref = REF.replace("return [(1, 1)", "return [('\U0001F600', 'a'), (1, 1)")
+    assert "\U0001F600" in ref and "\\U" not in ref  # the character itself, not an escape
+    assert decide("diffref", run_trusted("diffref", ADD_OK, ref)) is True
+    assert decide("diffref", run_trusted("diffref", ADD_BAD, ref)) is False
+    assert decide("selftest", run_trusted("selftest", ADD_OK + "# \U0001F600\n", TESTS + "assert add('\U0001F600', '') == '\U0001F600'\n")) is True
+
+
 def test_no_result_line_is_reject():
     assert decide("selftest", None) is False
 
