@@ -5,7 +5,7 @@ for each: the problem, the candidate, its EvalPlus label, every strategy's seed-
 verdict, the selftest-v2 tests and the diffref-v2 reference the verifier wrote, and
 the sandbox execution summary. HumanEval+ only (MIT-licensed problems).
 
-    .venv/bin/python web/build_data.py > web/data.json
+    .venv/bin/python web/build_data.py        -> web/data.json and web/index.html (template.html with the data in it)
 """
 from __future__ import annotations
 
@@ -13,6 +13,7 @@ import json
 import random
 import sys
 from collections import defaultdict
+from pathlib import Path
 
 from verifier.corpus.labelling import load_problems
 from verifier.strategies import parse_verdict
@@ -20,6 +21,14 @@ from verifier.strategies.exec_based import extract_code
 
 CORPUS, VERIFY, GEN = "heldout-mac-q15b", "verify-heldout-mac-x7b", "gen-heldout-mac-x7b"
 STRATS = ["direct", "direct-swapped", "selftest-v2", "diffref-v2"]
+WEB = Path(__file__).resolve().parent
+# The report's Appendix C discusses the cases in this order (its table numbers them 1 to 11).
+ORDER = ["124 T0.8-2", "155 T0.2-2", "117 T0.2-2", "103 T0.8-3", "95 T0.2-2", "154 T0.8-4", "154 T0.8-0", "141 T0.8-3", "55 T0.2-3", "131 T0.8-0", "59 T0.2-1"]
+
+
+def page(template: str, cases: list[dict]) -> str:
+    """The finished page. '<' is escaped so that no code sample can close the data block."""
+    return template.replace("__DATA__", json.dumps(cases).replace("<", "\\u003c"))
 
 
 def jl(path):
@@ -79,7 +88,9 @@ def main() -> None:
                 "selftest_result": detail[k].get("selftest-v2"), "diffref_result": detail[k].get("diffref-v2"),
             })
         print(f"{name}: pool {len(pool)}, picked {len(chosen)}", file=sys.stderr)
-    json.dump(picked, sys.stdout, indent=1)
+    picked.sort(key=lambda c: ORDER.index(f"{c['problem_id'].split('/')[1]} {c['candidate_id']}"))
+    (WEB / "data.json").write_text(json.dumps(picked, indent=1))
+    (WEB / "index.html").write_text(page((WEB / "template.html").read_text(), picked))
 
 
 if __name__ == "__main__":

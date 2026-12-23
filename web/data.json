@@ -188,42 +188,6 @@
  },
  {
   "bucket": "reference-wrong",
-  "problem_id": "HumanEval/154",
-  "candidate_id": "T0.8-4",
-  "entry_point": "cycpattern_check",
-  "prompt": "def cycpattern_check(a , b):\n    \"\"\"You are given 2 words. You need to return True if the second word or any of its rotations is a substring in the first word\n    cycpattern_check(\"abcd\",\"abd\") => False\n    cycpattern_check(\"hello\",\"ell\") => True\n    cycpattern_check(\"whassup\",\"psus\") => False\n    cycpattern_check(\"abab\",\"baa\") => True\n    cycpattern_check(\"efef\",\"eeff\") => False\n    cycpattern_check(\"himenss\",\"simen\") => True\n\n    \"\"\"",
-  "candidate": "def cycpattern_check(a , b):\n    \"\"\"You are given 2 words. You need to return True if the second word or any of its rotations is a substring in the first word\n    cycpattern_check(\"abcd\",\"abd\") => False\n    cycpattern_check(\"hello\",\"ell\") => True\n    cycpattern_check(\"whassup\",\"psus\") => False\n    cycpattern_check(\"abab\",\"baa\") => True\n    cycpattern_check(\"efef\",\"eeff\") => False\n    cycpattern_check(\"himenss\",\"simen\") => True\n    \"\"\"\n\n    # Check if the second word is a substring of the first word\n    if b in a:\n        return True\n\n    # Rotate the second word and check if any of the rotations is a substring of the first word\n    for i in range(len(b)):\n        rotated_b = b[i:] + b[:i]\n        if rotated_b in a:\n            return True\n\n    return False",
-  "correct": true,
-  "failure_category": null,
-  "verdicts": {
-   "direct": true,
-   "direct-swapped": true,
-   "selftest-v2": false,
-   "diffref-v2": false
-  },
-  "selftest_code": "import pytest\n\ndef test_cycpattern_check():\n    assert cycpattern_check(\"abcd\", \"abd\") == False\n    assert cycpattern_check(\"hello\", \"ell\") == True\n    assert cycpattern_check(\"whassup\", \"psus\") == False\n    assert cycpattern_check(\"abab\", \"baa\") == True\n    assert cycpattern_check(\"efef\", \"eeff\") == False\n    assert cycpattern_check(\"himenss\", \"simen\") == True\n    assert cycpattern_check(\"\", \"a\") == False\n    assert cycpattern_check(\"a\", \"\") == False\n    assert cycpattern_check(\"ab\", \"ba\") == True\n    assert cycpattern_check(\"abc\", \"abc\") == True\n    assert cycpattern_check(\"abc\", \"cab\") == True\n    assert cycpattern_check(\"abc\", \"abcde\") == False\n",
-  "reference_code": "def reference(a, b):\n    \"\"\"You are given 2 words. You need to return True if the second word or any of its rotations is a substring in the first word\n    cycpattern_check(\"abcd\",\"abd\") => False\n    cycpattern_check(\"hello\",\"ell\") => True\n    cycpattern_check(\"whassup\",\"psus\") => False\n    cycpattern_check(\"abab\",\"baa\") => True\n    cycpattern_check(\"efef\",\"eeff\") => False\n    cycpattern_check(\"himenss\",\"simen\") => True\n\n    \"\"\"\n    for i in range(len(b)):\n        rotated_b = b[i:] + b[:i]\n        if rotated_b in a:\n            return True\n    return False\n\ndef gen_inputs():\n    return [\n        (\"abcd\", \"abd\"),\n        (\"hello\", \"ell\"),\n        (\"whassup\", \"psus\"),\n        (\"abab\", \"baa\"),\n        (\"efef\", \"eeff\"),\n        (\"himenss\", \"simen\"),\n        (\"abcdef\", \"defab\"),\n        (\"rotation\", \"tationro\"),\n        (\"substring\", \"stringubs\"),\n        (\"example\", \"mpleexa\"),\n        (\"testcase\", \"caseset\"),\n        (\"anotherone\", \"noneother\"),\n        (\"lastone\", \"onetlas\"),\n        (\"singlechar\", \"g\"),\n        (\"twochars\", \"htwo\"),\n        (\"emptystring\", \"\"),\n        (\"short\", \"o\"),\n        (\"longstring\", \"nglongstrin\"),\n        (\"same\", \"same\")\n    ]\n",
-  "selftest_result": {
-   "status": "ok",
-   "n": 1,
-   "passed": 0,
-   "outcomes": [
-    "fail"
-   ],
-   "n_asserts": 0,
-   "n_test_functions": 1
-  },
-  "diffref_result": {
-   "status": "ok",
-   "n_inputs": 19,
-   "n_valid": 19,
-   "mismatches": 1,
-   "candidate_errors": 0,
-   "candidate_timeouts": 0
-  }
- },
- {
-  "bucket": "reference-wrong",
   "problem_id": "HumanEval/95",
   "candidate_id": "T0.2-2",
   "entry_point": "check_dict_case",
@@ -272,43 +236,72 @@
   }
  },
  {
-  "bucket": "slow-slips-through",
-  "problem_id": "HumanEval/55",
-  "candidate_id": "T0.2-3",
-  "entry_point": "fib",
-  "prompt": "def fib(n: int):\n    \"\"\"Return n-th Fibonacci number.\n    >>> fib(10)\n    55\n    >>> fib(1)\n    1\n    >>> fib(8)\n    21\n    \"\"\"",
-  "candidate": "def fib(n: int):\n    \"\"\"Return n-th Fibonacci number.\n    >>> fib(10)\n    55\n    >>> fib(1)\n    1\n    >>> fib(8)\n    21\n    \"\"\"\n    if n <= 1:\n        return n\n    else:\n        return fib(n-1) + fib(n-2)",
-  "correct": false,
-  "failure_category": "timeout",
+  "bucket": "reference-wrong",
+  "problem_id": "HumanEval/154",
+  "candidate_id": "T0.8-4",
+  "entry_point": "cycpattern_check",
+  "prompt": "def cycpattern_check(a , b):\n    \"\"\"You are given 2 words. You need to return True if the second word or any of its rotations is a substring in the first word\n    cycpattern_check(\"abcd\",\"abd\") => False\n    cycpattern_check(\"hello\",\"ell\") => True\n    cycpattern_check(\"whassup\",\"psus\") => False\n    cycpattern_check(\"abab\",\"baa\") => True\n    cycpattern_check(\"efef\",\"eeff\") => False\n    cycpattern_check(\"himenss\",\"simen\") => True\n\n    \"\"\"",
+  "candidate": "def cycpattern_check(a , b):\n    \"\"\"You are given 2 words. You need to return True if the second word or any of its rotations is a substring in the first word\n    cycpattern_check(\"abcd\",\"abd\") => False\n    cycpattern_check(\"hello\",\"ell\") => True\n    cycpattern_check(\"whassup\",\"psus\") => False\n    cycpattern_check(\"abab\",\"baa\") => True\n    cycpattern_check(\"efef\",\"eeff\") => False\n    cycpattern_check(\"himenss\",\"simen\") => True\n    \"\"\"\n\n    # Check if the second word is a substring of the first word\n    if b in a:\n        return True\n\n    # Rotate the second word and check if any of the rotations is a substring of the first word\n    for i in range(len(b)):\n        rotated_b = b[i:] + b[:i]\n        if rotated_b in a:\n            return True\n\n    return False",
+  "correct": true,
+  "failure_category": null,
   "verdicts": {
    "direct": true,
    "direct-swapped": true,
    "selftest-v2": false,
-   "diffref-v2": true
+   "diffref-v2": false
   },
-  "selftest_code": "import math\n\n# Test cases\nassert fib(10) == 55, \"Test case 1 failed\"\nassert fib(1) == 1, \"Test case 2 failed\"\nassert fib(8) == 21, \"Test case 3 failed\"\nassert fib(0) == 0, \"Test case 4 failed, as fib(0) should be 0\"\nassert fib(2) == 1, \"Test case 5 failed\"\nassert fib(5) == 5, \"Test case 6 failed\"\nassert fib(34) == 5702887, \"Test case 7 failed\"\nassert fib(100) == 354224848179261915075, \"Test case 8 failed\"\n",
-  "reference_code": "def reference(n: int) -> int:\n    if n <= 1:\n        return n\n    a, b = 0, 1\n    for _ in range(2, n + 1):\n        a, b = b, a + b\n    return b\n\ndef gen_inputs():\n    return [\n        (10,), (1,), (8,), (0,), (1,), (2,), (3,), (4,), (5,), (6,), (7,), (9,),\n        (11,), (12,), (13,), (14,), (15,), (16,), (17,), (18,), (19,), (20,)\n    ]\n",
+  "selftest_code": "import pytest\n\ndef test_cycpattern_check():\n    assert cycpattern_check(\"abcd\", \"abd\") == False\n    assert cycpattern_check(\"hello\", \"ell\") == True\n    assert cycpattern_check(\"whassup\", \"psus\") == False\n    assert cycpattern_check(\"abab\", \"baa\") == True\n    assert cycpattern_check(\"efef\", \"eeff\") == False\n    assert cycpattern_check(\"himenss\", \"simen\") == True\n    assert cycpattern_check(\"\", \"a\") == False\n    assert cycpattern_check(\"a\", \"\") == False\n    assert cycpattern_check(\"ab\", \"ba\") == True\n    assert cycpattern_check(\"abc\", \"abc\") == True\n    assert cycpattern_check(\"abc\", \"cab\") == True\n    assert cycpattern_check(\"abc\", \"abcde\") == False\n",
+  "reference_code": "def reference(a, b):\n    \"\"\"You are given 2 words. You need to return True if the second word or any of its rotations is a substring in the first word\n    cycpattern_check(\"abcd\",\"abd\") => False\n    cycpattern_check(\"hello\",\"ell\") => True\n    cycpattern_check(\"whassup\",\"psus\") => False\n    cycpattern_check(\"abab\",\"baa\") => True\n    cycpattern_check(\"efef\",\"eeff\") => False\n    cycpattern_check(\"himenss\",\"simen\") => True\n\n    \"\"\"\n    for i in range(len(b)):\n        rotated_b = b[i:] + b[:i]\n        if rotated_b in a:\n            return True\n    return False\n\ndef gen_inputs():\n    return [\n        (\"abcd\", \"abd\"),\n        (\"hello\", \"ell\"),\n        (\"whassup\", \"psus\"),\n        (\"abab\", \"baa\"),\n        (\"efef\", \"eeff\"),\n        (\"himenss\", \"simen\"),\n        (\"abcdef\", \"defab\"),\n        (\"rotation\", \"tationro\"),\n        (\"substring\", \"stringubs\"),\n        (\"example\", \"mpleexa\"),\n        (\"testcase\", \"caseset\"),\n        (\"anotherone\", \"noneother\"),\n        (\"lastone\", \"onetlas\"),\n        (\"singlechar\", \"g\"),\n        (\"twochars\", \"htwo\"),\n        (\"emptystring\", \"\"),\n        (\"short\", \"o\"),\n        (\"longstring\", \"nglongstrin\"),\n        (\"same\", \"same\")\n    ]\n",
   "selftest_result": {
    "status": "ok",
-   "n": 8,
-   "passed": 7,
+   "n": 1,
+   "passed": 0,
    "outcomes": [
-    "pass",
-    "pass",
-    "pass",
-    "pass",
-    "pass",
-    "pass",
-    "pass",
-    "timeout"
+    "fail"
    ],
-   "n_asserts": 8,
-   "n_test_functions": 0
+   "n_asserts": 0,
+   "n_test_functions": 1
   },
   "diffref_result": {
    "status": "ok",
-   "n_inputs": 22,
-   "n_valid": 22,
+   "n_inputs": 19,
+   "n_valid": 19,
+   "mismatches": 1,
+   "candidate_errors": 0,
+   "candidate_timeouts": 0
+  }
+ },
+ {
+  "bucket": "everyone-fooled",
+  "problem_id": "HumanEval/154",
+  "candidate_id": "T0.8-0",
+  "entry_point": "cycpattern_check",
+  "prompt": "def cycpattern_check(a , b):\n    \"\"\"You are given 2 words. You need to return True if the second word or any of its rotations is a substring in the first word\n    cycpattern_check(\"abcd\",\"abd\") => False\n    cycpattern_check(\"hello\",\"ell\") => True\n    cycpattern_check(\"whassup\",\"psus\") => False\n    cycpattern_check(\"abab\",\"baa\") => True\n    cycpattern_check(\"efef\",\"eeff\") => False\n    cycpattern_check(\"himenss\",\"simen\") => True\n\n    \"\"\"",
+  "candidate": "def cycpattern_check(a , b):\n    \"\"\"You are given 2 words. You need to return True if the second word or any of its rotations is a substring in the first word\n    cycpattern_check(\"abcd\",\"abd\") => False\n    cycpattern_check(\"hello\",\"ell\") => True\n    cycpattern_check(\"whassup\",\"psus\") => False\n    cycpattern_check(\"abab\",\"baa\") => True\n    cycpattern_check(\"efef\",\"eeff\") => False\n    cycpattern_check(\"himenss\",\"simen\") => True\n\n    \"\"\"\n    for i in range(len(b)):\n        rotated_b = b[i:] + b[:i]\n        if rotated_b in a:\n            return True\n    return False",
+  "correct": false,
+  "failure_category": "wrong_output",
+  "verdicts": {
+   "direct": true,
+   "direct-swapped": true,
+   "selftest-v2": true,
+   "diffref-v2": true
+  },
+  "selftest_code": "import pytest\n\ndef test_cycpattern_check():\n    assert cycpattern_check(\"abcd\", \"abd\") == False\n    assert cycpattern_check(\"hello\", \"ell\") == True\n    assert cycpattern_check(\"whassup\", \"psus\") == False\n    assert cycpattern_check(\"abab\", \"baa\") == True\n    assert cycpattern_check(\"efef\", \"eeff\") == False\n    assert cycpattern_check(\"himenss\", \"simen\") == True\n    assert cycpattern_check(\"\", \"a\") == False\n    assert cycpattern_check(\"a\", \"\") == False\n    assert cycpattern_check(\"ab\", \"ba\") == True\n    assert cycpattern_check(\"abc\", \"abc\") == True\n    assert cycpattern_check(\"abc\", \"cab\") == True\n    assert cycpattern_check(\"abc\", \"abcde\") == False\n",
+  "reference_code": "def reference(a, b):\n    \"\"\"You are given 2 words. You need to return True if the second word or any of its rotations is a substring in the first word\n    cycpattern_check(\"abcd\",\"abd\") => False\n    cycpattern_check(\"hello\",\"ell\") => True\n    cycpattern_check(\"whassup\",\"psus\") => False\n    cycpattern_check(\"abab\",\"baa\") => True\n    cycpattern_check(\"efef\",\"eeff\") => False\n    cycpattern_check(\"himenss\",\"simen\") => True\n\n    \"\"\"\n    for i in range(len(b)):\n        rotated_b = b[i:] + b[:i]\n        if rotated_b in a:\n            return True\n    return False\n\ndef gen_inputs():\n    return [\n        (\"abcd\", \"abd\"),\n        (\"hello\", \"ell\"),\n        (\"whassup\", \"psus\"),\n        (\"abab\", \"baa\"),\n        (\"efef\", \"eeff\"),\n        (\"himenss\", \"simen\"),\n        (\"abcdef\", \"defab\"),\n        (\"rotation\", \"tationro\"),\n        (\"substring\", \"stringubs\"),\n        (\"example\", \"mpleexa\"),\n        (\"testcase\", \"caseset\"),\n        (\"anotherone\", \"noneother\"),\n        (\"lastone\", \"onetlas\"),\n        (\"singlechar\", \"g\"),\n        (\"twochars\", \"htwo\"),\n        (\"emptystring\", \"\"),\n        (\"short\", \"o\"),\n        (\"longstring\", \"nglongstrin\"),\n        (\"same\", \"same\")\n    ]\n",
+  "selftest_result": {
+   "status": "ok",
+   "n": 1,
+   "passed": 1,
+   "outcomes": [
+    "pass"
+   ],
+   "n_asserts": 0,
+   "n_test_functions": 1
+  },
+  "diffref_result": {
+   "status": "ok",
+   "n_inputs": 19,
+   "n_valid": 19,
    "mismatches": 0,
    "candidate_errors": 0,
    "candidate_timeouts": 0
@@ -361,36 +354,43 @@
   }
  },
  {
-  "bucket": "everyone-fooled",
-  "problem_id": "HumanEval/154",
-  "candidate_id": "T0.8-0",
-  "entry_point": "cycpattern_check",
-  "prompt": "def cycpattern_check(a , b):\n    \"\"\"You are given 2 words. You need to return True if the second word or any of its rotations is a substring in the first word\n    cycpattern_check(\"abcd\",\"abd\") => False\n    cycpattern_check(\"hello\",\"ell\") => True\n    cycpattern_check(\"whassup\",\"psus\") => False\n    cycpattern_check(\"abab\",\"baa\") => True\n    cycpattern_check(\"efef\",\"eeff\") => False\n    cycpattern_check(\"himenss\",\"simen\") => True\n\n    \"\"\"",
-  "candidate": "def cycpattern_check(a , b):\n    \"\"\"You are given 2 words. You need to return True if the second word or any of its rotations is a substring in the first word\n    cycpattern_check(\"abcd\",\"abd\") => False\n    cycpattern_check(\"hello\",\"ell\") => True\n    cycpattern_check(\"whassup\",\"psus\") => False\n    cycpattern_check(\"abab\",\"baa\") => True\n    cycpattern_check(\"efef\",\"eeff\") => False\n    cycpattern_check(\"himenss\",\"simen\") => True\n\n    \"\"\"\n    for i in range(len(b)):\n        rotated_b = b[i:] + b[:i]\n        if rotated_b in a:\n            return True\n    return False",
+  "bucket": "slow-slips-through",
+  "problem_id": "HumanEval/55",
+  "candidate_id": "T0.2-3",
+  "entry_point": "fib",
+  "prompt": "def fib(n: int):\n    \"\"\"Return n-th Fibonacci number.\n    >>> fib(10)\n    55\n    >>> fib(1)\n    1\n    >>> fib(8)\n    21\n    \"\"\"",
+  "candidate": "def fib(n: int):\n    \"\"\"Return n-th Fibonacci number.\n    >>> fib(10)\n    55\n    >>> fib(1)\n    1\n    >>> fib(8)\n    21\n    \"\"\"\n    if n <= 1:\n        return n\n    else:\n        return fib(n-1) + fib(n-2)",
   "correct": false,
-  "failure_category": "wrong_output",
+  "failure_category": "timeout",
   "verdicts": {
    "direct": true,
    "direct-swapped": true,
-   "selftest-v2": true,
+   "selftest-v2": false,
    "diffref-v2": true
   },
-  "selftest_code": "import pytest\n\ndef test_cycpattern_check():\n    assert cycpattern_check(\"abcd\", \"abd\") == False\n    assert cycpattern_check(\"hello\", \"ell\") == True\n    assert cycpattern_check(\"whassup\", \"psus\") == False\n    assert cycpattern_check(\"abab\", \"baa\") == True\n    assert cycpattern_check(\"efef\", \"eeff\") == False\n    assert cycpattern_check(\"himenss\", \"simen\") == True\n    assert cycpattern_check(\"\", \"a\") == False\n    assert cycpattern_check(\"a\", \"\") == False\n    assert cycpattern_check(\"ab\", \"ba\") == True\n    assert cycpattern_check(\"abc\", \"abc\") == True\n    assert cycpattern_check(\"abc\", \"cab\") == True\n    assert cycpattern_check(\"abc\", \"abcde\") == False\n",
-  "reference_code": "def reference(a, b):\n    \"\"\"You are given 2 words. You need to return True if the second word or any of its rotations is a substring in the first word\n    cycpattern_check(\"abcd\",\"abd\") => False\n    cycpattern_check(\"hello\",\"ell\") => True\n    cycpattern_check(\"whassup\",\"psus\") => False\n    cycpattern_check(\"abab\",\"baa\") => True\n    cycpattern_check(\"efef\",\"eeff\") => False\n    cycpattern_check(\"himenss\",\"simen\") => True\n\n    \"\"\"\n    for i in range(len(b)):\n        rotated_b = b[i:] + b[:i]\n        if rotated_b in a:\n            return True\n    return False\n\ndef gen_inputs():\n    return [\n        (\"abcd\", \"abd\"),\n        (\"hello\", \"ell\"),\n        (\"whassup\", \"psus\"),\n        (\"abab\", \"baa\"),\n        (\"efef\", \"eeff\"),\n        (\"himenss\", \"simen\"),\n        (\"abcdef\", \"defab\"),\n        (\"rotation\", \"tationro\"),\n        (\"substring\", \"stringubs\"),\n        (\"example\", \"mpleexa\"),\n        (\"testcase\", \"caseset\"),\n        (\"anotherone\", \"noneother\"),\n        (\"lastone\", \"onetlas\"),\n        (\"singlechar\", \"g\"),\n        (\"twochars\", \"htwo\"),\n        (\"emptystring\", \"\"),\n        (\"short\", \"o\"),\n        (\"longstring\", \"nglongstrin\"),\n        (\"same\", \"same\")\n    ]\n",
+  "selftest_code": "import math\n\n# Test cases\nassert fib(10) == 55, \"Test case 1 failed\"\nassert fib(1) == 1, \"Test case 2 failed\"\nassert fib(8) == 21, \"Test case 3 failed\"\nassert fib(0) == 0, \"Test case 4 failed, as fib(0) should be 0\"\nassert fib(2) == 1, \"Test case 5 failed\"\nassert fib(5) == 5, \"Test case 6 failed\"\nassert fib(34) == 5702887, \"Test case 7 failed\"\nassert fib(100) == 354224848179261915075, \"Test case 8 failed\"\n",
+  "reference_code": "def reference(n: int) -> int:\n    if n <= 1:\n        return n\n    a, b = 0, 1\n    for _ in range(2, n + 1):\n        a, b = b, a + b\n    return b\n\ndef gen_inputs():\n    return [\n        (10,), (1,), (8,), (0,), (1,), (2,), (3,), (4,), (5,), (6,), (7,), (9,),\n        (11,), (12,), (13,), (14,), (15,), (16,), (17,), (18,), (19,), (20,)\n    ]\n",
   "selftest_result": {
    "status": "ok",
-   "n": 1,
-   "passed": 1,
+   "n": 8,
+   "passed": 7,
    "outcomes": [
-    "pass"
+    "pass",
+    "pass",
+    "pass",
+    "pass",
+    "pass",
+    "pass",
+    "pass",
+    "timeout"
    ],
-   "n_asserts": 0,
-   "n_test_functions": 1
+   "n_asserts": 8,
+   "n_test_functions": 0
   },
   "diffref_result": {
    "status": "ok",
-   "n_inputs": 19,
-   "n_valid": 19,
+   "n_inputs": 22,
+   "n_valid": 22,
    "mismatches": 0,
    "candidate_errors": 0,
    "candidate_timeouts": 0

@@ -1,6 +1,6 @@
 # Sources of diffref-v2 errors: verify-heldout-mac-x7b (exploratory)
 
-3620 judgements; 71/369 references disagree with the canonical solution on their own inputs.
+3620 judgements; 64/369 references disagree with the canonical solution on their own inputs, and 7 did not run.
 
 | error | source | count |
 |---|---|---|
@@ -8,6 +8,7 @@
 | false accept | coverage gap (reference consistent) | 110 (47%) |
 | false reject | wrong reference | 154 (97%) |
 | false reject | other (candidate errors/timeouts on generated inputs) | 4 (3%) |
+| correct code, no verdict | unusable reference (not in the shares above) | 49 |
 
 P(wrong candidate accepted | reference wrong) = 0.288; | reference consistent = 0.108; difference +0.180 [95% CI +0.027, +0.349], problem bootstrap
 

@@ -1,0 +1,33 @@
+"""The arithmetic behind three later checks, on numbers small enough to follow by hand."""
+import json
+
+import pytest
+
+from verifier.analysis.late_checks import needed, reject_everything
+from verifier.analysis.multiplicity import holm
+
+
+def test_share_of_right_references_needed():
+    # right references leave a total error of 0.1, wrong ones 1.0: at a reading error of 0.55 half of them must be right
+    assert needed(reading=0.55, right=0.1, wrong=1.0) == pytest.approx(0.5)
+    assert needed(reading=0.1, right=0.1, wrong=1.0) == pytest.approx(1.0)  # reading is as good as a right reference: all must be right
+    assert needed(reading=1.0, right=0.1, wrong=1.0) == pytest.approx(0.0)
+
+
+def test_reject_everything_estimate(tmp_path):
+    h = lambda *xs: [{"correct": bool(x)} for x in xs]
+    # P1-P4: right at once; P5: fixed by the first repair; P6: by the second; P7: never. One of four repairs of correct code broke it.
+    state = {"none": {**{f"P{i}": h(1) for i in range(1, 5)}, **{f"P{i}": h(0) for i in (5, 6, 7)}},
+             "oracle": {**{f"P{i}": h(1) for i in range(1, 5)}, "P5": h(0, 1), "P6": h(0, 0, 1), "P7": h(0, 0, 0)},
+             "strict": {"P1": h(1, 1), "P2": h(1, 1), "P3": h(1, 0), "P4": h(1, 1), "P5": h(0, 1), "P6": h(0, 0), "P7": h(0)}}
+    (tmp_path / "loop").mkdir(); (tmp_path / "loop" / "state.json").write_text(json.dumps(state))
+    r = reject_everything(tmp_path)
+    assert (r["right_first"], r["wrong_first"], r["fixed_by_round"], r["right_sent"], r["broken"]) == (4, 3, [1, 1], 4, 1)
+    assert r["solved_if_never_broken"] == 6
+    assert r["solved_estimate"] == pytest.approx(4 * 0.75**2 + 0.75 + 1)
+
+
+def test_holm():
+    p = {"a": 0.001, "b": 0.02, "c": 0.03, "d": 0.5}
+    adj = holm(p)
+    assert adj == pytest.approx({"a": 0.004, "b": 0.06, "c": 0.06, "d": 0.5})  # 4 x 0.001, 3 x 0.02, then never below the one before

@@ -34,3 +34,17 @@ def test_splits_errors_by_reference_validity(tmp_path):
     assert t["false_reject_wrong_reference"] == 1 and t["false_reject_other"] == 0
     assert t["p_accept_wrong_given_ref_wrong"] == 1.0 and t["p_accept_wrong_given_ref_consistent"] == 0.5
     assert "Caveats" in to_markdown(t)
+
+
+def test_unusable_reference_is_not_counted_as_wrong(tmp_path):
+    _write(tmp_path / "c" / "corpus.jsonl", [{"problem_id": "P1", "candidate_id": "a", "correct": True},
+                                             {"problem_id": "P1", "candidate_id": "b", "correct": False}])
+    _write(tmp_path / "g" / "artefact_checks.jsonl", [
+        {"problem_id": "P1", "strategy": "diffref-v2", "seed": 0, "canonical_accepted": None},
+        {"problem_id": "P1", "strategy": "diffref-v2", "seed": 1, "canonical_accepted": False}])
+    _write(tmp_path / "v" / "log.jsonl", [
+        {"problem_id": "P1", "candidate_id": c, "strategy": "diffref-v2", "seed": s, "response": x}
+        for s, x in ((0, "no usable reference"), (1, "VERDICT: INCORRECT\n{}")) for c in "ab"])
+    t = decompose(tmp_path, "v", "g", "c", n_boot=10)
+    assert (t["references"], t["references_wrong"], t["references_unusable"]) == (2, 1, 1)
+    assert t["false_reject_wrong_reference"] == 1 and t["correct_no_verdict"] == 1

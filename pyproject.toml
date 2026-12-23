@@ -23,7 +23,7 @@ where = ["src"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 markers = [
-    "linux: needs a POSIX host (resource/SIGALRM); skipped on Windows",
+    "linux: needs the network-namespace sandbox; skipped on other systems (tests/conftest.py), always run in CI",
     "docker: needs a reachable Docker daemon",
     "slow: runs the full HumanEval+ suite (minutes)",
 ]

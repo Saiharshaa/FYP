@@ -1,0 +1,405 @@
+{
+  "Qwen 7B, held-out": {
+    "references": {
+      "right": 298,
+      "wrong": 64,
+      "unusable": 7
+    },
+    "model": {
+      "wrong_incorrect": 0.29463679565512557,
+      "unusable_incorrect": 0.014256619144602852,
+      "wrong_correct": 0.09291835814163284,
+      "unusable_correct": 0.02210193955796121,
+      "s": 0.2880184331797235,
+      "g": 0.08153241650294696,
+      "d": 0.7475728155339806,
+      "e": 0.0020387359836901123,
+      "far": 0.14120841819416158,
+      "frr": 0.09336941813261164,
+      "error_reading": 0.5436044562154873,
+      "error_reference": 0.2345778363267732,
+      "error_perfect_references": 0.08357115248663707,
+      "perfect_minus_reading": -0.46003330372885015,
+      "perfect_minus_reading_ci": [
+        -0.5547721859513401,
+        -0.35405567791792447
+      ]
+    },
+    "recurring": {
+      "far_single": 0.14120841819416163,
+      "far_all": 0.06313645621181263,
+      "share": 0.44711538461538447,
+      "frr_single": 0.09336941813261168,
+      "frr_all": 0.18944519621109612,
+      "share_ci": [
+        0.16666666666666666,
+        0.680672268907563
+      ]
+    },
+    "missed_by_right_references": {
+      "HumanEval/22": 20,
+      "HumanEval/75": 8,
+      "HumanEval/86": 8,
+      "HumanEval/48": 6,
+      "HumanEval/55": 6,
+      "HumanEval/122": 6,
+      "HumanEval/124": 6,
+      "HumanEval/74": 5,
+      "HumanEval/78": 3,
+      "HumanEval/151": 3,
+      "HumanEval/20": 2,
+      "HumanEval/76": 2,
+      "HumanEval/154": 2,
+      "HumanEval/6": 1,
+      "HumanEval/91": 1,
+      "HumanEval/134": 1,
+      "HumanEval/141": 1,
+      "HumanEval/148": 1,
+      "HumanEval/157": 1
+    }
+  },
+  "Qwen 7B, MBPP+": {
+    "references": {
+      "right": 198,
+      "wrong": 71,
+      "unusable": 31
+    },
+    "model": {
+      "wrong_incorrect": 0.4180392156862745,
+      "unusable_incorrect": 0.11843137254901961,
+      "wrong_correct": 0.10260869565217391,
+      "unusable_correct": 0.09217391304347826,
+      "s": 0.2851782363977486,
+      "g": 0.1658206429780034,
+      "d": 0.7062146892655368,
+      "e": 0.019438444924406047,
+      "far": 0.19607843137254902,
+      "frr": 0.18028985507246376,
+      "error_reading": 0.5380392156862746,
+      "error_reference": 0.37636828644501275,
+      "error_perfect_references": 0.18525908790240944,
+      "perfect_minus_reading": -0.352780127783865,
+      "perfect_minus_reading_ci": [
+        -0.47690885944197564,
+        -0.22891037432555672
+      ]
+    },
+    "recurring": {
+      "far_single": 0.19607843137254902,
+      "far_all": 0.1388235294117647,
+      "share": 0.7080000000000001,
+      "frr_single": 0.18028985507246376,
+      "frr_all": 0.288695652173913,
+      "share_ci": [
+        0.43965517241379315,
+        0.8902077151335311
+      ]
+    },
+    "missed_by_right_references": {
+      "Mbpp/781": 27,
+      "Mbpp/93": 14,
+      "Mbpp/725": 12,
+      "Mbpp/639": 10,
+      "Mbpp/427": 9,
+      "Mbpp/743": 9,
+      "Mbpp/731": 6,
+      "Mbpp/170": 4,
+      "Mbpp/730": 3,
+      "Mbpp/739": 2,
+      "Mbpp/780": 2
+    }
+  },
+  "Qwen 14B, pilot": {
+    "references": {
+      "right": 104,
+      "wrong": 15,
+      "unusable": 1
+    },
+    "model": {
+      "wrong_incorrect": 0.13076923076923078,
+      "unusable_incorrect": 0.02564102564102564,
+      "wrong_correct": 0.12222222222222222,
+      "unusable_correct": 0.0,
+      "s": 0.21568627450980393,
+      "g": 0.182370820668693,
+      "d": 0.7272727272727273,
+      "e": 0.0,
+      "far": 0.18205128205128204,
+      "frr": 0.08888888888888889,
+      "error_reading": 0.43162393162393164,
+      "error_reference": 0.2709401709401709,
+      "error_perfect_references": 0.182370820668693,
+      "perfect_minus_reading": -0.2492531109552386,
+      "perfect_minus_reading_ci": [
+        -0.4660454323100309,
+        -0.05197909599728631
+      ]
+    },
+    "recurring": {
+      "far_single": 0.18205128205128207,
+      "far_all": 0.13076923076923078,
+      "share": 0.7183098591549295,
+      "frr_single": 0.0888888888888888,
+      "frr_all": 0.11851851851851847,
+      "share_ci": [
+        0.12,
+        0.972972972972973
+      ]
+    },
+    "missed_by_right_references": {
+      "HumanEval/49": 27,
+      "HumanEval/39": 15,
+      "HumanEval/10": 9,
+      "HumanEval/25": 6,
+      "HumanEval/0": 1,
+      "HumanEval/87": 1,
+      "HumanEval/88": 1
+    }
+  },
+  "DeepSeek, held-out": {
+    "references": {
+      "right": 209,
+      "unusable": 86,
+      "wrong": 74
+    },
+    "model": {
+      "wrong_incorrect": 0.3346911065852003,
+      "unusable_incorrect": 0.23761031907671418,
+      "wrong_correct": 0.11141181777176365,
+      "unusable_correct": 0.23004059539918809,
+      "s": 0.2210953346855984,
+      "g": 0.11587301587301588,
+      "d": 0.8461538461538461,
+      "e": 0.005479452054794521,
+      "far": 0.12355736591989137,
+      "frr": 0.32792061344158774,
+      "error_reading": 0.678108524482636,
+      "error_reference": 0.4514779793614791,
+      "error_perfect_references": 0.1213524679278104,
+      "perfect_minus_reading": -0.5567560565548256,
+      "perfect_minus_reading_ci": [
+        -0.6770696203453723,
+        -0.44272506783085447
+      ]
+    },
+    "recurring": {
+      "far_single": 0.12355736591989139,
+      "far_all": 0.032586558044806514,
+      "share": 0.26373626373626374,
+      "frr_single": 0.32792061344158796,
+      "frr_all": 0.645466847090663,
+      "share_ci": [
+        0.020979020979020987,
+        0.5028901734104048
+      ]
+    },
+    "missed_by_right_references": {
+      "HumanEval/122": 19,
+      "HumanEval/22": 10,
+      "HumanEval/108": 10,
+      "HumanEval/76": 6,
+      "HumanEval/75": 4,
+      "HumanEval/86": 4,
+      "HumanEval/124": 4,
+      "HumanEval/20": 3,
+      "HumanEval/78": 3,
+      "HumanEval/9": 2,
+      "HumanEval/102": 2,
+      "HumanEval/148": 2,
+      "HumanEval/141": 1,
+      "HumanEval/151": 1,
+      "HumanEval/154": 1,
+      "HumanEval/157": 1
+    }
+  },
+  "Claude Haiku, held-out": {
+    "references": {
+      "right": 335,
+      "wrong": 34
+    },
+    "model": {
+      "wrong_incorrect": 0.11473183978275628,
+      "unusable_incorrect": 0.0,
+      "wrong_correct": 0.07713125845737483,
+      "unusable_correct": 0.0,
+      "s": 0.0,
+      "g": 0.04831288343558282,
+      "d": 0.7251461988304093,
+      "e": 0.010752688172043012,
+      "far": 0.04276985743380855,
+      "frr": 0.06585475868290483,
+      "error_reading": 0.09713406954408033,
+      "error_reference": 0.10862461611671338,
+      "error_perfect_references": 0.059065571607625836,
+      "perfect_minus_reading": -0.03806849793645448,
+      "perfect_minus_reading_ci": [
+        -0.0759707307300152,
+        -0.005859571886843714
+      ]
+    },
+    "recurring": {
+      "far_single": 0.04276985743380855,
+      "far_all": 0.03665987780040733,
+      "share": 0.8571428571428571,
+      "frr_single": 0.06585475868290513,
+      "frr_all": 0.08660351826792967,
+      "share_ci": [
+        0.17647058823529413,
+        1.0
+      ]
+    },
+    "missed_by_right_references": {
+      "HumanEval/22": 30,
+      "HumanEval/55": 18,
+      "HumanEval/122": 7,
+      "HumanEval/78": 3,
+      "HumanEval/154": 3,
+      "HumanEval/151": 2
+    }
+  },
+  "Claude Sonnet, held-out": {
+    "references": {
+      "right": 346,
+      "wrong": 22,
+      "unusable": 1
+    },
+    "model": {
+      "wrong_incorrect": 0.09572301425661914,
+      "unusable_incorrect": 0.006788866259334691,
+      "wrong_correct": 0.03563373928732522,
+      "unusable_correct": 0.0,
+      "s": 0.23404255319148937,
+      "g": 0.030257186081694403,
+      "d": 0.6962025316455697,
+      "e": 0.0,
+      "far": 0.04955872369314324,
+      "frr": 0.02480829950383401,
+      "error_reading": 0.08186692903475919,
+      "error_reference": 0.07436702319697726,
+      "error_perfect_references": 0.030257186081694403,
+      "perfect_minus_reading": -0.05160974295306478,
+      "perfect_minus_reading_ci": [
+        -0.11156520978867922,
+        -0.004028797110330669
+      ]
+    },
+    "recurring": {
+      "far_single": 0.04955872369314324,
+      "far_all": 0.04073319755600815,
+      "share": 0.8219178082191781,
+      "frr_single": 0.024808299503834008,
+      "frr_all": 0.03382949932341006,
+      "share_ci": [
+        0.28125,
+        1.0
+      ]
+    },
+    "missed_by_right_references": {
+      "HumanEval/55": 18,
+      "HumanEval/122": 10,
+      "HumanEval/76": 6,
+      "HumanEval/78": 3,
+      "HumanEval/124": 3
+    }
+  },
+  "Claude Opus, held-out": {
+    "references": {
+      "right": 359,
+      "wrong": 9,
+      "unusable": 1
+    },
+    "model": {
+      "wrong_incorrect": 0.048200950441276307,
+      "unusable_incorrect": 0.006788866259334691,
+      "wrong_correct": 0.008570139828597204,
+      "unusable_correct": 0.0,
+      "s": 0.14084507042253522,
+      "g": 0.04382183908045977,
+      "d": 0.47368421052631576,
+      "e": 0.00545950864422202,
+      "far": 0.048200950441276307,
+      "frr": 0.009472259810554804,
+      "error_reading": 0.07508265605435502,
+      "error_reference": 0.057673210251831114,
+      "error_perfect_references": 0.04928134772468179,
+      "perfect_minus_reading": -0.025801308329673235,
+      "perfect_minus_reading_ci": [
+        -0.05861356624763564,
+        -0.0014378612041058801
+      ]
+    },
+    "recurring": {
+      "far_single": 0.048200950441276307,
+      "far_all": 0.04276985743380855,
+      "share": 0.8873239436619718,
+      "frr_single": 0.009472259810554773,
+      "frr_all": 0.009472259810554773,
+      "share_ci": [
+        0.21428571428571427,
+        0.9863013698630136
+      ]
+    },
+    "missed_by_right_references": {
+      "HumanEval/44": 27,
+      "HumanEval/22": 20,
+      "HumanEval/76": 4,
+      "HumanEval/78": 3,
+      "HumanEval/124": 3,
+      "HumanEval/122": 2,
+      "HumanEval/151": 1,
+      "HumanEval/154": 1
+    }
+  },
+  "Claude Opus, MBPP+": {
+    "references": {
+      "right": 267,
+      "wrong": 32,
+      "unusable": 1
+    },
+    "model": {
+      "wrong_incorrect": 0.17882352941176471,
+      "unusable_incorrect": 0.00784313725490196,
+      "wrong_correct": 0.05333333333333334,
+      "unusable_correct": 0.0,
+      "s": 0.2149122807017544,
+      "g": 0.12921890067502412,
+      "d": 0.4782608695652174,
+      "e": 0.023270055113288425,
+      "far": 0.14352941176470588,
+      "frr": 0.04753623188405797,
+      "error_reading": 0.21227621483375958,
+      "error_reference": 0.19106564364876386,
+      "error_perfect_references": 0.15248895578831254,
+      "perfect_minus_reading": -0.059787259045447044,
+      "perfect_minus_reading_ci": [
+        -0.13385280286220946,
+        0.01117759403129688
+      ]
+    },
+    "recurring": {
+      "far_single": 0.14352941176470588,
+      "far_all": 0.13411764705882354,
+      "share": 0.9344262295081968,
+      "frr_single": 0.04753623188405787,
+      "frr_all": 0.06956521739130439,
+      "share_ci": [
+        0.7777777777777778,
+        1.0
+      ]
+    },
+    "missed_by_right_references": {
+      "Mbpp/792": 30,
+      "Mbpp/743": 27,
+      "Mbpp/781": 27,
+      "Mbpp/639": 10,
+      "Mbpp/427": 9,
+      "Mbpp/93": 7,
+      "Mbpp/170": 6,
+      "Mbpp/593": 6,
+      "Mbpp/731": 6,
+      "Mbpp/780": 3,
+      "Mbpp/800": 2,
+      "Mbpp/739": 1
+    }
+  }
+}

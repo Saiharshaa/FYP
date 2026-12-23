@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Verifier Lab</title>
+<meta name="description" content="Can an LLM tell whether code is correct? Real cases and results from an NTU final year project, with checks you can run again in the browser.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
 <style>
@@ -21,6 +22,7 @@ h1{font:600 clamp(32px,5vw,48px)/1.05 "Inter Tight",Inter,sans-serif;margin:0 0 
 h2{font:600 22px/1.2 "Inter Tight",sans-serif;margin:0 0 6px}
 h3{font:600 16px/1.3 Inter,sans-serif;margin:18px 0 8px}
 .lede{color:var(--mute);margin:0 0 20px;max-width:70ch}
+a{color:inherit;text-underline-offset:3px}a:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 .tabs{display:flex;gap:8px;margin:8px 0 18px;flex-wrap:wrap}
 button{font:500 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
 button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
@@ -59,19 +61,19 @@ tr.diff td{color:var(--red)}
 .kpi .n{font:600 clamp(28px,4vw,38px)/1.1 "Inter Tight",sans-serif}
 .kpi .l{color:var(--mute);font-size:14px}
 .bars{display:flex;flex-direction:column;gap:12px}
-.bar{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr);gap:12px;align-items:center}
-@media(max-width:600px){.bar{grid-template-columns:minmax(0,1fr)}}
+.bar{display:grid;grid-template-columns:minmax(0,210px) minmax(0,1fr) 36px;gap:4px 12px;align-items:center}
+@media(max-width:600px){.bar{grid-template-columns:minmax(0,1fr) 36px}.bar>:first-child{grid-column:1/-1}}
 .track{background:var(--code);border:1px solid var(--line);border-radius:8px;height:26px;position:relative;overflow:hidden}
 .fill{position:absolute;inset:0 auto 0 0;background:var(--mute);border-radius:7px}
 .fill.best{background:var(--ink)}
-.track span{position:absolute;right:8px;top:3px;font-size:13px;font-variant-numeric:tabular-nums}
+.bar span{font-size:14px;text-align:right;font-variant-numeric:tabular-nums}
 [hidden]{display:none!important}
 </style>
 </head>
 <body>
 <div class="wrap">
   <h1>Can an LLM tell whether code is correct?</h1>
-  <p class="lede">Real cases from an NTU final-year project on LLM code verifiers. Each candidate solution was written by a small model, labelled correct or incorrect by EvalPlus's extended hidden tests, then judged by a 7B verifier using four strategies. Pick a case to see who got it right and why, and re-run the verifier's own brute-force reference in your browser.</p>
+  <p class="lede">Real cases from an NTU final-year project on LLM code verifiers. Each candidate solution was written by a small model, labelled correct or incorrect by EvalPlus's extended hidden tests, then judged by a 7B verifier using four strategies. Pick a case to see who got it right and why, and re-run the verifier's own brute-force reference in your browser. The code, the reports and the lab notebook are <a href="https://github.com/Saiharshaa/FYP">on GitHub</a>.</p>
   <div class="tabs" role="tablist">
     <button role="tab" id="t-cases" aria-selected="true">Cases</button>
     <button role="tab" id="t-results" aria-selected="false">Results</button>
@@ -86,15 +88,16 @@ tr.diff td{color:var(--red)}
 
   <section id="p-results" hidden>
     <div class="kpis">
-      <div class="kpi"><div class="n">84%</div><div class="l">of incorrect code accepted by the 7B verifier when it judged by reading (direct, pilot)</div></div>
-      <div class="kpi"><div class="n">+0.23</div><div class="l">MCC advantage of the brute-force reference on 123 unseen problems, pre-registered (95% CI 0.11 to 0.35)</div></div>
-      <div class="kpi"><div class="n">46%</div><div class="l">of too-slow solutions still accepted by the reference: every strategy's blind spot</div></div>
+      <div class="kpi"><div class="n">47% → 16%</div><div class="l">of incorrect code accepted by a 7B verifier on 123 unseen problems: by reading, then with its own reference (registered in advance)</div></div>
+      <div class="kpi"><div class="n">0.93 → 0.93</div><div class="l">MCC of Claude Opus on the same problems: a reference adds nothing for a verifier that already reads well</div></div>
+      <div class="kpi"><div class="n">46%</div><div class="l">of too-slow solutions still accepted by the 7B's reference: the blind spot of every strategy</div></div>
     </div>
     <div class="card">
-      <h2>The brute-force reference beats judging by reading</h2>
-      <p class="note">MCC (0 = no better than a constant answer, 1 = perfect) for the best reading strategy (direct-swapped) and the reference strategy (diffref-v2), by setting.</p>
+      <h2>The 7B needs a reference. A frontier verifier can read.</h2>
+      <p class="note">MCC: 1 is perfect, 0 is no better than chance. Grey is reading the code (INCORRECT listed first); solid is the brute-force reference.</p>
       <div class="bars" id="bars"></div>
-      <p class="note">DeepSeek: a verifier from a different model family; its advantage was not statistically significant (pre-registered test). LiveCodeBench: problems released after the models' training, where only 7.6% of candidates were correct.</p>
+      <p class="note">Every pair is a comparison registered before its result was known. The gain is confirmed for the 7B on both benchmarks. For DeepSeek, a verifier from another model family, it is not (95% interval −0.05 to 0.25). For the three Claude models every interval includes zero.</p>
+      <p class="note">A reference helps only if it is right often enough. On newer LeetCode problems just a third of the 7B's references were right, and its advantage disappeared.</p>
     </div>
   </section>
 </div>
@@ -102,7 +105,7 @@ tr.diff td{color:var(--red)}
 <script>
 {
   const cases = JSON.parse(document.getElementById('data').textContent);
-  const NAMES = {direct: 'Direct', 'direct-swapped': 'Direct (INCORRECT first)', 'selftest-v2': 'Self-written tests', 'diffref-v2': 'Brute-force reference'};
+  const NAMES = {direct: 'Reading', 'direct-swapped': 'Reading (INCORRECT first)', 'selftest-v2': 'Self-written tests', 'diffref-v2': 'Brute-force reference'};
   const BUCKETS = {'reading-fooled': 'Reading fooled, reference caught it', 'tests-too-strict': 'Self-tests reject correct code', 'reference-wrong': 'The reference itself was wrong', 'slow-slips-through': 'Too-slow code slips through', 'everyone-fooled': 'Every strategy fooled', 'all-agree-correct': 'Correct, and everyone agrees'};
   const el = (tag, props = {}, kids = []) => { const e = document.createElement(tag); Object.assign(e, props); for (const k of [].concat(kids)) e.append(k); return e; };
   const verdictText = v => v === true ? 'CORRECT' : v === false ? 'INCORRECT' : 'no verdict';
@@ -113,16 +116,16 @@ tr.diff td{color:var(--red)}
   tabs.cases.addEventListener('click', () => show('cases'));
   tabs.results.addEventListener('click', () => show('results'));
 
-  // results bars (values from the project's committed reports)
+  // results bars: MCC of reading and of the reference (tests/test_demo.py checks them against the reports)
   const SETTINGS = [
-    ['HumanEval+ held-out (7B)', 0.53, 0.75], ['MBPP+ (7B)', 0.50, 0.62], ['14B verifier (pilot)', 0.55, 0.73],
-    ['LiveCodeBench, post-cutoff (7B)', 0.40, 0.80], ['DeepSeek verifier (held-out)', 0.37, 0.51]];
+    ['Qwen 7B, HumanEval+', 0.53, 0.76], ['Qwen 7B, MBPP+', 0.48, 0.62], ['DeepSeek, HumanEval+', 0.37, 0.47],
+    ['Claude Haiku, HumanEval+', 0.89, 0.86], ['Claude Sonnet, HumanEval+', 0.92, 0.93], ['Claude Opus, HumanEval+', 0.93, 0.93]];
   const bars = document.getElementById('bars');
   for (const [label, swapped, diffref] of SETTINGS) {
     for (const [name, val, best] of [['direct-swapped', swapped, false], ['diffref-v2', diffref, true]]) {
       const fill = el('div', {className: 'fill' + (best ? ' best' : '')}); fill.style.width = Math.max(0, val) * 100 + '%';
-      const tr = el('div', {className: 'track'}, [fill, el('span', {textContent: val.toFixed(2)})]);
-      bars.append(el('div', {className: 'bar'}, [el('div', {textContent: (best ? '' : label + ': ') + NAMES[name]}), tr]));
+      const tr = el('div', {className: 'track'}, fill), value = el('span', {textContent: val.toFixed(2)});
+      bars.append(el('div', {className: 'bar'}, [best ? el('div', {className: 'note', textContent: 'with a reference'}) : el('div', {textContent: label}), tr, value]));
     }
   }
 
@@ -130,7 +133,7 @@ tr.diff td{color:var(--red)}
   const list = document.getElementById('list');
   const caseEl = document.getElementById('case');
   cases.forEach((c, i) => {
-    const b = el('button', {type: 'button'}, [c.problem_id + ' · ' + c.entry_point, el('small', {textContent: BUCKETS[c.bucket] || c.bucket})]);
+    const b = el('button', {type: 'button'}, [(i + 1) + '. ' + c.problem_id + ' · ' + c.entry_point, el('small', {textContent: BUCKETS[c.bucket] || c.bucket})]);
     b.addEventListener('click', () => select(i));
     list.append(b);
   });
@@ -139,7 +142,7 @@ tr.diff td{color:var(--red)}
     [...list.children].forEach((b, j) => b.setAttribute('aria-selected', String(i === j)));
     const c = cases[i];
     caseEl.replaceChildren();
-    caseEl.append(el('h2', {textContent: c.problem_id + ': ' + c.entry_point}));
+    caseEl.append(el('h2', {textContent: 'Case ' + (i + 1) + '. ' + c.problem_id + ': ' + c.entry_point}));
     const truth = el('span', {className: 'truth' + (c.correct ? '' : ' bad'),
       textContent: c.correct ? 'Actually correct' : 'Actually incorrect' + (c.failure_category ? ' (' + c.failure_category.replace('_', ' ') + ')' : '')});
     caseEl.append(el('p', {className: 'note'}, ['Ground truth from EvalPlus hidden tests: ', truth]));

@@ -8,7 +8,7 @@ Verdict parsers: **v1** is the pre-registered run-time parser (`VERDICT: X`, els
 
 | Strategy | n | Accuracy | FAR (false accept) | FRR (false reject) | MCC | No verdict | Out tok | Latency |
 |---|---|---|---|---|---|---|---|---|
-| diffref-v2 [v1] single call, seeds [0] | 1500 | 84.7% [79.9%, 89.5%] | 12.1% [6.0%, 19.0%] | 17.4% [11.0%, 24.1%] | 0.691 [0.597, 0.787] | 9.3% | 41 | 3.4s |
+| diffref-v2 [v1] single call, seeds [0] | 1500 | 85.3% [80.5%, 90.1%] | 12.1% [6.0%, 19.0%] | 16.3% [10.1%, 22.8%] | 0.703 [0.609, 0.796] | 8.6% | 41 | 3.4s |
 | direct-swapped [v1] single call, seeds [0] | 1500 | 76.8% [71.7%, 81.7%] | 40.2% [31.7%, 49.3%] | 12.5% [7.8%, 17.3%] | 0.499 [0.399, 0.593] | 0.0% | 7 | 1.3s |
 | baseline: always accept | 1500 | 61.3% | 100.0% | 0.0% | 0.000 | – | – | – |
 | baseline: always reject | 1500 | 38.7% | 0.0% | 100.0% | 0.000 | – | – | – |
@@ -29,16 +29,16 @@ By sampling temperature of the candidate:
 
 | T | n | Accuracy | FAR | FRR | MCC |
 |---|---|---|---|---|---|
-| 0.2 | 750 | 85.7% | 11.1% | 16.2% | 0.711 |
-| 0.8 | 750 | 83.6% | 13.0% | 18.6% | 0.671 |
+| 0.2 | 750 | 86.4% | 11.1% | 15.1% | 0.723 |
+| 0.8 | 750 | 84.3% | 13.0% | 17.5% | 0.682 |
 
 FAR by whether the model's own code block parsed (sanitize repairs syntax errors):
 
 - parses=False: 1/7 accepted (14.3%)
 - parses=True: 69/573 accepted (12.0%)
 
-Across seeds (mean ± sd): accuracy 84.7% ± 0.0%; far 12.1% ± 0.0%; frr 17.4% ± 0.0%; mcc 0.691 ± 0.000
-With no-verdict calls excluded (139 dropped): accuracy 88.5%, FAR 13.6%, FRR 10.2%, MCC 0.758.
+Across seeds (mean ± sd): accuracy 85.3% ± 0.0%; far 12.1% ± 0.0%; frr 16.3% ± 0.0%; mcc 0.703 ± 0.000
+With no-verdict calls excluded (129 dropped): accuracy 88.6%, FAR 13.6%, FRR 10.0%, MCC 0.759.
 Cost: 1500 calls, mean 29 in / 41 out tokens, 10 truncated at max_tokens.
 
 ## direct-swapped [v1]

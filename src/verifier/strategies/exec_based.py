@@ -181,8 +181,15 @@ DIFFREF_OPENCLAW_SKILL = ExecStrategy("diffref-openclaw-skill", "OpenClaw skill 
 # diffref-v2's own gen_inputs and records a digest of each output; it never judges a candidate (verdict None).
 # Selection by largest group of identical outputs is computed in verifier.analysis.agreement.
 AGREE_V2 = ExecStrategy("agree-v2", DIFFREF_V2_TEMPLATE, max_tokens=1536, kind="agree", harness=2, source="diffref-v2")
-EXEC_STRATEGIES = {s.name: s for s in (SELFTEST, DIFFREF, SELFTEST_V2, DIFFREF_V2, DIFFREF_PERF,
-                                       DIFFREF_V2_LONG, DIFFREF_NEMOIR, DIFFREF_OPENCLAW, DIFFREF_OPENCLAW_SKILL, AGREE_V2)}
+# diffref-v2-strict (exploratory, 2026-12-23): diffref-v2's own references, but a list is not equal to a tuple, as in the benchmark.
+DIFFREF_V2_STRICT = ExecStrategy("diffref-v2-strict", DIFFREF_V2_TEMPLATE, max_tokens=1536, kind="diffref", harness=3, source="diffref-v2")
+# diffref-v2-official (2026-12-23): the verifier's own inputs, but the benchmark's official solution as the reference. This is a test of
+# the error model and not a strategy: a real verifier has no official solution.
+DIFFREF_V2_OFFICIAL = ExecStrategy("diffref-v2-official", DIFFREF_V2_TEMPLATE, max_tokens=1536, kind="diffref", harness=4, source="diffref-v2")
+DIFFREF_V2_OFFICIAL_STRICT = ExecStrategy("diffref-v2-official-strict", DIFFREF_V2_TEMPLATE, max_tokens=1536, kind="diffref", harness=5, source="diffref-v2")
+EXEC_STRATEGIES = {s.name: s for s in (SELFTEST, DIFFREF, SELFTEST_V2, DIFFREF_V2, DIFFREF_PERF, DIFFREF_V2_LONG, DIFFREF_NEMOIR,
+                                       DIFFREF_OPENCLAW, DIFFREF_OPENCLAW_SKILL, AGREE_V2, DIFFREF_V2_STRICT, DIFFREF_V2_OFFICIAL,
+                                       DIFFREF_V2_OFFICIAL_STRICT)}
 
 
 def problem_imports(prompt: str) -> str:
@@ -452,19 +459,40 @@ if not _outs:
 _emit({"status": "ok", "n_inputs": len(_outs), "outputs": _outs})
 '''
 
-_BODIES = {("agree", 2): _AGREE_BODY, ("selftest", 1): _SELFTEST_BODY, ("diffref", 1): _DIFFREF_BODY,
+_LIST_LINE = "        return len(a) == len(b) and all(_eq(x, y) for x, y in zip(a, b))\n"
+assert _DIFFREF_BODY_V2.count(_LIST_LINE) == 1
+_STRICT_BODY = _DIFFREF_BODY_V2.replace(_LIST_LINE, _LIST_LINE.replace("return ", "return isinstance(a, list) == isinstance(b, list) and "))
+
+# Harness 4: gen_inputs comes from the verifier, the reference is the official solution in a namespace of its own.
+_REF_LINE = '    _ref, _gen = _rns["reference"], _rns["gen_inputs"]\n'
+assert _DIFFREF_BODY_V2.count(_REF_LINE) == 1
+_OFFICIAL_BODY = _DIFFREF_BODY_V2.replace(_REF_LINE, '''    _gen, _ons = _rns["gen_inputs"], {"__name__": "official"}
+    _limited(exec, compile(__OFFICIAL__, "official", "exec"), _ons, limit=5.0)
+    _ref = _ons[_ENTRY]
+''')
+
+_STRICT_LINE = _LIST_LINE.replace("return ", "return isinstance(a, list) == isinstance(b, list) and ")
+_OFFICIAL_STRICT_BODY = _OFFICIAL_BODY.replace(_LIST_LINE, _STRICT_LINE)  # harness 5: both changes
+assert _OFFICIAL_STRICT_BODY != _OFFICIAL_BODY and _STRICT_LINE in _STRICT_BODY
+
+_BODIES = {("diffref", 5): _OFFICIAL_STRICT_BODY, ("diffref", 4): _OFFICIAL_BODY, ("diffref", 3): _STRICT_BODY, ("agree", 2): _AGREE_BODY, ("selftest", 1): _SELFTEST_BODY, ("diffref", 1): _DIFFREF_BODY,
            ("selftest", 2): _SELFTEST_BODY_V2, ("diffref", 2): _DIFFREF_BODY_V2,
            ("diffperf", 2): _DIFFPERF_BODY}
 
 
 def build_script(kind: str, solution: str, artefact: str, entry_point: str, nonce: str,
-                 harness: int = 1, imports: str = "") -> str:
+                 harness: int = 1, imports: str = "", official: str | None = None) -> str:
     body = _BODIES[(kind, harness)]
+    if harness in (4, 5):
+        if not official:
+            raise ValueError("harnesses 4 and 5 need the official solution")
+        body = body.replace("__OFFICIAL__", ascii(official))
     values = {"NONCE": nonce, "SOL": solution, "ART": artefact, "ENTRY": entry_point,
               "IMPORTS": imports if harness >= 2 else ""}
-    # single pass, so code that happens to contain a placeholder is not re-substituted
+    # single pass, so code that happens to contain a placeholder is not re-substituted. ascii(), not json.dumps: JSON
+    # writes an emoji as two \u escapes, which Python reads as two broken characters (runs before 2026-12-23 had this fault)
     prelude = re.sub(r"__(NONCE|SOL|ART|ENTRY|IMPORTS)__",
-                     lambda m: json.dumps(values[m.group(1)]), _PRELUDE)
+                     lambda m: ascii(values[m.group(1)]), _PRELUDE)
     return prelude + body
 
 

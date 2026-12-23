@@ -8,8 +8,8 @@ Verdict parsers: **v1** is the pre-registered run-time parser (`VERDICT: X`, els
 
 | Strategy | n | Accuracy | FAR (false accept) | FRR (false reject) | MCC | No verdict | Out tok | Latency |
 |---|---|---|---|---|---|---|---|---|
-| diffref-v2 [v1] single call, seeds [0, 1, 2] | 3690 | 95.7% [92.3%, 98.5%] | 6.7% [0.9%, 13.2%] | 2.8% [0.4%, 6.3%] | 0.910 [0.841, 0.968] | 1.4% | 52 | 0.1s |
-| diffref-v2 [v1] majority vote (3 seeds) | 1230 | 96.0% [92.6%, 98.8%] | 6.5% [0.7%, 13.2%] | 2.3% [0.0%, 5.7%] | 0.917 [0.846, 0.974] | – | ×3 | ×3 |
+| diffref-v2 [v1] single call, seeds [0, 1, 2] | 3690 | 96.8% [93.8%, 99.1%] | 6.7% [0.9%, 13.2%] | 0.9% [0.0%, 2.4%] | 0.933 [0.876, 0.981] | 0.3% | 52 | 0.1s |
+| diffref-v2 [v1] majority vote (3 seeds) | 1230 | 96.8% [93.9%, 99.1%] | 6.5% [0.7%, 13.2%] | 0.9% [0.0%, 2.4%] | 0.934 [0.877, 0.982] | – | ×3 | ×3 |
 | direct-swapped [v1] single call, seeds [0, 1, 2] | 3690 | 96.7% [94.0%, 98.9%] | 6.1% [1.0%, 12.2%] | 1.4% [0.1%, 3.2%] | 0.932 [0.879, 0.977] | 0.0% | 51 | 0.0s |
 | direct-swapped [v1] majority vote (3 seeds) | 1230 | 96.8% [94.1%, 99.0%] | 6.1% [1.0%, 12.2%] | 1.2% [0.0%, 3.0%] | 0.934 [0.881, 0.980] | – | ×3 | ×3 |
 | baseline: always accept | 1230 | 60.1% | 100.0% | 0.0% | 0.000 | – | – | – |
@@ -31,16 +31,16 @@ By sampling temperature of the candidate:
 
 | T | n | Accuracy | FAR | FRR | MCC |
 |---|---|---|---|---|---|
-| 0.2 | 1845 | 95.4% | 7.6% | 2.8% | 0.902 |
-| 0.8 | 1845 | 95.9% | 5.9% | 2.7% | 0.917 |
+| 0.2 | 1845 | 96.5% | 7.6% | 1.0% | 0.926 |
+| 0.8 | 1845 | 97.0% | 5.9% | 0.8% | 0.939 |
 
 FAR by whether the model's own code block parsed (sanitize repairs syntax errors):
 
 - parses=False: 0/24 accepted (0.0%)
 - parses=True: 98/1449 accepted (6.8%)
 
-Across seeds (mean ± sd): accuracy 95.7% ± 0.5%; far 6.7% ± 0.3%; frr 2.8% ± 0.8%; mcc 0.910 ± 0.011
-With no-verdict calls excluded (50 dropped): accuracy 96.7%, FAR 6.7%, FRR 1.0%, MCC 0.932.
+Across seeds (mean ± sd): accuracy 96.8% ± 0.1%; far 6.7% ± 0.3%; frr 0.9% ± 0.0%; mcc 0.933 ± 0.003
+With no-verdict calls excluded (10 dropped): accuracy 96.8%, FAR 6.7%, FRR 0.9%, MCC 0.933.
 Cost: 3690 calls, mean 50 in / 52 out tokens, 0 truncated at max_tokens.
 
 ## direct-swapped [v1]

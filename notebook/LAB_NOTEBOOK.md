@@ -1610,3 +1610,215 @@ logs with separate code and agree.
   do not add problems (still 25), so the reference's result stays fragile. D3 holds in all of these checks.
 - **Not planned:** MCC without contested candidates +0.09 [0.02, 0.16]; all 376 MBPP+ problems over three seeds +0.09 [0.03, 0.16].
 - D1-D4 are not added to the count of confirmed predictions, because a third of their data was known.
+
+## 2026-12-23: Harness fault found: replies with an emoji were broken. Plan for the re-run (written before any new verdict)
+
+**What was wrong.** `build_script` put the verifier's code into the sandbox script with `json.dumps`. JSON writes a character outside the basic plane, such as an
+emoji, as two `\u` escapes. Python reads those as two broken characters, so the code no longer compiled (`UnicodeEncodeError`) and the harness called a valid
+reference unusable. No verdict counts as a reject, so all ten candidates were rejected, the correct ones too. Found while splitting unusable from wrong references.
+
+**What it touched.** Every logged reply and candidate was scanned. No candidate and no LiveCodeBench test contains such a character, so no label is affected. Affected replies:
+- Claude's references on the held-out problems: Opus 4 of 369, Sonnet 4, Haiku 8 (HumanEval/14, 28, 162); the same 4 Opus references on Haiku's code; Haiku in OpenClaw 8 of 369.
+- DeepSeek: 2 of 369, and the same 2 in the longer-budget run. 7B: 1 of 300 with the timing check, 1 of 828 on unused MBPP+ (Mbpp/796, seed 0, the registered seed).
+- 14B pilot: one self-test set. The 7B's pilot, held-out and first MBPP+ runs are not affected (H1-H3 and A1 cannot change).
+
+**Direction.** The fault can only lower the reference's score, most of all for Claude. So it favours the reports' conclusion that a reference adds nothing for a frontier
+verifier, and that conclusion has to be tested again.
+
+**Fix.** `ascii()` instead of `json.dumps` (regression test added). For all 10,602 logged replies checked, both give the same code unless there is an emoji.
+
+**Plan.** `scripts/chains/emoji_fix.py`: only the affected replies are executed again, in CI, in new run folders (`-ef`). No model is called; prompts, labels, verdict rules and
+decision rules stay as they are. Every other verdict stays as it was. The files as first run are kept (`*.before-emoji-fix.jsonl`, and the reports in git history).
+All registered comparisons that use an affected run (X1-X2, F1-F3, S1-S3, O1-O2, G2, P1-P2, B2, B3, B2g, C1, C2, D1, D2, D4, L2-L4) are computed again with the same code. The register will show both
+values, the first run's and the corrected one. If an outcome changes, the report says so.
+
+## 2026-12-23: Plan (exploratory): bugs that right references accept, with a strict comparison
+
+While splitting errors by reference state, HumanEval/148 stood out: nine of ten candidates return a list where the benchmark wants a tuple. The harness has always
+treated a list and a tuple with the same items as equal (rule fixed on 2026-11-29, before any result), so every verifier's reference accepts them. "The inputs never
+exposed the bug" is not true for such cases. New variant `diffref-v2-strict`: the same references and inputs, only the comparison changes (a list is not a tuple). CI only, no model
+calls, eight runs. It shows how many accepted bugs and how many extra false rejects come from this rule. The registered strategy and its numbers stay as they are.
+
+## 2026-12-23: RESULT: the affected verdicts after the emoji fix (plan d9bbb9d)
+
+CI ran 35 replies again in nine runs; only verdicts from those replies changed. `reports/emoji-fix/before_after.md` lists every affected registered test, first run and
+corrected. All reports were then recomputed from the logs with one script (`scripts/recompute_reports.py`); before the fix it reproduced every number we had reported.
+
+- **Every affected reference but one was right.** Their correct candidates are now accepted: Opus 40 verdicts, Sonnet 40, Haiku 80, Haiku in OpenClaw 80, Opus on Haiku's code 40, DeepSeek 20 in each of
+  its two runs, the 7B 10 (Mbpp/796, seed 0). The exceptions still reject: the timing reference for Mbpp/725 is wrong, and the 14B's test set for HumanEval/23 fails one assert.
+- **No false accept changed.** H1-H3, A1, F2, F3, R1, R2, X1, X2, P1, P2, B1-B4, B1g, B2g, B4g, C2, D2-D4 and every selection figure are as before.
+- **No registered outcome changed.** F1 and S1 stay "not confirmed", S2 stays "no difference", G2 stays inconclusive, O1, O2, C1 and D1 hold.
+
+| reference minus reading, MCC | first run | corrected |
+|---|---|---|
+| Opus, seed 0 (F1) / three seeds | -0.02 [-0.07, 0.03] / -0.02 [-0.08, 0.03] | 0.00 [-0.05, 0.04] / 0.00 [-0.04, 0.04] |
+| Haiku, seed 0 (S1) / three seeds | -0.07 [-0.16, 0.01] / -0.07 [-0.15, 0.00] | -0.03 [-0.10, 0.04] / -0.03 [-0.10, 0.03] |
+| Sonnet, seed 0 (S2) / three seeds | -0.01 [-0.08, 0.04] / -0.04 [-0.10, 0.02] | 0.00 [-0.05, 0.05] / -0.01 [-0.07, 0.04] |
+| Opus on Haiku's code (G2) | +0.01 [-0.17, 0.23] | +0.07 [-0.07, 0.27] |
+| 7B, 276 unused MBPP+ (C1) / three seeds (D1) | +0.13 [0.05, 0.22] / +0.09 [0.02, 0.17] | +0.13 [0.05, 0.22] / +0.09 [0.02, 0.17] |
+
+- **What does change is the reading of the nulls.** For Claude the reference is now level with reading, not slightly behind it. "Haiku's false rejects doubled" is withdrawn: 6.6% against 5.1% by reading (first run 10.2%).
+- **OpenClaw:** 99.5% usable references (97.3%); MCC +0.04 [0.005, 0.09] against the harness, still inside the registered +-0.10.
+- **Repair loop** (`scripts/loop/rejudge.py`): one Opus-reference history changes. Its first answer to HumanEval/28 was right and is now accepted, so two later answers are dropped. Solve rates, L1 and L2 are the
+  same; coder calls 1.06 to 1.05; the Opus reference's MCC on first answers 0.61 to 0.66; L3 0.80 to 0.63 (four points, descriptive).
+
+**Correction: wrong and unusable references were counted together.** `oracle_errors` called every reference that the official solution did not match "wrong", including ones that never ran.
+Wrong / unusable are: 7B held-out 64 / 7 (reported as 71 wrong), 7B MBPP+ 71 / 31 (102), 14B pilot 15 / 1 (16), Haiku 34 / 0 (42), Sonnet 22 / 1 (27), Opus 9 / 1 (14), Opus MBPP+ 32 / 1 (33).
+The shares of false accepts (shared error against coverage gap) were always right, because an unusable reference accepts nothing. "97% of the 7B's false rejects come from wrong
+references" left out those with no verdict: of 207 false rejects on the held-out problems, 154 come from wrong references, 49 from unusable ones and 4 from neither.
+
+## 2026-12-23: RESULT (exploratory): an error model, the strict comparison, and replies that name the benchmark
+
+All three were designed after the results were known. No model was called. Reports are in `reports/error-model/`; run them again with
+`python -m verifier.analysis.{error_model,strict_compare,recall_scan}`.
+
+**1. Error model.** Each reference is right, wrong or unusable, judged by the official solution. With r, w and u the shares of judgements by each kind,
+FAR = w s + r g and FRR = u + w d + r e, where s and g are the shares of incorrect code accepted by wrong and by right references, and d and e the shares of correct code they reject.
+If no reference were wrong or unusable, the total error FAR + FRR would be g + e.
+
+| total error | reading | reference | references never wrong |
+|---|---|---|---|
+| 7B, held-out | 0.54 | 0.25 | 0.11 |
+| 7B, first 100 MBPP+ | 0.54 | 0.38 | 0.19 |
+| 14B, pilot | 0.43 | 0.27 | 0.18 |
+| DeepSeek, held-out | 0.68 | 0.47 | 0.16 |
+| Haiku, held-out | 0.10 | 0.13 | 0.08 |
+| Sonnet, held-out | 0.08 | 0.09 | 0.05 |
+| Opus, held-out | 0.08 | 0.08 | 0.07 |
+| Opus, first 100 MBPP+ | 0.21 | 0.19 | 0.15 |
+
+- For the open models, references that are never wrong would help a lot. For the Claude models the difference from reading cannot be told from zero in any run.
+- What is left for Claude is g, bugs that the inputs never expose. They repeat: 87-92% of its held-out false accepts happen on all three seeds (7B: 51%). So more references would not remove them. Better inputs might.
+- Limits: g and e come from problems whose reference was right, which may be the easier ones. A reference counted as wrong may differ from the official solution only outside the specification.
+
+**2. Strict comparison** (plan above). HumanEval/148 is the only problem where it matters: 27 more bugs caught (nine candidates, three seeds) by the 7B and by each Claude model on the held-out problems, and no
+correct candidate newly rejected in any run. Opus's reference goes from MCC 0.93 to 0.95 against 0.93 for reading (+0.02 [-0.01, 0.05]), so no conclusion changes. The 14B pilot and Opus on MBPP+ are unchanged.
+One verdict moved the other way, which a stricter rule cannot cause: the 7B on Mbpp/20 (candidate T0.8-1, seed 2). That candidate hit the time limit on one input in the first run and finished inside it in the second.
+
+**3. Replies that name the benchmark.** No prompt names HumanEval or MBPP, but some Claude references do: Sonnet 47 of 369 held-out replies (19 problems), Opus 35 (20 problems) and 36 of 300 on MBPP+ (19), Haiku 1. The open
+models never do on these two benchmarks. So the Claude models have seen the problems. Without those problems the comparison is the same: Opus 0.97 by reading against 0.97, Sonnet 0.93 against 0.93, Haiku 0.90 against 0.87, Opus on
+MBPP+ 0.86 against 0.87. A reply can also recall a problem without naming it, so this does not rule out an effect of training data.
+
+**Also today.** Tests marked `linux` now skip on other systems instead of failing (the sandbox refuses to run there by design); CI still runs them all. The README was rewritten. The reports were cut to about half their length.
+
+## 2026-12-23: PLAN: can the error model be wrong? (fixed before it is run)
+
+**Why.** FAR = w s + r g and FRR = u + w d + r e are true by definition, so they cannot be tested. The claim drawn from them can: references that are never wrong would bring the
+total error down to g + e. That figure takes g and e from the problems whose reference was right. If the inputs written for the other problems, which may be harder, expose fewer bugs, it is too low.
+
+**Test.** New harness variant `diffref-v2-official`: each verifier's own inputs, with the benchmark's official solution as the reference. CI only, no model calls, the same eight runs, all
+three seeds. It is not a strategy, because a real verifier has no official solution. Analysis: `verifier.analysis.official_check`, committed with this entry. Judgements for
+which the verifier wrote no usable inputs are counted and left out, since the claim is about references and not inputs. 95% bootstrap over problems.
+
+**Predictions** (total error, from `reports/error-model/error_model.md`).
+
+| | reading | own reference | predicted with official solutions |
+|---|---|---|---|
+| 7B, held-out | 0.544 | 0.253 | 0.110 |
+| 7B, first 100 MBPP+ | 0.538 | 0.376 | 0.185 |
+| 14B, pilot | 0.432 | 0.271 | 0.182 |
+| DeepSeek, held-out | 0.678 | 0.470 | 0.164 |
+| Haiku, held-out | 0.097 | 0.127 | 0.080 |
+| Sonnet, held-out | 0.082 | 0.093 | 0.051 |
+| Opus, held-out | 0.075 | 0.076 | 0.069 |
+| Opus, first 100 MBPP+ | 0.212 | 0.191 | 0.152 |
+
+1. **The prediction** is wrong for a run if the interval of observed minus predicted excludes zero.
+2. **What the report concludes from it.** (a) For the 7B on the held-out problems, official solutions lower the total error below that of its own references (interval below zero). (b) For Haiku, Sonnet
+   and Opus on the held-out problems, they do not clearly lower it below that of reading (interval includes zero). If (b) fails for a model, the report will say that better references would help that model.
+
+This is a check of an exploratory analysis with a plan, like the reference probe. It is not added to the register of thirty-four. All eight runs are reported.
+
+**Addendum, before any result of these runs is read: the same test with a strict comparison.** An outside reading of the report pointed out that the error model was computed with the harness's usual rule, in
+which a list equals a tuple. `error_model` now repeats it with the verdicts of `diffref-v2-strict`. **The conclusion for Claude depends on this rule.** Total error with references that are never wrong, minus reading:
+
+| | usual rule | strict rule |
+|---|---|---|
+| Haiku, held-out | -0.02 [-0.07, 0.04] | -0.04 [-0.08, -0.01] |
+| Sonnet, held-out | -0.03 [-0.10, 0.04] | -0.05 [-0.11, 0.00] (upper limit -0.004) |
+| Opus, held-out | -0.01 [-0.05, 0.05] | -0.03 [-0.06, 0.00] (upper limit -0.001) |
+| 7B, held-out | -0.43 [-0.53, -0.33] | -0.46 [-0.55, -0.35] |
+
+So "never-wrong references would not clearly beat reading" is not a safe conclusion. What holds under both rules is the size: at most 0.05 of total error for each Claude model against more than 0.4 for the 7B. The report will say that.
+One problem, HumanEval/148, makes the difference.
+
+The official solutions are therefore also run with the strict rule (`diffref-v2-official-strict`), on the five held-out runs. Predicted total error: 7B 0.084, Haiku 0.059, Sonnet 0.030, Opus 0.049; DeepSeek's
+strict run is not finished, so it has no prediction yet and is descriptive. Expected from the table above: with official solutions and the strict rule, the total error of all three Claude models is below that of reading.
+
+## 2026-12-23: PRE-REGISTRATION: does the 14B's reference also beat its own reading on the unused MBPP+ problems? (M1, M2)
+
+**Why.** Every confirmed advantage of the reference is for one verifier, the 7B. The 14B's advantage rests on 40 pilot problems (seed 0: MCC +0.23 [0.00, 0.45]; false accepts -11.5 points
+[-27.4, 1.3]). The advice for mid-size models needs a second verifier, tested on enough problems.
+
+**What is known.** The 14B's reading verdicts on these 276 problems (seed 0), used for B4 and B4g, and the 7B's results there (C1, C2, D1-D4). The 14B has written no references for these problems.
+
+**Test.** Qwen2.5-Coder-14B-Instruct (4-bit, T = 0.7), `diffref-v2` with the frozen prompt, seed 0, against its existing `direct-swapped` seed 0. The benchmark's labels, no verdict = reject, 95% bootstrap
+over problems (2,000 resamples), with the code used for C1 and C2 (`verifier.analysis.mbpp_confirm`).
+- **M1 (primary):** MCC, reference minus reading, > 0.
+- **M2:** false-accept rate, reference minus reading, < 0.
+- **Descriptive:** the false-reject rate, and both tests without contested candidates (first rater's labels).
+
+**If M1 fails,** the report says that the advantage on MBPP+ is confirmed for the 7B only. M1 and M2 join the register, which then has thirty-six entries, whatever the outcome.
+
+Run: `scripts/chains/x14b_chain.sh`, overnight. References on the Mac, execution in CI.
+
+## 2026-12-23: RESULT: official solutions as references (plan and predictions above, 58b9ce3 and d03a2b3)
+
+All thirteen CI runs finished, with a verdict for every candidate. The official solution accepts itself wherever there were usable inputs, except on Mbpp/737 (see below). Full tables: `reports/error-model/official_check.md` and `official_check_strict.md`.
+
+| Usual rule | reading | own reference | predicted | observed | observed - predicted | observed - reading |
+|---|---|---|---|---|---|---|
+| Qwen 7B, held-out | 0.544 | 0.253 | 0.110 | 0.120 | +0.010 [-0.028, +0.054] | -0.424 [-0.520, -0.317] |
+| Qwen 7B, MBPP+ | 0.538 | 0.376 | 0.185 | 0.149 | -0.036 [-0.112, +0.037] | -0.389 [-0.498, -0.276] |
+| Qwen 14B, pilot | 0.432 | 0.271 | 0.182 | 0.138 | -0.044 [-0.156, +0.054] | -0.294 [-0.486, -0.115] |
+| DeepSeek, held-out | 0.678 | 0.470 | 0.164 | 0.130 | -0.035 [-0.106, +0.038] | -0.549 [-0.667, -0.442] |
+| Claude Haiku, held-out | 0.097 | 0.127 | 0.080 | 0.096 | +0.016 [-0.008, +0.050] | -0.002 [-0.055, +0.057] |
+| Claude Sonnet, held-out | 0.082 | 0.093 | 0.051 | 0.065 | +0.015 [-0.007, +0.048] | -0.016 [-0.089, +0.054] |
+| Claude Opus, held-out | 0.075 | 0.076 | 0.069 | 0.066 | -0.003 [-0.009, -0.000] | -0.010 [-0.052, +0.046] |
+| Claude Opus, MBPP+ | 0.212 | 0.191 | 0.152 | 0.144 | -0.009 [-0.044, +0.031] | -0.069 [-0.149, +0.015] |
+
+| Strict rule | reading | own reference | predicted | observed | observed - predicted | observed - reading |
+|---|---|---|---|---|---|---|
+| Qwen 7B, held-out | 0.544 | 0.235 | 0.084 | 0.101 | +0.018 [-0.015, +0.059] | -0.442 [-0.541, -0.335] |
+| DeepSeek, held-out | 0.678 | 0.451 | 0.121 | 0.107 | -0.014 [-0.075, +0.047] | -0.571 [-0.681, -0.472] |
+| Claude Haiku, held-out | 0.097 | 0.109 | 0.059 | 0.077 | +0.018 [-0.005, +0.051] | -0.020 [-0.064, +0.021] |
+| Claude Sonnet, held-out | 0.082 | 0.074 | 0.030 | 0.047 | +0.017 [-0.004, +0.049] | -0.035 [-0.097, +0.017] |
+| Claude Opus, held-out | 0.075 | 0.058 | 0.049 | 0.047 | -0.002 [-0.007, -0.000] | -0.028 [-0.062, -0.004] |
+
+DeepSeek had no committed prediction for the strict rule; the figure in its row was computed afterwards.
+
+1. **The prediction.** With the usual rule it holds in seven of eight runs. It is wrong for Opus on the held-out problems, where the interval excludes zero: the official solutions did better than predicted by 0.003. With the strict rule it holds in three of the four runs
+   that had a prediction, with the same exception (0.002).
+2. **(a) holds.** For the 7B on the held-out problems the official solutions have a lower total error than its own references: -0.13 [-0.22, -0.06].
+   **(b) holds** under the usual rule: for Haiku, Sonnet and Opus on the held-out problems the interval of observed minus reading includes zero.
+3. **Strict rule.** The expectation was that the official solutions would beat reading for all three Claude models. **This held for Opus only** (-0.03 [-0.06, -0.004]). Haiku -0.02 [-0.06, 0.02], Sonnet -0.03 [-0.10, 0.02].
+   For the 7B official solutions again beat its own references (-0.13 [-0.22, -0.06]).
+
+**One problem spoils the comparison on MBPP+.** The official solution of Mbpp/737 returns a match object, which equals no other output, not even its own second answer. It therefore rejects all 27 correct judgements there in both MBPP+ runs.
+The table above is the planned analysis, with that problem. Without it: 7B MBPP+ observed 0.133, minus predicted -0.05 [-0.12, 0.01], minus reading -0.41 [-0.51, -0.30]. **Opus MBPP+ observed 0.129, minus predicted -0.024 [-0.051, -0.007], minus reading -0.09 [-0.17, -0.02].**
+So on MBPP+ the prediction was too pessimistic for Opus, and better references would help it there. The six references written for Mbpp/737 are counted as wrong in the error model although they accept all of its correct code.
+EvalPlus accepts any order of items on seven MBPP+ problems and any result that is not None on three. The harness asks for equal outputs. All ten are among the problems used; they account for 60 of the 1,296 correct solutions that the 7B's reference
+rejected on MBPP+. Without them its gain on the 276 unused problems is +0.10 [0.03, 0.17] instead of +0.09 (`reports/late-checks/`). The registered results stay as they are.
+
+**Added after the results were read: where the remaining errors come from.** On inputs written with a wrong reference, the official solutions accept less incorrect code than on the others (7B 3.7% against 10.8%), so those inputs do not
+miss more bugs. But they reject far more correct code there: 33% (7B), 36% (7B MBPP+), 35% (14B), 20% (DeepSeek), 31% (Haiku), 53% (Sonnet), 29% (Opus MBPP+), against 0-2%. Opus on the held-out problems is the exception (0 of 19). These rejections sit in a few problems (7B: HumanEval/59, 94, 95), and the inputs explain them:
+HumanEval/59 says "n > 1 and is not a prime", and the 7B tried 2 and 3, for which the official solution answers 1; HumanEval/94 does not say what to return for a list without a prime. A reference counted as wrong is therefore not always a
+mistaken program, and "better inputs" also means inputs inside the specification.
+
+**What the report says now:** references that are never wrong would help the open models a great deal (total error 0.29 to 0.55 below reading; 7B held-out: 0.54 to 0.12) and the Claude models little: at most 0.03 on the held-out problems, 0.07 to 0.09 for Opus on MBPP+.
+
+## 2026-12-23: EXPLORATORY: checks made after an outside reading of the report
+
+A separate Claude instance read the report as an examiner would. Every number it questioned was checked against the logs. `verifier.analysis.late_checks` (`reports/late-checks/`) and `verifier.analysis.multiplicity` (`reports/multiplicity/`) hold the results.
+
+- **The LiveCodeBench advantage of the 7B's reference does not survive more correct code.** The small model wrote 38 correct candidates there, from 11 problems. Claude Haiku's code for the same 50 problems adds 470. On seed 0 the same references
+  reject 62.8% of these, reading 52.6%. Both generators together: MCC +0.02 [-0.14, 0.18]. Of 147 references with a correct candidate to test, 51 (35%) accept any correct candidate. The report had said that the reference "again gave the best balance".
+- **How often must references be right?** A wrong reference has a total error of 0.94 to 1.07 for the open models, no better than a coin. Needed share of right references / actual share: 7B held-out 53 / 81%, 7B MBPP+ 56 / 66%, 14B 67 / 87%,
+  DeepSeek 43 / 57%, 7B LiveCodeBench 41 / 35%, Haiku 97 / 91%, Sonnet 96 / 94%, Opus 99 / 97%, Opus MBPP+ 89 / 89%. The margin excludes zero for the 7B on the held-out problems only. This restates the main results; it is not a new test.
+- **All 539 older problems, three seeds, 7B:** MCC +0.13 [0.08, 0.18], false accepts -28 points [-32, -24], false rejects +9 [6, 12].
+- **DeepSeek with all three reference runs** against its one run of reading: MCC +0.15 [0.04, 0.27]. X1 (seed 0) stays not confirmed.
+- **26 directional predictions, Holm at 5%:** 13 of 18 confirmations survive. F2, R1, B2, B2g and L2 do not.
+- **Repair loop without a verifier's judgement.** Sending back every answer twice was not run. From the logged repairs (2 of 161 repairs of correct code broke it; the oracle's loop fixed 6 + 1 of 13) it would solve about 163 of 173 problems
+  (153 at the upper limit of the break rate, 167 if nothing broke), against 162-166 with the verifiers, at 3 coder calls per problem instead of 1.05-1.62.
+- **Wording corrected in the report:** slow code is a real failure and no longer counted with disputed labels; "mid-size" became "the 7B"; the explanation by a shared model family was dropped (share of false accepts with a wrong reference: DeepSeek 52%, 14B 15%, 7B 53%);
+  the first rater is named (Claude Opus 5.6).

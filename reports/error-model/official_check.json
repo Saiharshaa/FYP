@@ -1,0 +1,356 @@
+{
+  "Qwen 7B, held-out": {
+    "far": 0.08677685950413223,
+    "frr": 0.033210332103321034,
+    "observed": 0.11998719160745328,
+    "predicted": 0.11009374580687283,
+    "reading": 0.5436044562154873,
+    "own_reference": 0.2529077752269769,
+    "judgements_without_inputs": 70,
+    "judgements": 3690,
+    "incorrect_accepted_by_state": {
+      "right": 0.10805500982318271,
+      "wrong": 0.03686635944700461,
+      "unusable": null
+    },
+    "correct_rejected_by_state": {
+      "right": 0.0020387359836901123,
+      "wrong": 0.3300970873786408,
+      "unusable": null
+    },
+    "wrong_minus_right": -0.07118865037617811,
+    "wrong_minus_right_ci": [
+      -0.14966759262149254,
+      -0.005547551035794164
+    ],
+    "minus_predicted": 0.00989344580058045,
+    "minus_predicted_ci": [
+      -0.027868305284376352,
+      0.05444012321610475
+    ],
+    "minus_reading": -0.42361726460803395,
+    "minus_reading_ci": [
+      -0.5201936397616989,
+      -0.3167009877783359
+    ],
+    "minus_own_reference": -0.1329205836195236,
+    "minus_own_reference_ci": [
+      -0.2182179078229598,
+      -0.05690477763233148
+    ]
+  },
+  "Qwen 7B, MBPP+": {
+    "far": 0.09156193895870736,
+    "frr": 0.057741116751269035,
+    "observed": 0.1493030557099764,
+    "predicted": 0.18525908790240944,
+    "reading": 0.5380392156862746,
+    "own_reference": 0.3755839727195226,
+    "judgements_without_inputs": 310,
+    "judgements": 3000,
+    "incorrect_accepted_by_state": {
+      "right": 0.14720812182741116,
+      "wrong": 0.029239766081871343,
+      "unusable": 0.0
+    },
+    "correct_rejected_by_state": {
+      "right": 0.019438444924406047,
+      "wrong": 0.3615819209039548,
+      "unusable": 0.0
+    },
+    "wrong_minus_right": -0.11796835574553982,
+    "wrong_minus_right_ci": [
+      -0.24636928862280977,
+      -0.015222765265257808
+    ],
+    "minus_predicted": -0.03595603219243304,
+    "minus_predicted_ci": [
+      -0.11151385615920059,
+      0.037432612651901565
+    ],
+    "minus_reading": -0.3887361599762982,
+    "minus_reading_ci": [
+      -0.49819194406497935,
+      -0.27596689578633227
+    ],
+    "minus_own_reference": -0.2262809170095462,
+    "minus_own_reference_ci": [
+      -0.32856593988043237,
+      -0.1256436915354329
+    ],
+    "without_problems_the_official_solution_fails": {
+      "problems": [
+        "Mbpp/737"
+      ],
+      "observed": 0.13312615961402469,
+      "predicted": 0.18525908790240944,
+      "minus_predicted": -0.052132928288384756,
+      "minus_predicted_ci": [
+        -0.12426580104116003,
+        0.010738205410292051
+      ],
+      "minus_reading": -0.4047263638875421,
+      "minus_reading_ci": [
+        -0.513918077676081,
+        -0.3006002952844681
+      ]
+    }
+  },
+  "Qwen 14B, pilot": {
+    "far": 0.09473684210526316,
+    "frr": 0.043209876543209874,
+    "observed": 0.13794671864847302,
+    "predicted": 0.182370820668693,
+    "reading": 0.43162393162393164,
+    "own_reference": 0.2709401709401709,
+    "judgements_without_inputs": 10,
+    "judgements": 1200,
+    "incorrect_accepted_by_state": {
+      "right": 0.1094224924012158,
+      "wrong": 0.0,
+      "unusable": null
+    },
+    "correct_rejected_by_state": {
+      "right": 0.0,
+      "wrong": 0.35353535353535354,
+      "unusable": null
+    },
+    "wrong_minus_right": -0.1094224924012158,
+    "wrong_minus_right_ci": [
+      -0.29591836734693877,
+      -0.006
+    ],
+    "minus_predicted": -0.044424102020219985,
+    "minus_predicted_ci": [
+      -0.15597550454965534,
+      0.05374245861755926
+    ],
+    "minus_reading": -0.2936772129754586,
+    "minus_reading_ci": [
+      -0.4855533017804823,
+      -0.11483316075709661
+    ],
+    "minus_own_reference": -0.1329934522916979,
+    "minus_own_reference_ci": [
+      -0.24996564358964823,
+      -0.029597294214222275
+    ]
+  },
+  "DeepSeek, held-out": {
+    "far": 0.09336823734729494,
+    "frr": 0.03617269544924154,
+    "observed": 0.12954093279653647,
+    "predicted": 0.16420961078495325,
+    "reading": 0.678108524482636,
+    "own_reference": 0.4698079182616828,
+    "judgements_without_inputs": 830,
+    "judgements": 3690,
+    "incorrect_accepted_by_state": {
+      "right": 0.14285714285714285,
+      "wrong": 0.032454361054766734,
+      "unusable": 0.043478260869565216
+    },
+    "correct_rejected_by_state": {
+      "right": 0.00821917808219178,
+      "wrong": 0.20242914979757085,
+      "unusable": 0.0
+    },
+    "wrong_minus_right": -0.11040278180237612,
+    "wrong_minus_right_ci": [
+      -0.22479549047913658,
+      -0.010975309137396305
+    ],
+    "minus_predicted": -0.034668677988416774,
+    "minus_predicted_ci": [
+      -0.10568888913516147,
+      0.03813983611708724
+    ],
+    "minus_reading": -0.5485675916860996,
+    "minus_reading_ci": [
+      -0.6669917182445251,
+      -0.44237973600381214
+    ],
+    "minus_own_reference": -0.34026698546514633,
+    "minus_own_reference_ci": [
+      -0.4338319088319088,
+      -0.25179720920301396
+    ]
+  },
+  "Claude Haiku, held-out": {
+    "far": 0.06177868295994569,
+    "frr": 0.03382949932341001,
+    "observed": 0.0956081822833557,
+    "predicted": 0.07977109308001848,
+    "reading": 0.09713406954408033,
+    "own_reference": 0.12695455501691705,
+    "judgements_without_inputs": 0,
+    "judgements": 3690,
+    "incorrect_accepted_by_state": {
+      "right": 0.06901840490797546,
+      "wrong": 0.005917159763313609,
+      "unusable": null
+    },
+    "correct_rejected_by_state": {
+      "right": 0.010752688172043012,
+      "wrong": 0.30994152046783624,
+      "unusable": null
+    },
+    "wrong_minus_right": -0.06310124514466185,
+    "wrong_minus_right_ci": [
+      -0.1338727303510869,
+      -0.004775069112842421
+    ],
+    "minus_predicted": 0.01583708920333722,
+    "minus_predicted_ci": [
+      -0.008416856967343164,
+      0.05020797529982954
+    ],
+    "minus_reading": -0.001525887260724626,
+    "minus_reading_ci": [
+      -0.055163678931049495,
+      0.05728395061728396
+    ],
+    "minus_own_reference": -0.03134637273356135,
+    "minus_own_reference_ci": [
+      -0.08376767859440386,
+      0.013792420662926325
+    ]
+  },
+  "Claude Sonnet, held-out": {
+    "far": 0.04647983595352016,
+    "frr": 0.018944519621109608,
+    "observed": 0.06542435557462978,
+    "predicted": 0.05068078668683813,
+    "reading": 0.08186692903475919,
+    "own_reference": 0.09269696209718092,
+    "judgements_without_inputs": 10,
+    "judgements": 3690,
+    "incorrect_accepted_by_state": {
+      "right": 0.05068078668683813,
+      "wrong": 0.0070921985815602835,
+      "unusable": null
+    },
+    "correct_rejected_by_state": {
+      "right": 0.0,
+      "wrong": 0.5316455696202531,
+      "unusable": null
+    },
+    "wrong_minus_right": -0.04358858810527784,
+    "wrong_minus_right_ci": [
+      -0.1011384324480595,
+      0.002396520011277742
+    ],
+    "minus_predicted": 0.014743568887791651,
+    "minus_predicted_ci": [
+      -0.007084472112562003,
+      0.048074534161490684
+    ],
+    "minus_reading": -0.01644257346012941,
+    "minus_reading_ci": [
+      -0.08880040911747517,
+      0.053766898063573265
+    ],
+    "minus_own_reference": -0.027272606522551146,
+    "minus_own_reference_ci": [
+      -0.07968116539545111,
+      0.015831074916151468
+    ]
+  },
+  "Claude Opus, held-out": {
+    "far": 0.06015037593984962,
+    "frr": 0.005412719891745603,
+    "observed": 0.06556309583159523,
+    "predicted": 0.06867789944881973,
+    "reading": 0.07508265605435502,
+    "own_reference": 0.07600314915203478,
+    "judgements_without_inputs": 10,
+    "judgements": 3690,
+    "incorrect_accepted_by_state": {
+      "right": 0.06321839080459771,
+      "wrong": 0.0,
+      "unusable": null
+    },
+    "correct_rejected_by_state": {
+      "right": 0.00545950864422202,
+      "wrong": 0.0,
+      "unusable": null
+    },
+    "wrong_minus_right": -0.06321839080459771,
+    "wrong_minus_right_ci": [
+      -0.12778235779060182,
+      -0.009279086366880799
+    ],
+    "minus_predicted": -0.003114803617224507,
+    "minus_predicted_ci": [
+      -0.009108341323106423,
+      -0.0002321987633466735
+    ],
+    "minus_reading": -0.009519560222759793,
+    "minus_reading_ci": [
+      -0.05246681330201136,
+      0.0460968065476874
+    ],
+    "minus_own_reference": -0.010440053320439555,
+    "minus_own_reference_ci": [
+      -0.02758255303505395,
+      0.0006157663905467653
+    ]
+  },
+  "Claude Opus, MBPP+": {
+    "far": 0.10592885375494071,
+    "frr": 0.03768115942028986,
+    "observed": 0.14361001317523056,
+    "predicted": 0.15248895578831254,
+    "reading": 0.21227621483375958,
+    "own_reference": 0.19106564364876386,
+    "judgements_without_inputs": 10,
+    "judgements": 3000,
+    "incorrect_accepted_by_state": {
+      "right": 0.12921890067502412,
+      "wrong": 0.0,
+      "unusable": null
+    },
+    "correct_rejected_by_state": {
+      "right": 0.023270055113288425,
+      "wrong": 0.29347826086956524,
+      "unusable": null
+    },
+    "wrong_minus_right": -0.12921890067502412,
+    "wrong_minus_right_ci": [
+      -0.2263681592039801,
+      -0.0467741935483871
+    ],
+    "minus_predicted": -0.008878942613081975,
+    "minus_predicted_ci": [
+      -0.04361132538687762,
+      0.03130168019049305
+    ],
+    "minus_reading": -0.06866620165852902,
+    "minus_reading_ci": [
+      -0.14888827199113877,
+      0.014574641523861842
+    ],
+    "minus_own_reference": -0.047455630473533295,
+    "minus_own_reference_ci": [
+      -0.112157771764229,
+      0.014851616177104093
+    ],
+    "without_problems_the_official_solution_fails": {
+      "problems": [
+        "Mbpp/737"
+      ],
+      "observed": 0.12855993533923568,
+      "predicted": 0.15248895578831254,
+      "minus_predicted": -0.023929020449076854,
+      "minus_predicted_ci": [
+        -0.05118478883336197,
+        -0.0069930532114740596
+      ],
+      "minus_reading": -0.085009858202556,
+      "minus_reading_ci": [
+        -0.1681024546375135,
+        -0.017360269773319614
+      ]
+    }
+  }
+}

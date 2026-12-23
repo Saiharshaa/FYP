@@ -1,6 +1,6 @@
 # Sources of diffref-v2 errors: verify-lcb50-claude (exploratory)
 
-0 judgements; 0/0 references disagree with the canonical solution on their own inputs.
+0 judgements; 0/0 references disagree with the canonical solution on their own inputs, and 0 did not run.
 
 | error | source | count |
 |---|---|---|
@@ -8,6 +8,7 @@
 | false accept | coverage gap (reference consistent) | 0 |
 | false reject | wrong reference | 0 |
 | false reject | other (candidate errors/timeouts on generated inputs) | 0 |
+| correct code, no verdict | unusable reference (not in the shares above) | 0 |
 
 P(wrong candidate accepted | reference wrong) = nan; | reference consistent = nan; difference +nan
 

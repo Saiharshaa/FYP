@@ -8,8 +8,8 @@ Verdict parsers: **v1** is the pre-registered run-time parser (`VERDICT: X`, els
 
 | Strategy | n | Accuracy | FAR (false accept) | FRR (false reject) | MCC | No verdict | Out tok | Latency |
 |---|---|---|---|---|---|---|---|---|
-| diffref-v2 [v1] single call, seeds [0, 1, 2] | 3690 | 94.3% [90.4%, 97.8%] | 63.9% [32.0%, 89.0%] | 1.5% [0.1%, 3.7%] | 0.454 [0.149, 0.743] | 1.4% | 52 | 0.0s |
-| diffref-v2 [v1] majority vote (3 seeds) | 1230 | 94.6% [90.5%, 98.0%] | 68.7% [36.4%, 94.1%] | 0.9% [0.0%, 2.7%] | 0.453 [0.100, 0.755] | – | ×3 | ×3 |
+| diffref-v2 [v1] single call, seeds [0, 1, 2] | 3690 | 95.4% [91.9%, 98.4%] | 63.9% [32.0%, 89.0%] | 0.3% [0.0%, 0.8%] | 0.551 [0.265, 0.799] | 0.3% | 52 | 0.0s |
+| diffref-v2 [v1] majority vote (3 seeds) | 1230 | 95.4% [91.8%, 98.5%] | 68.7% [36.4%, 94.1%] | 0.0% [0.0%, 0.0%] | 0.546 [0.236, 0.788] | – | ×3 | ×3 |
 | direct-swapped [v1] single call, seeds [0] | 1230 | 94.1% [90.2%, 97.6%] | 75.9% [50.0%, 93.2%] | 0.8% [0.0%, 1.9%] | 0.385 [0.120, 0.645] | 0.0% | 60 | 0.0s |
 | baseline: always accept | 1230 | 93.3% | 100.0% | 0.0% | 0.000 | – | – | – |
 | baseline: always reject | 1230 | 6.7% | 0.0% | 100.0% | 0.000 | – | – | – |
@@ -29,14 +29,14 @@ By sampling temperature of the candidate:
 
 | T | n | Accuracy | FAR | FRR | MCC |
 |---|---|---|---|---|---|
-| 1.0 | 3690 | 94.3% | 63.9% | 1.5% | 0.454 |
+| 1.0 | 3690 | 95.4% | 63.9% | 0.3% | 0.551 |
 
 FAR by whether the model's own code block parsed (sanitize repairs syntax errors):
 
 - parses=True: 159/249 accepted (63.9%)
 
-Across seeds (mean ± sd): accuracy 94.3% ± 0.7%; far 63.9% ± 9.4%; frr 1.5% ± 0.2%; mcc 0.451 ± 0.091
-With no-verdict calls excluded (50 dropped): accuracy 95.5%, FAR 65.2%, FRR 0.2%, MCC 0.555.
+Across seeds (mean ± sd): accuracy 95.4% ± 0.5%; far 63.9% ± 9.4%; frr 0.3% ± 0.3%; mcc 0.550 ± 0.065
+With no-verdict calls excluded (10 dropped): accuracy 95.5%, FAR 65.2%, FRR 0.2%, MCC 0.555.
 Cost: 3690 calls, mean 50 in / 52 out tokens, 0 truncated at max_tokens.
 
 ## direct-swapped [v1]

@@ -8,7 +8,7 @@ Verdict parsers: **v1** is the pre-registered run-time parser (`VERDICT: X`, els
 
 | Strategy | n | Accuracy | FAR (false accept) | FRR (false reject) | MCC | No verdict | Out tok | Latency |
 |---|---|---|---|---|---|---|---|---|
-| diffref-perf [v1] single call, seeds [0, 1, 2] | 3000 | 84.7% [79.6%, 89.7%] | 15.5% [8.1%, 23.6%] | 15.1% [8.8%, 22.1%] | 0.690 [0.586, 0.790] | 9.0% | 44 | 5.0s |
+| diffref-perf [v1] single call, seeds [0, 1, 2] | 3000 | 84.7% [79.6%, 89.7%] | 15.5% [8.1%, 23.6%] | 15.1% [8.8%, 22.1%] | 0.690 [0.586, 0.790] | 8.7% | 44 | 5.0s |
 | diffref-perf [v1] majority vote (3 seeds) | 1000 | 87.2% [81.4%, 92.5%] | 15.3% [6.6%, 25.1%] | 11.0% [5.0%, 17.9%] | 0.738 [0.622, 0.844] | – | ×3 | ×3 |
 | diffref-v2 [v1] single call, seeds [0, 1, 2] | 3000 | 81.3% [75.6%, 86.7%] | 19.5% [11.4%, 28.7%] | 18.0% [10.8%, 25.7%] | 0.621 [0.506, 0.728] | 10.3% | 44 | 6.0s |
 | diffref-v2 [v1] majority vote (3 seeds) | 1000 | 82.4% [76.1%, 88.8%] | 19.8% [10.6%, 29.7%] | 16.0% [8.2%, 24.6%] | 0.641 [0.514, 0.769] | – | ×3 | ×3 |
@@ -46,7 +46,7 @@ FAR by whether the model's own code block parsed (sanitize repairs syntax errors
 - parses=True: 198/1263 accepted (15.7%)
 
 Across seeds (mean ± sd): accuracy 84.7% ± 1.1%; far 15.5% ± 1.0%; frr 15.1% ± 2.7%; mcc 0.691 ± 0.020
-With no-verdict calls excluded (270 dropped): accuracy 85.7%, FAR 18.5%, FRR 11.6%, MCC 0.700.
+With no-verdict calls excluded (260 dropped): accuracy 85.8%, FAR 18.3%, FRR 11.6%, MCC 0.702.
 Cost: 3000 calls, mean 37 in / 44 out tokens, 90 truncated at max_tokens.
 
 ## diffref-v2 [v1]

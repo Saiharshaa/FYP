@@ -1,80 +1,82 @@
-# FYP — Verification Reliability in Multi-Agent Code Generation
+# Can a language model tell whether code is correct?
 
-NTU CCDS Final Year Project CCDS26-0044 (SC4079), AY2026/27.
-Supervisor: A/P Chee Wei Tan.
+Final year project CCDS26-0044 (SC4079), College of Computing and Data Science, NTU, AY2026/27.
+Supervisor: A/P Chee Wei Tan. Registered title: *Agentic Engineering for Collaborative Algorithm Design in OpenClaw*.
 
-**Research question.** Can an agent determine whether generated code is correct
-without access to ground truth, and does the reliability of that judgement
-determine the effectiveness of collaborative algorithm design?
+**[Live demo](https://saiharshaa.github.io/FYP/)** · [Results](reports/) · [Lab notebook](notebook/LAB_NOTEBOOK.md) · [Full setup and reproduction](docs/HANDOVER.md)
 
-The project treats the verifier (critic) as the object of study: each
-verification strategy's binary verdict on a candidate solution is scored against
-a ground-truth label obtained by executing the candidate against the
-strengthened HumanEval+ test suites from [EvalPlus](https://github.com/evalplus/evalplus).
+Coding agents often let one model write code and another approve it. This project measures how often that approval is wrong.
+Programs whose correctness is known from strong hidden tests are shown to a *verifier* model, and every verdict is compared with the label.
+Seven verifiers are measured, from 1.5B open models to frontier Claude models, with five ways of checking.
 
-Full plan: [`docs/project_plan.md`](docs/project_plan.md).
+## Main result
 
-## Layout
+A verifier can **read** the code and give a verdict. Or it can write its own simple **reference** solution and test inputs from the problem text, run both programs and compare the outputs.
+
+| Verifier | Problems | Reading | Reference | Difference [95% CI] |
+|---|---|---|---|---|
+| Qwen2.5-Coder 7B | HumanEval+, 123 held out | 0.53 | 0.76 | **+0.23 [0.11, 0.35]** |
+| Qwen2.5-Coder 7B | MBPP+, 276 unused | 0.48 | 0.62 | **+0.13 [0.05, 0.22]** |
+| DeepSeek-Coder-V2-Lite | HumanEval+, 123 held out | 0.37 | 0.47 | +0.11 [-0.05, 0.25] |
+| Claude Haiku 5.5 | HumanEval+, 123 held out | 0.89 | 0.86 | -0.03 [-0.10, 0.04] |
+| Claude Sonnet 5.5 | HumanEval+, 123 held out | 0.92 | 0.93 | 0.00 [-0.05, 0.05] |
+| Claude Opus 5.5 | HumanEval+, 123 held out | 0.93 | 0.93 | 0.00 [-0.05, 0.04] |
+
+*Matthews correlation with the true labels: 1 is perfect, 0 is no better than chance. Registered seed; every row is a pre-registered comparison. Over three seeds the
+MBPP+ gain is smaller, +0.09 [0.02, 0.17].*
+
+- **The 7B should not just read.** Reading, it accepted 47% of the incorrect held-out programs. With a reference it accepted 16%.
+- **But only on problems it can solve.** On newer LeetCode problems just a third of its references were right, and the advantage disappeared (+0.02 [-0.14, 0.18], exploratory).
+- **The three Claude models gain nothing from a reference**, because they already read this code well. They still missed most errors when another Claude model wrote the code: 65% for Opus by reading.
+- **A simple error model explains when a reference pays off:** it has to be right often enough, in 43-67% of cases for the open models and nearly always for Claude. Its prediction for references that are never wrong was committed
+  first and then tested with the benchmark's official solutions ([results](reports/error-model/official_check.md)).
+- **Some of what strong verifiers "miss" is doubtful in the benchmark itself.** How much depends on who judges the labels, so the results are given under several rules.
+
+## How it works
 
 ```
-src/verifier/
-  corpus/      ground-truth labelling via EvalPlus (HumanEval+); candidate
-               generation + labelling pipeline (build.py)
-  sandbox/     resource-limited execution of untrusted code (Docker / rlimit subprocess)
-  harness/     model client, run logging, checkpoint/resume, verify runner
-  strategies/  verification strategies: (a) direct, (b) reason-then-judge
-  analysis/    confusion-matrix metrics and report (FAR/FRR/MCC, bootstrap CIs)
-configs/       run configuration (default.toml; pilot_local.toml extends it)
-scripts/       local model server, pilot runner and status
-results/       run outputs (results/<run_id>/log.jsonl) — gitignored
-reports/       committed summary reports
-notebook/      LAB_NOTEBOOK.md, dated research log
-tests/         pytest suite
+ laptop: model calls only                       GitHub Actions: runs code, no models
+ ------------------------                       ------------------------------------
+ 1. write 10 solutions per problem   ------->   2. label them with the hidden tests
+ 3. verifier reads the code, or
+ 4. verifier writes tests or a       ------->   5. run them against each solution
+    reference
+ 6. analyse the logged verdicts      <-------      in an isolated sandbox
 ```
+
+The machine that calls the models never runs their code. The sandbox has its own network namespace and refuses to start without one.
+Every prompt, reply and setting is logged, and verdicts are always worked out from the log.
+
+## Predictions made in advance
+
+34 predictions, with their tests and settings, were committed here before the results that decide them. Of the 26 that predicted a direction, 18 were confirmed, 7 were not,
+and one was met only on its point estimate. Thirteen of the 18 survive a correction for the number of tests ([details](reports/multiplicity/multiplicity.md)). The [lab notebook](notebook/LAB_NOTEBOOK.md) has every plan, result and correction with its date, including two faults found in the harness and what they changed.
+
+## Repository
+
+| Folder | Contents |
+|---|---|
+| `src/verifier/corpus` | writes candidate solutions and labels them with EvalPlus (HumanEval+, MBPP+) or LiveCodeBench |
+| `src/verifier/strategies` | the prompts and verdict rules of each way of checking |
+| `src/verifier/sandbox` | runs untrusted code |
+| `src/verifier/harness` | model clients, logging and resuming |
+| `src/verifier/analysis` | metrics, confidence intervals and every table in the report |
+| `openclaw/`, `nemoir/` | the reference strategy as an OpenClaw skill and as a NemoIR workflow |
+| `web/` | the demo |
+| `configs/`, `scripts/` | settings of each run and the scripts that ran them |
+| `reports/` | results of every run |
+| `notebook/` | the dated lab notebook |
+| `tests/` | about 240 tests |
 
 ## Setup
 
 ```bash
-python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
-pip install -r requirements.txt                    # exact pinned versions
-pip install -e ".[dev]" --no-deps                  # this package, editable
+python3.12 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt && pip install -e ".[dev]" --no-deps
 pytest
 ```
 
-EvalPlus's evaluator and the rlimit sandbox backend need Linux (`SIGALRM`,
-`resource`). On Windows use WSL2; tests that need Linux or Docker skip
-themselves elsewhere and run in CI.
+Tests that run code need Linux and are skipped on other systems. GitHub Actions runs all of them on every pull request.
+[`docs/HANDOVER.md`](docs/HANDOVER.md) explains how to serve the models and repeat each experiment.
 
-## Pipeline
-
-Two kinds of stage, so inference and code execution can run on different hosts
-(plan: inference on TC1, all candidate-code execution in WSL2):
-
-| Stage | Command | Runs code? |
-|---|---|---|
-| generate candidates | `python -m verifier.corpus.build generate --run-id R [--sample N]` | no |
-| label candidates | `python -m verifier.corpus.build label --run-id R` | yes (WSL2) |
-| verify | `python -m verifier.harness.verify --corpus R --run-id V --strategy direct\|reason --seeds 0 1 2` | no |
-| report | `python -m verifier.analysis.report --run-id V --out reports/...` | no |
-
-Every model-calling stage appends to `results/<run_id>/log.jsonl` and resumes
-from it after an interruption.
-
-### Local pilot (laptop CPU, WSL2)
-
-Qwen2.5-Coder-1.5B-Instruct (q4_k_m) served by llama.cpp in Docker, 40 problems
-× 10 candidates, strategies (a) and (b) with 3 seeds each:
-
-```bash
-bash scripts/run_pilot.sh        # whole pilot, resumable; keep WSL attached
-bash scripts/pilot_status.sh     # progress, from any other window
-```
-
-WSL2 stops its VM (and the model server) when no Windows-side `wsl` client is
-attached, so long runs need an attached session or a keep-alive.
-
-## Status
-
-Phase 1 (corpus) and the first Phase 2 strategies are being piloted locally
-(`reports/pilot-q15b/` once complete). Execution-based strategies (c)/(d) and
-the OpenClaw integration are not implemented yet.
+The raw model logs are not published, because some contain LiveCodeBench problem text, which may not be redistributed.
