@@ -1552,3 +1552,18 @@ Both corpora pooled, seed 0, labels fixed before any verdict was read (second co
   differs from the first rater on two groups only (Mbpp/794#7 and 142#3), and that is enough to take the interval below zero.
 - On genuine subtle bugs the reference accepts 27 points less than reading [10, 48] (38 under the majority, 43 under the strict rule; exploratory).
 - Contested failures are accepted most of all: 89% (7B reading), 55% (7B reference), 80% (14B reading).
+
+## 2026-12-22: PLAN: do C1, C2, B1g and B2g hold over three seeds? (D1-D4; seed 0 is known, seeds 1-2 do not exist yet)
+
+**Why.** C1-C2 and B1g-B2g use one seed. On the earlier 100 MBPP+ problems the MCC gain was +0.16 on seed 0 and +0.10 over three seeds, so seed 0
+may flatter the reference. B2g is also fragile. Seeds 1 and 2 of the 7B's reading and reference are run on the same 276 problems.
+
+**Test** (`verifier.analysis.mbpp_seeds`, pushed with this entry). Seeds 0-2 pooled, benchmark labels, no verdict = reject, 95% bootstrap over problems.
+- **D1 (primary):** MCC, reference minus reading, > 0. **D2:** false-accept rate, reference minus reading, < 0.
+- **D3 (reading), D4 (reference):** genuine subtle bugs accepted more often than obvious ones, first rater's labels. Also reported for the majority of three
+  and the strict rule. The label files are final.
+- **Descriptive:** each seed alone, and seeds 1-2 without seed 0.
+
+**What this is and is not.** A third of the data is already known, so this is a planned robustness check and not an independent confirmation. C1, C2 and
+B1g-B4g keep their registered outcomes whatever happens. If D1 fails, the report says that the MCC gain on MBPP+ depends on the seed.
+The new runs have their own ids (`-s12`); the registered runs are not touched.
