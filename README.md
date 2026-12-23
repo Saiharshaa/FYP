@@ -26,7 +26,10 @@ A verifier can **read** the code and give a verdict. Or it can write its own sim
 MBPP+ gain is smaller, +0.09 [0.02, 0.17].*
 
 - **The 7B should not just read.** Reading, it accepted 47% of the incorrect held-out programs. With a reference it accepted 16%.
-- **The three Claude models gain nothing from a reference**, because they already read this code well.
+- **But only on problems it can solve.** On newer LeetCode problems just a third of its references were right, and the advantage disappeared (+0.02 [-0.14, 0.18], exploratory).
+- **The three Claude models gain nothing from a reference**, because they already read this code well. They still missed most errors when another Claude model wrote the code: 65% for Opus by reading.
+- **A simple error model explains when a reference pays off:** it has to be right often enough, in 43-67% of cases for the open models and nearly always for Claude. Its prediction for references that are never wrong was committed
+  first and then tested with the benchmark's official solutions ([results](reports/error-model/official_check.md)).
 - **Some of what strong verifiers "miss" is doubtful in the benchmark itself.** How much depends on who judges the labels, so the results are given under several rules.
 
 ## How it works
@@ -47,7 +50,7 @@ Every prompt, reply and setting is logged, and verdicts are always worked out fr
 ## Predictions made in advance
 
 34 predictions, with their tests and settings, were committed here before the results that decide them. Of the 26 that predicted a direction, 18 were confirmed, 7 were not,
-and one was met only on its point estimate. The [lab notebook](notebook/LAB_NOTEBOOK.md) has every plan, result and correction with its date, including two faults found in the harness and what they changed.
+and one was met only on its point estimate. Thirteen of the 18 survive a correction for the number of tests ([details](reports/multiplicity/multiplicity.md)). The [lab notebook](notebook/LAB_NOTEBOOK.md) has every plan, result and correction with its date, including two faults found in the harness and what they changed.
 
 ## Repository
 
@@ -63,7 +66,7 @@ and one was met only on its point estimate. The [lab notebook](notebook/LAB_NOTE
 | `configs/`, `scripts/` | settings of each run and the scripts that ran them |
 | `reports/` | results of every run |
 | `notebook/` | the dated lab notebook |
-| `tests/` | about 220 tests |
+| `tests/` | about 240 tests |
 
 ## Setup
 

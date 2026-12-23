@@ -1,0 +1,45 @@
+# Later checks (exploratory, 2026-12-23)
+
+Added after an outside reading of the report. They use logged runs only.
+
+## The 7B's reference against its reading on every problem
+
+| Problems | n | MCC | false accepts | false rejects |
+|---|---|---|---|---|
+| all | 539 | +0.13 [+0.08, +0.18] | -0.28 [-0.32, -0.24] | +0.09 [+0.06, +0.12] |
+| HumanEval+ | 163 | +0.22 [+0.12, +0.32] | -0.34 [-0.43, -0.26] | +0.05 [+0.00, +0.09] |
+| MBPP+ | 376 | +0.10 [+0.03, +0.16] | -0.25 [-0.30, -0.21] | +0.11 [+0.06, +0.15] |
+| LiveCodeBench, code of both generators, seed 0 | 50 | +0.02 [-0.14, +0.18] | -0.07 [-0.16, +0.03] | +0.07 [-0.07, +0.23] |
+
+On LiveCodeBench 51 of 147 references were right (35%), 85 wrong and 11 unusable. Right means that it accepts at least one of Haiku's correct candidates.
+
+## How often a reference must be right to match reading
+
+| Verifier | needed | right | margin [95% CI] |
+|---|---|---|---|
+| Qwen 7B, held-out | 53% | 81% | +0.28 [+0.12, +0.54] |
+| Qwen 7B, MBPP+ | 56% | 66% | +0.10 [-0.09, +0.46] |
+| Qwen 14B, pilot | 67% | 87% | +0.19 [-0.10, +0.63] |
+| DeepSeek, held-out | 43% | 57% | +0.14 [-0.03, +0.35] |
+| Claude Haiku, held-out | 97% | 91% | -0.07 [-0.17, +0.03] |
+| Claude Sonnet, held-out | 96% | 94% | -0.03 [-0.13, +0.07] |
+| Claude Opus, held-out | 99% | 97% | -0.02 [-0.64, +0.34] |
+| Claude Opus, MBPP+ | 89% | 89% | +0.00 [-0.19, +0.31] |
+| Qwen 7B, LiveCodeBench | 41% | 35% | -0.06 |
+
+## Repair loop without a verifier (estimate, not run)
+
+Sending every answer back twice would solve about 163 of 173 problems (153 to 167), with 3 calls per problem. 2 of 161 repairs of correct code broke it. The pipelines with a verifier solved 160 (none), 167 (oracle), 162 (7b-read), 165 (7b-ref), 166 (opus-read), 164 (opus-ref).
+
+## DeepSeek, three reference runs against one run of reading
+
+MCC +0.15 [+0.04, +0.27].
+
+## MBPP+ problems that the benchmark compares more leniently
+
+EvalPlus accepts any order of items, or any result other than None, on 10 problems. The harness asks for equal outputs.
+
+| Problems | special | false rejects of the 7B's reference | on special problems | MCC gain | MCC gain without them |
+|---|---|---|---|---|---|
+| first 100 | 3 | 311 | 6 | +0.10 [-0.03, +0.23] | +0.09 [-0.04, +0.22] |
+| 276 unused | 7 | 985 | 54 | +0.09 [+0.02, +0.16] | +0.10 [+0.03, +0.17] |

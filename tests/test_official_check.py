@@ -37,3 +37,13 @@ def test_every_candidate_must_be_judged(tmp_path):
     _logs(tmp_path, {("P1", "ok"): True})
     with pytest.raises(ValueError):
         analyse(tmp_path, {"x": ("v", "g", "c")})
+
+
+def test_a_problem_whose_official_solution_fails_itself_is_also_left_out(tmp_path):
+    # Mbpp/737 returns a match object, which equals nothing else: the planned numbers keep the problem, a second set leaves it out
+    _logs(tmp_path, {("P1", "ok"): True, ("P1", "bad"): False, ("P2", "ok"): False, ("P2", "bad"): False, ("P3", "ok"): None, ("P3", "bad"): None})
+    _write(tmp_path / "g" / "artefact_checks.official.jsonl", [{"problem_id": p, "canonical_accepted": a} for p, a in (("P1", True), ("P2", False), ("P3", None))])
+    d = analyse(tmp_path, {"x": ("v", "g", "c")})["x"]
+    assert (d["frr"], d["minus_predicted"]) == (0.5, 0.5)
+    rest = d["without_problems_the_official_solution_fails"]
+    assert (rest["problems"], rest["observed"], rest["minus_predicted"], rest["minus_reading"]) == (["P2"], 0.0, 0.0, -1.0)

@@ -93,10 +93,11 @@ tr.diff td{color:var(--red)}
       <div class="kpi"><div class="n">46%</div><div class="l">of too-slow solutions still accepted by the 7B's reference: the blind spot of every strategy</div></div>
     </div>
     <div class="card">
-      <h2>A mid-size verifier needs a reference. A frontier one can read.</h2>
+      <h2>The 7B needs a reference. A frontier verifier can read.</h2>
       <p class="note">MCC: 1 is perfect, 0 is no better than chance. Grey is reading the code (INCORRECT listed first); solid is the brute-force reference.</p>
       <div class="bars" id="bars"></div>
       <p class="note">Every pair is a comparison registered before its result was known. The gain is confirmed for the 7B on both benchmarks. For DeepSeek, a verifier from another model family, it is not (95% interval −0.05 to 0.25). For the three Claude models every interval includes zero.</p>
+      <p class="note">A reference helps only if it is right often enough. On newer LeetCode problems just a third of the 7B's references were right, and its advantage disappeared.</p>
     </div>
   </section>
 </div>

@@ -100,6 +100,9 @@ def tasks(o):
     add("error_model", "--out", f"{o}/error-model")
     add("strict_compare", "--out", f"{o}/error-model")
     add("recall_scan", "--out", f"{o}/error-model")
+    add("official_check", "--out", f"{o}/error-model")
+    add("multiplicity", "--out", f"{o}/multiplicity")
+    add("late_checks", "--out", f"{o}/late-checks")
     T.sort(key=lambda t: t[0] not in ("second_rater", "mbpp_seeds", "unseen_robustness"))  # the slowest first: 2-3 minutes each
     return T, [("review_tables", ["--reports", "reports", "--out", f"{o}/review-tables"])]
 

@@ -156,6 +156,62 @@
       "HumanEval/88": 1
     }
   },
+  "DeepSeek, held-out": {
+    "references": {
+      "right": 209,
+      "unusable": 86,
+      "wrong": 74
+    },
+    "model": {
+      "wrong_incorrect": 0.3346911065852003,
+      "unusable_incorrect": 0.23761031907671418,
+      "wrong_correct": 0.11141181777176365,
+      "unusable_correct": 0.23004059539918809,
+      "s": 0.2210953346855984,
+      "g": 0.11587301587301588,
+      "d": 0.8461538461538461,
+      "e": 0.005479452054794521,
+      "far": 0.12355736591989137,
+      "frr": 0.32792061344158774,
+      "error_reading": 0.678108524482636,
+      "error_reference": 0.4514779793614791,
+      "error_perfect_references": 0.1213524679278104,
+      "perfect_minus_reading": -0.5567560565548256,
+      "perfect_minus_reading_ci": [
+        -0.6770696203453723,
+        -0.44272506783085447
+      ]
+    },
+    "recurring": {
+      "far_single": 0.12355736591989139,
+      "far_all": 0.032586558044806514,
+      "share": 0.26373626373626374,
+      "frr_single": 0.32792061344158796,
+      "frr_all": 0.645466847090663,
+      "share_ci": [
+        0.020979020979020987,
+        0.5028901734104048
+      ]
+    },
+    "missed_by_right_references": {
+      "HumanEval/122": 19,
+      "HumanEval/22": 10,
+      "HumanEval/108": 10,
+      "HumanEval/76": 6,
+      "HumanEval/75": 4,
+      "HumanEval/86": 4,
+      "HumanEval/124": 4,
+      "HumanEval/20": 3,
+      "HumanEval/78": 3,
+      "HumanEval/9": 2,
+      "HumanEval/102": 2,
+      "HumanEval/148": 2,
+      "HumanEval/141": 1,
+      "HumanEval/151": 1,
+      "HumanEval/154": 1,
+      "HumanEval/157": 1
+    }
+  },
   "Claude Haiku, held-out": {
     "references": {
       "right": 335,

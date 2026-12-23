@@ -81,11 +81,26 @@ def analyse(results, runs=RUNS, strict: bool = False) -> dict:
              "judgements_without_inputs": c["no inputs", True] + c["no inputs", False],
              "judgements": sum(v for k, v in c.items() if k[0] in ("off", "no inputs")),
              "incorrect_accepted_by_state": {s: observed(c, (s,))[0] for s in ("right", "wrong", "unusable")},
+             "correct_rejected_by_state": {s: observed(c, (s,))[1] for s in ("right", "wrong", "unusable")},  # added after the results were read
              "wrong_minus_right": _by_state([c]), "wrong_minus_right_ci": _ci(per, _by_state)}
         for key, kind in (("minus_predicted", "error_perfect_references"), ("minus_reading", "error_reading"), ("minus_own_reference", "error_reference")):
             d[key], d[key + "_ci"] = _diff(kind)([c]), _ci(per, _diff(kind))
+        odd = disagrees_with_itself(results, gen, strict)
+        if odd:  # added after the results were read; the numbers above are the planned ones
+            rest = {p: x for p, x in per.items() if p not in odd}
+            k = add(x[0] for x in rest.values())
+            d["without_problems_the_official_solution_fails"] = {
+                "problems": sorted(odd), "observed": sum(observed(k)), "predicted": model(k)["error_perfect_references"],
+                **{a + s: f for a, kind in (("minus_predicted", "error_perfect_references"), ("minus_reading", "error_reading"))
+                   for s, f in (("", _diff(kind)([k])), ("_ci", _ci(rest, _diff(kind))))}}
         out[name] = d
     return out
+
+
+def disagrees_with_itself(results, gen: str, strict: bool) -> set[str]:
+    """Problems whose official solution returns something that is not even equal to its own second answer (Mbpp/737: a match object)."""
+    f = Path(results) / gen / f"artefact_checks.official{'-strict' if strict else ''}.jsonl"
+    return {r["problem_id"] for r in _jl(f) if r["canonical_accepted"] is False} if f.exists() else set()
 
 
 def records(strict: bool) -> str:
@@ -97,12 +112,18 @@ def to_markdown(rep: dict, note: str = "") -> str:
     pc = lambda x: "-" if x is None else f"{100 * x:.1f}%"
     L = ["# Official solutions in place of the references, on the verifier's own inputs" + note, "",
          "Total error is FAR + FRR. The plan and the predictions were committed before the runs.", "",
-         "| Verifier | reading | own reference | predicted (g + e) | observed | observed - predicted | observed - reading | observed - own reference | incorrect accepted: inputs of right / wrong / unusable references | no usable inputs |",
-         "|---|---|---|---|---|---|---|---|---|---|"]
+         "| Verifier | reading | own reference | predicted (g + e) | observed | observed - predicted | observed - reading | observed - own reference | incorrect accepted: inputs of right / wrong / unusable references | correct rejected: the same | no usable inputs |",
+         "|---|---|---|---|---|---|---|---|---|---|---|"]
     for n, d in rep.items():
-        s = d["incorrect_accepted_by_state"]
+        s, w = d["incorrect_accepted_by_state"], d["correct_rejected_by_state"]
         L.append(f"| {n} | {d['reading']:.3f} | {d['own_reference']:.3f} | {d['predicted']:.3f} | {d['observed']:.3f} | {iv(d, 'minus_predicted')} | {iv(d, 'minus_reading')} | "
-                 f"{iv(d, 'minus_own_reference')} | {pc(s['right'])} / {pc(s['wrong'])} / {pc(s['unusable'])} | {d['judgements_without_inputs']} of {d['judgements']} |")
+                 f"{iv(d, 'minus_own_reference')} | {pc(s['right'])} / {pc(s['wrong'])} / {pc(s['unusable'])} | "
+                 f"{pc(w['right'])} / {pc(w['wrong'])} / {pc(w['unusable'])} | {d['judgements_without_inputs']} of {d['judgements']} |")
+    for n, d in rep.items():
+        x = d.get("without_problems_the_official_solution_fails")
+        if x:
+            L += ["", f"{n}: the official solution of {', '.join(x['problems'])} does not equal its own second answer, so it rejects all correct code there. Without it: predicted {x['predicted']:.3f}, observed {x['observed']:.3f}, "
+                      f"observed - predicted {iv(x, 'minus_predicted')}, observed - reading {iv(x, 'minus_reading')}."]
     return "\n".join(L) + "\n"
 
 

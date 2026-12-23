@@ -198,6 +198,73 @@
       "correct_now_accepted": {}
     }
   },
+  "DeepSeek, held-out": {
+    "rates": {
+      "direct-swapped": {
+        "far": 0.048879837067209775,
+        "frr": 0.6292286874154263,
+        "mcc": 0.3679225043390048,
+        "false_accepts": 24,
+        "false_rejects": 465
+      },
+      "diffref-v2": {
+        "far": 0.14188730482009504,
+        "frr": 0.32792061344158774,
+        "mcc": 0.5209369199306702,
+        "false_accepts": 209,
+        "false_rejects": 727
+      },
+      "diffref-v2-strict": {
+        "far": 0.12355736591989137,
+        "frr": 0.32792061344158774,
+        "mcc": 0.5396343290154286,
+        "false_accepts": 182,
+        "false_rejects": 727
+      }
+    },
+    "strict_minus_reference": {
+      "mcc": [
+        0.018697409084758476,
+        0.0,
+        0.06097592664852908
+      ],
+      "far": [
+        -0.018329938900203666,
+        -0.06235565819861433,
+        0.0
+      ],
+      "frr": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "strict_minus_reading": {
+      "mcc": [
+        0.17171182467642382,
+        0.06353561120008083,
+        0.2830351272799067
+      ],
+      "far": [
+        0.0746775288526816,
+        0.01601164483260554,
+        0.1313559322033898
+      ],
+      "frr": [
+        -0.3013080739738385,
+        -0.4064814814814815,
+        -0.2024482109227872
+      ]
+    },
+    "bugs_caught": {
+      "HumanEval/148": 27
+    },
+    "correct_now_rejected": {},
+    "other_changes": {
+      "bugs_now_accepted": {},
+      "correct_now_accepted": {}
+    }
+  },
   "Claude Haiku, held-out": {
     "rates": {
       "direct-swapped": {
