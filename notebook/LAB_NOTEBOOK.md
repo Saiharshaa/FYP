@@ -1208,3 +1208,405 @@ Reading: in an end-to-end collaborative pipeline, the gain from adding a verifie
 Reliable verifiers approach the oracle (opus-read 96.0% vs oracle 96.5%) at little extra cost. Unreliable ones waste
 coder calls and can break correct code. The pipeline's ceiling is limited by errors no verifier catches (experiment 2),
 so even the oracle-gated pipeline tops out at 96.5% with two repairs.
+
+## 2026-12-22: EXPLORATORY: subtle and obvious bugs, reliability threshold
+
+Post hoc, from logged verdicts only (`verifier.analysis.plan_checks` → `reports/plan-checks/`). The project plan (H3)
+predicted that verifiers do worst on plausible code that fails only on edge cases. EvalPlus keeps each benchmark's
+original tests separate, so an incorrect candidate is **subtle** if it passes the original tests and fails only the
+stricter ones, and **obvious** otherwise.
+
+- Opus, reading, held-out: accepts 0.2% of obvious bugs and 55.8% [15, 80] of subtle ones (its reference: 43.6%).
+- MBPP+: 0.5% and 56.8% [35, 77]. The same pattern holds for the 7B, 14B, Haiku and Sonnet, not for the 1.5B, and is
+  unclear for DeepSeek.
+- Few problems carry subtle bugs (15 held-out, 23 MBPP+), so this needs confirmation.
+- 80% of Haiku's incorrect candidates are subtle, against 8% of the 1.5B's on the same problems. That mix accounts for a
+  little under half of the rise in Opus's false accepts in experiment 2; the rest is within the subtle group.
+
+Correction to earlier entries: "timeout" covers both slow but correct algorithms and endless loops. The diffref-v2 prompt
+itself asks for small inputs, which contributes to missed slow code.
+
+## 2026-12-22: PRE-REGISTRATION: subtle bugs on unseen problems (B1–B4) and agreement baseline (A1)
+
+Written and committed before any of the data below exists. Analysis code is frozen at the same commit:
+`verifier.analysis.subtle_confirm`, `verifier.analysis.agreement`.
+
+### B: subtle-bug confirmation
+
+**Data.** New corpus `mbpp150-unseen-q15b`: 150 MBPP+ problems sampled (seed 2026) from the 276 never used in this
+project (`configs/mbpp_unseen.toml` excludes Mbpp/255, Mbpp/392 and the 100 of `mbpp100-mac-q15b`). Ten candidates each
+from the same 1.5B generator and settings; labelled by the same CI workflow. The other 126 problems stay unused.
+
+**Verifiers (frozen prompts and harness).** Qwen 7B: direct-swapped (cbfd2cac) and diffref-v2 (7362b100), seed 0. Qwen 14B:
+direct-swapped, seed 0. T = 0.7, parser v1, no verdict = reject.
+
+**Definitions.** Subtle: incorrect, `base_status` = pass. Obvious: any other incorrect candidate. Timeouts stay in; the
+result without them is reported as a sensitivity check.
+
+**Hypotheses** (95% bootstrap over problems, 2000 resamples):
+- **B1 (primary):** 7B reading: FAR(subtle) − FAR(obvious) > 0. Earlier MBPP+ sample: +65 points [53, 75].
+- **B2:** 7B diffref-v2: the same. Earlier: +48 [24, 69].
+- **B3:** on subtle bugs, 7B FAR(diffref-v2) − FAR(direct-swapped) < 0. The reference helps with subtle bugs, even if it does not
+  solve them.
+- **B4:** 14B reading: the same as B1.
+
+**Guards.** Class balance 10–90%. With fewer than 30 subtle candidates, or fewer than 10 problems with one, the tests are
+reported as underpowered.
+
+**Limit.** These verifiers are local models. The frontier part of the finding stays exploratory, because no API runs are
+planned here.
+
+### A: is a reference better than agreement?
+
+**Question.** diffref-v2 executes candidates against a reference. A cheaper use of the same inputs needs no reference: pick
+from the largest group of candidates with identical outputs (`agree-v2`, in the style of MBR-exec).
+
+**Data.** Existing 7B diffref-v2 artefacts, seeds 0–2, on held-out (123 problems) and MBPP+ (100). The candidates are re-run on
+the verifier's `gen_inputs` in the CI sandbox to record outputs. diffref-v2's own gains on these corpora are already known
+(0.69 and 0.56); the baseline's are not.
+
+- **A1:** pooled selection gain, diffref-v2 minus agree-v2, > 0 (paired bootstrap over problems).
+
+If A1 fails, the report says that a reference adds nothing for selection beyond running the candidates. Agreement cannot judge
+a single candidate, so it does not replace a verifier in either case.
+
+## 2026-12-22: CORRECTION: most subtle "bugs" the frontier models accept are disputed labels or slow code
+
+The exploratory entry above overstated the subtle-bug result. While sorting 40 failures by type (AI rater, blind to the
+groups and verdicts, `results/failure_types/`), several "incorrect" candidates turned out to follow the problem text while
+the benchmark's expected output did not (Mbpp/806 expects 0 for the longest run of capitals in `'Aaa'`; Mbpp/593 expects
+`'0...'` for `0.0.0.0`). Every subtle failure of the 1.5B's code was then reviewed (52 groups of problem and first failing
+test, 43 problems) with a rule fixed beforehand; doubtful cases count as contested. Labels, rule and reasons:
+`reports/subtle-review/labels.json`; analysis: `verifier.analysis.subtle_review`.
+
+- Contested: 16 of 71 subtle candidates on HumanEval+ and 69 of 112 on MBPP+. Slow but correct algorithms: 13 and 16.
+- Opus, reading, genuine subtle bugs: 36.7% [4, 72] on held-out and 40.7% [0, 68] on MBPP+, against 0.2% and 0.5% of obvious
+  bugs. These rates come from few problems: 27 of 33 held-out accepts are HumanEval/44 (zero input), and all 33 on MBPP+ are
+  Mbpp/93 (negative exponent) and Mbpp/743 (empty list). Weighting problems equally gives 17% and 16%.
+- Of all Opus false accepts by reading, contested labels and slow code make up 60% on held-out and 81% on MBPP+.
+
+What stands: genuine subtle bugs are harder than obvious ones for every verifier tested. What does not: that a frontier
+verifier accepts about half of subtle bugs.
+
+## 2026-12-22: AMENDMENT to B1–B4, before any label or verdict exists
+
+At this point `mbpp150-unseen-q15b` has 512 of 1,500 generations and no labels (paused: the laptop's charger could not sustain the
+load). B1–B4 stay as registered. Because MBPP+ labels are often contested, the following are added:
+- **Screening.** Once the corpus is labelled, and before any verifier output on it is read, every subtle group gets a label
+  (genuine, slow, contested) under the rule in `reports/subtle-review/labels.json`.
+- **B1g, B2g, B4g:** B1, B2 and B4 with genuine subtle bugs only. These, not B1–B4, decide whether the claim about genuine
+  subtle bugs is confirmed.
+- Problem-weighted rates are reported next to candidate-weighted ones, with the number of problems that drive each rate.
+
+## 2026-12-22: RESULT: agreement baseline (pre-registered a684ba4, A1)
+
+CI run 51109807645 and its MBPP+ counterpart; 7B artefacts, seeds 0–2; `reports/agreement/agreement.json`.
+
+| corpus | random | agreement | reference | oracle | gain, agreement | gain, reference |
+|---|---|---|---|---|---|---|
+| held-out (123) | 60.1% | 65.5% | 74.7% | 81.3% | 0.26 [0.10, 0.43] | 0.69 [0.55, 0.80] |
+| MBPP+ (100) | 57.5% | 60.7% | 66.2% | 73.0% | 0.21 [0.07, 0.42] | 0.56 [0.38, 0.76] |
+
+- **A1, confirmed:** pooled gain, reference minus agreement: +0.40 [0.24, 0.55].
+- Picking the most common behaviour helps a little. Writing a reference on the same inputs captures more than twice as much.
+
+## 2026-12-22: EXPLORATORY: main results without contested labels
+
+`verifier.analysis.label_sensitivity` → `reports/subtle-review/label_sensitivity.json`. The review was extended to all 83 of
+Haiku's incorrect HumanEval+ candidates: 66 contested (8 problems), 5 slow, 12 genuine. LiveCodeBench labels were not reviewed.
+Dropping contested candidates:
+- H1 (7B, held-out): +0.25 [0.13, 0.37], was +0.23. MBPP+: +0.13 [−0.01, 0.28], was +0.16 [0.02, 0.30]; FAR still −24 points.
+- F1, S1, S2: unchanged nulls. F2, R1: still in favour of Opus's references.
+- G3: Opus's FAR by reading on Haiku's code is 45% (21 of 47), was 65.5%; on the 1.5B's code it was 3%.
+
+Rater: Claude (AI). Three verifiers and one generator are Claude models, so a human check of the contested labels is needed
+before these numbers are used as more than exploratory.
+
+## 2026-12-22: B1g, B2g, B4g: analysis code fixed before labels exist
+
+`verifier.analysis.screened_confirm`. Generation resumed at 12:16 on a 30 W charger; the corpus still has no labels. A test
+is reported as underpowered with fewer than 30 genuine subtle candidates or fewer than 10 problems that have one.
+
+## 2026-12-22: Labels for mbpp150-unseen screened; EXTENSION registered before any verdict is read
+
+**Corpus.** CI run 51129438077: 920 of 1,500 correct (61.3%); 476 obvious and 104 subtle failures (27 groups, 20 problems).
+**Screening** (`reports/mbpp150-unseen/labels.json`, AI rater, no verifier output read): 30 genuine candidates from 8 problems, 74
+contested from 13 problems, none slow. Contested labels are again the majority of subtle failures (71%).
+
+**Consequence.** B1g, B2g and B4g need at least 10 problems with a genuine subtle bug, so this sample alone is underpowered.
+
+**Extension.** The same procedure runs on all 126 remaining unused MBPP+ problems (`configs/mbpp_rest.toml`, corpus
+`mbpp126-rest-q15b`, `scripts/chains/subtle_ext_chain.sh`). The decision rests on label counts only; no verdict on either corpus
+has been read, and none will be read until the second corpus is screened too.
+- The deciding tests are **B1g, B2g and B4g pooled over both corpora** (276 problems), with the same thresholds. If fewer than 10
+  problems qualify even then, they are reported as underpowered; no MBPP+ problems are left to add.
+- B1–B4 are reported on the 150 problems as registered.
+
+## 2026-12-22: PLAN: blind second rating of the reviewed labels (fixed before any second rating exists)
+
+The contested/genuine/slow labels come from one AI rater, whose rule sends doubtful cases to *contested*. That choice favours
+the finding that many errors are contested. `verifier.analysis.second_rater` tests how much rests on it.
+- **Cases:** all 91 reviewed groups (51 subtle groups of the 1.5B's code, 15 of Claude Haiku's failures, 25 from
+  `mbpp150-unseen`) plus 30 controls: obvious failures of the 1.5B's code from other problems. Order is shuffled (seed 20261222).
+- **Raters:** two fresh model instances of different sizes, working separately. They see the problem text, the failing input, the
+  expected output and the code. They do not see the first labels, any verdict, which model wrote the code, that there are
+  controls, or what the labels are for. They give a label and say whether it is clear or doubtful.
+- **Reported:** agreement and Cohen's kappa for each pair (three labels, and contested or not); the contested share, and the
+  main comparisons without contested candidates, under each rater, majority, unanimous, any, and clear cases only; and how
+  often the controls are called contested.
+- **Use:** exploratory. The first rater's labels stay the primary ones and are not edited. The deciding tests B1g, B2g and B4g keep
+  the first rater's labels, as registered.
+- **Limit:** the raters are again Claude models. This checks consistency, not independence from the model family; the human
+  check is still needed.
+
+## 2026-12-22: PLAN: reference probe, a check of the contested labels without a rater (fixed before it is run)
+
+`verifier.analysis.reference_probe` runs existing diffref-v2 references on the exact inputs that incorrect candidates failed first:
+248 cases (55 stricter tests, 193 original tests) from the held-out and MBPP+ corpora. References were written from the problem
+text alone, before any label review: three Claude models (3 seeds each) and the 7B on held-out, Opus and the 7B on MBPP+. No new
+model calls. The benchmark's own checker decides equality; limit 10 s. The new corpora are not touched.
+- **Expected if the review is right:** references mostly give the benchmark's answer on original tests and on *genuine* cases, and
+  often miss it on *contested* cases. A contested label whose expected output most references do produce is doubtful.
+- **Reported:** mean share of usable references that match, per label; cases where most agree on another answer. Frontier models
+  and the 7B separately. References that crash, do not parse or run out of time are excluded and counted.
+- **Limits:** a genuine but hard case also gives a low share, so this supports the labels and does not replace them. The frontier
+  references come from one model family. The input format in `gen_inputs` told models to use valid inputs only.
+
+**Added before the run:** the same job executes all 295 distinct solutions whose failure was reviewed (370 candidates; the 1.5B's subtle
+failures on all corpora, and all of Haiku's HumanEval+ failures) on every test, because labelling stopped at the first failure.
+- A contested candidate that also fails a test the text does determine is wrong whatever one thinks of the first test. It is then
+  counted as a genuine failure in a second version of the results. Further failing tests are judged under the same rule.
+- The first five failing tests are run again with 50 s instead of about 1 s. A *slow* label is confirmed if they then pass.
+- It runs through `exec-verify.yml` with `execute --probe`; no workflow file changes.
+
+## 2026-12-22: RESULT: blind second rating of the reviewed labels (plan of the same day)
+
+Raters: Claude Opus 5.6 and Claude Sonnet 5.6, separate fresh instances, 121 cases each (91 reviewed, 30 hidden controls).
+Outputs: `reports/label-agreement/`.
+
+- **Controls:** both raters called all 30 genuine.
+- **Agreement, contested or not:** first rater with Opus 5.6 92% (kappa 0.84), with Sonnet 5.6 88% (0.75), the two new raters with
+  each other 96% (0.91).
+- **Contested share** (first rater / majority / all three agree / Sonnet's clear cases only): HumanEval+ subtle 23 / 15 / 15 / 0%;
+  MBPP+ 100 problems 62 / 62 / 49 / 29%; MBPP+ 150 new problems 71 / 70 / 58 / 51%; Haiku's HumanEval+ failures 80 / 69 / 69 / 36%.
+- **Main comparisons without contested candidates:** H1 stays between +0.23 and +0.25 under every rule, interval above zero. 7B on
+  MBPP+: +0.13 [-0.01, 0.28] (first rater, majority) to +0.17 [0.02, 0.31] (strict). F1, S1 and S2 stay null under every rule.
+- **The first rater was wrong at least once.** HumanEval/103 (nine of Haiku's candidates round halves up) was labelled contested. The
+  problem's own example rounds 26.5 to 26, so the candidates are wrong; both new raters said so. As planned the label is not edited, but
+  the report must not use this problem as an example of an unclear specification.
+- **Consequence for the text:** "most of the strongest verifier's errors are contested" depends on the rule. On the held-out problems
+  contested labels are 12, 10 or 0 of Opus's 30 seed-0 false accepts by reading. The report gives the range.
+
+## 2026-12-22: Review of the report; extra tables (exploratory)
+
+Two fresh readers reviewed the report and the paper draft. `verifier.analysis.review_tables` adds what they found missing
+(`reports/review-tables/`). Findings that change the text:
+- **MBPP+, 7B, three seeds:** reference minus reading +0.10 MCC [-0.03, 0.22]. Seed 0 alone gave +0.16 [0.02, 0.30]. The report said the
+  advantage "held on MBPP+"; it holds for false accepts (-28 points [-38, -18]) but not clearly for MCC.
+- **Haiku-written code:** all four verifier-strategy pairs accepted 29 of 113 incorrect candidates, all from four HumanEval+ problems
+  and all contested by majority. "Errors that escape every verifier" was wrong for genuine errors.
+- **Repair loop:** four problems separate the best and worst verifier, and the 7B reference (MCC 0.13) solved one more than the Opus reference
+  (0.61). "Gain tracks reliability" is withdrawn. A pipeline that always rejects was never run.
+- **Timing check (P2):** passed on the registered point estimate, but on the held-out problems false rejects rose from 9% to 16%.
+
+## 2026-12-22: PRE-REGISTRATION: does the 7B's reference beat its reading on unused MBPP+ problems? (C1, C2)
+
+**Why.** On the earlier MBPP+ sample (100 problems) the MCC gain was +0.16 [0.02, 0.30] on seed 0 but +0.10 [-0.03, 0.22] over three
+seeds, and it was never registered. The runs for B1-B4 use the same two strategies on 276 problems nobody has used, so they can settle it.
+
+**What exists now.** For `mbpp150-unseen` the 7B's reading and reference runs are finished and the 14B's is under way. No one has read a
+verdict, and no summary of them has been produced (`reports/mbpp150-unseen/` holds only the labels). `mbpp126-rest` has no
+labels and no verdicts. This entry and the code (`verifier.analysis.mbpp_confirm`) are pushed before any of them is read.
+
+**Test.** 7B, seed 0, direct-swapped against diffref-v2, both corpora pooled (276 problems), the benchmark's own labels, no verdict =
+reject, 95% bootstrap over problems (2,000 resamples).
+- **C1 (primary):** MCC, reference minus reading, > 0.
+- **C2:** FAR, reference minus reading, < 0. Expected about -28 points.
+- **Descriptive:** the false-reject rate (expected to rise by about 10 points); C1 and C2 without contested candidates (first rater's
+  labels, fixed before the verdicts are read); all 376 MBPP+ problems together.
+
+**Power.** Scaling the earlier interval to 276 problems gives a standard error near 0.045. A true gain of 0.16 would almost always be
+confirmed, a true gain of 0.10 about 60% of the time. If C1 is not confirmed, the report says the gain in MCC is not established on MBPP+
+and gives the interval. If the second corpus fails to finish, the result on 150 problems is reported as underpowered.
+
+## 2026-12-22: RESULT: reference probe, first pass (plan of the same day; CI run 51190438598)
+
+2,430 runs of existing references on 248 first failing tests, and 295 reviewed solutions on every test. `reports/reference-probe/reference_probe.json`.
+
+| first failing test | cases | Claude references that give the benchmark's answer | cases where most do | cases where none does |
+|---|---|---|---|---|
+| original test, not reviewed | 190 | 98.8% | 188 | 2 |
+| genuine | 28 | 95.6% | 27 | 0 |
+| contested | 25 | 55.8% | 14 | 8 |
+
+- **The direction is as expected, but the first rater was too ready to call a label contested.** In 14 of 25 contested cases most
+  references written from the text alone give the benchmark's answer. The plan said such labels are doubtful. Five of them are cases that
+  both second raters had already called genuine (HumanEval/103, 154, 64 and two of 48).
+- **Clear support** for the label in 11 cases, among them Mbpp/806, 593, 427, 792 and HumanEval/22, 132, 141 and 99.
+- **Model families read some texts differently.** On HumanEval/132, 141, 99 and one test of 151 the Claude references miss the benchmark's answer
+  (1 of 36) while all usable 7B references give it (11 of 11). These are failures of Haiku's code, so "every checker agrees" there
+  partly means "every Claude model agrees".
+- **Slow labels:** with 50 s, all five copies of HumanEval/39 and three of five for HumanEval/163 pass their first failing tests; four more pass some. The other 22
+  (HumanEval/55, Mbpp/752, 781, 739) still do not finish, so they are slow or wrong for all this run can tell.
+- 4 of 295 solutions were not run on all tests within the time budget.
+
+## 2026-12-22: PLAN: second pass, a labelling rule without a rater (fixed before it is run; the first pass is known)
+
+The plan above said that further failing tests of contested candidates would be judged by the rater. **Deviation:** they are decided by
+references instead, because the first pass shows that the rater leaned one way. `verifier.analysis.auto_labels`:
+- A test is *supported* if at least half of the problem's references are usable on it and more than half of those give the benchmark's answer.
+- An incorrect candidate is a *supported* failure if it fails at least one supported test, otherwise *unsupported*. Slow candidates stay separate.
+- **Rule "frontier":** Claude references. **Rule "either":** support from the 7B's references also counts, so fewer are unsupported.
+- The second pass runs the references on up to 20 further failing tests of each of the 106 candidates with no supported failing test so far: 236 tests,
+  1,836 runs, 14 problems. No new model calls. `mbpp150-unseen` and `mbpp126-rest` are not touched.
+- **Reported:** unsupported share per corpus, in Opus's false accepts, and the main comparisons without unsupported candidates, next to the raters' rules.
+- **Limits:** exploratory. Claude references decide on Claude verifiers' errors under "frontier". Majority support shows that the text can be read the
+  benchmark's way, not that it must be; missing support can also mean the test is hard.
+
+## 2026-12-22: RESULT: labelling rule without a rater (second pass, plan e2b50cf; CI run 51199402978)
+
+1,836 runs on 236 further failing tests. `reports/reference-probe/auto_labels.json`. Unsupported = on none of its failing tests do most references
+give the benchmark's answer.
+
+| | first rater: contested | rule "frontier": unsupported | rule "either" |
+|---|---|---|---|
+| 1.5B, HumanEval+ held-out (52 subtle) | 16 | 10 | 10 |
+| 1.5B, MBPP+ (112 subtle) | 69 | 38 | 37 |
+| Haiku, HumanEval+ (83 failures) | 66 | 44 | 5 |
+| Opus's false accepts by reading, held-out (30) | 12 | 10 | 10 |
+| Opus's false accepts by reading, MBPP+ (64) | 37 | 32 | 31 |
+
+- All 69 candidates the first rater called genuine are supported. Of its 151 contested candidates, 59 are supported ("frontier") or 99 ("either").
+- **Main comparisons without unsupported candidates:** H1 +0.24 [0.12, 0.36]; 7B on MBPP+ +0.18 [0.03, 0.32]; Opus, Sonnet and Haiku unchanged nulls.
+- **The 29 candidates that every verifier accepted** (HumanEval/22, 99, 141, 151): 35 of 36 Claude references miss the benchmark's answer on the test they fail.
+  Except on HumanEval/22, every usable 7B reference gives it; the 7B's reference accepted them because its own inputs never tried the case. The report explained
+  all 29 by a shared reading. That was only half right and is corrected.
+- **Circularity:** Opus's false accepts are concentrated among unsupported MBPP+ candidates (32 of 38 against 15 of 58 supported), but Opus also wrote the
+  references that define support there. This is not evidence of enrichment.
+
+## 2026-12-22: Labels for mbpp126-rest screened, before any verdict is read
+
+**Corpus.** 706 of 1,260 correct (56.0%); 403 obvious and 151 subtle failures (39 groups, 32 problems).
+**Screening** (`reports/mbpp126-rest/labels.json`, same rater and rule): 61 genuine candidates from 17 problems, 90 contested, none slow.
+Contested labels are again the majority of subtle failures (60%).
+**Power.** Pooled with mbpp150-unseen: 91 genuine candidates from 25 problems, above both minimums (30 and 10). B1g, B2g and B4g can be decided.
+No verifier output on either corpus has been read. The reference probe showed that this rater leans towards *contested*; the labels are still
+made by the registered rule, so that lean may remain here.
+
+## 2026-12-22: RESULT: B1-B4 on mbpp150-unseen (pre-registered a684ba4)
+
+Read after both corpora were screened (7285baf). 150 unused MBPP+ problems, seed 0, benchmark labels; 104 subtle candidates from 20 problems, 476 obvious.
+`reports/mbpp150-unseen/subtle_confirm.json`.
+
+| | subtle accepted | obvious accepted | difference | |
+|---|---|---|---|---|
+| B1, 7B reading (primary) | 79.8% | 31.5% | +48 points [31, 61] | confirmed |
+| B2, 7B reference | 41.3% | 5.7% | +36 points [9, 62] | confirmed |
+| B4, 14B reading | 68.3% | 14.3% | +54 points [30, 72] | confirmed |
+
+- **B3, confirmed:** on subtle failures the reference accepts 38 points less than reading [18, 60].
+- There are no timeouts among them worth noting: the gaps without timeouts are the same to a tenth of a point.
+- 71% of these subtle failures have contested labels, so B1-B4 say that both kinds of verifier accept what only the stricter tests reject. Whether that holds
+  for genuine bugs is decided by B1g, B2g and B4g on all 276 problems.
+
+**Second raters for mbpp126-rest (exploratory, planned here before their labels exist).** Two fresh Claude instances (Opus, Sonnet) label its 38 groups and 12
+hidden controls with the same instructions as before. B1g, B2g and B4g are decided with the first rater's labels, as registered; they are repeated with the majority
+of three and with the cautious rater's confident cases only.
+
+**Second raters, result (before any verdict on mbpp126-rest is read).** 38 groups. On contested or not, the first rater agrees with Opus on 95% (kappa 0.89) and
+with Sonnet on 97% (0.95). The majority of three gives exactly the first rater's labels: 90 of 151 candidates contested; the strict rule gives 66. Controls: Sonnet called
+12 of 12 genuine, Opus 11 of 12. `reports/label-agreement/mbpp126-rest/`, `reports/mbpp276-unseen/`.
+
+## 2026-12-22: RESULT: C1, C2 and B1g, B2g, B4g on 276 unused MBPP+ problems (pre-registered 1d94a32 and ec84916)
+
+Both corpora pooled, seed 0, labels fixed before any verdict was read (second corpus: 7285baf). `reports/mbpp276-unseen/`.
+
+**Reference against reading, 7B, benchmark labels, 2,760 candidates (registered)**
+
+| | reference | reading | difference |
+|---|---|---|---|
+| MCC (C1, primary) | 0.61 | 0.48 | **+0.13 [0.05, 0.22], confirmed** |
+| false accepts (C2) | 19.5% | 44.6% | **-25 points [-31, -19], confirmed** |
+| false rejects (descriptive) | 18.9% | 10.8% | +8 points [2, 14] |
+
+- Without contested candidates: MCC +0.11 [0.03, 0.19]. All 376 MBPP+ problems: +0.14 [0.06, 0.21].
+- The gain is smaller than on held-out HumanEval+ (+0.22), and it still costs correct programs.
+
+**Genuine subtle bugs against obvious bugs (registered; 91 candidates from 25 problems, 879 obvious)**
+
+| | genuine subtle accepted | obvious accepted | gap | |
+|---|---|---|---|---|
+| B1g, 7B reading | 71.4% | 33.6% | +38 points [15, 53] | confirmed |
+| B2g, 7B reference | 44.0% | 10.2% | +34 points [5, 55] | confirmed, but fragile |
+| B4g, 14B reading | 63.7% | 19.0% | +45 points [21, 64] | confirmed |
+
+**Robustness** (`robustness.json`; the two other label sets were planned, the rest is exploratory)
+
+| gap | majority of three | strict rule | every problem weighted equally | without any one problem |
+|---|---|---|---|---|
+| B1g | +38 [16, 54] | +44 [28, 57] | +25 [7, 44] | interval always above 0 |
+| B2g | **+23 [-3, 47]** | +25 [4, 45] | **+16 [-1, 33]** | reaches 0 without Mbpp/99, 120, 435, 794 or 803 |
+| B4g | +45 [21, 65] | +51 [32, 66] | +31 [12, 51] | interval always above 0 |
+
+- **B2g passes its registered test and should not be leaned on.** Five problems supply 39 of the reference's 40 accepted genuine bugs. The majority of three
+  differs from the first rater on two groups only (Mbpp/794#7 and 142#3), and that is enough to take the interval below zero.
+- On genuine subtle bugs the reference accepts 27 points less than reading [10, 48] (38 under the majority, 43 under the strict rule; exploratory).
+- Contested failures are accepted most of all: 89% (7B reading), 55% (7B reference), 80% (14B reading).
+
+## 2026-12-22: PLAN: do C1, C2, B1g and B2g hold over three seeds? (D1-D4; seed 0 is known, seeds 1-2 do not exist yet)
+
+**Why.** C1-C2 and B1g-B2g use one seed. On the earlier 100 MBPP+ problems the MCC gain was +0.16 on seed 0 and +0.10 over three seeds, so seed 0
+may flatter the reference. B2g is also fragile. Seeds 1 and 2 of the 7B's reading and reference are run on the same 276 problems.
+
+**Test** (`verifier.analysis.mbpp_seeds`, pushed with this entry). Seeds 0-2 pooled, benchmark labels, no verdict = reject, 95% bootstrap over problems.
+- **D1 (primary):** MCC, reference minus reading, > 0. **D2:** false-accept rate, reference minus reading, < 0.
+- **D3 (reading), D4 (reference):** genuine subtle bugs accepted more often than obvious ones, first rater's labels. Also reported for the majority of three
+  and the strict rule. The label files are final.
+- **Descriptive:** each seed alone, and seeds 1-2 without seed 0.
+
+**What this is and is not.** A third of the data is already known, so this is a planned robustness check and not an independent confirmation. C1, C2 and
+B1g-B4g keep their registered outcomes whatever happens. If D1 fails, the report says that the MCC gain on MBPP+ depends on the seed.
+The new runs have their own ids (`-s12`); the registered runs are not touched.
+
+## 2026-12-22: Two cold reviews of the report and the paper; what was wrong
+
+Two fresh AI readers checked both documents against the result files. Corrected in both, and here:
+- **The HumanEval+ range for contested false accepts rests on one problem.** Of Opus's 12 contested false accepts on the held-out problems, 10 are copies of one mistake on
+  HumanEval/22 (do True and False count as integers?). Under every other rule only those 10 are left, or 0 where Sonnet marked the case as doubtful. Haiku and Sonnet
+  accepted the same 10. On MBPP+ the 37 come from 8 problems. New: `verifier.analysis.accept_breakdown`, `reports/review-tables/accept_breakdown.json` (exploratory).
+- **The check without a rater is not independent of Opus on MBPP+:** its three Claude references per problem are Opus's own. Adding the 7B's changes 32 of 64 to 31.
+- **The first rater helped to run the experiments and knew the hypotheses.** The documents now say so.
+- **Extension:** they did not say that B1g, B2g and B4g were planned on 150 problems and extended to 276 on label counts (f3f3c43). They do now, and also that the
+  7B's outputs for 150 problems existed, unread, when C1 and C2 were registered.
+- **X2 depends on the prompt:** with CORRECT listed first, DeepSeek's reading accepts 49% and its reference 31 points less, the opposite direction.
+- Opus's references are better than the 7B's on the 1.5B's code only. On Haiku's code they accepted more (57 against 38 of 83).
+- B4's interval was rounded twice: the upper limit is 72 (0.7246), not 73. Corrected above.
+
+## 2026-12-23: RESULT: D1-D4, three seeds of the 7B on 276 unused MBPP+ problems (plan dd682a9)
+
+Seeds 1-2 finished at 02:58. 2,760 verdicts per strategy and seed, no errors. `reports/mbpp276-unseen/three_seeds.json`; the main numbers were recomputed from the raw
+logs with separate code and agree.
+
+| reference minus reading | MCC | false accepts | false rejects |
+|---|---|---|---|
+| seeds 0-2 (D1, D2) | **+0.09 [0.02, 0.17], holds** (0.59 against 0.50) | **-24 points [-30, -19], holds** | +11 points [6, 15] |
+| seed 0 (C1, C2, known) | +0.13 [0.05, 0.22] | -25 [-31, -19] | +8 [2, 14] |
+| seed 1 alone | +0.07 [-0.02, 0.16] | -26 [-33, -20] | +15 [8, 21] |
+| seed 2 alone | +0.08 [-0.001, 0.17] | -22 [-28, -16] | +9 [4, 15] |
+| seeds 1-2 without seed 0 | +0.07 [-0.002, 0.15] | -24 [-30, -19] | +12 [7, 17] |
+
+- **Seed 0 flattered the reference, as suspected.** It was the best of three seeds for the reference (MCC 0.61, 0.56, 0.59) and the worst for reading (0.48, 0.50, 0.51).
+  The two new seeds alone do not establish the MCC gain. The reports now give +0.09 next to the registered +0.13.
+- The trade is clear on every seed: far fewer false accepts, more false rejects.
+- Over three seeds the gain on held-out HumanEval+ is +0.22 [0.11, 0.34], so the gain here is well under half of it. "A little over half" (seed 0) is replaced.
+
+| genuine subtle minus obvious | first rater | majority | strict |
+|---|---|---|---|
+| D3, reading | 73% against 34%, +39 [20, 54] | +40 [20, 55] | +45 [30, 57] |
+| D4, reference | 43% against 10%, +33 [6, 54] | +27 [3, 47] | +25 [6, 42] |
+
+- D3 and D4 hold under all three label sets. With one seed, D4 failed under the majority labels.
+- **Not planned:** with problems weighted equally D4 is +16 [0.3, 32] (majority +13 [-0.2, 28]), and the interval still reaches zero without Mbpp/99 or Mbpp/794. More seeds
+  do not add problems (still 25), so the reference's result stays fragile. D3 holds in all of these checks.
+- **Not planned:** MCC without contested candidates +0.09 [0.02, 0.16]; all 376 MBPP+ problems over three seeds +0.09 [0.03, 0.16].
+- D1-D4 are not added to the count of confirmed predictions, because a third of their data was known.

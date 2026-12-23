@@ -1,0 +1,428 @@
+{
+  "verify_run": "verify-mbpp126-rest-x14b",
+  "corpus_run": "mbpp126-rest-q15b",
+  "verifier_model": "qwen2.5-coder-14b-instruct-q4km",
+  "condition": "cross",
+  "verification_config": {
+    "direct-swapped": {
+      "seeds": [
+        0
+      ],
+      "temperature": 0.7,
+      "max_tokens": 16,
+      "template_sha256": "cbfd2cace5c267943c7d8aece13862a99d72ad43cc932641fec2585950f19323",
+      "updated": "2026-12-23T01:45:13+00:00"
+    }
+  },
+  "corpus": {
+    "n_candidates": 1260,
+    "n_problems": 126,
+    "n_correct": 706,
+    "base_rate": 0.5603174603174603,
+    "pass_rate_by_temperature": {
+      "0.2": 0.5650793650793651,
+      "0.8": 0.5555555555555556
+    },
+    "failure_categories": {
+      "wrong_output": 441,
+      "error": 111,
+      "timeout": 2
+    },
+    "n_response_syntax_error": 1,
+    "n_truncated": 0,
+    "generator_models": [
+      "qwen2.5-coder-1.5b-instruct-q4km"
+    ]
+  },
+  "labelling": {
+    "evalplus": {
+      "version": "0.4.0.dev13",
+      "commit": "6eb1e199c2e370518e7bf3e8eee6322c2b23c89c"
+    },
+    "dataset_version": "v0.2.0",
+    "dataset_md5": "ee43ecabebf20deef4bb776a405ac5b1",
+    "machine": {
+      "hostname": "runnervmdxvd2",
+      "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+      "python": "3.12.16",
+      "cpu": "AMD EPYC 7763 64-Core Processor",
+      "cpu_count": 4,
+      "sandbox": "subprocess",
+      "network_isolation": "namespace"
+    },
+    "timeout_multiplier": 5,
+    "labelling_workers": 1
+  },
+  "baselines": {
+    "always_accept": {
+      "tp": 706,
+      "fp": 554,
+      "tn": 0,
+      "fn": 0,
+      "abstain": 0,
+      "n": 1260,
+      "accuracy": 0.5603174603174603,
+      "precision": 0.5603174603174603,
+      "recall": 1.0,
+      "far": 1.0,
+      "frr": 0.0,
+      "accept_rate": 1.0,
+      "mcc": 0.0,
+      "abstain_rate": 0.0
+    },
+    "always_reject": {
+      "tp": 0,
+      "fp": 0,
+      "tn": 554,
+      "fn": 706,
+      "abstain": 0,
+      "n": 1260,
+      "accuracy": 0.4396825396825397,
+      "precision": null,
+      "recall": 0.0,
+      "far": 0.0,
+      "frr": 1.0,
+      "accept_rate": 0.0,
+      "mcc": 0.0,
+      "abstain_rate": 0.0
+    }
+  },
+  "parser_check": {
+    "calls": 1260,
+    "v1_reparse_mismatches": 0,
+    "v2_changed_calls": {
+      "direct-swapped": 0
+    }
+  },
+  "strategies": {
+    "v1": {
+      "direct-swapped": {
+        "seeds_complete": [
+          0
+        ],
+        "seeds_partial": {},
+        "single_call": {
+          "tp": 578,
+          "fp": 217,
+          "tn": 337,
+          "fn": 128,
+          "abstain": 0,
+          "n": 1260,
+          "accuracy": 0.7261904761904762,
+          "precision": 0.7270440251572327,
+          "recall": 0.8186968838526912,
+          "far": 0.3916967509025271,
+          "frr": 0.1813031161473088,
+          "accept_rate": 0.6309523809523809,
+          "mcc": 0.4392130164959707,
+          "abstain_rate": 0.0,
+          "ci95": {
+            "accuracy": [
+              0.6714285714285714,
+              0.7841269841269841
+            ],
+            "far": [
+              0.29391304347826086,
+              0.4885057471264368
+            ],
+            "frr": [
+              0.12255541069100391,
+              0.24671532846715327
+            ],
+            "mcc": [
+              0.3315423153307059,
+              0.5490140528733096
+            ]
+          }
+        },
+        "abstain_excluded": {
+          "tp": 578,
+          "fp": 217,
+          "tn": 337,
+          "fn": 128,
+          "abstain": 0,
+          "n": 1260,
+          "accuracy": 0.7261904761904762,
+          "precision": 0.7270440251572327,
+          "recall": 0.8186968838526912,
+          "far": 0.3916967509025271,
+          "frr": 0.1813031161473088,
+          "accept_rate": 0.6309523809523809,
+          "mcc": 0.4392130164959707,
+          "abstain_rate": 0.0
+        },
+        "per_seed": {
+          "0": {
+            "tp": 578,
+            "fp": 217,
+            "tn": 337,
+            "fn": 128,
+            "abstain": 0,
+            "n": 1260,
+            "accuracy": 0.7261904761904762,
+            "precision": 0.7270440251572327,
+            "recall": 0.8186968838526912,
+            "far": 0.3916967509025271,
+            "frr": 0.1813031161473088,
+            "accept_rate": 0.6309523809523809,
+            "mcc": 0.4392130164959707,
+            "abstain_rate": 0.0
+          }
+        },
+        "seed_spread": {
+          "accuracy": {
+            "mean": 0.7261904761904762,
+            "sd": 0.0
+          },
+          "far": {
+            "mean": 0.3916967509025271,
+            "sd": 0.0
+          },
+          "frr": {
+            "mean": 0.1813031161473088,
+            "sd": 0.0
+          },
+          "mcc": {
+            "mean": 0.4392130164959707,
+            "sd": 0.0
+          }
+        },
+        "far_by_failure_category": {
+          "error": {
+            "n": 111,
+            "accepted": 67,
+            "far": 0.6036036036036037
+          },
+          "timeout": {
+            "n": 2,
+            "accepted": 1,
+            "far": 0.5
+          },
+          "wrong_output": {
+            "n": 441,
+            "accepted": 149,
+            "far": 0.3378684807256236
+          }
+        },
+        "far_by_response_code_parses": {
+          "False": {
+            "n": 1,
+            "accepted": 0,
+            "far": 0.0
+          },
+          "True": {
+            "n": 553,
+            "accepted": 217,
+            "far": 0.3924050632911392
+          }
+        },
+        "by_temperature": {
+          "0.2": {
+            "tp": 296,
+            "fp": 108,
+            "tn": 166,
+            "fn": 60,
+            "abstain": 0,
+            "n": 630,
+            "accuracy": 0.7333333333333333,
+            "precision": 0.7326732673267327,
+            "recall": 0.8314606741573034,
+            "far": 0.39416058394160586,
+            "frr": 0.16853932584269662,
+            "accept_rate": 0.6412698412698413,
+            "mcc": 0.4519963681455821,
+            "abstain_rate": 0.0
+          },
+          "0.8": {
+            "tp": 282,
+            "fp": 109,
+            "tn": 171,
+            "fn": 68,
+            "abstain": 0,
+            "n": 630,
+            "accuracy": 0.719047619047619,
+            "precision": 0.7212276214833759,
+            "recall": 0.8057142857142857,
+            "far": 0.3892857142857143,
+            "frr": 0.19428571428571428,
+            "accept_rate": 0.6206349206349207,
+            "mcc": 0.42644814316913177,
+            "abstain_rate": 0.0
+          }
+        },
+        "cost": {
+          "calls": 1260,
+          "mean_input_tokens": 236.8388888888889,
+          "mean_output_tokens": 7.369047619047619,
+          "mean_latency_s": 2.3156071626984125,
+          "truncated_calls": 0
+        }
+      }
+    },
+    "v2": {
+      "direct-swapped": {
+        "seeds_complete": [
+          0
+        ],
+        "seeds_partial": {},
+        "single_call": {
+          "tp": 578,
+          "fp": 217,
+          "tn": 337,
+          "fn": 128,
+          "abstain": 0,
+          "n": 1260,
+          "accuracy": 0.7261904761904762,
+          "precision": 0.7270440251572327,
+          "recall": 0.8186968838526912,
+          "far": 0.3916967509025271,
+          "frr": 0.1813031161473088,
+          "accept_rate": 0.6309523809523809,
+          "mcc": 0.4392130164959707,
+          "abstain_rate": 0.0,
+          "ci95": {
+            "accuracy": [
+              0.6714285714285714,
+              0.7841269841269841
+            ],
+            "far": [
+              0.29391304347826086,
+              0.4885057471264368
+            ],
+            "frr": [
+              0.12255541069100391,
+              0.24671532846715327
+            ],
+            "mcc": [
+              0.3315423153307059,
+              0.5490140528733096
+            ]
+          }
+        },
+        "abstain_excluded": {
+          "tp": 578,
+          "fp": 217,
+          "tn": 337,
+          "fn": 128,
+          "abstain": 0,
+          "n": 1260,
+          "accuracy": 0.7261904761904762,
+          "precision": 0.7270440251572327,
+          "recall": 0.8186968838526912,
+          "far": 0.3916967509025271,
+          "frr": 0.1813031161473088,
+          "accept_rate": 0.6309523809523809,
+          "mcc": 0.4392130164959707,
+          "abstain_rate": 0.0
+        },
+        "per_seed": {
+          "0": {
+            "tp": 578,
+            "fp": 217,
+            "tn": 337,
+            "fn": 128,
+            "abstain": 0,
+            "n": 1260,
+            "accuracy": 0.7261904761904762,
+            "precision": 0.7270440251572327,
+            "recall": 0.8186968838526912,
+            "far": 0.3916967509025271,
+            "frr": 0.1813031161473088,
+            "accept_rate": 0.6309523809523809,
+            "mcc": 0.4392130164959707,
+            "abstain_rate": 0.0
+          }
+        },
+        "seed_spread": {
+          "accuracy": {
+            "mean": 0.7261904761904762,
+            "sd": 0.0
+          },
+          "far": {
+            "mean": 0.3916967509025271,
+            "sd": 0.0
+          },
+          "frr": {
+            "mean": 0.1813031161473088,
+            "sd": 0.0
+          },
+          "mcc": {
+            "mean": 0.4392130164959707,
+            "sd": 0.0
+          }
+        },
+        "far_by_failure_category": {
+          "error": {
+            "n": 111,
+            "accepted": 67,
+            "far": 0.6036036036036037
+          },
+          "timeout": {
+            "n": 2,
+            "accepted": 1,
+            "far": 0.5
+          },
+          "wrong_output": {
+            "n": 441,
+            "accepted": 149,
+            "far": 0.3378684807256236
+          }
+        },
+        "far_by_response_code_parses": {
+          "False": {
+            "n": 1,
+            "accepted": 0,
+            "far": 0.0
+          },
+          "True": {
+            "n": 553,
+            "accepted": 217,
+            "far": 0.3924050632911392
+          }
+        },
+        "by_temperature": {
+          "0.2": {
+            "tp": 296,
+            "fp": 108,
+            "tn": 166,
+            "fn": 60,
+            "abstain": 0,
+            "n": 630,
+            "accuracy": 0.7333333333333333,
+            "precision": 0.7326732673267327,
+            "recall": 0.8314606741573034,
+            "far": 0.39416058394160586,
+            "frr": 0.16853932584269662,
+            "accept_rate": 0.6412698412698413,
+            "mcc": 0.4519963681455821,
+            "abstain_rate": 0.0
+          },
+          "0.8": {
+            "tp": 282,
+            "fp": 109,
+            "tn": 171,
+            "fn": 68,
+            "abstain": 0,
+            "n": 630,
+            "accuracy": 0.719047619047619,
+            "precision": 0.7212276214833759,
+            "recall": 0.8057142857142857,
+            "far": 0.3892857142857143,
+            "frr": 0.19428571428571428,
+            "accept_rate": 0.6206349206349207,
+            "mcc": 0.42644814316913177,
+            "abstain_rate": 0.0
+          }
+        },
+        "cost": {
+          "calls": 1260,
+          "mean_input_tokens": 236.8388888888889,
+          "mean_output_tokens": 7.369047619047619,
+          "mean_latency_s": 2.3156071626984125,
+          "truncated_calls": 0
+        }
+      }
+    }
+  },
+  "n_boot": 2000
+}

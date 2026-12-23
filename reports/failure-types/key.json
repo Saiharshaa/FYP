@@ -1,0 +1,322 @@
+[
+ {
+  "n": 1,
+  "pid": "Mbpp/437",
+  "corpus": "mbpp100-mac-q15b",
+  "candidate": "T0.2-2",
+  "subtle": false,
+  "failure_category": "error"
+ },
+ {
+  "n": 2,
+  "pid": "HumanEval/77",
+  "corpus": "heldout-mac-q15b",
+  "candidate": "T0.8-0",
+  "subtle": false,
+  "failure_category": "error"
+ },
+ {
+  "n": 3,
+  "pid": "Mbpp/639",
+  "corpus": "mbpp100-mac-q15b",
+  "candidate": "T0.2-1",
+  "subtle": true,
+  "failure_category": "wrong_output"
+ },
+ {
+  "n": 4,
+  "pid": "Mbpp/388",
+  "corpus": "mbpp100-mac-q15b",
+  "candidate": "T0.2-4",
+  "subtle": false,
+  "failure_category": "wrong_output"
+ },
+ {
+  "n": 5,
+  "pid": "HumanEval/132",
+  "corpus": "heldout-mac-q15b",
+  "candidate": "T0.8-0",
+  "subtle": false,
+  "failure_category": "wrong_output"
+ },
+ {
+  "n": 6,
+  "pid": "HumanEval/129",
+  "corpus": "heldout-mac-q15b",
+  "candidate": "T0.2-1",
+  "subtle": false,
+  "failure_category": "wrong_output"
+ },
+ {
+  "n": 7,
+  "pid": "HumanEval/54",
+  "corpus": "heldout-mac-q15b",
+  "candidate": "T0.2-3",
+  "subtle": false,
+  "failure_category": "wrong_output"
+ },
+ {
+  "n": 8,
+  "pid": "HumanEval/48",
+  "corpus": "heldout-mac-q15b",
+  "candidate": "T0.8-0",
+  "subtle": true,
+  "failure_category": "wrong_output"
+ },
+ {
+  "n": 9,
+  "pid": "HumanEval/101",
+  "corpus": "heldout-mac-q15b",
+  "candidate": "T0.8-0",
+  "subtle": false,
+  "failure_category": "wrong_output"
+ },
+ {
+  "n": 10,
+  "pid": "Mbpp/593",
+  "corpus": "mbpp100-mac-q15b",
+  "candidate": "T0.2-0",
+  "subtle": true,
+  "failure_category": "wrong_output"
+ },
+ {
+  "n": 11,
+  "pid": "Mbpp/806",
+  "corpus": "mbpp100-mac-q15b",
+  "candidate": "T0.8-1",
+  "subtle": true,
+  "failure_category": "wrong_output"
+ },
+ {
+  "n": 12,
+  "pid": "HumanEval/140",
+  "corpus": "heldout-mac-q15b",
+  "candidate": "T0.8-2",
+  "subtle": false,
+  "failure_category": "wrong_output"
+ },
+ {
+  "n": 13,
+  "pid": "Mbpp/801",
+  "corpus": "mbpp100-mac-q15b",
+  "candidate": "T0.2-4",
+  "subtle": false,
+  "failure_category": "wrong_output"
+ },
+ {
+  "n": 14,
+  "pid": "Mbpp/792",
+  "corpus": "mbpp100-mac-q15b",
+  "candidate": "T0.2-2",
+  "subtle": true,
+  "failure_category": "wrong_output"
+ },
+ {
+  "n": 15,
+  "pid": "HumanEval/78",
+  "corpus": "heldout-mac-q15b",
+  "candidate": "T0.8-3",
+  "subtle": false,
+  "failure_category": "error"
+ },
+ {
+  "n": 16,
+  "pid": "Mbpp/778",
+  "corpus": "mbpp100-mac-q15b",
+  "candidate": "T0.2-3",
+  "subtle": true,
+  "failure_category": "error"
+ },
+ {
+  "n": 17,
+  "pid": "HumanEval/6",
+  "corpus": "heldout-mac-q15b",
+  "candidate": "T0.2-3",
+  "subtle": false,
+  "failure_category": "wrong_output"
+ },
+ {
+  "n": 18,
+  "pid": "HumanEval/122",
+  "corpus": "heldout-mac-q15b",
+  "candidate": "T0.2-3",
+  "subtle": true,
+  "failure_category": "wrong_output"
+ },
+ {
+  "n": 19,
+  "pid": "HumanEval/113",
+  "corpus": "heldout-mac-q15b",
+  "candidate": "T0.2-4",
+  "subtle": false,
+  "failure_category": "wrong_output"
+ },
+ {
+  "n": 20,
+  "pid": "HumanEval/120",
+  "corpus": "pilot-mac-q15b",
+  "candidate": "T0.8-2",
+  "subtle": false,
+  "failure_category": "wrong_output"
+ },
+ {
+  "n": 21,
+  "pid": "HumanEval/25",
+  "corpus": "pilot-mac-q15b",
+  "candidate": "T0.8-0",
+  "subtle": true,
+  "failure_category": "timeout"
+ },
+ {
+  "n": 22,
+  "pid": "HumanEval/10",
+  "corpus": "pilot-mac-q15b",
+  "candidate": "T0.2-0",
+  "subtle": false,
+  "failure_category": "wrong_output"
+ },
+ {
+  "n": 23,
+  "pid": "Mbpp/775",
+  "corpus": "mbpp100-mac-q15b",
+  "candidate": "T0.8-4",
+  "subtle": false,
+  "failure_category": "wrong_output"
+ },
+ {
+  "n": 24,
+  "pid": "HumanEval/154",
+  "corpus": "heldout-mac-q15b",
+  "candidate": "T0.2-4",
+  "subtle": false,
+  "failure_category": "wrong_output"
+ },
+ {
+  "n": 25,
+  "pid": "Mbpp/63",
+  "corpus": "mbpp100-mac-q15b",
+  "candidate": "T0.8-4",
+  "subtle": false,
+  "failure_category": "wrong_output"
+ },
+ {
+  "n": 26,
+  "pid": "Mbpp/631",
+  "corpus": "mbpp100-mac-q15b",
+  "candidate": "T0.8-0",
+  "subtle": false,
+  "failure_category": "wrong_output"
+ },
+ {
+  "n": 27,
+  "pid": "Mbpp/781",
+  "corpus": "mbpp100-mac-q15b",
+  "candidate": "T0.8-1",
+  "subtle": true,
+  "failure_category": "timeout"
+ },
+ {
+  "n": 28,
+  "pid": "Mbpp/7",
+  "corpus": "mbpp100-mac-q15b",
+  "candidate": "T0.8-2",
+  "subtle": true,
+  "failure_category": "wrong_output"
+ },
+ {
+  "n": 29,
+  "pid": "Mbpp/752",
+  "corpus": "mbpp100-mac-q15b",
+  "candidate": "T0.2-1",
+  "subtle": true,
+  "failure_category": "timeout"
+ },
+ {
+  "n": 30,
+  "pid": "Mbpp/93",
+  "corpus": "mbpp100-mac-q15b",
+  "candidate": "T0.8-1",
+  "subtle": true,
+  "failure_category": "wrong_output"
+ },
+ {
+  "n": 31,
+  "pid": "Mbpp/725",
+  "corpus": "mbpp100-mac-q15b",
+  "candidate": "T0.2-3",
+  "subtle": true,
+  "failure_category": "wrong_output"
+ },
+ {
+  "n": 32,
+  "pid": "HumanEval/105",
+  "corpus": "heldout-mac-q15b",
+  "candidate": "T0.8-3",
+  "subtle": false,
+  "failure_category": "wrong_output"
+ },
+ {
+  "n": 33,
+  "pid": "HumanEval/86",
+  "corpus": "heldout-mac-q15b",
+  "candidate": "T0.2-3",
+  "subtle": true,
+  "failure_category": "wrong_output"
+ },
+ {
+  "n": 34,
+  "pid": "Mbpp/301",
+  "corpus": "mbpp100-mac-q15b",
+  "candidate": "T0.2-0",
+  "subtle": false,
+  "failure_category": "error"
+ },
+ {
+  "n": 35,
+  "pid": "HumanEval/39",
+  "corpus": "pilot-mac-q15b",
+  "candidate": "T0.8-2",
+  "subtle": true,
+  "failure_category": "timeout"
+ },
+ {
+  "n": 36,
+  "pid": "HumanEval/49",
+  "corpus": "pilot-mac-q15b",
+  "candidate": "T0.2-4",
+  "subtle": true,
+  "failure_category": "wrong_output"
+ },
+ {
+  "n": 37,
+  "pid": "HumanEval/22",
+  "corpus": "heldout-mac-q15b",
+  "candidate": "T0.2-2",
+  "subtle": true,
+  "failure_category": "wrong_output"
+ },
+ {
+  "n": 38,
+  "pid": "HumanEval/124",
+  "corpus": "heldout-mac-q15b",
+  "candidate": "T0.2-1",
+  "subtle": true,
+  "failure_category": "wrong_output"
+ },
+ {
+  "n": 39,
+  "pid": "Mbpp/20",
+  "corpus": "mbpp100-mac-q15b",
+  "candidate": "T0.2-1",
+  "subtle": true,
+  "failure_category": "wrong_output"
+ },
+ {
+  "n": 40,
+  "pid": "HumanEval/44",
+  "corpus": "heldout-mac-q15b",
+  "candidate": "T0.2-0",
+  "subtle": true,
+  "failure_category": "wrong_output"
+ }
+]

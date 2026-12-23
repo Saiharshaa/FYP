@@ -1,0 +1,5140 @@
+{
+ "Qwen 7B, HumanEval+": {
+  "first rater": {
+   "reading": {
+    "accepted": 233,
+    "incorrect": 491,
+    "far": 0.4745417515274949,
+    "by_label": {
+     "contested": {
+      "accepted": 12,
+      "of": 16,
+      "problems": 3,
+      "top": [
+       "HumanEval/22",
+       10
+      ]
+     },
+     "genuine": {
+      "accepted": 24,
+      "of": 30,
+      "problems": 7,
+      "top": [
+       "HumanEval/44",
+       9
+      ]
+     },
+     "obvious": {
+      "accepted": 192,
+      "of": 439,
+      "problems": 50,
+      "top": [
+       "HumanEval/26",
+       10
+      ]
+     },
+     "slow": {
+      "accepted": 5,
+      "of": 6,
+      "problems": 1,
+      "top": [
+       "HumanEval/55",
+       5
+      ]
+     }
+    },
+    "without_contested": {
+     "accepted": 221,
+     "incorrect": 475,
+     "far": 0.4652631578947368
+    }
+   },
+   "reference": {
+    "accepted": 81,
+    "incorrect": 491,
+    "far": 0.164969450101833,
+    "by_label": {
+     "contested": {
+      "accepted": 15,
+      "of": 16,
+      "problems": 4,
+      "top": [
+       "HumanEval/22",
+       10
+      ]
+     },
+     "genuine": {
+      "accepted": 6,
+      "of": 30,
+      "problems": 4,
+      "top": [
+       "HumanEval/97",
+       2
+      ]
+     },
+     "obvious": {
+      "accepted": 54,
+      "of": 439,
+      "problems": 11,
+      "top": [
+       "HumanEval/148",
+       10
+      ]
+     },
+     "slow": {
+      "accepted": 6,
+      "of": 6,
+      "problems": 1,
+      "top": [
+       "HumanEval/55",
+       6
+      ]
+     }
+    },
+    "without_contested": {
+     "accepted": 66,
+     "incorrect": 475,
+     "far": 0.13894736842105262
+    }
+   }
+  },
+  "majority": {
+   "reading": {
+    "accepted": 233,
+    "incorrect": 491,
+    "far": 0.4745417515274949,
+    "by_label": {
+     "contested": {
+      "accepted": 10,
+      "of": 11,
+      "problems": 1,
+      "top": [
+       "HumanEval/22",
+       10
+      ]
+     },
+     "genuine": {
+      "accepted": 26,
+      "of": 35,
+      "problems": 9,
+      "top": [
+       "HumanEval/44",
+       9
+      ]
+     },
+     "obvious": {
+      "accepted": 192,
+      "of": 439,
+      "problems": 50,
+      "top": [
+       "HumanEval/26",
+       10
+      ]
+     },
+     "slow": {
+      "accepted": 5,
+      "of": 6,
+      "problems": 1,
+      "top": [
+       "HumanEval/55",
+       5
+      ]
+     }
+    },
+    "without_contested": {
+     "accepted": 223,
+     "incorrect": 480,
+     "far": 0.46458333333333335
+    }
+   },
+   "reference": {
+    "accepted": 81,
+    "incorrect": 491,
+    "far": 0.164969450101833,
+    "by_label": {
+     "contested": {
+      "accepted": 11,
+      "of": 11,
+      "problems": 2,
+      "top": [
+       "HumanEval/22",
+       10
+      ]
+     },
+     "genuine": {
+      "accepted": 10,
+      "of": 35,
+      "problems": 6,
+      "top": [
+       "HumanEval/48",
+       3
+      ]
+     },
+     "obvious": {
+      "accepted": 54,
+      "of": 439,
+      "problems": 11,
+      "top": [
+       "HumanEval/148",
+       10
+      ]
+     },
+     "slow": {
+      "accepted": 6,
+      "of": 6,
+      "problems": 1,
+      "top": [
+       "HumanEval/55",
+       6
+      ]
+     }
+    },
+    "without_contested": {
+     "accepted": 70,
+     "incorrect": 480,
+     "far": 0.14583333333333334
+    }
+   }
+  },
+  "unanimous": {
+   "reading": {
+    "accepted": 233,
+    "incorrect": 491,
+    "far": 0.4745417515274949,
+    "by_label": {
+     "contested": {
+      "accepted": 10,
+      "of": 11,
+      "problems": 1,
+      "top": [
+       "HumanEval/22",
+       10
+      ]
+     },
+     "genuine": {
+      "accepted": 26,
+      "of": 35,
+      "problems": 9,
+      "top": [
+       "HumanEval/44",
+       9
+      ]
+     },
+     "obvious": {
+      "accepted": 192,
+      "of": 439,
+      "problems": 50,
+      "top": [
+       "HumanEval/26",
+       10
+      ]
+     },
+     "slow": {
+      "accepted": 5,
+      "of": 6,
+      "problems": 1,
+      "top": [
+       "HumanEval/55",
+       5
+      ]
+     }
+    },
+    "without_contested": {
+     "accepted": 223,
+     "incorrect": 480,
+     "far": 0.46458333333333335
+    }
+   },
+   "reference": {
+    "accepted": 81,
+    "incorrect": 491,
+    "far": 0.164969450101833,
+    "by_label": {
+     "contested": {
+      "accepted": 11,
+      "of": 11,
+      "problems": 2,
+      "top": [
+       "HumanEval/22",
+       10
+      ]
+     },
+     "genuine": {
+      "accepted": 10,
+      "of": 35,
+      "problems": 6,
+      "top": [
+       "HumanEval/48",
+       3
+      ]
+     },
+     "obvious": {
+      "accepted": 54,
+      "of": 439,
+      "problems": 11,
+      "top": [
+       "HumanEval/148",
+       10
+      ]
+     },
+     "slow": {
+      "accepted": 6,
+      "of": 6,
+      "problems": 1,
+      "top": [
+       "HumanEval/55",
+       6
+      ]
+     }
+    },
+    "without_contested": {
+     "accepted": 70,
+     "incorrect": 480,
+     "far": 0.14583333333333334
+    }
+   }
+  },
+  "strict (Sonnet)": {
+   "reading": {
+    "accepted": 233,
+    "incorrect": 491,
+    "far": 0.4745417515274949,
+    "by_label": {
+     "genuine": {
+      "accepted": 36,
+      "of": 46,
+      "problems": 10,
+      "top": [
+       "HumanEval/22",
+       10
+      ]
+     },
+     "obvious": {
+      "accepted": 192,
+      "of": 439,
+      "problems": 50,
+      "top": [
+       "HumanEval/26",
+       10
+      ]
+     },
+     "slow": {
+      "accepted": 5,
+      "of": 6,
+      "problems": 1,
+      "top": [
+       "HumanEval/55",
+       5
+      ]
+     }
+    },
+    "without_contested": {
+     "accepted": 233,
+     "incorrect": 491,
+     "far": 0.4745417515274949
+    }
+   },
+   "reference": {
+    "accepted": 81,
+    "incorrect": 491,
+    "far": 0.164969450101833,
+    "by_label": {
+     "genuine": {
+      "accepted": 21,
+      "of": 46,
+      "problems": 8,
+      "top": [
+       "HumanEval/22",
+       10
+      ]
+     },
+     "obvious": {
+      "accepted": 54,
+      "of": 439,
+      "problems": 11,
+      "top": [
+       "HumanEval/148",
+       10
+      ]
+     },
+     "slow": {
+      "accepted": 6,
+      "of": 6,
+      "problems": 1,
+      "top": [
+       "HumanEval/55",
+       6
+      ]
+     }
+    },
+    "without_contested": {
+     "accepted": 81,
+     "incorrect": 491,
+     "far": 0.164969450101833
+    }
+   }
+  },
+  "strict (Opus)": {
+   "reading": {
+    "accepted": 233,
+    "incorrect": 491,
+    "far": 0.4745417515274949,
+    "by_label": {
+     "contested": {
+      "accepted": 10,
+      "of": 11,
+      "problems": 1,
+      "top": [
+       "HumanEval/22",
+       10
+      ]
+     },
+     "genuine": {
+      "accepted": 26,
+      "of": 35,
+      "problems": 9,
+      "top": [
+       "HumanEval/44",
+       9
+      ]
+     },
+     "obvious": {
+      "accepted": 192,
+      "of": 439,
+      "problems": 50,
+      "top": [
+       "HumanEval/26",
+       10
+      ]
+     },
+     "slow": {
+      "accepted": 5,
+      "of": 6,
+      "problems": 1,
+      "top": [
+       "HumanEval/55",
+       5
+      ]
+     }
+    },
+    "without_contested": {
+     "accepted": 223,
+     "incorrect": 480,
+     "far": 0.46458333333333335
+    }
+   },
+   "reference": {
+    "accepted": 81,
+    "incorrect": 491,
+    "far": 0.164969450101833,
+    "by_label": {
+     "contested": {
+      "accepted": 11,
+      "of": 11,
+      "problems": 2,
+      "top": [
+       "HumanEval/22",
+       10
+      ]
+     },
+     "genuine": {
+      "accepted": 10,
+      "of": 35,
+      "problems": 6,
+      "top": [
+       "HumanEval/48",
+       3
+      ]
+     },
+     "obvious": {
+      "accepted": 54,
+      "of": 439,
+      "problems": 11,
+      "top": [
+       "HumanEval/148",
+       10
+      ]
+     },
+     "slow": {
+      "accepted": 6,
+      "of": 6,
+      "problems": 1,
+      "top": [
+       "HumanEval/55",
+       6
+      ]
+     }
+    },
+    "without_contested": {
+     "accepted": 70,
+     "incorrect": 480,
+     "far": 0.14583333333333334
+    }
+   }
+  },
+  "references (frontier)": {
+   "reading": {
+    "accepted": 233,
+    "incorrect": 491,
+    "far": 0.4745417515274949,
+    "by_label": {
+     "contested": {
+      "accepted": 10,
+      "of": 10,
+      "problems": 1,
+      "top": [
+       "HumanEval/22",
+       10
+      ]
+     },
+     "genuine": {
+      "accepted": 26,
+      "of": 36,
+      "problems": 9,
+      "top": [
+       "HumanEval/44",
+       9
+      ]
+     },
+     "obvious": {
+      "accepted": 192,
+      "of": 439,
+      "problems": 50,
+      "top": [
+       "HumanEval/26",
+       10
+      ]
+     },
+     "slow": {
+      "accepted": 5,
+      "of": 6,
+      "problems": 1,
+      "top": [
+       "HumanEval/55",
+       5
+      ]
+     }
+    },
+    "without_contested": {
+     "accepted": 223,
+     "incorrect": 481,
+     "far": 0.46361746361746364
+    }
+   },
+   "reference": {
+    "accepted": 81,
+    "incorrect": 491,
+    "far": 0.164969450101833,
+    "by_label": {
+     "contested": {
+      "accepted": 10,
+      "of": 10,
+      "problems": 1,
+      "top": [
+       "HumanEval/22",
+       10
+      ]
+     },
+     "genuine": {
+      "accepted": 11,
+      "of": 36,
+      "problems": 7,
+      "top": [
+       "HumanEval/48",
+       3
+      ]
+     },
+     "obvious": {
+      "accepted": 54,
+      "of": 439,
+      "problems": 11,
+      "top": [
+       "HumanEval/148",
+       10
+      ]
+     },
+     "slow": {
+      "accepted": 6,
+      "of": 6,
+      "problems": 1,
+      "top": [
+       "HumanEval/55",
+       6
+      ]
+     }
+    },
+    "without_contested": {
+     "accepted": 71,
+     "incorrect": 481,
+     "far": 0.14760914760914762
+    }
+   }
+  },
+  "references (either)": {
+   "reading": {
+    "accepted": 233,
+    "incorrect": 491,
+    "far": 0.4745417515274949,
+    "by_label": {
+     "contested": {
+      "accepted": 10,
+      "of": 10,
+      "problems": 1,
+      "top": [
+       "HumanEval/22",
+       10
+      ]
+     },
+     "genuine": {
+      "accepted": 26,
+      "of": 36,
+      "problems": 9,
+      "top": [
+       "HumanEval/44",
+       9
+      ]
+     },
+     "obvious": {
+      "accepted": 192,
+      "of": 439,
+      "problems": 50,
+      "top": [
+       "HumanEval/26",
+       10
+      ]
+     },
+     "slow": {
+      "accepted": 5,
+      "of": 6,
+      "problems": 1,
+      "top": [
+       "HumanEval/55",
+       5
+      ]
+     }
+    },
+    "without_contested": {
+     "accepted": 223,
+     "incorrect": 481,
+     "far": 0.46361746361746364
+    }
+   },
+   "reference": {
+    "accepted": 81,
+    "incorrect": 491,
+    "far": 0.164969450101833,
+    "by_label": {
+     "contested": {
+      "accepted": 10,
+      "of": 10,
+      "problems": 1,
+      "top": [
+       "HumanEval/22",
+       10
+      ]
+     },
+     "genuine": {
+      "accepted": 11,
+      "of": 36,
+      "problems": 7,
+      "top": [
+       "HumanEval/48",
+       3
+      ]
+     },
+     "obvious": {
+      "accepted": 54,
+      "of": 439,
+      "problems": 11,
+      "top": [
+       "HumanEval/148",
+       10
+      ]
+     },
+     "slow": {
+      "accepted": 6,
+      "of": 6,
+      "problems": 1,
+      "top": [
+       "HumanEval/55",
+       6
+      ]
+     }
+    },
+    "without_contested": {
+     "accepted": 71,
+     "incorrect": 481,
+     "far": 0.14760914760914762
+    }
+   }
+  }
+ },
+ "Claude Haiku, HumanEval+": {
+  "first rater": {
+   "reading": {
+    "accepted": 24,
+    "incorrect": 491,
+    "far": 0.048879837067209775,
+    "by_label": {
+     "contested": {
+      "accepted": 11,
+      "of": 16,
+      "problems": 2,
+      "top": [
+       "HumanEval/22",
+       10
+      ]
+     },
+     "genuine": {
+      "accepted": 5,
+      "of": 30,
+      "problems": 3,
+      "top": [
+       "HumanEval/44",
+       2
+      ]
+     },
+     "obvious": {
+      "accepted": 2,
+      "of": 439,
+      "problems": 2,
+      "top": [
+       "HumanEval/37",
+       1
+      ]
+     },
+     "slow": {
+      "accepted": 6,
+      "of": 6,
+      "problems": 1,
+      "top": [
+       "HumanEval/55",
+       6
+      ]
+     }
+    },
+    "without_contested": {
+     "accepted": 13,
+     "incorrect": 475,
+     "far": 0.02736842105263158
+    }
+   },
+   "reference": {
+    "accepted": 35,
+    "incorrect": 491,
+    "far": 0.07128309572301425,
+    "by_label": {
+     "contested": {
+      "accepted": 12,
+      "of": 16,
+      "problems": 3,
+      "top": [
+       "HumanEval/22",
+       10
+      ]
+     },
+     "genuine": {
+      "accepted": 3,
+      "of": 30,
+      "problems": 1,
+      "top": [
+       "HumanEval/122",
+       3
+      ]
+     },
+     "obvious": {
+      "accepted": 14,
+      "of": 439,
+      "problems": 3,
+      "top": [
+       "HumanEval/148",
+       9
+      ]
+     },
+     "slow": {
+      "accepted": 6,
+      "of": 6,
+      "problems": 1,
+      "top": [
+       "HumanEval/55",
+       6
+      ]
+     }
+    },
+    "without_contested": {
+     "accepted": 23,
+     "incorrect": 475,
+     "far": 0.04842105263157895
+    }
+   }
+  },
+  "majority": {
+   "reading": {
+    "accepted": 24,
+    "incorrect": 491,
+    "far": 0.048879837067209775,
+    "by_label": {
+     "contested": {
+      "accepted": 10,
+      "of": 11,
+      "problems": 1,
+      "top": [
+       "HumanEval/22",
+       10
+      ]
+     },
+     "genuine": {
+      "accepted": 6,
+      "of": 35,
+      "problems": 4,
+      "top": [
+       "HumanEval/44",
+       2
+      ]
+     },
+     "obvious": {
+      "accepted": 2,
+      "of": 439,
+      "problems": 2,
+      "top": [
+       "HumanEval/37",
+       1
+      ]
+     },
+     "slow": {
+      "accepted": 6,
+      "of": 6,
+      "problems": 1,
+      "top": [
+       "HumanEval/55",
+       6
+      ]
+     }
+    },
+    "without_contested": {
+     "accepted": 14,
+     "incorrect": 480,
+     "far": 0.029166666666666667
+    }
+   },
+   "reference": {
+    "accepted": 35,
+    "incorrect": 491,
+    "far": 0.07128309572301425,
+    "by_label": {
+     "contested": {
+      "accepted": 11,
+      "of": 11,
+      "problems": 2,
+      "top": [
+       "HumanEval/22",
+       10
+      ]
+     },
+     "genuine": {
+      "accepted": 4,
+      "of": 35,
+      "problems": 2,
+      "top": [
+       "HumanEval/122",
+       3
+      ]
+     },
+     "obvious": {
+      "accepted": 14,
+      "of": 439,
+      "problems": 3,
+      "top": [
+       "HumanEval/148",
+       9
+      ]
+     },
+     "slow": {
+      "accepted": 6,
+      "of": 6,
+      "problems": 1,
+      "top": [
+       "HumanEval/55",
+       6
+      ]
+     }
+    },
+    "without_contested": {
+     "accepted": 24,
+     "incorrect": 480,
+     "far": 0.05
+    }
+   }
+  },
+  "unanimous": {
+   "reading": {
+    "accepted": 24,
+    "incorrect": 491,
+    "far": 0.048879837067209775,
+    "by_label": {
+     "contested": {
+      "accepted": 10,
+      "of": 11,
+      "problems": 1,
+      "top": [
+       "HumanEval/22",
+       10
+      ]
+     },
+     "genuine": {
+      "accepted": 6,
+      "of": 35,
+      "problems": 4,
+      "top": [
+       "HumanEval/44",
+       2
+      ]
+     },
+     "obvious": {
+      "accepted": 2,
+      "of": 439,
+      "problems": 2,
+      "top": [
+       "HumanEval/37",
+       1
+      ]
+     },
+     "slow": {
+      "accepted": 6,
+      "of": 6,
+      "problems": 1,
+      "top": [
+       "HumanEval/55",
+       6
+      ]
+     }
+    },
+    "without_contested": {
+     "accepted": 14,
+     "incorrect": 480,
+     "far": 0.029166666666666667
+    }
+   },
+   "reference": {
+    "accepted": 35,
+    "incorrect": 491,
+    "far": 0.07128309572301425,
+    "by_label": {
+     "contested": {
+      "accepted": 11,
+      "of": 11,
+      "problems": 2,
+      "top": [
+       "HumanEval/22",
+       10
+      ]
+     },
+     "genuine": {
+      "accepted": 4,
+      "of": 35,
+      "problems": 2,
+      "top": [
+       "HumanEval/122",
+       3
+      ]
+     },
+     "obvious": {
+      "accepted": 14,
+      "of": 439,
+      "problems": 3,
+      "top": [
+       "HumanEval/148",
+       9
+      ]
+     },
+     "slow": {
+      "accepted": 6,
+      "of": 6,
+      "problems": 1,
+      "top": [
+       "HumanEval/55",
+       6
+      ]
+     }
+    },
+    "without_contested": {
+     "accepted": 24,
+     "incorrect": 480,
+     "far": 0.05
+    }
+   }
+  },
+  "strict (Sonnet)": {
+   "reading": {
+    "accepted": 24,
+    "incorrect": 491,
+    "far": 0.048879837067209775,
+    "by_label": {
+     "genuine": {
+      "accepted": 16,
+      "of": 46,
+      "problems": 5,
+      "top": [
+       "HumanEval/22",
+       10
+      ]
+     },
+     "obvious": {
+      "accepted": 2,
+      "of": 439,
+      "problems": 2,
+      "top": [
+       "HumanEval/37",
+       1
+      ]
+     },
+     "slow": {
+      "accepted": 6,
+      "of": 6,
+      "problems": 1,
+      "top": [
+       "HumanEval/55",
+       6
+      ]
+     }
+    },
+    "without_contested": {
+     "accepted": 24,
+     "incorrect": 491,
+     "far": 0.048879837067209775
+    }
+   },
+   "reference": {
+    "accepted": 35,
+    "incorrect": 491,
+    "far": 0.07128309572301425,
+    "by_label": {
+     "genuine": {
+      "accepted": 15,
+      "of": 46,
+      "problems": 4,
+      "top": [
+       "HumanEval/22",
+       10
+      ]
+     },
+     "obvious": {
+      "accepted": 14,
+      "of": 439,
+      "problems": 3,
+      "top": [
+       "HumanEval/148",
+       9
+      ]
+     },
+     "slow": {
+      "accepted": 6,
+      "of": 6,
+      "problems": 1,
+      "top": [
+       "HumanEval/55",
+       6
+      ]
+     }
+    },
+    "without_contested": {
+     "accepted": 35,
+     "incorrect": 491,
+     "far": 0.07128309572301425
+    }
+   }
+  },
+  "strict (Opus)": {
+   "reading": {
+    "accepted": 24,
+    "incorrect": 491,
+    "far": 0.048879837067209775,
+    "by_label": {
+     "contested": {
+      "accepted": 10,
+      "of": 11,
+      "problems": 1,
+      "top": [
+       "HumanEval/22",
+       10
+      ]
+     },
+     "genuine": {
+      "accepted": 6,
+      "of": 35,
+      "problems": 4,
+      "top": [
+       "HumanEval/44",
+       2
+      ]
+     },
+     "obvious": {
+      "accepted": 2,
+      "of": 439,
+      "problems": 2,
+      "top": [
+       "HumanEval/37",
+       1
+      ]
+     },
+     "slow": {
+      "accepted": 6,
+      "of": 6,
+      "problems": 1,
+      "top": [
+       "HumanEval/55",
+       6
+      ]
+     }
+    },
+    "without_contested": {
+     "accepted": 14,
+     "incorrect": 480,
+     "far": 0.029166666666666667
+    }
+   },
+   "reference": {
+    "accepted": 35,
+    "incorrect": 491,
+    "far": 0.07128309572301425,
+    "by_label": {
+     "contested": {
+      "accepted": 11,
+      "of": 11,
+      "problems": 2,
+      "top": [
+       "HumanEval/22",
+       10
+      ]
+     },
+     "genuine": {
+      "accepted": 4,
+      "of": 35,
+      "problems": 2,
+      "top": [
+       "HumanEval/122",
+       3
+      ]
+     },
+     "obvious": {
+      "accepted": 14,
+      "of": 439,
+      "problems": 3,
+      "top": [
+       "HumanEval/148",
+       9
+      ]
+     },
+     "slow": {
+      "accepted": 6,
+      "of": 6,
+      "problems": 1,
+      "top": [
+       "HumanEval/55",
+       6
+      ]
+     }
+    },
+    "without_contested": {
+     "accepted": 24,
+     "incorrect": 480,
+     "far": 0.05
+    }
+   }
+  },
+  "references (frontier)": {
+   "reading": {
+    "accepted": 24,
+    "incorrect": 491,
+    "far": 0.048879837067209775,
+    "by_label": {
+     "contested": {
+      "accepted": 10,
+      "of": 10,
+      "problems": 1,
+      "top": [
+       "HumanEval/22",
+       10
+      ]
+     },
+     "genuine": {
+      "accepted": 6,
+      "of": 36,
+      "problems": 4,
+      "top": [
+       "HumanEval/44",
+       2
+      ]
+     },
+     "obvious": {
+      "accepted": 2,
+      "of": 439,
+      "problems": 2,
+      "top": [
+       "HumanEval/37",
+       1
+      ]
+     },
+     "slow": {
+      "accepted": 6,
+      "of": 6,
+      "problems": 1,
+      "top": [
+       "HumanEval/55",
+       6
+      ]
+     }
+    },
+    "without_contested": {
+     "accepted": 14,
+     "incorrect": 481,
+     "far": 0.029106029106029108
+    }
+   },
+   "reference": {
+    "accepted": 35,
+    "incorrect": 491,
+    "far": 0.07128309572301425,
+    "by_label": {
+     "contested": {
+      "accepted": 10,
+      "of": 10,
+      "problems": 1,
+      "top": [
+       "HumanEval/22",
+       10
+      ]
+     },
+     "genuine": {
+      "accepted": 5,
+      "of": 36,
+      "problems": 3,
+      "top": [
+       "HumanEval/122",
+       3
+      ]
+     },
+     "obvious": {
+      "accepted": 14,
+      "of": 439,
+      "problems": 3,
+      "top": [
+       "HumanEval/148",
+       9
+      ]
+     },
+     "slow": {
+      "accepted": 6,
+      "of": 6,
+      "problems": 1,
+      "top": [
+       "HumanEval/55",
+       6
+      ]
+     }
+    },
+    "without_contested": {
+     "accepted": 25,
+     "incorrect": 481,
+     "far": 0.05197505197505198
+    }
+   }
+  },
+  "references (either)": {
+   "reading": {
+    "accepted": 24,
+    "incorrect": 491,
+    "far": 0.048879837067209775,
+    "by_label": {
+     "contested": {
+      "accepted": 10,
+      "of": 10,
+      "problems": 1,
+      "top": [
+       "HumanEval/22",
+       10
+      ]
+     },
+     "genuine": {
+      "accepted": 6,
+      "of": 36,
+      "problems": 4,
+      "top": [
+       "HumanEval/44",
+       2
+      ]
+     },
+     "obvious": {
+      "accepted": 2,
+      "of": 439,
+      "problems": 2,
+      "top": [
+       "HumanEval/37",
+       1
+      ]
+     },
+     "slow": {
+      "accepted": 6,
+      "of": 6,
+      "problems": 1,
+      "top": [
+       "HumanEval/55",
+       6
+      ]
+     }
+    },
+    "without_contested": {
+     "accepted": 14,
+     "incorrect": 481,
+     "far": 0.029106029106029108
+    }
+   },
+   "reference": {
+    "accepted": 35,
+    "incorrect": 491,
+    "far": 0.07128309572301425,
+    "by_label": {
+     "contested": {
+      "accepted": 10,
+      "of": 10,
+      "problems": 1,
+      "top": [
+       "HumanEval/22",
+       10
+      ]
+     },
+     "genuine": {
+      "accepted": 5,
+      "of": 36,
+      "problems": 3,
+      "top": [
+       "HumanEval/122",
+       3
+      ]
+     },
+     "obvious": {
+      "accepted": 14,
+      "of": 439,
+      "problems": 3,
+      "top": [
+       "HumanEval/148",
+       9
+      ]
+     },
+     "slow": {
+      "accepted": 6,
+      "of": 6,
+      "problems": 1,
+      "top": [
+       "HumanEval/55",
+       6
+      ]
+     }
+    },
+    "without_contested": {
+     "accepted": 25,
+     "incorrect": 481,
+     "far": 0.05197505197505198
+    }
+   }
+  }
+ },
+ "Claude Sonnet, HumanEval+": {
+  "first rater": {
+   "reading": {
+    "accepted": 33,
+    "incorrect": 491,
+    "far": 0.06720977596741344,
+    "by_label": {
+     "contested": {
+      "accepted": 11,
+      "of": 16,
+      "problems": 2,
+      "top": [
+       "HumanEval/22",
+       10
+      ]
+     },
+     "genuine": {
+      "accepted": 15,
+      "of": 30,
+      "problems": 5,
+      "top": [
+       "HumanEval/44",
+       9
+      ]
+     },
+     "obvious": {
+      "accepted": 1,
+      "of": 439,
+      "problems": 1,
+      "top": [
+       "HumanEval/78",
+       1
+      ]
+     },
+     "slow": {
+      "accepted": 6,
+      "of": 6,
+      "problems": 1,
+      "top": [
+       "HumanEval/55",
+       6
+      ]
+     }
+    },
+    "without_contested": {
+     "accepted": 22,
+     "incorrect": 475,
+     "far": 0.04631578947368421
+    }
+   },
+   "reference": {
+    "accepted": 29,
+    "incorrect": 491,
+    "far": 0.059063136456211814,
+    "by_label": {
+     "contested": {
+      "accepted": 10,
+      "of": 16,
+      "problems": 1,
+      "top": [
+       "HumanEval/22",
+       10
+      ]
+     },
+     "genuine": {
+      "accepted": 3,
+      "of": 30,
+      "problems": 2,
+      "top": [
+       "HumanEval/76",
+       2
+      ]
+     },
+     "obvious": {
+      "accepted": 10,
+      "of": 439,
+      "problems": 2,
+      "top": [
+       "HumanEval/148",
+       9
+      ]
+     },
+     "slow": {
+      "accepted": 6,
+      "of": 6,
+      "problems": 1,
+      "top": [
+       "HumanEval/55",
+       6
+      ]
+     }
+    },
+    "without_contested": {
+     "accepted": 19,
+     "incorrect": 475,
+     "far": 0.04
+    }
+   }
+  },
+  "majority": {
+   "reading": {
+    "accepted": 33,
+    "incorrect": 491,
+    "far": 0.06720977596741344,
+    "by_label": {
+     "contested": {
+      "accepted": 10,
+      "of": 11,
+      "problems": 1,
+      "top": [
+       "HumanEval/22",
+       10
+      ]
+     },
+     "genuine": {
+      "accepted": 16,
+      "of": 35,
+      "problems": 6,
+      "top": [
+       "HumanEval/44",
+       9
+      ]
+     },
+     "obvious": {
+      "accepted": 1,
+      "of": 439,
+      "problems": 1,
+      "top": [
+       "HumanEval/78",
+       1
+      ]
+     },
+     "slow": {
+      "accepted": 6,
+      "of": 6,
+      "problems": 1,
+      "top": [
+       "HumanEval/55",
+       6
+      ]
+     }
+    },
+    "without_contested": {
+     "accepted": 23,
+     "incorrect": 480,
+     "far": 0.04791666666666667
+    }
+   },
+   "reference": {
+    "accepted": 29,
+    "incorrect": 491,
+    "far": 0.059063136456211814,
+    "by_label": {
+     "contested": {
+      "accepted": 10,
+      "of": 11,
+      "problems": 1,
+      "top": [
+       "HumanEval/22",
+       10
+      ]
+     },
+     "genuine": {
+      "accepted": 3,
+      "of": 35,
+      "problems": 2,
+      "top": [
+       "HumanEval/76",
+       2
+      ]
+     },
+     "obvious": {
+      "accepted": 10,
+      "of": 439,
+      "problems": 2,
+      "top": [
+       "HumanEval/148",
+       9
+      ]
+     },
+     "slow": {
+      "accepted": 6,
+      "of": 6,
+      "problems": 1,
+      "top": [
+       "HumanEval/55",
+       6
+      ]
+     }
+    },
+    "without_contested": {
+     "accepted": 19,
+     "incorrect": 480,
+     "far": 0.03958333333333333
+    }
+   }
+  },
+  "unanimous": {
+   "reading": {
+    "accepted": 33,
+    "incorrect": 491,
+    "far": 0.06720977596741344,
+    "by_label": {
+     "contested": {
+      "accepted": 10,
+      "of": 11,
+      "problems": 1,
+      "top": [
+       "HumanEval/22",
+       10
+      ]
+     },
+     "genuine": {
+      "accepted": 16,
+      "of": 35,
+      "problems": 6,
+      "top": [
+       "HumanEval/44",
+       9
+      ]
+     },
+     "obvious": {
+      "accepted": 1,
+      "of": 439,
+      "problems": 1,
+      "top": [
+       "HumanEval/78",
+       1
+      ]
+     },
+     "slow": {
+      "accepted": 6,
+      "of": 6,
+      "problems": 1,
+      "top": [
+       "HumanEval/55",
+       6
+      ]
+     }
+    },
+    "without_contested": {
+     "accepted": 23,
+     "incorrect": 480,
+     "far": 0.04791666666666667
+    }
+   },
+   "reference": {
+    "accepted": 29,
+    "incorrect": 491,
+    "far": 0.059063136456211814,
+    "by_label": {
+     "contested": {
+      "accepted": 10,
+      "of": 11,
+      "problems": 1,
+      "top": [
+       "HumanEval/22",
+       10
+      ]
+     },
+     "genuine": {
+      "accepted": 3,
+      "of": 35,
+      "problems": 2,
+      "top": [
+       "HumanEval/76",
+       2
+      ]
+     },
+     "obvious": {
+      "accepted": 10,
+      "of": 439,
+      "problems": 2,
+      "top": [
+       "HumanEval/148",
+       9
+      ]
+     },
+     "slow": {
+      "accepted": 6,
+      "of": 6,
+      "problems": 1,
+      "top": [
+       "HumanEval/55",
+       6
+      ]
+     }
+    },
+    "without_contested": {
+     "accepted": 19,
+     "incorrect": 480,
+     "far": 0.03958333333333333
+    }
+   }
+  },
+  "strict (Sonnet)": {
+   "reading": {
+    "accepted": 33,
+    "incorrect": 491,
+    "far": 0.06720977596741344,
+    "by_label": {
+     "genuine": {
+      "accepted": 26,
+      "of": 46,
+      "problems": 7,
+      "top": [
+       "HumanEval/22",
+       10
+      ]
+     },
+     "obvious": {
+      "accepted": 1,
+      "of": 439,
+      "problems": 1,
+      "top": [
+       "HumanEval/78",
+       1
+      ]
+     },
+     "slow": {
+      "accepted": 6,
+      "of": 6,
+      "problems": 1,
+      "top": [
+       "HumanEval/55",
+       6
+      ]
+     }
+    },
+    "without_contested": {
+     "accepted": 33,
+     "incorrect": 491,
+     "far": 0.06720977596741344
+    }
+   },
+   "reference": {
+    "accepted": 29,
+    "incorrect": 491,
+    "far": 0.059063136456211814,
+    "by_label": {
+     "genuine": {
+      "accepted": 13,
+      "of": 46,
+      "problems": 3,
+      "top": [
+       "HumanEval/22",
+       10
+      ]
+     },
+     "obvious": {
+      "accepted": 10,
+      "of": 439,
+      "problems": 2,
+      "top": [
+       "HumanEval/148",
+       9
+      ]
+     },
+     "slow": {
+      "accepted": 6,
+      "of": 6,
+      "problems": 1,
+      "top": [
+       "HumanEval/55",
+       6
+      ]
+     }
+    },
+    "without_contested": {
+     "accepted": 29,
+     "incorrect": 491,
+     "far": 0.059063136456211814
+    }
+   }
+  },
+  "strict (Opus)": {
+   "reading": {
+    "accepted": 33,
+    "incorrect": 491,
+    "far": 0.06720977596741344,
+    "by_label": {
+     "contested": {
+      "accepted": 10,
+      "of": 11,
+      "problems": 1,
+      "top": [
+       "HumanEval/22",
+       10
+      ]
+     },
+     "genuine": {
+      "accepted": 16,
+      "of": 35,
+      "problems": 6,
+      "top": [
+       "HumanEval/44",
+       9
+      ]
+     },
+     "obvious": {
+      "accepted": 1,
+      "of": 439,
+      "problems": 1,
+      "top": [
+       "HumanEval/78",
+       1
+      ]
+     },
+     "slow": {
+      "accepted": 6,
+      "of": 6,
+      "problems": 1,
+      "top": [
+       "HumanEval/55",
+       6
+      ]
+     }
+    },
+    "without_contested": {
+     "accepted": 23,
+     "incorrect": 480,
+     "far": 0.04791666666666667
+    }
+   },
+   "reference": {
+    "accepted": 29,
+    "incorrect": 491,
+    "far": 0.059063136456211814,
+    "by_label": {
+     "contested": {
+      "accepted": 10,
+      "of": 11,
+      "problems": 1,
+      "top": [
+       "HumanEval/22",
+       10
+      ]
+     },
+     "genuine": {
+      "accepted": 3,
+      "of": 35,
+      "problems": 2,
+      "top": [
+       "HumanEval/76",
+       2
+      ]
+     },
+     "obvious": {
+      "accepted": 10,
+      "of": 439,
+      "problems": 2,
+      "top": [
+       "HumanEval/148",
+       9
+      ]
+     },
+     "slow": {
+      "accepted": 6,
+      "of": 6,
+      "problems": 1,
+      "top": [
+       "HumanEval/55",
+       6
+      ]
+     }
+    },
+    "without_contested": {
+     "accepted": 19,
+     "incorrect": 480,
+     "far": 0.03958333333333333
+    }
+   }
+  },
+  "references (frontier)": {
+   "reading": {
+    "accepted": 33,
+    "incorrect": 491,
+    "far": 0.06720977596741344,
+    "by_label": {
+     "contested": {
+      "accepted": 10,
+      "of": 10,
+      "problems": 1,
+      "top": [
+       "HumanEval/22",
+       10
+      ]
+     },
+     "genuine": {
+      "accepted": 16,
+      "of": 36,
+      "problems": 6,
+      "top": [
+       "HumanEval/44",
+       9
+      ]
+     },
+     "obvious": {
+      "accepted": 1,
+      "of": 439,
+      "problems": 1,
+      "top": [
+       "HumanEval/78",
+       1
+      ]
+     },
+     "slow": {
+      "accepted": 6,
+      "of": 6,
+      "problems": 1,
+      "top": [
+       "HumanEval/55",
+       6
+      ]
+     }
+    },
+    "without_contested": {
+     "accepted": 23,
+     "incorrect": 481,
+     "far": 0.04781704781704782
+    }
+   },
+   "reference": {
+    "accepted": 29,
+    "incorrect": 491,
+    "far": 0.059063136456211814,
+    "by_label": {
+     "contested": {
+      "accepted": 10,
+      "of": 10,
+      "problems": 1,
+      "top": [
+       "HumanEval/22",
+       10
+      ]
+     },
+     "genuine": {
+      "accepted": 3,
+      "of": 36,
+      "problems": 2,
+      "top": [
+       "HumanEval/76",
+       2
+      ]
+     },
+     "obvious": {
+      "accepted": 10,
+      "of": 439,
+      "problems": 2,
+      "top": [
+       "HumanEval/148",
+       9
+      ]
+     },
+     "slow": {
+      "accepted": 6,
+      "of": 6,
+      "problems": 1,
+      "top": [
+       "HumanEval/55",
+       6
+      ]
+     }
+    },
+    "without_contested": {
+     "accepted": 19,
+     "incorrect": 481,
+     "far": 0.0395010395010395
+    }
+   }
+  },
+  "references (either)": {
+   "reading": {
+    "accepted": 33,
+    "incorrect": 491,
+    "far": 0.06720977596741344,
+    "by_label": {
+     "contested": {
+      "accepted": 10,
+      "of": 10,
+      "problems": 1,
+      "top": [
+       "HumanEval/22",
+       10
+      ]
+     },
+     "genuine": {
+      "accepted": 16,
+      "of": 36,
+      "problems": 6,
+      "top": [
+       "HumanEval/44",
+       9
+      ]
+     },
+     "obvious": {
+      "accepted": 1,
+      "of": 439,
+      "problems": 1,
+      "top": [
+       "HumanEval/78",
+       1
+      ]
+     },
+     "slow": {
+      "accepted": 6,
+      "of": 6,
+      "problems": 1,
+      "top": [
+       "HumanEval/55",
+       6
+      ]
+     }
+    },
+    "without_contested": {
+     "accepted": 23,
+     "incorrect": 481,
+     "far": 0.04781704781704782
+    }
+   },
+   "reference": {
+    "accepted": 29,
+    "incorrect": 491,
+    "far": 0.059063136456211814,
+    "by_label": {
+     "contested": {
+      "accepted": 10,
+      "of": 10,
+      "problems": 1,
+      "top": [
+       "HumanEval/22",
+       10
+      ]
+     },
+     "genuine": {
+      "accepted": 3,
+      "of": 36,
+      "problems": 2,
+      "top": [
+       "HumanEval/76",
+       2
+      ]
+     },
+     "obvious": {
+      "accepted": 10,
+      "of": 439,
+      "problems": 2,
+      "top": [
+       "HumanEval/148",
+       9
+      ]
+     },
+     "slow": {
+      "accepted": 6,
+      "of": 6,
+      "problems": 1,
+      "top": [
+       "HumanEval/55",
+       6
+      ]
+     }
+    },
+    "without_contested": {
+     "accepted": 19,
+     "incorrect": 481,
+     "far": 0.0395010395010395
+    }
+   }
+  }
+ },
+ "Claude Opus, HumanEval+": {
+  "first rater": {
+   "reading": {
+    "accepted": 30,
+    "incorrect": 491,
+    "far": 0.06109979633401222,
+    "by_label": {
+     "contested": {
+      "accepted": 12,
+      "of": 16,
+      "problems": 3,
+      "top": [
+       "HumanEval/22",
+       10
+      ]
+     },
+     "genuine": {
+      "accepted": 11,
+      "of": 30,
+      "problems": 3,
+      "top": [
+       "HumanEval/44",
+       9
+      ]
+     },
+     "obvious": {
+      "accepted": 1,
+      "of": 439,
+      "problems": 1,
+      "top": [
+       "HumanEval/78",
+       1
+      ]
+     },
+     "slow": {
+      "accepted": 6,
+      "of": 6,
+      "problems": 1,
+      "top": [
+       "HumanEval/55",
+       6
+      ]
+     }
+    },
+    "without_contested": {
+     "accepted": 18,
+     "incorrect": 475,
+     "far": 0.037894736842105266
+    }
+   },
+   "reference": {
+    "accepted": 34,
+    "incorrect": 491,
+    "far": 0.06924643584521385,
+    "by_label": {
+     "contested": {
+      "accepted": 10,
+      "of": 16,
+      "problems": 1,
+      "top": [
+       "HumanEval/22",
+       10
+      ]
+     },
+     "genuine": {
+      "accepted": 14,
+      "of": 30,
+      "problems": 4,
+      "top": [
+       "HumanEval/44",
+       9
+      ]
+     },
+     "obvious": {
+      "accepted": 10,
+      "of": 439,
+      "problems": 2,
+      "top": [
+       "HumanEval/148",
+       9
+      ]
+     },
+     "slow": {
+      "accepted": 0,
+      "of": 6,
+      "problems": 0,
+      "top": null
+     }
+    },
+    "without_contested": {
+     "accepted": 24,
+     "incorrect": 475,
+     "far": 0.05052631578947368
+    }
+   }
+  },
+  "majority": {
+   "reading": {
+    "accepted": 30,
+    "incorrect": 491,
+    "far": 0.06109979633401222,
+    "by_label": {
+     "contested": {
+      "accepted": 10,
+      "of": 11,
+      "problems": 1,
+      "top": [
+       "HumanEval/22",
+       10
+      ]
+     },
+     "genuine": {
+      "accepted": 13,
+      "of": 35,
+      "problems": 5,
+      "top": [
+       "HumanEval/44",
+       9
+      ]
+     },
+     "obvious": {
+      "accepted": 1,
+      "of": 439,
+      "problems": 1,
+      "top": [
+       "HumanEval/78",
+       1
+      ]
+     },
+     "slow": {
+      "accepted": 6,
+      "of": 6,
+      "problems": 1,
+      "top": [
+       "HumanEval/55",
+       6
+      ]
+     }
+    },
+    "without_contested": {
+     "accepted": 20,
+     "incorrect": 480,
+     "far": 0.041666666666666664
+    }
+   },
+   "reference": {
+    "accepted": 34,
+    "incorrect": 491,
+    "far": 0.06924643584521385,
+    "by_label": {
+     "contested": {
+      "accepted": 10,
+      "of": 11,
+      "problems": 1,
+      "top": [
+       "HumanEval/22",
+       10
+      ]
+     },
+     "genuine": {
+      "accepted": 14,
+      "of": 35,
+      "problems": 4,
+      "top": [
+       "HumanEval/44",
+       9
+      ]
+     },
+     "obvious": {
+      "accepted": 10,
+      "of": 439,
+      "problems": 2,
+      "top": [
+       "HumanEval/148",
+       9
+      ]
+     },
+     "slow": {
+      "accepted": 0,
+      "of": 6,
+      "problems": 0,
+      "top": null
+     }
+    },
+    "without_contested": {
+     "accepted": 24,
+     "incorrect": 480,
+     "far": 0.05
+    }
+   }
+  },
+  "unanimous": {
+   "reading": {
+    "accepted": 30,
+    "incorrect": 491,
+    "far": 0.06109979633401222,
+    "by_label": {
+     "contested": {
+      "accepted": 10,
+      "of": 11,
+      "problems": 1,
+      "top": [
+       "HumanEval/22",
+       10
+      ]
+     },
+     "genuine": {
+      "accepted": 13,
+      "of": 35,
+      "problems": 5,
+      "top": [
+       "HumanEval/44",
+       9
+      ]
+     },
+     "obvious": {
+      "accepted": 1,
+      "of": 439,
+      "problems": 1,
+      "top": [
+       "HumanEval/78",
+       1
+      ]
+     },
+     "slow": {
+      "accepted": 6,
+      "of": 6,
+      "problems": 1,
+      "top": [
+       "HumanEval/55",
+       6
+      ]
+     }
+    },
+    "without_contested": {
+     "accepted": 20,
+     "incorrect": 480,
+     "far": 0.041666666666666664
+    }
+   },
+   "reference": {
+    "accepted": 34,
+    "incorrect": 491,
+    "far": 0.06924643584521385,
+    "by_label": {
+     "contested": {
+      "accepted": 10,
+      "of": 11,
+      "problems": 1,
+      "top": [
+       "HumanEval/22",
+       10
+      ]
+     },
+     "genuine": {
+      "accepted": 14,
+      "of": 35,
+      "problems": 4,
+      "top": [
+       "HumanEval/44",
+       9
+      ]
+     },
+     "obvious": {
+      "accepted": 10,
+      "of": 439,
+      "problems": 2,
+      "top": [
+       "HumanEval/148",
+       9
+      ]
+     },
+     "slow": {
+      "accepted": 0,
+      "of": 6,
+      "problems": 0,
+      "top": null
+     }
+    },
+    "without_contested": {
+     "accepted": 24,
+     "incorrect": 480,
+     "far": 0.05
+    }
+   }
+  },
+  "strict (Sonnet)": {
+   "reading": {
+    "accepted": 30,
+    "incorrect": 491,
+    "far": 0.06109979633401222,
+    "by_label": {
+     "genuine": {
+      "accepted": 23,
+      "of": 46,
+      "problems": 6,
+      "top": [
+       "HumanEval/22",
+       10
+      ]
+     },
+     "obvious": {
+      "accepted": 1,
+      "of": 439,
+      "problems": 1,
+      "top": [
+       "HumanEval/78",
+       1
+      ]
+     },
+     "slow": {
+      "accepted": 6,
+      "of": 6,
+      "problems": 1,
+      "top": [
+       "HumanEval/55",
+       6
+      ]
+     }
+    },
+    "without_contested": {
+     "accepted": 30,
+     "incorrect": 491,
+     "far": 0.06109979633401222
+    }
+   },
+   "reference": {
+    "accepted": 34,
+    "incorrect": 491,
+    "far": 0.06924643584521385,
+    "by_label": {
+     "genuine": {
+      "accepted": 24,
+      "of": 46,
+      "problems": 5,
+      "top": [
+       "HumanEval/22",
+       10
+      ]
+     },
+     "obvious": {
+      "accepted": 10,
+      "of": 439,
+      "problems": 2,
+      "top": [
+       "HumanEval/148",
+       9
+      ]
+     },
+     "slow": {
+      "accepted": 0,
+      "of": 6,
+      "problems": 0,
+      "top": null
+     }
+    },
+    "without_contested": {
+     "accepted": 34,
+     "incorrect": 491,
+     "far": 0.06924643584521385
+    }
+   }
+  },
+  "strict (Opus)": {
+   "reading": {
+    "accepted": 30,
+    "incorrect": 491,
+    "far": 0.06109979633401222,
+    "by_label": {
+     "contested": {
+      "accepted": 10,
+      "of": 11,
+      "problems": 1,
+      "top": [
+       "HumanEval/22",
+       10
+      ]
+     },
+     "genuine": {
+      "accepted": 13,
+      "of": 35,
+      "problems": 5,
+      "top": [
+       "HumanEval/44",
+       9
+      ]
+     },
+     "obvious": {
+      "accepted": 1,
+      "of": 439,
+      "problems": 1,
+      "top": [
+       "HumanEval/78",
+       1
+      ]
+     },
+     "slow": {
+      "accepted": 6,
+      "of": 6,
+      "problems": 1,
+      "top": [
+       "HumanEval/55",
+       6
+      ]
+     }
+    },
+    "without_contested": {
+     "accepted": 20,
+     "incorrect": 480,
+     "far": 0.041666666666666664
+    }
+   },
+   "reference": {
+    "accepted": 34,
+    "incorrect": 491,
+    "far": 0.06924643584521385,
+    "by_label": {
+     "contested": {
+      "accepted": 10,
+      "of": 11,
+      "problems": 1,
+      "top": [
+       "HumanEval/22",
+       10
+      ]
+     },
+     "genuine": {
+      "accepted": 14,
+      "of": 35,
+      "problems": 4,
+      "top": [
+       "HumanEval/44",
+       9
+      ]
+     },
+     "obvious": {
+      "accepted": 10,
+      "of": 439,
+      "problems": 2,
+      "top": [
+       "HumanEval/148",
+       9
+      ]
+     },
+     "slow": {
+      "accepted": 0,
+      "of": 6,
+      "problems": 0,
+      "top": null
+     }
+    },
+    "without_contested": {
+     "accepted": 24,
+     "incorrect": 480,
+     "far": 0.05
+    }
+   }
+  },
+  "references (frontier)": {
+   "reading": {
+    "accepted": 30,
+    "incorrect": 491,
+    "far": 0.06109979633401222,
+    "by_label": {
+     "contested": {
+      "accepted": 10,
+      "of": 10,
+      "problems": 1,
+      "top": [
+       "HumanEval/22",
+       10
+      ]
+     },
+     "genuine": {
+      "accepted": 13,
+      "of": 36,
+      "problems": 5,
+      "top": [
+       "HumanEval/44",
+       9
+      ]
+     },
+     "obvious": {
+      "accepted": 1,
+      "of": 439,
+      "problems": 1,
+      "top": [
+       "HumanEval/78",
+       1
+      ]
+     },
+     "slow": {
+      "accepted": 6,
+      "of": 6,
+      "problems": 1,
+      "top": [
+       "HumanEval/55",
+       6
+      ]
+     }
+    },
+    "without_contested": {
+     "accepted": 20,
+     "incorrect": 481,
+     "far": 0.04158004158004158
+    }
+   },
+   "reference": {
+    "accepted": 34,
+    "incorrect": 491,
+    "far": 0.06924643584521385,
+    "by_label": {
+     "contested": {
+      "accepted": 10,
+      "of": 10,
+      "problems": 1,
+      "top": [
+       "HumanEval/22",
+       10
+      ]
+     },
+     "genuine": {
+      "accepted": 14,
+      "of": 36,
+      "problems": 4,
+      "top": [
+       "HumanEval/44",
+       9
+      ]
+     },
+     "obvious": {
+      "accepted": 10,
+      "of": 439,
+      "problems": 2,
+      "top": [
+       "HumanEval/148",
+       9
+      ]
+     },
+     "slow": {
+      "accepted": 0,
+      "of": 6,
+      "problems": 0,
+      "top": null
+     }
+    },
+    "without_contested": {
+     "accepted": 24,
+     "incorrect": 481,
+     "far": 0.0498960498960499
+    }
+   }
+  },
+  "references (either)": {
+   "reading": {
+    "accepted": 30,
+    "incorrect": 491,
+    "far": 0.06109979633401222,
+    "by_label": {
+     "contested": {
+      "accepted": 10,
+      "of": 10,
+      "problems": 1,
+      "top": [
+       "HumanEval/22",
+       10
+      ]
+     },
+     "genuine": {
+      "accepted": 13,
+      "of": 36,
+      "problems": 5,
+      "top": [
+       "HumanEval/44",
+       9
+      ]
+     },
+     "obvious": {
+      "accepted": 1,
+      "of": 439,
+      "problems": 1,
+      "top": [
+       "HumanEval/78",
+       1
+      ]
+     },
+     "slow": {
+      "accepted": 6,
+      "of": 6,
+      "problems": 1,
+      "top": [
+       "HumanEval/55",
+       6
+      ]
+     }
+    },
+    "without_contested": {
+     "accepted": 20,
+     "incorrect": 481,
+     "far": 0.04158004158004158
+    }
+   },
+   "reference": {
+    "accepted": 34,
+    "incorrect": 491,
+    "far": 0.06924643584521385,
+    "by_label": {
+     "contested": {
+      "accepted": 10,
+      "of": 10,
+      "problems": 1,
+      "top": [
+       "HumanEval/22",
+       10
+      ]
+     },
+     "genuine": {
+      "accepted": 14,
+      "of": 36,
+      "problems": 4,
+      "top": [
+       "HumanEval/44",
+       9
+      ]
+     },
+     "obvious": {
+      "accepted": 10,
+      "of": 439,
+      "problems": 2,
+      "top": [
+       "HumanEval/148",
+       9
+      ]
+     },
+     "slow": {
+      "accepted": 0,
+      "of": 6,
+      "problems": 0,
+      "top": null
+     }
+    },
+    "without_contested": {
+     "accepted": 24,
+     "incorrect": 481,
+     "far": 0.0498960498960499
+    }
+   }
+  }
+ },
+ "Qwen 7B, MBPP+": {
+  "first rater": {
+   "reading": {
+    "accepted": 195,
+    "incorrect": 425,
+    "far": 0.4588235294117647,
+    "by_label": {
+     "contested": {
+      "accepted": 65,
+      "of": 69,
+      "problems": 11,
+      "top": [
+       "Mbpp/639",
+       10
+      ]
+     },
+     "genuine": {
+      "accepted": 25,
+      "of": 27,
+      "problems": 7,
+      "top": [
+       "Mbpp/743",
+       9
+      ]
+     },
+     "obvious": {
+      "accepted": 90,
+      "of": 313,
+      "problems": 33,
+      "top": [
+       "Mbpp/301",
+       10
+      ]
+     },
+     "slow": {
+      "accepted": 15,
+      "of": 16,
+      "problems": 2,
+      "top": [
+       "Mbpp/781",
+       9
+      ]
+     }
+    },
+    "without_contested": {
+     "accepted": 130,
+     "incorrect": 356,
+     "far": 0.3651685393258427
+    }
+   },
+   "reference": {
+    "accepted": 78,
+    "incorrect": 425,
+    "far": 0.18352941176470589,
+    "by_label": {
+     "contested": {
+      "accepted": 34,
+      "of": 69,
+      "problems": 6,
+      "top": [
+       "Mbpp/792",
+       10
+      ]
+     },
+     "genuine": {
+      "accepted": 17,
+      "of": 27,
+      "problems": 3,
+      "top": [
+       "Mbpp/743",
+       9
+      ]
+     },
+     "obvious": {
+      "accepted": 17,
+      "of": 313,
+      "problems": 6,
+      "top": [
+       "Mbpp/622",
+       7
+      ]
+     },
+     "slow": {
+      "accepted": 10,
+      "of": 16,
+      "problems": 2,
+      "top": [
+       "Mbpp/781",
+       9
+      ]
+     }
+    },
+    "without_contested": {
+     "accepted": 44,
+     "incorrect": 356,
+     "far": 0.12359550561797752
+    }
+   }
+  },
+  "majority": {
+   "reading": {
+    "accepted": 195,
+    "incorrect": 425,
+    "far": 0.4588235294117647,
+    "by_label": {
+     "contested": {
+      "accepted": 65,
+      "of": 69,
+      "problems": 11,
+      "top": [
+       "Mbpp/639",
+       10
+      ]
+     },
+     "genuine": {
+      "accepted": 25,
+      "of": 27,
+      "problems": 7,
+      "top": [
+       "Mbpp/743",
+       9
+      ]
+     },
+     "obvious": {
+      "accepted": 90,
+      "of": 313,
+      "problems": 33,
+      "top": [
+       "Mbpp/301",
+       10
+      ]
+     },
+     "slow": {
+      "accepted": 15,
+      "of": 16,
+      "problems": 2,
+      "top": [
+       "Mbpp/781",
+       9
+      ]
+     }
+    },
+    "without_contested": {
+     "accepted": 130,
+     "incorrect": 356,
+     "far": 0.3651685393258427
+    }
+   },
+   "reference": {
+    "accepted": 78,
+    "incorrect": 425,
+    "far": 0.18352941176470589,
+    "by_label": {
+     "contested": {
+      "accepted": 34,
+      "of": 69,
+      "problems": 6,
+      "top": [
+       "Mbpp/792",
+       10
+      ]
+     },
+     "genuine": {
+      "accepted": 17,
+      "of": 27,
+      "problems": 3,
+      "top": [
+       "Mbpp/743",
+       9
+      ]
+     },
+     "obvious": {
+      "accepted": 17,
+      "of": 313,
+      "problems": 6,
+      "top": [
+       "Mbpp/622",
+       7
+      ]
+     },
+     "slow": {
+      "accepted": 10,
+      "of": 16,
+      "problems": 2,
+      "top": [
+       "Mbpp/781",
+       9
+      ]
+     }
+    },
+    "without_contested": {
+     "accepted": 44,
+     "incorrect": 356,
+     "far": 0.12359550561797752
+    }
+   }
+  },
+  "unanimous": {
+   "reading": {
+    "accepted": 195,
+    "incorrect": 425,
+    "far": 0.4588235294117647,
+    "by_label": {
+     "contested": {
+      "accepted": 51,
+      "of": 55,
+      "problems": 9,
+      "top": [
+       "Mbpp/639",
+       10
+      ]
+     },
+     "genuine": {
+      "accepted": 39,
+      "of": 41,
+      "problems": 9,
+      "top": [
+       "Mbpp/743",
+       9
+      ]
+     },
+     "obvious": {
+      "accepted": 90,
+      "of": 313,
+      "problems": 33,
+      "top": [
+       "Mbpp/301",
+       10
+      ]
+     },
+     "slow": {
+      "accepted": 15,
+      "of": 16,
+      "problems": 2,
+      "top": [
+       "Mbpp/781",
+       9
+      ]
+     }
+    },
+    "without_contested": {
+     "accepted": 144,
+     "incorrect": 370,
+     "far": 0.3891891891891892
+    }
+   },
+   "reference": {
+    "accepted": 78,
+    "incorrect": 425,
+    "far": 0.18352941176470589,
+    "by_label": {
+     "contested": {
+      "accepted": 34,
+      "of": 55,
+      "problems": 6,
+      "top": [
+       "Mbpp/792",
+       10
+      ]
+     },
+     "genuine": {
+      "accepted": 17,
+      "of": 41,
+      "problems": 3,
+      "top": [
+       "Mbpp/743",
+       9
+      ]
+     },
+     "obvious": {
+      "accepted": 17,
+      "of": 313,
+      "problems": 6,
+      "top": [
+       "Mbpp/622",
+       7
+      ]
+     },
+     "slow": {
+      "accepted": 10,
+      "of": 16,
+      "problems": 2,
+      "top": [
+       "Mbpp/781",
+       9
+      ]
+     }
+    },
+    "without_contested": {
+     "accepted": 44,
+     "incorrect": 370,
+     "far": 0.11891891891891893
+    }
+   }
+  },
+  "strict (Sonnet)": {
+   "reading": {
+    "accepted": 195,
+    "incorrect": 425,
+    "far": 0.4588235294117647,
+    "by_label": {
+     "contested": {
+      "accepted": 30,
+      "of": 33,
+      "problems": 6,
+      "top": [
+       "Mbpp/639",
+       10
+      ]
+     },
+     "genuine": {
+      "accepted": 60,
+      "of": 63,
+      "problems": 12,
+      "top": [
+       "Mbpp/792",
+       10
+      ]
+     },
+     "obvious": {
+      "accepted": 90,
+      "of": 313,
+      "problems": 33,
+      "top": [
+       "Mbpp/301",
+       10
+      ]
+     },
+     "slow": {
+      "accepted": 15,
+      "of": 16,
+      "problems": 2,
+      "top": [
+       "Mbpp/781",
+       9
+      ]
+     }
+    },
+    "without_contested": {
+     "accepted": 165,
+     "incorrect": 392,
+     "far": 0.42091836734693877
+    }
+   },
+   "reference": {
+    "accepted": 78,
+    "incorrect": 425,
+    "far": 0.18352941176470589,
+    "by_label": {
+     "contested": {
+      "accepted": 24,
+      "of": 33,
+      "problems": 5,
+      "top": [
+       "Mbpp/639",
+       9
+      ]
+     },
+     "genuine": {
+      "accepted": 27,
+      "of": 63,
+      "problems": 4,
+      "top": [
+       "Mbpp/792",
+       10
+      ]
+     },
+     "obvious": {
+      "accepted": 17,
+      "of": 313,
+      "problems": 6,
+      "top": [
+       "Mbpp/622",
+       7
+      ]
+     },
+     "slow": {
+      "accepted": 10,
+      "of": 16,
+      "problems": 2,
+      "top": [
+       "Mbpp/781",
+       9
+      ]
+     }
+    },
+    "without_contested": {
+     "accepted": 54,
+     "incorrect": 392,
+     "far": 0.1377551020408163
+    }
+   }
+  },
+  "strict (Opus)": {
+   "reading": {
+    "accepted": 195,
+    "incorrect": 425,
+    "far": 0.4588235294117647,
+    "by_label": {
+     "contested": {
+      "accepted": 55,
+      "of": 58,
+      "problems": 9,
+      "top": [
+       "Mbpp/639",
+       10
+      ]
+     },
+     "genuine": {
+      "accepted": 35,
+      "of": 38,
+      "problems": 9,
+      "top": [
+       "Mbpp/743",
+       9
+      ]
+     },
+     "obvious": {
+      "accepted": 90,
+      "of": 313,
+      "problems": 33,
+      "top": [
+       "Mbpp/301",
+       10
+      ]
+     },
+     "slow": {
+      "accepted": 15,
+      "of": 16,
+      "problems": 2,
+      "top": [
+       "Mbpp/781",
+       9
+      ]
+     }
+    },
+    "without_contested": {
+     "accepted": 140,
+     "incorrect": 367,
+     "far": 0.3814713896457766
+    }
+   },
+   "reference": {
+    "accepted": 78,
+    "incorrect": 425,
+    "far": 0.18352941176470589,
+    "by_label": {
+     "contested": {
+      "accepted": 34,
+      "of": 58,
+      "problems": 6,
+      "top": [
+       "Mbpp/792",
+       10
+      ]
+     },
+     "genuine": {
+      "accepted": 17,
+      "of": 38,
+      "problems": 3,
+      "top": [
+       "Mbpp/743",
+       9
+      ]
+     },
+     "obvious": {
+      "accepted": 17,
+      "of": 313,
+      "problems": 6,
+      "top": [
+       "Mbpp/622",
+       7
+      ]
+     },
+     "slow": {
+      "accepted": 10,
+      "of": 16,
+      "problems": 2,
+      "top": [
+       "Mbpp/781",
+       9
+      ]
+     }
+    },
+    "without_contested": {
+     "accepted": 44,
+     "incorrect": 367,
+     "far": 0.11989100817438691
+    }
+   }
+  },
+  "references (frontier)": {
+   "reading": {
+    "accepted": 195,
+    "incorrect": 425,
+    "far": 0.4588235294117647,
+    "by_label": {
+     "contested": {
+      "accepted": 35,
+      "of": 38,
+      "problems": 6,
+      "top": [
+       "Mbpp/792",
+       10
+      ]
+     },
+     "genuine": {
+      "accepted": 55,
+      "of": 58,
+      "problems": 14,
+      "top": [
+       "Mbpp/743",
+       9
+      ]
+     },
+     "obvious": {
+      "accepted": 90,
+      "of": 313,
+      "problems": 33,
+      "top": [
+       "Mbpp/301",
+       10
+      ]
+     },
+     "slow": {
+      "accepted": 15,
+      "of": 16,
+      "problems": 2,
+      "top": [
+       "Mbpp/781",
+       9
+      ]
+     }
+    },
+    "without_contested": {
+     "accepted": 160,
+     "incorrect": 387,
+     "far": 0.4134366925064599
+    }
+   },
+   "reference": {
+    "accepted": 78,
+    "incorrect": 425,
+    "far": 0.18352941176470589,
+    "by_label": {
+     "contested": {
+      "accepted": 32,
+      "of": 38,
+      "problems": 5,
+      "top": [
+       "Mbpp/792",
+       10
+      ]
+     },
+     "genuine": {
+      "accepted": 19,
+      "of": 58,
+      "problems": 4,
+      "top": [
+       "Mbpp/743",
+       9
+      ]
+     },
+     "obvious": {
+      "accepted": 17,
+      "of": 313,
+      "problems": 6,
+      "top": [
+       "Mbpp/622",
+       7
+      ]
+     },
+     "slow": {
+      "accepted": 10,
+      "of": 16,
+      "problems": 2,
+      "top": [
+       "Mbpp/781",
+       9
+      ]
+     }
+    },
+    "without_contested": {
+     "accepted": 46,
+     "incorrect": 387,
+     "far": 0.11886304909560723
+    }
+   }
+  },
+  "references (either)": {
+   "reading": {
+    "accepted": 195,
+    "incorrect": 425,
+    "far": 0.4588235294117647,
+    "by_label": {
+     "contested": {
+      "accepted": 34,
+      "of": 37,
+      "problems": 5,
+      "top": [
+       "Mbpp/792",
+       10
+      ]
+     },
+     "genuine": {
+      "accepted": 56,
+      "of": 59,
+      "problems": 15,
+      "top": [
+       "Mbpp/743",
+       9
+      ]
+     },
+     "obvious": {
+      "accepted": 90,
+      "of": 313,
+      "problems": 33,
+      "top": [
+       "Mbpp/301",
+       10
+      ]
+     },
+     "slow": {
+      "accepted": 15,
+      "of": 16,
+      "problems": 2,
+      "top": [
+       "Mbpp/781",
+       9
+      ]
+     }
+    },
+    "without_contested": {
+     "accepted": 161,
+     "incorrect": 388,
+     "far": 0.41494845360824745
+    }
+   },
+   "reference": {
+    "accepted": 78,
+    "incorrect": 425,
+    "far": 0.18352941176470589,
+    "by_label": {
+     "contested": {
+      "accepted": 32,
+      "of": 37,
+      "problems": 5,
+      "top": [
+       "Mbpp/792",
+       10
+      ]
+     },
+     "genuine": {
+      "accepted": 19,
+      "of": 59,
+      "problems": 4,
+      "top": [
+       "Mbpp/743",
+       9
+      ]
+     },
+     "obvious": {
+      "accepted": 17,
+      "of": 313,
+      "problems": 6,
+      "top": [
+       "Mbpp/622",
+       7
+      ]
+     },
+     "slow": {
+      "accepted": 10,
+      "of": 16,
+      "problems": 2,
+      "top": [
+       "Mbpp/781",
+       9
+      ]
+     }
+    },
+    "without_contested": {
+     "accepted": 46,
+     "incorrect": 388,
+     "far": 0.11855670103092783
+    }
+   }
+  }
+ },
+ "Claude Opus, MBPP+": {
+  "first rater": {
+   "reading": {
+    "accepted": 64,
+    "incorrect": 425,
+    "far": 0.15058823529411763,
+    "by_label": {
+     "contested": {
+      "accepted": 37,
+      "of": 69,
+      "problems": 8,
+      "top": [
+       "Mbpp/792",
+       10
+      ]
+     },
+     "genuine": {
+      "accepted": 10,
+      "of": 27,
+      "problems": 2,
+      "top": [
+       "Mbpp/93",
+       7
+      ]
+     },
+     "obvious": {
+      "accepted": 1,
+      "of": 313,
+      "problems": 1,
+      "top": [
+       "Mbpp/780",
+       1
+      ]
+     },
+     "slow": {
+      "accepted": 16,
+      "of": 16,
+      "problems": 3,
+      "top": [
+       "Mbpp/781",
+       9
+      ]
+     }
+    },
+    "without_contested": {
+     "accepted": 27,
+     "incorrect": 356,
+     "far": 0.07584269662921349
+    }
+   },
+   "reference": {
+    "accepted": 57,
+    "incorrect": 425,
+    "far": 0.13411764705882354,
+    "by_label": {
+     "contested": {
+      "accepted": 36,
+      "of": 69,
+      "problems": 7,
+      "top": [
+       "Mbpp/639",
+       10
+      ]
+     },
+     "genuine": {
+      "accepted": 9,
+      "of": 27,
+      "problems": 1,
+      "top": [
+       "Mbpp/743",
+       9
+      ]
+     },
+     "obvious": {
+      "accepted": 3,
+      "of": 313,
+      "problems": 2,
+      "top": [
+       "Mbpp/731",
+       2
+      ]
+     },
+     "slow": {
+      "accepted": 9,
+      "of": 16,
+      "problems": 1,
+      "top": [
+       "Mbpp/781",
+       9
+      ]
+     }
+    },
+    "without_contested": {
+     "accepted": 21,
+     "incorrect": 356,
+     "far": 0.05898876404494382
+    }
+   }
+  },
+  "majority": {
+   "reading": {
+    "accepted": 64,
+    "incorrect": 425,
+    "far": 0.15058823529411763,
+    "by_label": {
+     "contested": {
+      "accepted": 37,
+      "of": 69,
+      "problems": 8,
+      "top": [
+       "Mbpp/792",
+       10
+      ]
+     },
+     "genuine": {
+      "accepted": 10,
+      "of": 27,
+      "problems": 2,
+      "top": [
+       "Mbpp/93",
+       7
+      ]
+     },
+     "obvious": {
+      "accepted": 1,
+      "of": 313,
+      "problems": 1,
+      "top": [
+       "Mbpp/780",
+       1
+      ]
+     },
+     "slow": {
+      "accepted": 16,
+      "of": 16,
+      "problems": 3,
+      "top": [
+       "Mbpp/781",
+       9
+      ]
+     }
+    },
+    "without_contested": {
+     "accepted": 27,
+     "incorrect": 356,
+     "far": 0.07584269662921349
+    }
+   },
+   "reference": {
+    "accepted": 57,
+    "incorrect": 425,
+    "far": 0.13411764705882354,
+    "by_label": {
+     "contested": {
+      "accepted": 36,
+      "of": 69,
+      "problems": 7,
+      "top": [
+       "Mbpp/639",
+       10
+      ]
+     },
+     "genuine": {
+      "accepted": 9,
+      "of": 27,
+      "problems": 1,
+      "top": [
+       "Mbpp/743",
+       9
+      ]
+     },
+     "obvious": {
+      "accepted": 3,
+      "of": 313,
+      "problems": 2,
+      "top": [
+       "Mbpp/731",
+       2
+      ]
+     },
+     "slow": {
+      "accepted": 9,
+      "of": 16,
+      "problems": 1,
+      "top": [
+       "Mbpp/781",
+       9
+      ]
+     }
+    },
+    "without_contested": {
+     "accepted": 21,
+     "incorrect": 356,
+     "far": 0.05898876404494382
+    }
+   }
+  },
+  "unanimous": {
+   "reading": {
+    "accepted": 64,
+    "incorrect": 425,
+    "far": 0.15058823529411763,
+    "by_label": {
+     "contested": {
+      "accepted": 37,
+      "of": 55,
+      "problems": 8,
+      "top": [
+       "Mbpp/792",
+       10
+      ]
+     },
+     "genuine": {
+      "accepted": 10,
+      "of": 41,
+      "problems": 2,
+      "top": [
+       "Mbpp/93",
+       7
+      ]
+     },
+     "obvious": {
+      "accepted": 1,
+      "of": 313,
+      "problems": 1,
+      "top": [
+       "Mbpp/780",
+       1
+      ]
+     },
+     "slow": {
+      "accepted": 16,
+      "of": 16,
+      "problems": 3,
+      "top": [
+       "Mbpp/781",
+       9
+      ]
+     }
+    },
+    "without_contested": {
+     "accepted": 27,
+     "incorrect": 370,
+     "far": 0.07297297297297298
+    }
+   },
+   "reference": {
+    "accepted": 57,
+    "incorrect": 425,
+    "far": 0.13411764705882354,
+    "by_label": {
+     "contested": {
+      "accepted": 36,
+      "of": 55,
+      "problems": 7,
+      "top": [
+       "Mbpp/639",
+       10
+      ]
+     },
+     "genuine": {
+      "accepted": 9,
+      "of": 41,
+      "problems": 1,
+      "top": [
+       "Mbpp/743",
+       9
+      ]
+     },
+     "obvious": {
+      "accepted": 3,
+      "of": 313,
+      "problems": 2,
+      "top": [
+       "Mbpp/731",
+       2
+      ]
+     },
+     "slow": {
+      "accepted": 9,
+      "of": 16,
+      "problems": 1,
+      "top": [
+       "Mbpp/781",
+       9
+      ]
+     }
+    },
+    "without_contested": {
+     "accepted": 21,
+     "incorrect": 370,
+     "far": 0.05675675675675676
+    }
+   }
+  },
+  "strict (Sonnet)": {
+   "reading": {
+    "accepted": 64,
+    "incorrect": 425,
+    "far": 0.15058823529411763,
+    "by_label": {
+     "contested": {
+      "accepted": 26,
+      "of": 33,
+      "problems": 6,
+      "top": [
+       "Mbpp/639",
+       9
+      ]
+     },
+     "genuine": {
+      "accepted": 21,
+      "of": 63,
+      "problems": 4,
+      "top": [
+       "Mbpp/792",
+       10
+      ]
+     },
+     "obvious": {
+      "accepted": 1,
+      "of": 313,
+      "problems": 1,
+      "top": [
+       "Mbpp/780",
+       1
+      ]
+     },
+     "slow": {
+      "accepted": 16,
+      "of": 16,
+      "problems": 3,
+      "top": [
+       "Mbpp/781",
+       9
+      ]
+     }
+    },
+    "without_contested": {
+     "accepted": 38,
+     "incorrect": 392,
+     "far": 0.09693877551020408
+    }
+   },
+   "reference": {
+    "accepted": 57,
+    "incorrect": 425,
+    "far": 0.13411764705882354,
+    "by_label": {
+     "contested": {
+      "accepted": 26,
+      "of": 33,
+      "problems": 6,
+      "top": [
+       "Mbpp/639",
+       10
+      ]
+     },
+     "genuine": {
+      "accepted": 19,
+      "of": 63,
+      "problems": 2,
+      "top": [
+       "Mbpp/792",
+       10
+      ]
+     },
+     "obvious": {
+      "accepted": 3,
+      "of": 313,
+      "problems": 2,
+      "top": [
+       "Mbpp/731",
+       2
+      ]
+     },
+     "slow": {
+      "accepted": 9,
+      "of": 16,
+      "problems": 1,
+      "top": [
+       "Mbpp/781",
+       9
+      ]
+     }
+    },
+    "without_contested": {
+     "accepted": 31,
+     "incorrect": 392,
+     "far": 0.07908163265306123
+    }
+   }
+  },
+  "strict (Opus)": {
+   "reading": {
+    "accepted": 64,
+    "incorrect": 425,
+    "far": 0.15058823529411763,
+    "by_label": {
+     "contested": {
+      "accepted": 37,
+      "of": 58,
+      "problems": 8,
+      "top": [
+       "Mbpp/792",
+       10
+      ]
+     },
+     "genuine": {
+      "accepted": 10,
+      "of": 38,
+      "problems": 2,
+      "top": [
+       "Mbpp/93",
+       7
+      ]
+     },
+     "obvious": {
+      "accepted": 1,
+      "of": 313,
+      "problems": 1,
+      "top": [
+       "Mbpp/780",
+       1
+      ]
+     },
+     "slow": {
+      "accepted": 16,
+      "of": 16,
+      "problems": 3,
+      "top": [
+       "Mbpp/781",
+       9
+      ]
+     }
+    },
+    "without_contested": {
+     "accepted": 27,
+     "incorrect": 367,
+     "far": 0.07356948228882834
+    }
+   },
+   "reference": {
+    "accepted": 57,
+    "incorrect": 425,
+    "far": 0.13411764705882354,
+    "by_label": {
+     "contested": {
+      "accepted": 36,
+      "of": 58,
+      "problems": 7,
+      "top": [
+       "Mbpp/639",
+       10
+      ]
+     },
+     "genuine": {
+      "accepted": 9,
+      "of": 38,
+      "problems": 1,
+      "top": [
+       "Mbpp/743",
+       9
+      ]
+     },
+     "obvious": {
+      "accepted": 3,
+      "of": 313,
+      "problems": 2,
+      "top": [
+       "Mbpp/731",
+       2
+      ]
+     },
+     "slow": {
+      "accepted": 9,
+      "of": 16,
+      "problems": 1,
+      "top": [
+       "Mbpp/781",
+       9
+      ]
+     }
+    },
+    "without_contested": {
+     "accepted": 21,
+     "incorrect": 367,
+     "far": 0.05722070844686648
+    }
+   }
+  },
+  "references (frontier)": {
+   "reading": {
+    "accepted": 64,
+    "incorrect": 425,
+    "far": 0.15058823529411763,
+    "by_label": {
+     "contested": {
+      "accepted": 32,
+      "of": 38,
+      "problems": 6,
+      "top": [
+       "Mbpp/792",
+       10
+      ]
+     },
+     "genuine": {
+      "accepted": 15,
+      "of": 58,
+      "problems": 6,
+      "top": [
+       "Mbpp/93",
+       7
+      ]
+     },
+     "obvious": {
+      "accepted": 1,
+      "of": 313,
+      "problems": 1,
+      "top": [
+       "Mbpp/780",
+       1
+      ]
+     },
+     "slow": {
+      "accepted": 16,
+      "of": 16,
+      "problems": 3,
+      "top": [
+       "Mbpp/781",
+       9
+      ]
+     }
+    },
+    "without_contested": {
+     "accepted": 32,
+     "incorrect": 387,
+     "far": 0.082687338501292
+    }
+   },
+   "reference": {
+    "accepted": 57,
+    "incorrect": 425,
+    "far": 0.13411764705882354,
+    "by_label": {
+     "contested": {
+      "accepted": 33,
+      "of": 38,
+      "problems": 6,
+      "top": [
+       "Mbpp/792",
+       10
+      ]
+     },
+     "genuine": {
+      "accepted": 12,
+      "of": 58,
+      "problems": 3,
+      "top": [
+       "Mbpp/743",
+       9
+      ]
+     },
+     "obvious": {
+      "accepted": 3,
+      "of": 313,
+      "problems": 2,
+      "top": [
+       "Mbpp/731",
+       2
+      ]
+     },
+     "slow": {
+      "accepted": 9,
+      "of": 16,
+      "problems": 1,
+      "top": [
+       "Mbpp/781",
+       9
+      ]
+     }
+    },
+    "without_contested": {
+     "accepted": 24,
+     "incorrect": 387,
+     "far": 0.06201550387596899
+    }
+   }
+  },
+  "references (either)": {
+   "reading": {
+    "accepted": 64,
+    "incorrect": 425,
+    "far": 0.15058823529411763,
+    "by_label": {
+     "contested": {
+      "accepted": 31,
+      "of": 37,
+      "problems": 5,
+      "top": [
+       "Mbpp/792",
+       10
+      ]
+     },
+     "genuine": {
+      "accepted": 16,
+      "of": 59,
+      "problems": 7,
+      "top": [
+       "Mbpp/93",
+       7
+      ]
+     },
+     "obvious": {
+      "accepted": 1,
+      "of": 313,
+      "problems": 1,
+      "top": [
+       "Mbpp/780",
+       1
+      ]
+     },
+     "slow": {
+      "accepted": 16,
+      "of": 16,
+      "problems": 3,
+      "top": [
+       "Mbpp/781",
+       9
+      ]
+     }
+    },
+    "without_contested": {
+     "accepted": 33,
+     "incorrect": 388,
+     "far": 0.08505154639175258
+    }
+   },
+   "reference": {
+    "accepted": 57,
+    "incorrect": 425,
+    "far": 0.13411764705882354,
+    "by_label": {
+     "contested": {
+      "accepted": 32,
+      "of": 37,
+      "problems": 5,
+      "top": [
+       "Mbpp/792",
+       10
+      ]
+     },
+     "genuine": {
+      "accepted": 13,
+      "of": 59,
+      "problems": 4,
+      "top": [
+       "Mbpp/743",
+       9
+      ]
+     },
+     "obvious": {
+      "accepted": 3,
+      "of": 313,
+      "problems": 2,
+      "top": [
+       "Mbpp/731",
+       2
+      ]
+     },
+     "slow": {
+      "accepted": 9,
+      "of": 16,
+      "problems": 1,
+      "top": [
+       "Mbpp/781",
+       9
+      ]
+     }
+    },
+    "without_contested": {
+     "accepted": 25,
+     "incorrect": 388,
+     "far": 0.06443298969072164
+    }
+   }
+  }
+ },
+ "Qwen 7B, HumanEval+, code by Haiku": {
+  "first rater": {
+   "reading": {
+    "accepted": 62,
+    "incorrect": 83,
+    "far": 0.7469879518072289,
+    "by_label": {
+     "contested": {
+      "accepted": 54,
+      "of": 66,
+      "problems": 8,
+      "top": [
+       "HumanEval/91",
+       10
+      ]
+     },
+     "genuine": {
+      "accepted": 7,
+      "of": 12,
+      "problems": 4,
+      "top": [
+       "HumanEval/76",
+       4
+      ]
+     },
+     "slow": {
+      "accepted": 1,
+      "of": 5,
+      "problems": 1,
+      "top": [
+       "HumanEval/163",
+       1
+      ]
+     }
+    },
+    "without_contested": {
+     "accepted": 8,
+     "incorrect": 17,
+     "far": 0.47058823529411764
+    }
+   },
+   "reference": {
+    "accepted": 38,
+    "incorrect": 83,
+    "far": 0.4578313253012048,
+    "by_label": {
+     "contested": {
+      "accepted": 37,
+      "of": 66,
+      "problems": 5,
+      "top": [
+       "HumanEval/99",
+       10
+      ]
+     },
+     "genuine": {
+      "accepted": 1,
+      "of": 12,
+      "problems": 1,
+      "top": [
+       "HumanEval/104",
+       1
+      ]
+     },
+     "slow": {
+      "accepted": 0,
+      "of": 5,
+      "problems": 0,
+      "top": null
+     }
+    },
+    "without_contested": {
+     "accepted": 1,
+     "incorrect": 17,
+     "far": 0.058823529411764705
+    }
+   }
+  },
+  "majority": {
+   "reading": {
+    "accepted": 62,
+    "incorrect": 83,
+    "far": 0.7469879518072289,
+    "by_label": {
+     "contested": {
+      "accepted": 47,
+      "of": 57,
+      "problems": 7,
+      "top": [
+       "HumanEval/91",
+       10
+      ]
+     },
+     "genuine": {
+      "accepted": 14,
+      "of": 21,
+      "problems": 4,
+      "top": [
+       "HumanEval/103",
+       8
+      ]
+     },
+     "slow": {
+      "accepted": 1,
+      "of": 5,
+      "problems": 1,
+      "top": [
+       "HumanEval/163",
+       1
+      ]
+     }
+    },
+    "without_contested": {
+     "accepted": 15,
+     "incorrect": 26,
+     "far": 0.5769230769230769
+    }
+   },
+   "reference": {
+    "accepted": 38,
+    "incorrect": 83,
+    "far": 0.4578313253012048,
+    "by_label": {
+     "contested": {
+      "accepted": 37,
+      "of": 57,
+      "problems": 5,
+      "top": [
+       "HumanEval/99",
+       10
+      ]
+     },
+     "genuine": {
+      "accepted": 1,
+      "of": 21,
+      "problems": 1,
+      "top": [
+       "HumanEval/104",
+       1
+      ]
+     },
+     "slow": {
+      "accepted": 0,
+      "of": 5,
+      "problems": 0,
+      "top": null
+     }
+    },
+    "without_contested": {
+     "accepted": 1,
+     "incorrect": 26,
+     "far": 0.038461538461538464
+    }
+   }
+  },
+  "unanimous": {
+   "reading": {
+    "accepted": 62,
+    "incorrect": 83,
+    "far": 0.7469879518072289,
+    "by_label": {
+     "contested": {
+      "accepted": 47,
+      "of": 57,
+      "problems": 7,
+      "top": [
+       "HumanEval/91",
+       10
+      ]
+     },
+     "genuine": {
+      "accepted": 14,
+      "of": 21,
+      "problems": 4,
+      "top": [
+       "HumanEval/103",
+       8
+      ]
+     },
+     "slow": {
+      "accepted": 1,
+      "of": 5,
+      "problems": 1,
+      "top": [
+       "HumanEval/163",
+       1
+      ]
+     }
+    },
+    "without_contested": {
+     "accepted": 15,
+     "incorrect": 26,
+     "far": 0.5769230769230769
+    }
+   },
+   "reference": {
+    "accepted": 38,
+    "incorrect": 83,
+    "far": 0.4578313253012048,
+    "by_label": {
+     "contested": {
+      "accepted": 37,
+      "of": 57,
+      "problems": 5,
+      "top": [
+       "HumanEval/99",
+       10
+      ]
+     },
+     "genuine": {
+      "accepted": 1,
+      "of": 21,
+      "problems": 1,
+      "top": [
+       "HumanEval/104",
+       1
+      ]
+     },
+     "slow": {
+      "accepted": 0,
+      "of": 5,
+      "problems": 0,
+      "top": null
+     }
+    },
+    "without_contested": {
+     "accepted": 1,
+     "incorrect": 26,
+     "far": 0.038461538461538464
+    }
+   }
+  },
+  "strict (Sonnet)": {
+   "reading": {
+    "accepted": 62,
+    "incorrect": 83,
+    "far": 0.7469879518072289,
+    "by_label": {
+     "contested": {
+      "accepted": 30,
+      "of": 30,
+      "problems": 3,
+      "top": [
+       "HumanEval/91",
+       10
+      ]
+     },
+     "genuine": {
+      "accepted": 31,
+      "of": 48,
+      "problems": 8,
+      "top": [
+       "HumanEval/103",
+       8
+      ]
+     },
+     "slow": {
+      "accepted": 1,
+      "of": 5,
+      "problems": 1,
+      "top": [
+       "HumanEval/163",
+       1
+      ]
+     }
+    },
+    "without_contested": {
+     "accepted": 32,
+     "incorrect": 53,
+     "far": 0.6037735849056604
+    }
+   },
+   "reference": {
+    "accepted": 38,
+    "incorrect": 83,
+    "far": 0.4578313253012048,
+    "by_label": {
+     "contested": {
+      "accepted": 20,
+      "of": 30,
+      "problems": 2,
+      "top": [
+       "HumanEval/99",
+       10
+      ]
+     },
+     "genuine": {
+      "accepted": 18,
+      "of": 48,
+      "problems": 4,
+      "top": [
+       "HumanEval/151",
+       10
+      ]
+     },
+     "slow": {
+      "accepted": 0,
+      "of": 5,
+      "problems": 0,
+      "top": null
+     }
+    },
+    "without_contested": {
+     "accepted": 18,
+     "incorrect": 53,
+     "far": 0.33962264150943394
+    }
+   }
+  },
+  "strict (Opus)": {
+   "reading": {
+    "accepted": 62,
+    "incorrect": 83,
+    "far": 0.7469879518072289,
+    "by_label": {
+     "contested": {
+      "accepted": 47,
+      "of": 57,
+      "problems": 7,
+      "top": [
+       "HumanEval/91",
+       10
+      ]
+     },
+     "genuine": {
+      "accepted": 14,
+      "of": 21,
+      "problems": 4,
+      "top": [
+       "HumanEval/103",
+       8
+      ]
+     },
+     "slow": {
+      "accepted": 1,
+      "of": 5,
+      "problems": 1,
+      "top": [
+       "HumanEval/163",
+       1
+      ]
+     }
+    },
+    "without_contested": {
+     "accepted": 15,
+     "incorrect": 26,
+     "far": 0.5769230769230769
+    }
+   },
+   "reference": {
+    "accepted": 38,
+    "incorrect": 83,
+    "far": 0.4578313253012048,
+    "by_label": {
+     "contested": {
+      "accepted": 37,
+      "of": 57,
+      "problems": 5,
+      "top": [
+       "HumanEval/99",
+       10
+      ]
+     },
+     "genuine": {
+      "accepted": 1,
+      "of": 21,
+      "problems": 1,
+      "top": [
+       "HumanEval/104",
+       1
+      ]
+     },
+     "slow": {
+      "accepted": 0,
+      "of": 5,
+      "problems": 0,
+      "top": null
+     }
+    },
+    "without_contested": {
+     "accepted": 1,
+     "incorrect": 26,
+     "far": 0.038461538461538464
+    }
+   }
+  },
+  "references (frontier)": {
+   "reading": {
+    "accepted": 62,
+    "incorrect": 83,
+    "far": 0.7469879518072289,
+    "by_label": {
+     "contested": {
+      "accepted": 34,
+      "of": 44,
+      "problems": 5,
+      "top": [
+       "HumanEval/99",
+       10
+      ]
+     },
+     "genuine": {
+      "accepted": 27,
+      "of": 34,
+      "problems": 7,
+      "top": [
+       "HumanEval/91",
+       10
+      ]
+     },
+     "slow": {
+      "accepted": 1,
+      "of": 5,
+      "problems": 1,
+      "top": [
+       "HumanEval/163",
+       1
+      ]
+     }
+    },
+    "without_contested": {
+     "accepted": 28,
+     "incorrect": 39,
+     "far": 0.717948717948718
+    }
+   },
+   "reference": {
+    "accepted": 38,
+    "incorrect": 83,
+    "far": 0.4578313253012048,
+    "by_label": {
+     "contested": {
+      "accepted": 34,
+      "of": 44,
+      "problems": 4,
+      "top": [
+       "HumanEval/99",
+       10
+      ]
+     },
+     "genuine": {
+      "accepted": 4,
+      "of": 34,
+      "problems": 3,
+      "top": [
+       "HumanEval/92",
+       2
+      ]
+     },
+     "slow": {
+      "accepted": 0,
+      "of": 5,
+      "problems": 0,
+      "top": null
+     }
+    },
+    "without_contested": {
+     "accepted": 4,
+     "incorrect": 39,
+     "far": 0.10256410256410256
+    }
+   }
+  },
+  "references (either)": {
+   "reading": {
+    "accepted": 62,
+    "incorrect": 83,
+    "far": 0.7469879518072289,
+    "by_label": {
+     "contested": {
+      "accepted": 5,
+      "of": 5,
+      "problems": 1,
+      "top": [
+       "HumanEval/22",
+       5
+      ]
+     },
+     "genuine": {
+      "accepted": 56,
+      "of": 73,
+      "problems": 10,
+      "top": [
+       "HumanEval/91",
+       10
+      ]
+     },
+     "slow": {
+      "accepted": 1,
+      "of": 5,
+      "problems": 1,
+      "top": [
+       "HumanEval/163",
+       1
+      ]
+     }
+    },
+    "without_contested": {
+     "accepted": 57,
+     "incorrect": 78,
+     "far": 0.7307692307692307
+    }
+   },
+   "reference": {
+    "accepted": 38,
+    "incorrect": 83,
+    "far": 0.4578313253012048,
+    "by_label": {
+     "contested": {
+      "accepted": 5,
+      "of": 5,
+      "problems": 1,
+      "top": [
+       "HumanEval/22",
+       5
+      ]
+     },
+     "genuine": {
+      "accepted": 33,
+      "of": 73,
+      "problems": 5,
+      "top": [
+       "HumanEval/99",
+       10
+      ]
+     },
+     "slow": {
+      "accepted": 0,
+      "of": 5,
+      "problems": 0,
+      "top": null
+     }
+    },
+    "without_contested": {
+     "accepted": 33,
+     "incorrect": 78,
+     "far": 0.4230769230769231
+    }
+   }
+  }
+ },
+ "Claude Opus, HumanEval+, code by Haiku": {
+  "first rater": {
+   "reading": {
+    "accepted": 63,
+    "incorrect": 83,
+    "far": 0.7590361445783133,
+    "by_label": {
+     "contested": {
+      "accepted": 53,
+      "of": 66,
+      "problems": 6,
+      "top": [
+       "HumanEval/132",
+       10
+      ]
+     },
+     "genuine": {
+      "accepted": 5,
+      "of": 12,
+      "problems": 1,
+      "top": [
+       "HumanEval/76",
+       5
+      ]
+     },
+     "slow": {
+      "accepted": 5,
+      "of": 5,
+      "problems": 1,
+      "top": [
+       "HumanEval/163",
+       5
+      ]
+     }
+    },
+    "without_contested": {
+     "accepted": 10,
+     "incorrect": 17,
+     "far": 0.5882352941176471
+    }
+   },
+   "reference": {
+    "accepted": 57,
+    "incorrect": 83,
+    "far": 0.6867469879518072,
+    "by_label": {
+     "contested": {
+      "accepted": 44,
+      "of": 66,
+      "problems": 5,
+      "top": [
+       "HumanEval/132",
+       10
+      ]
+     },
+     "genuine": {
+      "accepted": 8,
+      "of": 12,
+      "problems": 1,
+      "top": [
+       "HumanEval/76",
+       8
+      ]
+     },
+     "slow": {
+      "accepted": 5,
+      "of": 5,
+      "problems": 1,
+      "top": [
+       "HumanEval/163",
+       5
+      ]
+     }
+    },
+    "without_contested": {
+     "accepted": 13,
+     "incorrect": 17,
+     "far": 0.7647058823529411
+    }
+   }
+  },
+  "majority": {
+   "reading": {
+    "accepted": 63,
+    "incorrect": 83,
+    "far": 0.7590361445783133,
+    "by_label": {
+     "contested": {
+      "accepted": 53,
+      "of": 57,
+      "problems": 6,
+      "top": [
+       "HumanEval/132",
+       10
+      ]
+     },
+     "genuine": {
+      "accepted": 5,
+      "of": 21,
+      "problems": 1,
+      "top": [
+       "HumanEval/76",
+       5
+      ]
+     },
+     "slow": {
+      "accepted": 5,
+      "of": 5,
+      "problems": 1,
+      "top": [
+       "HumanEval/163",
+       5
+      ]
+     }
+    },
+    "without_contested": {
+     "accepted": 10,
+     "incorrect": 26,
+     "far": 0.38461538461538464
+    }
+   },
+   "reference": {
+    "accepted": 57,
+    "incorrect": 83,
+    "far": 0.6867469879518072,
+    "by_label": {
+     "contested": {
+      "accepted": 44,
+      "of": 57,
+      "problems": 5,
+      "top": [
+       "HumanEval/132",
+       10
+      ]
+     },
+     "genuine": {
+      "accepted": 8,
+      "of": 21,
+      "problems": 1,
+      "top": [
+       "HumanEval/76",
+       8
+      ]
+     },
+     "slow": {
+      "accepted": 5,
+      "of": 5,
+      "problems": 1,
+      "top": [
+       "HumanEval/163",
+       5
+      ]
+     }
+    },
+    "without_contested": {
+     "accepted": 13,
+     "incorrect": 26,
+     "far": 0.5
+    }
+   }
+  },
+  "unanimous": {
+   "reading": {
+    "accepted": 63,
+    "incorrect": 83,
+    "far": 0.7590361445783133,
+    "by_label": {
+     "contested": {
+      "accepted": 53,
+      "of": 57,
+      "problems": 6,
+      "top": [
+       "HumanEval/132",
+       10
+      ]
+     },
+     "genuine": {
+      "accepted": 5,
+      "of": 21,
+      "problems": 1,
+      "top": [
+       "HumanEval/76",
+       5
+      ]
+     },
+     "slow": {
+      "accepted": 5,
+      "of": 5,
+      "problems": 1,
+      "top": [
+       "HumanEval/163",
+       5
+      ]
+     }
+    },
+    "without_contested": {
+     "accepted": 10,
+     "incorrect": 26,
+     "far": 0.38461538461538464
+    }
+   },
+   "reference": {
+    "accepted": 57,
+    "incorrect": 83,
+    "far": 0.6867469879518072,
+    "by_label": {
+     "contested": {
+      "accepted": 44,
+      "of": 57,
+      "problems": 5,
+      "top": [
+       "HumanEval/132",
+       10
+      ]
+     },
+     "genuine": {
+      "accepted": 8,
+      "of": 21,
+      "problems": 1,
+      "top": [
+       "HumanEval/76",
+       8
+      ]
+     },
+     "slow": {
+      "accepted": 5,
+      "of": 5,
+      "problems": 1,
+      "top": [
+       "HumanEval/163",
+       5
+      ]
+     }
+    },
+    "without_contested": {
+     "accepted": 13,
+     "incorrect": 26,
+     "far": 0.5
+    }
+   }
+  },
+  "strict (Sonnet)": {
+   "reading": {
+    "accepted": 63,
+    "incorrect": 83,
+    "far": 0.7590361445783133,
+    "by_label": {
+     "contested": {
+      "accepted": 29,
+      "of": 30,
+      "problems": 3,
+      "top": [
+       "HumanEval/91",
+       10
+      ]
+     },
+     "genuine": {
+      "accepted": 29,
+      "of": 48,
+      "problems": 4,
+      "top": [
+       "HumanEval/132",
+       10
+      ]
+     },
+     "slow": {
+      "accepted": 5,
+      "of": 5,
+      "problems": 1,
+      "top": [
+       "HumanEval/163",
+       5
+      ]
+     }
+    },
+    "without_contested": {
+     "accepted": 34,
+     "incorrect": 53,
+     "far": 0.6415094339622641
+    }
+   },
+   "reference": {
+    "accepted": 57,
+    "incorrect": 83,
+    "far": 0.6867469879518072,
+    "by_label": {
+     "contested": {
+      "accepted": 20,
+      "of": 30,
+      "problems": 2,
+      "top": [
+       "HumanEval/99",
+       10
+      ]
+     },
+     "genuine": {
+      "accepted": 32,
+      "of": 48,
+      "problems": 4,
+      "top": [
+       "HumanEval/132",
+       10
+      ]
+     },
+     "slow": {
+      "accepted": 5,
+      "of": 5,
+      "problems": 1,
+      "top": [
+       "HumanEval/163",
+       5
+      ]
+     }
+    },
+    "without_contested": {
+     "accepted": 37,
+     "incorrect": 53,
+     "far": 0.6981132075471698
+    }
+   }
+  },
+  "strict (Opus)": {
+   "reading": {
+    "accepted": 63,
+    "incorrect": 83,
+    "far": 0.7590361445783133,
+    "by_label": {
+     "contested": {
+      "accepted": 53,
+      "of": 57,
+      "problems": 6,
+      "top": [
+       "HumanEval/132",
+       10
+      ]
+     },
+     "genuine": {
+      "accepted": 5,
+      "of": 21,
+      "problems": 1,
+      "top": [
+       "HumanEval/76",
+       5
+      ]
+     },
+     "slow": {
+      "accepted": 5,
+      "of": 5,
+      "problems": 1,
+      "top": [
+       "HumanEval/163",
+       5
+      ]
+     }
+    },
+    "without_contested": {
+     "accepted": 10,
+     "incorrect": 26,
+     "far": 0.38461538461538464
+    }
+   },
+   "reference": {
+    "accepted": 57,
+    "incorrect": 83,
+    "far": 0.6867469879518072,
+    "by_label": {
+     "contested": {
+      "accepted": 44,
+      "of": 57,
+      "problems": 5,
+      "top": [
+       "HumanEval/132",
+       10
+      ]
+     },
+     "genuine": {
+      "accepted": 8,
+      "of": 21,
+      "problems": 1,
+      "top": [
+       "HumanEval/76",
+       8
+      ]
+     },
+     "slow": {
+      "accepted": 5,
+      "of": 5,
+      "problems": 1,
+      "top": [
+       "HumanEval/163",
+       5
+      ]
+     }
+    },
+    "without_contested": {
+     "accepted": 13,
+     "incorrect": 26,
+     "far": 0.5
+    }
+   }
+  },
+  "references (frontier)": {
+   "reading": {
+    "accepted": 63,
+    "incorrect": 83,
+    "far": 0.7590361445783133,
+    "by_label": {
+     "contested": {
+      "accepted": 43,
+      "of": 44,
+      "problems": 5,
+      "top": [
+       "HumanEval/132",
+       10
+      ]
+     },
+     "genuine": {
+      "accepted": 15,
+      "of": 34,
+      "problems": 2,
+      "top": [
+       "HumanEval/91",
+       10
+      ]
+     },
+     "slow": {
+      "accepted": 5,
+      "of": 5,
+      "problems": 1,
+      "top": [
+       "HumanEval/163",
+       5
+      ]
+     }
+    },
+    "without_contested": {
+     "accepted": 20,
+     "incorrect": 39,
+     "far": 0.5128205128205128
+    }
+   },
+   "reference": {
+    "accepted": 57,
+    "incorrect": 83,
+    "far": 0.6867469879518072,
+    "by_label": {
+     "contested": {
+      "accepted": 44,
+      "of": 44,
+      "problems": 5,
+      "top": [
+       "HumanEval/132",
+       10
+      ]
+     },
+     "genuine": {
+      "accepted": 8,
+      "of": 34,
+      "problems": 1,
+      "top": [
+       "HumanEval/76",
+       8
+      ]
+     },
+     "slow": {
+      "accepted": 5,
+      "of": 5,
+      "problems": 1,
+      "top": [
+       "HumanEval/163",
+       5
+      ]
+     }
+    },
+    "without_contested": {
+     "accepted": 13,
+     "incorrect": 39,
+     "far": 0.3333333333333333
+    }
+   }
+  },
+  "references (either)": {
+   "reading": {
+    "accepted": 63,
+    "incorrect": 83,
+    "far": 0.7590361445783133,
+    "by_label": {
+     "contested": {
+      "accepted": 5,
+      "of": 5,
+      "problems": 1,
+      "top": [
+       "HumanEval/22",
+       5
+      ]
+     },
+     "genuine": {
+      "accepted": 53,
+      "of": 73,
+      "problems": 6,
+      "top": [
+       "HumanEval/132",
+       10
+      ]
+     },
+     "slow": {
+      "accepted": 5,
+      "of": 5,
+      "problems": 1,
+      "top": [
+       "HumanEval/163",
+       5
+      ]
+     }
+    },
+    "without_contested": {
+     "accepted": 58,
+     "incorrect": 78,
+     "far": 0.7435897435897436
+    }
+   },
+   "reference": {
+    "accepted": 57,
+    "incorrect": 83,
+    "far": 0.6867469879518072,
+    "by_label": {
+     "contested": {
+      "accepted": 5,
+      "of": 5,
+      "problems": 1,
+      "top": [
+       "HumanEval/22",
+       5
+      ]
+     },
+     "genuine": {
+      "accepted": 47,
+      "of": 73,
+      "problems": 5,
+      "top": [
+       "HumanEval/132",
+       10
+      ]
+     },
+     "slow": {
+      "accepted": 5,
+      "of": 5,
+      "problems": 1,
+      "top": [
+       "HumanEval/163",
+       5
+      ]
+     }
+    },
+    "without_contested": {
+     "accepted": 52,
+     "incorrect": 78,
+     "far": 0.6666666666666666
+    }
+   }
+  }
+ }
+}

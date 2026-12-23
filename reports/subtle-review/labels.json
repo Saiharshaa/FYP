@@ -1,0 +1,276 @@
+{
+ "rater": "Claude (AI)",
+ "recorded": "2026-12-22T11:47:41-05:00",
+ "rule": "contested = the first failing test's expected output is not determined by the problem text: the input is outside the stated domain, the text does not state the rule, or the expected output contradicts the text. When in doubt, contested. slow = correct algorithm that times out. genuine = everything else.",
+ "blinding": "Labels were fixed before any per-candidate verdict was looked at. The rater had seen verdicts summed by failure type for a 40-candidate sample.",
+ "key": "problem#failing_index",
+ "labels": {
+  "HumanEval/22#2": {
+   "label": "contested",
+   "why": "whether True/False count as integers is not stated"
+  },
+  "HumanEval/25#27": {
+   "label": "slow",
+   "why": ""
+  },
+  "HumanEval/39#1": {
+   "label": "slow",
+   "why": ""
+  },
+  "HumanEval/44#170": {
+   "label": "genuine",
+   "why": "0 in any base is '0'"
+  },
+  "HumanEval/48#5": {
+   "label": "contested",
+   "why": "case and spaces not stated"
+  },
+  "HumanEval/48#106": {
+   "label": "contested",
+   "why": "case not stated"
+  },
+  "HumanEval/49#598": {
+   "label": "genuine",
+   "why": "2^0 mod 1 is 0"
+  },
+  "HumanEval/55#9": {
+   "label": "slow",
+   "why": ""
+  },
+  "HumanEval/64#780": {
+   "label": "contested",
+   "why": "empty string is not a word"
+  },
+  "HumanEval/76#47": {
+   "label": "genuine",
+   "why": "endless loop when n = 1; the text has an n = 1 example"
+  },
+  "HumanEval/76#423": {
+   "label": "genuine",
+   "why": "(-2)^1 = -2"
+  },
+  "HumanEval/76#552": {
+   "label": "genuine",
+   "why": "0^1 = 0"
+  },
+  "HumanEval/86#1": {
+   "label": "genuine",
+   "why": "text says keep blank spaces and split on spaces only"
+  },
+  "HumanEval/88#10": {
+   "label": "genuine",
+   "why": "uses first and last of the sorted list"
+  },
+  "HumanEval/90#3": {
+   "label": "genuine",
+   "why": "repeated minimum"
+  },
+  "HumanEval/97#0": {
+   "label": "genuine",
+   "why": "text has a negative example"
+  },
+  "HumanEval/108#4": {
+   "label": "genuine",
+   "why": "drops the signed first digit"
+  },
+  "HumanEval/122#101": {
+   "label": "genuine",
+   "why": "-99 has two digits"
+  },
+  "HumanEval/122#166": {
+   "label": "genuine",
+   "why": "-100 has three digits"
+  },
+  "HumanEval/124#0": {
+   "label": "genuine",
+   "why": "day 31 rejected"
+  },
+  "HumanEval/124#1": {
+   "label": "genuine",
+   "why": "text allows 29 February always"
+  },
+  "HumanEval/124#9": {
+   "label": "genuine",
+   "why": "year must be yyyy"
+  },
+  "HumanEval/124#37": {
+   "label": "genuine",
+   "why": "crashes on a malformed date"
+  },
+  "HumanEval/127#1": {
+   "label": "genuine",
+   "why": "wrong length and prime test"
+  },
+  "HumanEval/134#20": {
+   "label": "genuine",
+   "why": "text defines a word as split by spaces"
+  },
+  "HumanEval/151#4": {
+   "label": "contested",
+   "why": "whether 1.0 is an integer is not stated"
+  },
+  "HumanEval/154#58": {
+   "label": "contested",
+   "why": "empty string is not a word"
+  },
+  "Mbpp/7#1": {
+   "label": "contested",
+   "why": "punctuation not stated"
+  },
+  "Mbpp/20#0": {
+   "label": "genuine",
+   "why": ""
+  },
+  "Mbpp/93#0": {
+   "label": "genuine",
+   "why": "4^-2 is defined"
+  },
+  "Mbpp/116#0": {
+   "label": "genuine",
+   "why": "text says positive integers, not digits"
+  },
+  "Mbpp/170#13": {
+   "label": "contested",
+   "why": "start after end not stated"
+  },
+  "Mbpp/232#3": {
+   "label": "genuine",
+   "why": "0 largest items is empty"
+  },
+  "Mbpp/427#0": {
+   "label": "contested",
+   "why": "input is not a yyyy-mm-dd date"
+  },
+  "Mbpp/583#0": {
+   "label": "genuine",
+   "why": "the 0th Catalan number is 1"
+  },
+  "Mbpp/593#0": {
+   "label": "contested",
+   "why": "benchmark expects '0...'"
+  },
+  "Mbpp/639#1": {
+   "label": "contested",
+   "why": "benchmark contradicts the text"
+  },
+  "Mbpp/643#0": {
+   "label": "contested",
+   "why": "two fair readings"
+  },
+  "Mbpp/721#1": {
+   "label": "genuine",
+   "why": "negative costs"
+  },
+  "Mbpp/725#11": {
+   "label": "contested",
+   "why": "nested quotes not stated"
+  },
+  "Mbpp/730#72": {
+   "label": "genuine",
+   "why": "None in the list"
+  },
+  "Mbpp/739#2": {
+   "label": "slow",
+   "why": ""
+  },
+  "Mbpp/743#14": {
+   "label": "genuine",
+   "why": "empty list"
+  },
+  "Mbpp/752#0": {
+   "label": "slow",
+   "why": ""
+  },
+  "Mbpp/759#3": {
+   "label": "contested",
+   "why": "sign not stated"
+  },
+  "Mbpp/759#85": {
+   "label": "contested",
+   "why": "benchmark accepts one decimal place"
+  },
+  "Mbpp/778#6": {
+   "label": "genuine",
+   "why": "empty list"
+  },
+  "Mbpp/781#12": {
+   "label": "slow",
+   "why": ""
+  },
+  "Mbpp/792#12": {
+   "label": "contested",
+   "why": "input is not a list of lists"
+  },
+  "Mbpp/800#12": {
+   "label": "contested",
+   "why": "benchmark contradicts 'all whitespaces'"
+  },
+  "Mbpp/806#4": {
+   "label": "contested",
+   "why": "benchmark expects 0 for 'Aaa'"
+  }
+ },
+ "haiku_rule": "Claude Haiku's incorrect HumanEval+ candidates: every failure reviewed (original and stricter tests). LiveCodeBench labels were not reviewed.",
+ "haiku_labels": {
+  "HumanEval/22 plus#2": {
+   "label": "contested",
+   "why": "whether True/False count as integers is not stated"
+  },
+  "HumanEval/76 plus#423": {
+   "label": "genuine",
+   "why": "(-2)^1 = -2"
+  },
+  "HumanEval/91 plus#124": {
+   "label": "contested",
+   "why": "the sentence 'I' starts with the word I; benchmark expects 0"
+  },
+  "HumanEval/92 base#9": {
+   "label": "contested",
+   "why": "whether 3.0 is an integer is not stated"
+  },
+  "HumanEval/99 plus#169": {
+   "label": "contested",
+   "why": "expected value is a floating-point rounding error"
+  },
+  "HumanEval/103 base#0": {
+   "label": "genuine",
+   "why": "averages wrongly"
+  },
+  "HumanEval/103 base#2": {
+   "label": "contested",
+   "why": "rounding of halves not stated"
+  },
+  "HumanEval/104 plus#12": {
+   "label": "genuine",
+   "why": "drops duplicates"
+  },
+  "HumanEval/109 plus#2": {
+   "label": "genuine",
+   "why": "rejects a sorted list"
+  },
+  "HumanEval/132 plus#3": {
+   "label": "contested",
+   "why": "the text's subsequence rule gives True"
+  },
+  "HumanEval/141 plus#104": {
+   "label": "contested",
+   "why": "text allows only a-z and A-Z; benchmark accepts an accented letter"
+  },
+  "HumanEval/151 plus#4": {
+   "label": "contested",
+   "why": "whether 1.0 is an integer is not stated"
+  },
+  "HumanEval/151 plus#856": {
+   "label": "contested",
+   "why": "booleans counted as integers"
+  },
+  "HumanEval/160 plus#28": {
+   "label": "genuine",
+   "why": "powers grouped left to right"
+  },
+  "HumanEval/163 plus#106": {
+   "label": "slow",
+   "why": ""
+  }
+ }
+}

@@ -1,0 +1,194 @@
+{
+ "rule": "majority",
+ "labels": {
+  "Mbpp/137#0": {
+   "label": "contested"
+  },
+  "Mbpp/576#3": {
+   "label": "contested"
+  },
+  "Mbpp/563#5": {
+   "label": "contested"
+  },
+  "Mbpp/102#0": {
+   "label": "contested"
+  },
+  "Mbpp/597#1": {
+   "label": "genuine"
+  },
+  "Mbpp/576#1": {
+   "label": "contested"
+  },
+  "Mbpp/16#3": {
+   "label": "genuine"
+  },
+  "Mbpp/598#10": {
+   "label": "genuine"
+  },
+  "Mbpp/16#0": {
+   "label": "genuine"
+  },
+  "Mbpp/785#6": {
+   "label": "contested"
+  },
+  "Mbpp/440#1": {
+   "label": "genuine"
+  },
+  "Mbpp/794#7": {
+   "label": "contested"
+  },
+  "Mbpp/446#1": {
+   "label": "contested"
+  },
+  "Mbpp/597#6": {
+   "label": "contested"
+  },
+  "Mbpp/109#0": {
+   "label": "genuine"
+  },
+  "Mbpp/563#4": {
+   "label": "contested"
+  },
+  "Mbpp/597#7": {
+   "label": "contested"
+  },
+  "Mbpp/77#2": {
+   "label": "genuine"
+  },
+  "Mbpp/278#9": {
+   "label": "contested"
+  },
+  "Mbpp/397#1": {
+   "label": "genuine"
+  },
+  "Mbpp/142#3": {
+   "label": "genuine"
+  },
+  "Mbpp/267#0": {
+   "label": "contested"
+  },
+  "Mbpp/459#2": {
+   "label": "contested"
+  },
+  "Mbpp/558#1": {
+   "label": "contested"
+  },
+  "Mbpp/300#6": {
+   "label": "contested"
+  },
+  "Mbpp/630#0": {
+   "label": "contested"
+  },
+  "Mbpp/607#2": {
+   "label": "contested"
+  },
+  "Mbpp/120#0": {
+   "label": "genuine"
+  },
+  "Mbpp/6#0": {
+   "label": "genuine"
+  },
+  "Mbpp/771#0": {
+   "label": "contested"
+  },
+  "Mbpp/264#1": {
+   "label": "genuine"
+  },
+  "Mbpp/244#0": {
+   "label": "genuine"
+  },
+  "Mbpp/454#0": {
+   "label": "genuine"
+  },
+  "Mbpp/626#1": {
+   "label": "genuine"
+  },
+  "Mbpp/803#0": {
+   "label": "genuine"
+  },
+  "Mbpp/754#18": {
+   "label": "genuine"
+  },
+  "Mbpp/99#1": {
+   "label": "genuine"
+  },
+  "Mbpp/741#0": {
+   "label": "contested"
+  },
+  "Mbpp/762#4": {
+   "label": "genuine"
+  },
+  "Mbpp/391#2": {
+   "label": "contested"
+  },
+  "Mbpp/786#9": {
+   "label": "contested"
+  },
+  "Mbpp/620#1": {
+   "label": "genuine"
+  },
+  "Mbpp/435#0": {
+   "label": "genuine"
+  },
+  "Mbpp/559#0": {
+   "label": "contested"
+  },
+  "Mbpp/560#3": {
+   "label": "genuine"
+  },
+  "Mbpp/805#19": {
+   "label": "genuine"
+  },
+  "Mbpp/620#23": {
+   "label": "contested"
+  },
+  "Mbpp/118#0": {
+   "label": "contested"
+  },
+  "Mbpp/589#0": {
+   "label": "genuine"
+  },
+  "Mbpp/790#0": {
+   "label": "contested"
+  },
+  "Mbpp/808#0": {
+   "label": "genuine"
+  },
+  "Mbpp/113#0": {
+   "label": "contested"
+  },
+  "Mbpp/11#1": {
+   "label": "genuine"
+  },
+  "Mbpp/99#0": {
+   "label": "genuine"
+  },
+  "Mbpp/11#10": {
+   "label": "genuine"
+  },
+  "Mbpp/119#0": {
+   "label": "contested"
+  },
+  "Mbpp/130#15": {
+   "label": "contested"
+  },
+  "Mbpp/577#3": {
+   "label": "contested"
+  },
+  "Mbpp/6#1": {
+   "label": "contested"
+  },
+  "Mbpp/786#21": {
+   "label": "contested"
+  },
+  "Mbpp/264#10": {
+   "label": "contested"
+  },
+  "Mbpp/223#1": {
+   "label": "contested"
+  },
+  "Mbpp/287#3": {
+   "label": "contested"
+  }
+ }
+}
