@@ -46,6 +46,8 @@ Share of the reference's false accepts whose reference was wrong too. The others
 | Qwen 7B, MBPP+ unused | 503 / 250 / 75 | 690 | 58% [43%, 73%] | 39 / 27 |
 | Qwen 14B, MBPP+ unused | 200 / 67 / 9 | 217 | 52% [35%, 70%] | 24 / 23 |
 
+Incorrect code accepted by wrong references minus right ones, in points: Qwen 7B, MBPP+ unused +3 [-9, 14]; Qwen 14B, MBPP+ unused +8 [-3, 20].
+
 ## Repair loop without a verifier (estimate, not run)
 
 Sending every answer back twice would solve about 163 of 173 problems (153 to 167), with 3 calls per problem. 2 of 161 repairs of correct code broke it. The pipelines with a verifier solved 160 (none), 167 (oracle), 162 (7b-read), 165 (7b-ref), 166 (opus-read), 164 (opus-ref).
@@ -69,3 +71,29 @@ EvalPlus accepts any order of items, or any result other than None, on 10 proble
 |---|---|---|---|---|---|
 | reading | 0.53 | 0.48 | +0.05 [-0.02, +0.11] | -0.13 [-0.18, -0.08] | +0.06 [+0.02, +0.09] |
 | reference | 0.63 | 0.62 | +0.01 [-0.06, +0.09] | -0.00 [-0.05, +0.04] | -0.01 [-0.07, +0.05] |
+
+## Choosing one of ten candidates, 276 unused MBPP+ problems
+
+Share of the possible gain captured (0 is random choice, 1 a perfect oracle).
+
+| Verifier | seeds | reading | reference | reference minus reading |
+|---|---|---|---|---|
+| 7B | 3 | 0.31 [0.22, 0.41] | 0.49 [0.39, 0.60] | +0.19 [+0.07, +0.30] |
+| 14B | 1 | 0.45 [0.33, 0.57] | 0.55 [0.43, 0.68] | +0.10 [-0.04, +0.26] |
+
+A majority vote over the 7B's three seeds: reading, MCC 0.50 single and 0.50 by vote; reference, MCC 0.59 single and 0.62 by vote.
+
+## Crashes against wrong outputs
+
+Share of incorrect code accepted. Obvious bugs fail the benchmark's original tests, subtle ones only the stricter tests.
+
+| Verifier, problems | Strategy | crashes | wrong outputs | crashes minus wrong outputs, points | obvious: crash / wrong | subtle: crash / wrong | crashes that are subtle |
+|---|---|---|---|---|---|---|---|
+| Qwen 7B, HumanEval+ | reading | 33% | 55% | -22 [-40, -3] | 31% / 51% | 83% / 86% | 2 of 86 |
+| Qwen 7B, HumanEval+ | reference | 3% | 20% | -17 [-25, -10] | 2% / 16% | 33% / 56% | 2 of 86 |
+| Qwen 7B, MBPP+ first 100 | reading | 58% | 43% | +15 [-15, +39] | 44% / 28% | 100% / 93% | 16 of 65 |
+| Qwen 7B, MBPP+ first 100 | reference | 9% | 20% | -10 [-27, +8] | 0% / 8% | 38% / 57% | 16 of 65 |
+| Qwen 7B, MBPP+ unused | reading | 53% | 42% | +10 [-4, +25] | 36% / 33% | 84% / 82% | 88 of 251 |
+| Qwen 7B, MBPP+ unused | reference | 27% | 18% | +9 [-6, +24] | 10% / 10% | 59% / 55% | 88 of 251 |
+| Qwen 14B, MBPP+ unused | reading | 45% | 28% | +18 [+2, +32] | 26% / 17% | 80% / 71% | 88 of 251 |
+| Qwen 14B, MBPP+ unused | reference | 30% | 16% | +14 [-3, +30] | 6% / 7% | 75% / 56% | 88 of 251 |
