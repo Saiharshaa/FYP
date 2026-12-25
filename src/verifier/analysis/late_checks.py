@@ -6,10 +6,12 @@
    counts as wrong here, because LiveCodeBench publishes no official solutions.
 3. break_even: a wrong reference has a total error s + d of its own, about 1 for the open models, which is no better than a coin. The
    reference therefore beats reading only if enough references are right: more than 1 - (reading - (g + e)) / ((s + d) - (g + e)).
+   The rows for the 276 unused MBPP+ problems were added on 2026-12-24, after M1 and M2 (7B: three seeds; 14B: its only seed).
 4. reject_everything: what the repair loop would have solved with no verifier at all, sending every answer back twice, estimated from the
    repairs that were made. It was not run.
 5. deepseek: the comparison of X1 with all three reference runs.
 6. special_tasks: the MBPP+ problems on which the benchmark compares outputs more leniently than the harness.
+7. size: the 14B against the 7B on the 276 unused MBPP+ problems, by reading and with a reference, seed 0 (added on 2026-12-24).
 
     python -m verifier.analysis.late_checks --out reports/late-checks
 """
@@ -28,6 +30,8 @@ from verifier.analysis.error_model import RUNS, add, count, load, model
 READ, REF, S3 = "direct-swapped", "diffref-v2", [0, 1, 2]
 FIRST = ["verify-pilot-mac-x7b", "verify-heldout-mac-x7b", "verify-mbpp100-mac-x7b"]
 UNSEEN = ["verify-mbpp150-unseen-x7b", "verify-mbpp126-rest-x7b"]
+UNUSED = {f"Qwen {n}, MBPP+ unused": [(f"verify-{p}-{v}", f"gen-{p}-{v}", f"{p}-q15b") for v in vs for p in ("mbpp150-unseen", "mbpp126-rest")]
+          for n, vs in (("7B", ("x7b", "x7b-s12")), ("14B", ("x14b",)))}
 LCB = {"1.5B": "verify-lcb50-mac-x7b", "Haiku": "verify-lcb50-haiku-gen-x7b"}
 
 
@@ -59,6 +63,15 @@ def special_tasks(results: str) -> dict:
         rest = lambda xs: [i for i in xs if pid(i) not in special]
         out[name] = {"special_problems": len({pid(i) for i in a} & special), "false_rejects": len(rejected), "on_special": sum(pid(i) in special for i in rejected),
                      "mcc_gain": slim(paired(a, b))["mcc"], "mcc_gain_without_them": slim(paired(rest(a), rest(b)))["mcc"]}
+    return out
+
+
+def size(results: str) -> dict:
+    get = lambda v, s: load_items(results, [part[0] for part in UNUSED[f"Qwen {v}, MBPP+ unused"]][:2], s, [0])
+    out = {}
+    for name, s in (("reading", READ), ("reference", REF)):
+        r = paired(get("14B", s), get("7B", s))
+        out[name] = {m: {"14B": r[m]["a"], "7B": r[m]["b"], "diff": r[m]["diff"], "ci": list(r[m]["diff_ci95"])} for m in ("mcc", "far", "frr")}
     return out
 
 
@@ -121,8 +134,12 @@ def break_even(results: str, lcb: dict) -> dict:
             return {"share": share, "needed": need, "margin": share - need}[kind]
         return f
     out = {}
-    for name, (verify, gen, corpus) in RUNS.items():
-        per = {p: [count(rs)] for p, rs in load(results, verify, gen, corpus).items()}
+    for name, parts in {**{k: [v] for k, v in RUNS.items()}, **UNUSED}.items():
+        rows = defaultdict(list)  # one problem can be spread over runs with different seeds
+        for part in parts:
+            for p, rs in load(results, *part).items():
+                rows[p] += rs
+        per = {p: [count(rs)] for p, rs in rows.items()}
         m = model(add(x[0] for x in per.values()))
         out[name] = {"wrong_reference_total_error": m["s"] + m["d"], "right_reference_total_error": m["g"] + m["e"], "reading": m["error_reading"],
                      **{k: stat(k)([x[0] for x in per.values()]) for k in ("share", "needed", "margin")}, "margin_ci": _ci(per, stat("margin"))}
@@ -174,7 +191,9 @@ def to_markdown(r: dict) -> str:
          "## MBPP+ problems that the benchmark compares more leniently", "",
          f"EvalPlus accepts any order of items, or any result other than None, on {sp['special_problems']} problems. The harness asks for equal outputs.", "",
          "| Problems | special | false rejects of the 7B's reference | on special problems | MCC gain | MCC gain without them |", "|---|---|---|---|---|---|",
-         *[f"| {k} | {d['special_problems']} | {d['false_rejects']} | {d['on_special']} | {iv(d['mcc_gain'])} | {iv(d['mcc_gain_without_them'])} |" for k, d in sp.items() if k != "special_problems"]]
+         *[f"| {k} | {d['special_problems']} | {d['false_rejects']} | {d['on_special']} | {iv(d['mcc_gain'])} | {iv(d['mcc_gain_without_them'])} |" for k, d in sp.items() if k != "special_problems"], "",
+         "## The 14B against the 7B on the 276 unused MBPP+ problems (seed 0)", "", "| | MCC, 14B | MCC, 7B | MCC difference | false accepts | false rejects |", "|---|---|---|---|---|---|",
+         *[f"| {k} | {d['mcc']['14B']:.2f} | {d['mcc']['7B']:.2f} | {iv(d['mcc'])} | {iv(d['far'])} | {iv(d['frr'])} |" for k, d in r["size"].items()]]
     return "\n".join(L) + "\n"
 
 
@@ -184,7 +203,7 @@ def main(argv=None):
     ap.add_argument("--out", default="reports/late-checks")
     a = ap.parse_args(argv)
     lcb = livecodebench(a.results)
-    rep = {"all_problems": all_problems(a.results), "livecodebench": lcb, "break_even": break_even(a.results, lcb), "reject_everything": reject_everything(a.results), "deepseek_three_reference_seeds": deepseek(a.results), "special_tasks": special_tasks(a.results)}
+    rep = {"all_problems": all_problems(a.results), "livecodebench": lcb, "break_even": break_even(a.results, lcb), "reject_everything": reject_everything(a.results), "deepseek_three_reference_seeds": deepseek(a.results), "special_tasks": special_tasks(a.results), "size": size(a.results)}
     out = Path(a.out); out.mkdir(parents=True, exist_ok=True)
     (out / "late_checks.json").write_text(json.dumps(rep, indent=2))
     (out / "late_checks.md").write_text(to_markdown(rep))

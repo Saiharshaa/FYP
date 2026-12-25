@@ -1,6 +1,6 @@
 # Handover: state of the project and how to reproduce it
 
-Last updated 2026-12-23. Read this first if you are picking the project up (a new machine, a new assistant
+Last updated 2026-12-24. Read this first if you are picking the project up (a new machine, a new assistant
 session, or the examiner). The dated research log is `notebook/LAB_NOTEBOOK.md`, and the original plan is
 `docs/project_plan.md`. The root `README.md` is the short overview; this file describes the Mac + CI setup that
 produced every final result.
@@ -10,10 +10,11 @@ produced every final result.
 - **The core experiments are finished and frozen** at tag `v-experiments-frozen`. Later work is merged into `main` through PRs.
 - PR #8 (merged 23 December) added the 22 December work: what the remaining errors are, two blind second raters, a test against
   output agreement (A1), and pre-registered tests on 276 unused MBPP+ problems (B1-B4, C1-C2: all confirmed, B2g fragile). A planned three-seed check (D1-D4) holds, with a smaller MCC gain.
-- Branch `harness-emoji-fix` (23 December) corrects a fault in the harness: verifier code with an emoji could not run and was counted as unusable. 35 logged replies were
+- PR #9 (merged 23 December) corrected a fault in the harness: verifier code with an emoji could not run and was counted as unusable. 35 logged replies were
   executed again, no model was called, and every report was recomputed. No false accept and no registered outcome changed, but Claude's reference is now level with reading instead of slightly behind.
-  `reports/emoji-fix/before_after.md` has both values. The branch also adds the error model, the strict comparison and the benchmark-recall scan (`reports/error-model/`).
-- `python scripts/recompute_reports.py` recomputes every report from the logs. On 23 December 176 of its 182 files came out identical. The other six name the run in a newer format or include seeds and strategies that were run later (`cost.md` of Haiku, `selection_v2` of the pilot).
+  `reports/emoji-fix/before_after.md` has both values. It also added the error model, the strict comparison and the benchmark-recall scan (`reports/error-model/`).
+- Branch `mbpp-14b-reference` (24 December) adds the last registered test: the 14B's reference against its reading on the 276 unused MBPP+ problems (M1, M2: both confirmed). The register now has 36 entries.
+- `python scripts/recompute_reports.py` recomputes every report from the logs. On 24 December 178 of its 184 files came out identical. The other six name the run in a newer format or include seeds and strategies that were run later (`cost.md` of Haiku, `selection_v2` of the pilot).
 - Every result is logged in `notebook/LAB_NOTEBOOK.md` with its pre-registration, any deviation and the decision behind it.
 
 ### Headline results
@@ -25,6 +26,7 @@ produced every final result.
 | Pilot (40 problems, 1.5B generator) | direct judging is degenerate (FAR ~100% for 1.5B; 84% for 7B); diffref-v2 best, MCC 0.64 | `reports/pilot-mac-*` |
 | **Held-out (123 problems, pre-registered H1–H3)** | **all confirmed**. diffref-v2 vs direct-swapped: MCC +0.23 [0.11, 0.35]; FAR −31 pts [−41, −22]; selection gain 0.69 | `reports/heldout-mac-x7b/compare_H1H2.json` |
 | 14B verifier (pilot) | same ranking; diffref-v2 MCC 0.73 (vote 0.79) | `reports/pilot-mac-x14b` |
+| **14B on MBPP+ unused (276 problems, pre-registered M1-M2)** | **both confirmed**, one seed: MCC 0.63 vs 0.53, +0.10 [0.02, 0.18] (does not survive Holm's correction); false accepts -12 pts [-17, -8]; false rejects +1 pt [-5, 7]. Not clearly better than the 7B there | `reports/mbpp276-unseen-x14b` |
 | MBPP+ (100 problems) | false accepts clearly fall (-28 pts [-38, -18], three seeds). MCC gain not established: +0.16 [0.02, 0.30] on seed 0, +0.10 [-0.03, 0.22] over three seeds | `reports/mbpp100-mac-x7b` |
 | MBPP+ unused (276 problems, pre-registered) | C1 MCC +0.13 [0.05, 0.22], C2 false accepts -25 pts [-31, -19] (seed 0); over three seeds +0.09 [0.02, 0.17] and -24 pts [-30, -19], seeds 1-2 alone +0.07 [-0.002, 0.15]; genuine subtle bugs vs obvious: 7B reading 71% vs 34%, 14B 64% vs 19%, 7B reference 44% vs 10% (fragile) | `reports/mbpp276-unseen` |
 | LiveCodeBench post-cutoff (50) | the generator collapses (7.6% correct); diffref-v2 FAR 2.7% vs 11.5% on its code, but no advantage once Haiku's correct code is added (see below) | `reports/lcb50-mac-x7b` |
@@ -38,8 +40,8 @@ produced every final result.
 | OpenClaw skill (Claude Haiku), stronger generator, repair loop (pre-registered O1–O2, G1–G3, L1–L4, 15 Dec) | Skill works with a tool-capable model (99.5% usable, MCC +0.04 vs harness); Haiku-written errors are accepted far more often (Opus reference FAR 3.6% → 61%), but most of its HumanEval+ failures have contested labels, and all 29 candidates that every verifier accepted are contested by majority; repair loop: only 13 of 173 problems were fixable, so the ranking of verifiers there is not established. ~$5 | `reports/heldout-claude-haiku/`, `reports/haiku-generator/`, `reports/repair-loop/` |
 | Reference vs output agreement (pre-registered A1, 22 Dec) | confirmed: the 7B's reference captures more selection gain than the largest group of identical outputs, +0.40 [0.24, 0.55] | `reports/agreement/` |
 | What strong verifiers still get wrong (exploratory, 22 Dec) | subtle failures split into genuine, slow and contested labels. Contested labels are 12, 10 or 0 of Opus's 30 held-out false accepts, depending on the labelling rule. H1 holds under every rule | `reports/subtle-review/`, `reports/label-agreement/` |
-| Error model (exploratory, 23 Dec) | total error split into wrong references, shared mistakes and missed inputs. A reference pays off only if it is right often enough: 43-67% of cases for the open models, 89-99% for Claude. Prediction for never-wrong references, committed first and tested with the official solutions: 7B held-out 0.11 predicted, 0.12 observed, 0.54 by reading; for Claude at most 0.02 better than reading on the held-out problems (0.03 with the strict rule, clear for Opus only) and 0.07-0.09 for Opus on MBPP+ | `reports/error-model/error_model.md`, `official_check.md`, `reports/late-checks/` |
-| Checks after an outside reading (exploratory, 23 Dec) | LiveCodeBench: with Haiku's code added, the 7B's reference has no advantage (+0.02 [-0.14, 0.18]). All 539 older problems: +0.13 [0.08, 0.18]. 13 of 18 confirmations survive Holm's correction. Rejecting every answer in the repair loop would solve about as many problems as the verifiers | `reports/late-checks/`, `reports/multiplicity/` |
+| Error model (exploratory, 23 Dec) | total error split into wrong references, shared mistakes and missed inputs. A reference pays off only if it is right often enough: 43-68% of cases for the open models, 89-99% for Claude. Prediction for never-wrong references, committed first and tested with the official solutions: 7B held-out 0.11 predicted, 0.12 observed, 0.54 by reading; for Claude at most 0.02 better than reading on the held-out problems (0.03 with the strict rule, clear for Opus only) and 0.07-0.09 for Opus on MBPP+ | `reports/error-model/error_model.md`, `official_check.md`, `reports/late-checks/` |
+| Checks after an outside reading (exploratory, 23 Dec) | LiveCodeBench: with Haiku's code added, the 7B's reference has no advantage (+0.02 [-0.14, 0.18]). All 539 older problems: +0.13 [0.08, 0.18]. With M1 and M2 (24 Dec), 14 of 20 confirmations survive Holm's correction. Rejecting every answer in the repair loop would solve about as many problems as the verifiers | `reports/late-checks/`, `reports/multiplicity/` |
 | Strict comparison (exploratory, 23 Dec) | a list no longer equals a tuple: catches HumanEval/148 for every verifier, rejects no further correct code, changes no conclusion | `reports/error-model/strict_compare.md` |
 | Benchmark recall (exploratory, 23 Dec) | up to 13% of Claude's reference replies name the benchmark, which no prompt mentions. Without those problems the conclusions are the same | `reports/error-model/recall_scan.md` |
 | Sources of diffref errors (exploratory) | 7B: ~half of false accepts are shared reference errors (+0.18 [0.03, 0.35] accept gap); 14B: mostly input-coverage gaps | `reports/*/oracle_errors.md` |

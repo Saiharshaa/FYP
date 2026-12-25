@@ -25,6 +25,8 @@ On LiveCodeBench 51 of 147 references were right (35%), 85 wrong and 11 unusable
 | Claude Sonnet, held-out | 96% | 94% | -0.03 [-0.13, +0.07] |
 | Claude Opus, held-out | 99% | 97% | -0.02 [-0.64, +0.34] |
 | Claude Opus, MBPP+ | 89% | 89% | +0.00 [-0.19, +0.31] |
+| Qwen 7B, MBPP+ unused | 49% | 61% | +0.11 [-0.02, +0.28] |
+| Qwen 14B, MBPP+ unused | 68% | 72% | +0.04 [-0.05, +0.14] |
 | Qwen 7B, LiveCodeBench | 41% | 35% | -0.06 |
 
 ## Repair loop without a verifier (estimate, not run)
@@ -43,3 +45,10 @@ EvalPlus accepts any order of items, or any result other than None, on 10 proble
 |---|---|---|---|---|---|
 | first 100 | 3 | 311 | 6 | +0.10 [-0.03, +0.23] | +0.09 [-0.04, +0.22] |
 | 276 unused | 7 | 985 | 54 | +0.09 [+0.02, +0.16] | +0.10 [+0.03, +0.17] |
+
+## The 14B against the 7B on the 276 unused MBPP+ problems (seed 0)
+
+| | MCC, 14B | MCC, 7B | MCC difference | false accepts | false rejects |
+|---|---|---|---|---|---|
+| reading | 0.53 | 0.48 | +0.05 [-0.02, +0.11] | -0.13 [-0.18, -0.08] | +0.06 [+0.02, +0.09] |
+| reference | 0.63 | 0.62 | +0.01 [-0.06, +0.09] | -0.00 [-0.05, +0.04] | -0.01 [-0.07, +0.05] |

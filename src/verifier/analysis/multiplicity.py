@@ -1,7 +1,7 @@
 """How many of the confirmed predictions survive a correction for the number of tests? (exploratory; logged runs only)
 
-The register holds 26 predictions with a direction. Each was decided by its own 95% interval, without a correction. This script gives every
-one a two-sided bootstrap p-value over problems (100,000 resamples, twice the smaller tail) and applies Holm's method to all 26 at 5%.
+The register holds 28 predictions with a direction. Each was decided by its own 95% interval, without a correction. This script gives every
+one a two-sided bootstrap p-value over problems (100,000 resamples, twice the smaller tail) and applies Holm's method to all 28 at 5%.
 P2 was a limit on a point estimate and not a test, so it counts as p = 1. Estimates must match the registered ones.
 
     python -m verifier.analysis.multiplicity --out reports/multiplicity
@@ -154,7 +154,8 @@ def tests(results: str) -> dict[str, tuple[int, str, np.ndarray]]:
     for k, n, s in (("B1g", "x7b", READ), ("B2g", "x7b", REF), ("B4g", "x14b", READ)):
         rows = [r for run in UNSEEN[n] for r in rows_for(results, run, s, labels)]
         T[k] = (1, "groups", groups(rows, lambda r: r["group"] == "genuine", lambda r: r["group"] == "obvious"))
-    T["C1"], T["C2"] = (1, "mcc", pair(UNSEEN["x7b"], [0])), (-1, "far", pair(UNSEEN["x7b"], [0]))
+    for k, n in (("C", "x7b"), ("M", "x14b")):
+        T[k + "1"], T[k + "2"] = (1, "mcc", pair(UNSEEN[n], [0])), (-1, "far", pair(UNSEEN[n], [0]))
     return T
 
 
@@ -167,8 +168,8 @@ def analyse(results: str = "results", n: int = B) -> dict:
         out[k] = {"estimate": est + (0.9 if stat == "share" else 0), "ci": [c + (0.9 if stat == "share" else 0) for c in ci], "problems": len(x), "p": p_value(d),
                   "confirmed": sign * (ci[0] if sign > 0 else ci[1]) > 0}
     out["P2"] = {"estimate": None, "ci": None, "problems": None, "p": 1.0, "confirmed": False}
-    if len(out) != 26:
-        raise ValueError(f"{len(out)} tests, expected 26")
+    if len(out) != 28:
+        raise ValueError(f"{len(out)} tests, expected 28")
     for k, v in holm({k: d["p"] for k, d in out.items()}).items():
         out[k]["p_holm"] = v
         out[k]["survives"] = bool(out[k]["confirmed"] and v < 0.05)
@@ -176,8 +177,8 @@ def analyse(results: str = "results", n: int = B) -> dict:
 
 
 def to_markdown(rep: dict) -> str:
-    L = ["# The 26 predictions with a direction, corrected for their number (exploratory)", "",
-         "Two-sided bootstrap p-values over problems; Holm's method over all 26 at 5%. P2 was a limit on a point estimate and counts as p = 1.", "",
+    L = ["# The 28 predictions with a direction, corrected for their number (exploratory)", "",
+         "Two-sided bootstrap p-values over problems; Holm's method over all 28 at 5%. P2 was a limit on a point estimate and counts as p = 1.", "",
          "| ID | estimate [95% CI] | p | p, Holm | confirmed as registered | survives |", "|---|---|---|---|---|---|"]
     for k, d in sorted(rep.items(), key=lambda kv: kv[1]["p"]):
         e = "-" if d["ci"] is None else f"{d['estimate']:+.3f} [{d['ci'][0]:+.3f}, {d['ci'][1]:+.3f}]"

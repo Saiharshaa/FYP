@@ -95,6 +95,7 @@ def tasks(o):
     add("subtle_confirm", "--run7", unseen["x7b"][0], "--run14", unseen["x14b"][0], "--out", f"{o}/mbpp150-unseen")
     add("screened_confirm", "--run7", *unseen["x7b"], "--run14", *unseen["x14b"], "--labels", *labels, "--out", f"{o}/mbpp276-unseen")
     add("mbpp_confirm", "--runs", *unseen["x7b"], "--labels", *labels, "--earlier", "verify-mbpp100-mac-x7b", "--out", f"{o}/mbpp276-unseen")
+    add("mbpp_confirm", "--runs", *unseen["x14b"], "--labels", *labels, "--out", f"{o}/mbpp276-unseen-x14b")
     add("unseen_robustness", "--out", f"{o}/mbpp276-unseen")
     add("mbpp_seeds", "--out", f"{o}/mbpp276-unseen")
     add("error_model", "--out", f"{o}/error-model")
@@ -157,7 +158,7 @@ def main():
     ap.add_argument("--only", help="only commands whose arguments contain this text, e.g. a run name or a report folder")
     a = ap.parse_args()
     bad = 0
-    for d in [*Q, *ONLY_REPORT, "review-tables", "subtle-review", "mbpp276-unseen", "mbpp150-unseen", "label-agreement", "reference-probe", "error-model"]:
+    for d in [*Q, *ONLY_REPORT, "review-tables", "subtle-review", "mbpp276-unseen", "mbpp276-unseen-x14b", "mbpp150-unseen", "label-agreement", "reference-probe", "error-model"]:
         Path(a.out, d).mkdir(parents=True, exist_ok=True)
     if Path(a.out).resolve() != Path("reports").resolve():
         shutil.copy("reports/subtle-review/labels.json", Path(a.out, "subtle-review"))
