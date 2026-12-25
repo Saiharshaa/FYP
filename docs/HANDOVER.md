@@ -30,7 +30,7 @@ produced every final result.
 | MBPP+ (100 problems) | false accepts clearly fall (-28 pts [-38, -18], three seeds). MCC gain not established: +0.16 [0.02, 0.30] on seed 0, +0.10 [-0.03, 0.22] over three seeds | `reports/mbpp100-mac-x7b` |
 | MBPP+ unused (276 problems, pre-registered) | C1 MCC +0.13 [0.05, 0.22], C2 false accepts -25 pts [-31, -19] (seed 0); over three seeds +0.09 [0.02, 0.17] and -24 pts [-30, -19], seeds 1-2 alone +0.07 [-0.002, 0.15]; genuine subtle bugs vs obvious: 7B reading 71% vs 34%, 14B 64% vs 19%, 7B reference 44% vs 10% (fragile) | `reports/mbpp276-unseen` |
 | LiveCodeBench post-cutoff (50) | the generator collapses (7.6% correct); diffref-v2 FAR 2.7% vs 11.5% on its code, but no advantage once Haiku's correct code is added (see below) | `reports/lcb50-mac-x7b` |
-| RQ3 by failure category (163) | timeouts are the blind spot: diffref-v2 FAR 46% on timeouts vs 3% on crashes. On MBPP+ crashes are not easier | `reports/humaneval163-x7b` |
+| RQ3 by failure category (163) | timeouts are the blind spot: diffref-v2 FAR 46% on timeouts vs 3% on crashes. On the 276 unused MBPP+ problems crashes are not easier | `reports/humaneval163-x7b` |
 | diffref-perf (pre-registered P1/P2) | P1 not confirmed (timeout FAR −14.7 pts, CI includes 0); P2 met on its point estimate (+2.8 pts [-0.8, +6.6]) | `reports/diffref-perf` |
 | DeepSeek-Coder-V2-Lite (pre-registered X1/X2) | not confirmed. 73/369 references truncated at 1536 tokens; a 3072-token budget helps little (MCC 0.52 → 0.54) | `reports/heldout-mac-xds` |
 | Blind label check (20 candidates) | 20/20 agreement with EvalPlus; **the rater was an AI (Claude), disclosed** | `results/label_check/` |
