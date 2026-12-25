@@ -1847,4 +1847,8 @@ The other thirteen are the same as before.
 - **Subtle bugs.** The 14B's reference accepted 44% of the genuine subtle bugs against 7% of the obvious ones (+37 points [9, 60]), almost the same as the 7B's (44% and 10%, B2g). Here the interval stays above zero without any single problem, with problems weighted equally
   (+22 [5, 41]) and under all three label rules. On the same genuine bugs it accepted 20 points fewer than reading [4, 40].
 
+- **Shared mistakes: an earlier figure for the 14B was misleading.** Of its false accepts on the 276 problems, 52% [35, 70] had a wrong reference (24 problems; 23 problems with a right one). On the pilot it was 15%, but the interval there is 0 to 61%, because only two problems had a wrong
+  reference that let a bug through. The report had used the 15% as a second reason why a shared model family does not explain shared mistakes. It now gives the 52%, level with the 7B (53%, held-out) and DeepSeek (52%). The conclusion stays: the share is the same inside and outside the generator's
+  family. For the 7B on the 276 problems, three seeds, it is 58% [43, 73]. `late_checks` now lists the share for every run.
+
 **What the report says now:** the advantage of the reference on MBPP+ is confirmed for two verifiers, the 7B and the 14B, both from the Qwen family. For the 14B the gain in MCC is small and rests on one seed.

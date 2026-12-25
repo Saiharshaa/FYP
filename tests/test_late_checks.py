@@ -1,9 +1,10 @@
 """The arithmetic behind three later checks, on numbers small enough to follow by hand."""
 import json
+from collections import Counter
 
 import pytest
 
-from verifier.analysis.late_checks import needed, reject_everything
+from verifier.analysis.late_checks import needed, reject_everything, shared_mistakes
 from verifier.analysis.multiplicity import holm
 
 
@@ -25,6 +26,14 @@ def test_reject_everything_estimate(tmp_path):
     assert (r["right_first"], r["wrong_first"], r["fixed_by_round"], r["right_sent"], r["broken"]) == (4, 3, [1, 1], 4, 1)
     assert r["solved_if_never_broken"] == 6
     assert r["solved_estimate"] == pytest.approx(4 * 0.75**2 + 0.75 + 1)
+
+
+def test_shared_mistakes():
+    # P1: a wrong reference accepts three wrong programs; P2: a right one misses one bug and catches another; P3: nothing wrong gets through
+    counts = [{("ref", False, "wrong", True): 3}, {("ref", False, "right", True): 1, ("ref", False, "right", False): 1}, {("ref", False, "wrong", False): 5, ("ref", True, "right", True): 4}]
+    r = shared_mistakes([Counter(c) for c in counts])
+    assert (r["share"], r["false_accepts"], r["problems"]) == (0.75, 4, {"wrong": 1, "right": 1})
+    assert shared_mistakes([Counter(counts[2])])["share"] is None
 
 
 def test_holm():

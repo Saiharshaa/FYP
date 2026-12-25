@@ -7,6 +7,7 @@
 3. break_even: a wrong reference has a total error s + d of its own, about 1 for the open models, which is no better than a coin. The
    reference therefore beats reading only if enough references are right: more than 1 - (reading - (g + e)) / ((s + d) - (g + e)).
    The rows for the 276 unused MBPP+ problems were added on 2026-12-24, after M1 and M2 (7B: three seeds; 14B: its only seed).
+   shared_mistakes is the share of false accepts whose reference was wrong too, with the number of problems behind each part.
 4. reject_everything: what the repair loop would have solved with no verifier at all, sending every answer back twice, estimated from the
    repairs that were made. It was not run.
 5. deepseek: the comparison of X1 with all three reference runs.
@@ -19,13 +20,13 @@ from __future__ import annotations
 
 import argparse
 import json
-from collections import defaultdict
+from collections import Counter, defaultdict
 from pathlib import Path
 
 from verifier.analysis import strict_compare
 from verifier.analysis.by_category import _ci
 from verifier.analysis.compare import load_items, paired
-from verifier.analysis.error_model import RUNS, add, count, load, model
+from verifier.analysis.error_model import RUNS, add, count, load, model, recurring
 
 READ, REF, S3 = "direct-swapped", "diffref-v2", [0, 1, 2]
 FIRST = ["verify-pilot-mac-x7b", "verify-heldout-mac-x7b", "verify-mbpp100-mac-x7b"]
@@ -121,6 +122,14 @@ def needed(reading: float, right: float, wrong: float) -> float:
     return 1 - (reading - right) / (wrong - right)
 
 
+def shared_mistakes(counts: list) -> dict:
+    """False accepts whose reference was wrong (the verifier's own mistake) or right (no input exposed the bug)."""
+    n = {st: sum(c["ref", False, st, True] for c in counts) for st in ("wrong", "right")}
+    total = sum(n.values())
+    return {"share": n["wrong"] / total if total else None, "false_accepts": total,
+            "problems": {st: sum(1 for c in counts if c["ref", False, st, True]) for st in n}}
+
+
 def break_even(results: str, lcb: dict) -> dict:
     def stat(kind):
         def f(counts):
@@ -136,13 +145,20 @@ def break_even(results: str, lcb: dict) -> dict:
     out = {}
     for name, parts in {**{k: [v] for k, v in RUNS.items()}, **UNUSED}.items():
         rows = defaultdict(list)  # one problem can be spread over runs with different seeds
+        refs = Counter()
         for part in parts:
             for p, rs in load(results, *part).items():
                 rows[p] += rs
+                refs.update({r["seed"]: r["state"] for r in rs if r["state"]}.values())
         per = {p: [count(rs)] for p, rs in rows.items()}
-        m = model(add(x[0] for x in per.values()))
+        counts = [x[0] for x in per.values()]
+        m = model(add(counts))
+        seeds = {r["seed"] for rs in rows.values() for r in rs if r["state"]}
         out[name] = {"wrong_reference_total_error": m["s"] + m["d"], "right_reference_total_error": m["g"] + m["e"], "reading": m["error_reading"],
-                     **{k: stat(k)([x[0] for x in per.values()]) for k in ("share", "needed", "margin")}, "margin_ci": _ci(per, stat("margin"))}
+                     **{k: stat(k)([x[0] for x in per.values()]) for k in ("share", "needed", "margin")}, "margin_ci": _ci(per, stat("margin")),
+                     "references": dict(refs), "s": m["s"], "g": m["g"], "d": m["d"], "e": m["e"],
+                     "shared_mistakes": {**shared_mistakes(counts), "ci": _ci(per, lambda x: shared_mistakes(x)["share"])},
+                     "recurring": {"share": recurring(add(counts))["share"], "ci": _ci(per, lambda x: (recurring(add(x)) or {}).get("share"))} if len(seeds) == 3 else None}
     b, n = lcb["by reference"], lcb["references"]
     wrong, right, reading = sum(b["wrong"].values()), sum(b["right"].values()), sum(lcb["three seeds"]["reading, seed 0"].values())
     share, need = n["right"] / sum(n.values()), needed(reading, right, wrong)
@@ -184,6 +200,10 @@ def to_markdown(r: dict) -> str:
          f"On LiveCodeBench {n['right']} of {sum(n.values())} references were right ({pc(n['right'] / sum(n.values()))}), {n['wrong']} wrong and {n['unusable']} unusable. Right means that it accepts at least one of Haiku's correct candidates.", "",
          "## How often a reference must be right to match reading", "", "| Verifier | needed | right | margin [95% CI] |", "|---|---|---|---|",
          *[f"| {k} | {pc(d['needed'])} | {pc(d['share'])} | {iv(d, 'margin', 'margin_ci') if 'margin_ci' in d else format(d['margin'], '+.2f')} |" for k, d in r["break_even"].items()], "",
+         "## Whose mistake is a false accept?", "", "Share of the reference's false accepts whose reference was wrong too. The others had a right reference and inputs that missed the bug.", "",
+         "| Verifier | references right / wrong / unusable | false accepts | with a wrong reference [95% CI] | from problems (wrong / right reference) |", "|---|---|---|---|---|",
+         *[f"| {k} | {' / '.join(str(d['references'].get(s, 0)) for s in ('right', 'wrong', 'unusable'))} | {x['false_accepts']} | {pc(x['share'])} [{pc(x['ci'][0])}, {pc(x['ci'][1])}] | {x['problems']['wrong']} / {x['problems']['right']} |"
+           for k, d in r["break_even"].items() if (x := d.get("shared_mistakes"))], "",
          "## Repair loop without a verifier (estimate, not run)", "",
          f"Sending every answer back twice would solve about {j['solved_estimate']:.0f} of 173 problems ({j['solved_at_upper_break_rate']:.0f} to {j['solved_if_never_broken']}), with {j['calls_per_problem']} calls per problem. "
          f"{j['broken']} of {j['right_sent']} repairs of correct code broke it. The pipelines with a verifier solved " + ", ".join(f"{v} ({k})" for k, v in j["solved"].items()) + ".", "",

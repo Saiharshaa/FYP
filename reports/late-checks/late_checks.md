@@ -29,6 +29,23 @@ On LiveCodeBench 51 of 147 references were right (35%), 85 wrong and 11 unusable
 | Qwen 14B, MBPP+ unused | 68% | 72% | +0.04 [-0.05, +0.14] |
 | Qwen 7B, LiveCodeBench | 41% | 35% | -0.06 |
 
+## Whose mistake is a false accept?
+
+Share of the reference's false accepts whose reference was wrong too. The others had a right reference and inputs that missed the bug.
+
+| Verifier | references right / wrong / unusable | false accepts | with a wrong reference [95% CI] | from problems (wrong / right reference) |
+|---|---|---|---|---|
+| Qwen 7B, held-out | 298 / 64 / 7 | 235 | 53% [30%, 76%] | 14 / 19 |
+| Qwen 7B, MBPP+ | 198 / 71 / 31 | 249 | 61% [38%, 81%] | 16 / 11 |
+| Qwen 14B, pilot | 104 / 15 / 1 | 71 | 15% [0%, 61%] | 2 / 7 |
+| DeepSeek, held-out | 209 / 74 / 86 | 209 | 52% [26%, 80%] | 14 / 16 |
+| Claude Haiku, held-out | 335 / 34 / 0 | 90 | 0% [0%, 0%] | 0 / 7 |
+| Claude Sonnet, held-out | 346 / 22 / 1 | 100 | 33% [0%, 79%] | 2 / 6 |
+| Claude Opus, held-out | 359 / 9 / 1 | 98 | 10% [0%, 27%] | 1 / 9 |
+| Claude Opus, MBPP+ | 267 / 32 / 1 | 183 | 27% [1%, 54%] | 4 / 12 |
+| Qwen 7B, MBPP+ unused | 503 / 250 / 75 | 690 | 58% [43%, 73%] | 39 / 27 |
+| Qwen 14B, MBPP+ unused | 200 / 67 / 9 | 217 | 52% [35%, 70%] | 24 / 23 |
+
 ## Repair loop without a verifier (estimate, not run)
 
 Sending every answer back twice would solve about 163 of 173 problems (153 to 167), with 3 calls per problem. 2 of 161 repairs of correct code broke it. The pipelines with a verifier solved 160 (none), 167 (oracle), 162 (7b-read), 165 (7b-ref), 166 (opus-read), 164 (opus-ref).
