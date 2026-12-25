@@ -1,9 +1,10 @@
 """The arithmetic behind three later checks, on numbers small enough to follow by hand."""
 import json
+from collections import Counter
 
 import pytest
 
-from verifier.analysis.late_checks import needed, reject_everything
+from verifier.analysis.late_checks import crash_rates, needed, reject_everything, shared_mistakes
 from verifier.analysis.multiplicity import holm
 
 
@@ -27,7 +28,24 @@ def test_reject_everything_estimate(tmp_path):
     assert r["solved_estimate"] == pytest.approx(4 * 0.75**2 + 0.75 + 1)
 
 
+def test_shared_mistakes():
+    # P1: a wrong reference accepts three wrong programs; P2: a right one misses one bug and catches another; P3: nothing wrong gets through
+    counts = [{("ref", False, "wrong", True): 3}, {("ref", False, "right", True): 1, ("ref", False, "right", False): 1}, {("ref", False, "wrong", False): 5, ("ref", True, "right", True): 4}]
+    r = shared_mistakes([Counter(c) for c in counts])
+    assert (r["share"], r["false_accepts"], r["problems"]) == (0.75, 4, {"wrong": 1, "right": 1})
+    assert shared_mistakes([Counter(counts[2])])["share"] is None
+
+
 def test_holm():
     p = {"a": 0.001, "b": 0.02, "c": 0.03, "d": 0.5}
     adj = holm(p)
     assert adj == pytest.approx({"a": 0.004, "b": 0.06, "c": 0.06, "d": 0.5})  # 4 x 0.001, 3 x 0.02, then never below the one before
+
+
+def test_crash_rates():
+    xs = [("error", False, True), ("error", False, False), ("error", True, True), ("wrong_output", False, False), ("wrong_output", True, True), ("timeout", True, True)]
+    r = crash_rates(xs)
+    assert r["all"]["crash"] == {"n": 3, "far": pytest.approx(2 / 3)} and r["all"]["wrong_output"] == {"n": 2, "far": 0.5}  # timeouts are left out
+    assert r["obvious"]["crash"]["far"] == 0.5 and r["obvious"]["wrong_output"]["far"] == 0.0  # obvious: already caught by the original tests
+    assert r["subtle"]["crash"]["far"] == r["subtle"]["wrong_output"]["far"] == 1.0
+    assert crash_rates([])["all"]["crash"] == {"n": 0, "far": None}

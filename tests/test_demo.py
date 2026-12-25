@@ -17,6 +17,8 @@ def test_results_tab_matches_the_reports():
     want = {k: (round(v["b"], 2), round(v["a"], 2)) for k, v in want.items()}
     seed0 = json.loads((ROOT / "reports/mbpp276-unseen/three_seeds.json").read_text(encoding="utf-8"))["each_seed"]["0"]["mcc"]
     want["Qwen 7B, MBPP+"] = (round(seed0["reading"], 2), round(seed0["reference"], 2))
+    m = json.loads((ROOT / "reports/mbpp276-unseen-x14b/mbpp_confirm.json").read_text(encoding="utf-8"))["registered"]["difference"]["mcc"]
+    want["Qwen 14B, MBPP+"] = (round(m["reading"], 2), round(m["reference"], 2))
     assert shown == want
     far = json.loads((ROOT / "reports/heldout-mac-x7b/compare_H1H2.json").read_text(encoding="utf-8"))["far"]
     assert f"{100 * far['b']:.0f}% → {100 * far['a']:.0f}%" in html

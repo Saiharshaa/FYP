@@ -25,7 +25,28 @@ On LiveCodeBench 51 of 147 references were right (35%), 85 wrong and 11 unusable
 | Claude Sonnet, held-out | 96% | 94% | -0.03 [-0.13, +0.07] |
 | Claude Opus, held-out | 99% | 97% | -0.02 [-0.64, +0.34] |
 | Claude Opus, MBPP+ | 89% | 89% | +0.00 [-0.19, +0.31] |
+| Qwen 7B, MBPP+ unused | 49% | 61% | +0.11 [-0.02, +0.28] |
+| Qwen 14B, MBPP+ unused | 68% | 72% | +0.04 [-0.05, +0.14] |
 | Qwen 7B, LiveCodeBench | 41% | 35% | -0.06 |
+
+## Whose mistake is a false accept?
+
+Share of the reference's false accepts whose reference was wrong too. The others had a right reference and inputs that missed the bug.
+
+| Verifier | references right / wrong / unusable | false accepts | with a wrong reference [95% CI] | from problems (wrong / right reference) |
+|---|---|---|---|---|
+| Qwen 7B, held-out | 298 / 64 / 7 | 235 | 53% [30%, 76%] | 14 / 19 |
+| Qwen 7B, MBPP+ | 198 / 71 / 31 | 249 | 61% [38%, 81%] | 16 / 11 |
+| Qwen 14B, pilot | 104 / 15 / 1 | 71 | 15% [0%, 61%] | 2 / 7 |
+| DeepSeek, held-out | 209 / 74 / 86 | 209 | 52% [26%, 80%] | 14 / 16 |
+| Claude Haiku, held-out | 335 / 34 / 0 | 90 | 0% [0%, 0%] | 0 / 7 |
+| Claude Sonnet, held-out | 346 / 22 / 1 | 100 | 33% [0%, 79%] | 2 / 6 |
+| Claude Opus, held-out | 359 / 9 / 1 | 98 | 10% [0%, 27%] | 1 / 9 |
+| Claude Opus, MBPP+ | 267 / 32 / 1 | 183 | 27% [1%, 54%] | 4 / 12 |
+| Qwen 7B, MBPP+ unused | 503 / 250 / 75 | 690 | 58% [43%, 73%] | 39 / 27 |
+| Qwen 14B, MBPP+ unused | 200 / 67 / 9 | 217 | 52% [35%, 70%] | 24 / 23 |
+
+Incorrect code accepted by wrong references minus right ones, in points: Qwen 7B, MBPP+ unused +3 [-9, 14]; Qwen 14B, MBPP+ unused +8 [-3, 20].
 
 ## Repair loop without a verifier (estimate, not run)
 
@@ -43,3 +64,36 @@ EvalPlus accepts any order of items, or any result other than None, on 10 proble
 |---|---|---|---|---|---|
 | first 100 | 3 | 311 | 6 | +0.10 [-0.03, +0.23] | +0.09 [-0.04, +0.22] |
 | 276 unused | 7 | 985 | 54 | +0.09 [+0.02, +0.16] | +0.10 [+0.03, +0.17] |
+
+## The 14B against the 7B on the 276 unused MBPP+ problems (seed 0)
+
+| | MCC, 14B | MCC, 7B | MCC difference | false accepts | false rejects |
+|---|---|---|---|---|---|
+| reading | 0.53 | 0.48 | +0.05 [-0.02, +0.11] | -0.13 [-0.18, -0.08] | +0.06 [+0.02, +0.09] |
+| reference | 0.63 | 0.62 | +0.01 [-0.06, +0.09] | -0.00 [-0.05, +0.04] | -0.01 [-0.07, +0.05] |
+
+## Choosing one of ten candidates, 276 unused MBPP+ problems
+
+Share of the possible gain captured (0 is random choice, 1 a perfect oracle).
+
+| Verifier | seeds | reading | reference | reference minus reading |
+|---|---|---|---|---|
+| 7B | 3 | 0.31 [0.22, 0.41] | 0.49 [0.39, 0.60] | +0.19 [+0.07, +0.30] |
+| 14B | 1 | 0.45 [0.33, 0.57] | 0.55 [0.43, 0.68] | +0.10 [-0.04, +0.26] |
+
+A majority vote over the 7B's three seeds: reading, MCC 0.50 single and 0.50 by vote; reference, MCC 0.59 single and 0.62 by vote.
+
+## Crashes against wrong outputs
+
+Share of incorrect code accepted. Obvious bugs fail the benchmark's original tests, subtle ones only the stricter tests.
+
+| Verifier, problems | Strategy | crashes | wrong outputs | crashes minus wrong outputs, points | obvious: crash / wrong | subtle: crash / wrong | crashes that are subtle |
+|---|---|---|---|---|---|---|---|
+| Qwen 7B, HumanEval+ | reading | 33% | 55% | -22 [-40, -3] | 31% / 51% | 83% / 86% | 2 of 86 |
+| Qwen 7B, HumanEval+ | reference | 3% | 20% | -17 [-25, -10] | 2% / 16% | 33% / 56% | 2 of 86 |
+| Qwen 7B, MBPP+ first 100 | reading | 58% | 43% | +15 [-15, +39] | 44% / 28% | 100% / 93% | 16 of 65 |
+| Qwen 7B, MBPP+ first 100 | reference | 9% | 20% | -10 [-27, +8] | 0% / 8% | 38% / 57% | 16 of 65 |
+| Qwen 7B, MBPP+ unused | reading | 53% | 42% | +10 [-4, +25] | 36% / 33% | 84% / 82% | 88 of 251 |
+| Qwen 7B, MBPP+ unused | reference | 27% | 18% | +9 [-6, +24] | 10% / 10% | 59% / 55% | 88 of 251 |
+| Qwen 14B, MBPP+ unused | reading | 45% | 28% | +18 [+2, +32] | 26% / 17% | 80% / 71% | 88 of 251 |
+| Qwen 14B, MBPP+ unused | reference | 30% | 16% | +14 [-3, +30] | 6% / 7% | 75% / 56% | 88 of 251 |

@@ -1822,3 +1822,44 @@ A separate Claude instance read the report as an examiner would. Every number it
   (153 at the upper limit of the break rate, 167 if nothing broke), against 162-166 with the verifiers, at 3 coder calls per problem instead of 1.05-1.62.
 - **Wording corrected in the report:** slow code is a real failure and no longer counted with disputed labels; "mid-size" became "the 7B"; the explanation by a shared model family was dropped (share of false accepts with a wrong reference: DeepSeek 52%, 14B 15%, 7B 53%);
   the first rater is named (Claude Opus 5.6).
+
+## 2026-12-24: RESULT: the 14B's reference on the unused MBPP+ problems (M1, M2; plan above, e46dc18)
+
+**Both predictions hold.** Qwen2.5-Coder-14B, 276 problems, 2,760 candidates, seed 0 (`reports/mbpp276-unseen-x14b/`):
+
+| | reading | reference | reference - reading |
+|---|---|---|---|
+| **MCC (M1)** | 0.530 | 0.629 | **+0.099 [0.020, 0.180]** |
+| **False accepts (M2)** | 31.4% | 19.1% | **-12.3 points [-16.8, -7.8]** |
+| False rejects (descriptive) | 16.4% | 17.5% | +1.1 [-4.7, 7.1] |
+| MCC without contested candidates (descriptive) | 0.600 | 0.705 | +0.105 [0.028, 0.189] |
+
+**The run.** No deviation from the plan. The laptop's battery ran out 16 minutes after the start and it slept for 21 hours; the run then continued from where it was. All 276 references are there, one per problem, none cut off, none timed out in the sandbox.
+Nine were unusable, and their 90 candidates count as rejected, as registered.
+
+**Correction for the number of tests.** The register now has 36 entries, 28 of them with a direction: 20 confirmed, 7 not, and P2 met on its estimate. With Holm's method over all 28, 14 of the 20 survive. **M2 survives, M1 does not** (p = 0.014, 0.15 after Holm).
+The other thirteen are the same as before.
+
+**Exploratory, worked out after the result:**
+- **The 14B is not clearly better than the 7B on these problems.** By reading, its MCC is 0.53 against 0.48 (+0.05 [-0.02, 0.11]): it accepts 13 points less incorrect code [8, 18] and rejects 6 points more correct code [2, 9]. The references are level, 0.63 against 0.62
+  (+0.01 [-0.06, 0.09]). On the 40 pilot problems it had looked better with every strategy but direct reading.
+- **Share of right references.** The 14B needed 68% and had 72% (margin +0.04 [-0.05, 0.14]). The 7B on the same problems, three seeds: needed 49%, had 61% (+0.11 [-0.02, 0.28]). The range for the open models is now 43 to 68%, and a wrong reference has a total error of 0.85 to 1.09.
+- **Subtle bugs.** The 14B's reference accepted 44% of the genuine subtle bugs against 7% of the obvious ones (+37 points [9, 60]), almost the same as the 7B's (44% and 10%, B2g). Here the interval stays above zero without any single problem, with problems weighted equally
+  (+22 [5, 41]) and under all three label rules. On the same genuine bugs it accepted 20 points fewer than reading [4, 40].
+
+- **Shared mistakes: an earlier figure for the 14B was misleading.** Of its false accepts on the 276 problems, 52% [35, 70] had a wrong reference (24 problems; 23 problems with a right one). On the pilot it was 15%, but the interval there is 0 to 61%, because only two problems had a wrong
+  reference that let a bug through. The report had used the 15% as a second reason why a shared model family does not explain shared mistakes. It now gives the 52%, level with the 7B (53%, held-out) and DeepSeek (52%). The conclusion stays: the share is the same inside and outside the generator's
+  family. For the 7B on the 276 problems, three seeds, it is 58% [43, 73]. `late_checks` now lists the share for every run.
+- **A wrong reference does not clearly let more bugs through.** On the held-out problems the 7B's wrong references accepted 18 points more incorrect code than its right ones [3, 35]. The report had presented this as a finding ("shared mistakes matter for the 7B"). On the 276 unused problems the
+  difference is 3 points [-9, 14] for the 7B and 8 [-3, 20] for the 14B. The clear cost of a wrong reference is correct code: on the older problems the open models' wrong references rejected 61 to 85% of it. The report now says both.
+
+- **Choosing one of ten candidates (RQ4).** The report had given only the held-out problems, where the 7B captured 0.69 of the possible gain with a reference and 0.25 by reading. On the 276 unused problems it is 0.49 [0.39, 0.60] and 0.31 [0.22, 0.41], a difference of +0.19 [0.07, 0.30]
+  (three seeds). For the 14B it is 0.55 [0.43, 0.68] and 0.45 [0.33, 0.57], +0.10 [-0.04, 0.26] (one seed). So the direction repeats for the 7B, and the size does not. The report now gives both benchmarks.
+- **Voting.** A majority vote over the 7B's three references raises its MCC on these problems from 0.59 to 0.62. A vote over references has now helped in five of six runs.
+
+- **Crashes are not always easier to catch (RQ3).** The report said that every strategy caught crashes most often. That is right for HumanEval+ and wrong as a general statement. On the 276 unused problems the 7B accepted 53% of crashes and 42% of wrong outputs by reading (difference +10 points [-4, 25])
+  and 27% against 18% with a reference (+9 [-6, 24]). For the 14B, by reading, it was 45% against 28% (+18 [2, 32]). The likely reason is that 88 of the 251 crashes there happen only on the stricter tests, against 2 of 86 on HumanEval+. Among bugs that the original tests catch, the 7B's reference accepted
+  10% of both kinds. Hypothesis PH3 of the project plan is therefore "partly supported" in the report, no longer "supported".
+- **How reliable a verifier must be.** The rule of thumb from the older runs, half of the selection gain at a J of about 0.6, holds on the unused problems: J 0.60 and 0.49 of the gain for the 7B's reference, 0.63 and 0.55 for the 14B's.
+
+**What the report says now:** the advantage of the reference on MBPP+ is confirmed for two verifiers, the 7B and the 14B, both from the Qwen family. For the 14B the gain in MCC is small and rests on one seed.

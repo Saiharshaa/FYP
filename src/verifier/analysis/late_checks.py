@@ -6,10 +6,19 @@
    counts as wrong here, because LiveCodeBench publishes no official solutions.
 3. break_even: a wrong reference has a total error s + d of its own, about 1 for the open models, which is no better than a coin. The
    reference therefore beats reading only if enough references are right: more than 1 - (reading - (g + e)) / ((s + d) - (g + e)).
+   The rows for the 276 unused MBPP+ problems were added on 2026-12-24, after M1 and M2 (7B: three seeds; 14B: its only seed).
+   shared_mistakes is the share of false accepts whose reference was wrong too, with the number of problems behind each part.
+   accept_gap, for the unused problems, is s - g: how much more incorrect code a wrong reference accepts than a right one. For the other
+   runs it is in reports/*/oracle_errors.json.
 4. reject_everything: what the repair loop would have solved with no verifier at all, sending every answer back twice, estimated from the
    repairs that were made. It was not run.
 5. deepseek: the comparison of X1 with all three reference runs.
 6. special_tasks: the MBPP+ problems on which the benchmark compares outputs more leniently than the harness.
+7. size: the 14B against the 7B on the 276 unused MBPP+ problems, by reading and with a reference, seed 0 (added on 2026-12-24).
+8. selection_unused: the share of the selection gain captured on the same 276 problems, and a majority vote over the 7B's three seeds
+   (added on 2026-12-24; the report had given the held-out problems only).
+9. crashes: whether a verifier catches crashes more often than wrong outputs, on each set of problems, split by whether the
+   benchmark's original tests already catch the bug (added on 2026-12-24).
 
     python -m verifier.analysis.late_checks --out reports/late-checks
 """
@@ -17,17 +26,25 @@ from __future__ import annotations
 
 import argparse
 import json
-from collections import defaultdict
+from collections import Counter, defaultdict
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 from verifier.analysis import strict_compare
 from verifier.analysis.by_category import _ci
 from verifier.analysis.compare import load_items, paired
-from verifier.analysis.error_model import RUNS, add, count, load, model
+from verifier.analysis.error_model import RUNS, add, count, load, model, recurring
+from verifier.analysis.metrics import Item, majority_vote, score
+from verifier.analysis.selection import evaluate, problem_outcome, summarise
+from verifier.harness.runlog import RunLog
+from verifier.harness.verify import load_corpus
+from verifier.strategies import parse_verdict
 
 READ, REF, S3 = "direct-swapped", "diffref-v2", [0, 1, 2]
 FIRST = ["verify-pilot-mac-x7b", "verify-heldout-mac-x7b", "verify-mbpp100-mac-x7b"]
 UNSEEN = ["verify-mbpp150-unseen-x7b", "verify-mbpp126-rest-x7b"]
+UNUSED = {f"Qwen {n}, MBPP+ unused": [(f"verify-{p}-{v}", f"gen-{p}-{v}", f"{p}-q15b") for v in vs for p in ("mbpp150-unseen", "mbpp126-rest")]
+          for n, vs in (("7B", ("x7b", "x7b-s12")), ("14B", ("x14b",)))}
 LCB = {"1.5B": "verify-lcb50-mac-x7b", "Haiku": "verify-lcb50-haiku-gen-x7b"}
 
 
@@ -59,6 +76,90 @@ def special_tasks(results: str) -> dict:
         rest = lambda xs: [i for i in xs if pid(i) not in special]
         out[name] = {"special_problems": len({pid(i) for i in a} & special), "false_rejects": len(rejected), "on_special": sum(pid(i) in special for i in rejected),
                      "mcc_gain": slim(paired(a, b))["mcc"], "mcc_gain_without_them": slim(paired(rest(a), rest(b)))["mcc"]}
+    return out
+
+
+def size(results: str) -> dict:
+    get = lambda v, s: load_items(results, [part[0] for part in UNUSED[f"Qwen {v}, MBPP+ unused"]][:2], s, [0])
+    out = {}
+    for name, s in (("reading", READ), ("reference", REF)):
+        r = paired(get("14B", s), get("7B", s))
+        out[name] = {m: {"14B": r[m]["a"], "7B": r[m]["b"], "diff": r[m]["diff"], "ci": list(r[m]["diff_ci95"])} for m in ("mcc", "far", "frr")}
+    return out
+
+
+def selection_unused(results: str) -> dict:
+    rows = [r for corpus in ("mbpp150-unseen-q15b", "mbpp126-rest-q15b") for r in load_corpus(results, corpus)[0]]
+    by, key = defaultdict(list), lambda r: (r["problem_id"], r["candidate_id"])
+    for r in rows:
+        by[r["problem_id"]].append(r)
+    outcomes = lambda sets: {p: [problem_outcome([bool(c["correct"]) for c in cs], [s[key(c)] is True for c in cs]) for s in sets] for p, cs in by.items()}
+    captured = lambda o, ps: summarise([x for p in ps for x in o[p]])["gain_captured"]
+    out = {}
+    for name in ("7B", "14B"):
+        sets = {s: defaultdict(dict) for s in (READ, REF)}
+        for verify, _, _ in UNUSED[f"Qwen {name}, MBPP+ unused"]:
+            for x in RunLog(verify, results).records():
+                if x.strategy in sets:
+                    sets[x.strategy][x.seed][x.problem_id, x.candidate_id] = parse_verdict(x.response)
+        d = {}
+        for label, s in (("reading", READ), ("reference", REF)):
+            v = [sets[s][k] for k in sorted(sets[s])]
+            if any(len(x) != len(rows) for x in v):
+                raise ValueError(f"{name}, {label}: a seed does not cover every candidate")
+            e = evaluate(rows, v, 2000)
+            m = score([Item(r["problem_id"], r["candidate_id"], bool(r["correct"]), x[key(r)]) for x in v for r in rows])
+            d[label] = {"seeds": len(v), "youden_j": 1 - m["far"] - m["frr"], "gain_captured": e["gain_captured"], "ci": list(e["ci95"]["gain_captured"])}
+            if len(v) == 3:
+                vote = {k: majority_vote([x[k] for x in v]) for k in v[0]}
+                items = lambda x: [Item(r["problem_id"], r["candidate_id"], bool(r["correct"]), x[key(r)]) for r in rows]
+                part = lambda i: {m: score(i)[m] for m in ("mcc", "far", "frr")}
+                d[label]["votes"] = {"single": part([i for x in v for i in items(x)]), "vote": part(items(vote))}
+        a, b = (outcomes([sets[s][k] for k in sorted(sets[s])]) for s in (REF, READ))
+        d["difference"] = {"diff": captured(a, by) - captured(b, by), "ci": list(_ci({p: [p] for p in by}, lambda ps: captured(a, ps) - captured(b, ps)))}
+        out[name] = d
+    return out
+
+
+CRASH_SETS = {
+    "Qwen 7B, HumanEval+": ["verify-pilot-mac-x7b", "verify-heldout-mac-x7b"],
+    "Qwen 7B, MBPP+ first 100": ["verify-mbpp100-mac-x7b"],
+    **{name: [verify for verify, _, _ in runs] for name, runs in UNUSED.items()},
+}
+
+
+def crash_rates(xs) -> dict:
+    """Accepted share of crashes and of wrong outputs. xs: (category, passes the original tests, accepted)."""
+    out = {}
+    for name, keep in (("all", (True, False)), ("obvious", (False,)), ("subtle", (True,))):
+        out[name] = {}
+        for label, category in (("crash", "error"), ("wrong_output", "wrong_output")):
+            ys = [accepted for c, passes, accepted in xs if c == category and passes in keep]
+            out[name][label] = {"n": len(ys), "far": sum(ys) / len(ys) if ys else None}
+    return out
+
+
+def crashes(results: str) -> dict:
+    out = {}
+    for name, runs in CRASH_SETS.items():
+        bad, by = {}, {READ: defaultdict(list), REF: defaultdict(list)}
+        for verify in runs:
+            corpus = json.loads((Path(results) / verify / "verify_meta.json").read_text())["corpus_run"]
+            bad.update({(r["problem_id"], r["candidate_id"]): (r["failure_category"], r["base_status"] == "pass")
+                        for r in load_corpus(results, corpus)[0] if not r["correct"]})
+            for x in RunLog(verify, results).records():
+                if x.strategy in by and (x.problem_id, x.candidate_id) in bad:
+                    by[x.strategy][x.problem_id].append((*bad[x.problem_id, x.candidate_id], parse_verdict(x.response) is True))
+        kinds = list(bad.values())
+        d = {"crashes": sum(c == "error" for c, _ in kinds), "crashes_subtle": sum(c == "error" and s for c, s in kinds), "strategies": {}}
+        for label, s in (("reading", READ), ("reference", REF)):
+            pooled = lambda ps: [x for p in ps for x in by[s][p]]
+
+            def gap(ps):
+                a, b = (crash_rates(pooled(ps))["all"][k]["far"] for k in ("crash", "wrong_output"))
+                return None if a is None or b is None else a - b
+            d["strategies"][label] = {**crash_rates(pooled(by[s])), "gap": gap(by[s]), "gap_ci": list(_ci({p: [p] for p in by[s]}, gap))}
+        out[name] = d
     return out
 
 
@@ -108,6 +209,14 @@ def needed(reading: float, right: float, wrong: float) -> float:
     return 1 - (reading - right) / (wrong - right)
 
 
+def shared_mistakes(counts: list) -> dict:
+    """False accepts whose reference was wrong (the verifier's own mistake) or right (no input exposed the bug)."""
+    n = {st: sum(c["ref", False, st, True] for c in counts) for st in ("wrong", "right")}
+    total = sum(n.values())
+    return {"share": n["wrong"] / total if total else None, "false_accepts": total,
+            "problems": {st: sum(1 for c in counts if c["ref", False, st, True]) for st in n}}
+
+
 def break_even(results: str, lcb: dict) -> dict:
     def stat(kind):
         def f(counts):
@@ -120,12 +229,28 @@ def break_even(results: str, lcb: dict) -> dict:
             need = needed(m["error_reading"], m["g"] + m["e"], m["s"] + m["d"])
             return {"share": share, "needed": need, "margin": share - need}[kind]
         return f
+    def gap(counts):
+        m = model(add(counts))
+        return None if None in (m["s"], m["g"]) else m["s"] - m["g"]
     out = {}
-    for name, (verify, gen, corpus) in RUNS.items():
-        per = {p: [count(rs)] for p, rs in load(results, verify, gen, corpus).items()}
-        m = model(add(x[0] for x in per.values()))
+    for name, parts in {**{k: [v] for k, v in RUNS.items()}, **UNUSED}.items():
+        rows = defaultdict(list)  # one problem can be spread over runs with different seeds
+        refs = Counter()
+        for part in parts:
+            for p, rs in load(results, *part).items():
+                rows[p] += rs
+                refs.update({r["seed"]: r["state"] for r in rs if r["state"]}.values())
+        per = {p: [count(rs)] for p, rs in rows.items()}
+        counts = [x[0] for x in per.values()]
+        m = model(add(counts))
+        seeds = {r["seed"] for rs in rows.values() for r in rs if r["state"]}
         out[name] = {"wrong_reference_total_error": m["s"] + m["d"], "right_reference_total_error": m["g"] + m["e"], "reading": m["error_reading"],
-                     **{k: stat(k)([x[0] for x in per.values()]) for k in ("share", "needed", "margin")}, "margin_ci": _ci(per, stat("margin"))}
+                     **{k: stat(k)([x[0] for x in per.values()]) for k in ("share", "needed", "margin")}, "margin_ci": _ci(per, stat("margin")),
+                     "references": dict(refs), "s": m["s"], "g": m["g"], "d": m["d"], "e": m["e"],
+                     "shared_mistakes": {**shared_mistakes(counts), "ci": _ci(per, lambda x: shared_mistakes(x)["share"])},
+                     "recurring": {"share": recurring(add(counts))["share"], "ci": _ci(per, lambda x: (recurring(add(x)) or {}).get("share"))} if len(seeds) == 3 else None}
+        if name in UNUSED:
+            out[name]["accept_gap"] = {"diff": gap(counts), "ci": _ci(per, gap)}
     b, n = lcb["by reference"], lcb["references"]
     wrong, right, reading = sum(b["wrong"].values()), sum(b["right"].values()), sum(lcb["three seeds"]["reading, seed 0"].values())
     share, need = n["right"] / sum(n.values()), needed(reading, right, wrong)
@@ -167,6 +292,11 @@ def to_markdown(r: dict) -> str:
          f"On LiveCodeBench {n['right']} of {sum(n.values())} references were right ({pc(n['right'] / sum(n.values()))}), {n['wrong']} wrong and {n['unusable']} unusable. Right means that it accepts at least one of Haiku's correct candidates.", "",
          "## How often a reference must be right to match reading", "", "| Verifier | needed | right | margin [95% CI] |", "|---|---|---|---|",
          *[f"| {k} | {pc(d['needed'])} | {pc(d['share'])} | {iv(d, 'margin', 'margin_ci') if 'margin_ci' in d else format(d['margin'], '+.2f')} |" for k, d in r["break_even"].items()], "",
+         "## Whose mistake is a false accept?", "", "Share of the reference's false accepts whose reference was wrong too. The others had a right reference and inputs that missed the bug.", "",
+         "| Verifier | references right / wrong / unusable | false accepts | with a wrong reference [95% CI] | from problems (wrong / right reference) |", "|---|---|---|---|---|",
+         *[f"| {k} | {' / '.join(str(d['references'].get(s, 0)) for s in ('right', 'wrong', 'unusable'))} | {x['false_accepts']} | {pc(x['share'])} [{pc(x['ci'][0])}, {pc(x['ci'][1])}] | {x['problems']['wrong']} / {x['problems']['right']} |"
+           for k, d in r["break_even"].items() if (x := d.get("shared_mistakes"))], "",
+         "Incorrect code accepted by wrong references minus right ones, in points: " + "; ".join(f"{k} {100 * x['diff']:+.0f} [{100 * x['ci'][0]:.0f}, {100 * x['ci'][1]:.0f}]" for k, d in r["break_even"].items() if (x := d.get("accept_gap"))) + ".", "",
          "## Repair loop without a verifier (estimate, not run)", "",
          f"Sending every answer back twice would solve about {j['solved_estimate']:.0f} of 173 problems ({j['solved_at_upper_break_rate']:.0f} to {j['solved_if_never_broken']}), with {j['calls_per_problem']} calls per problem. "
          f"{j['broken']} of {j['right_sent']} repairs of correct code broke it. The pipelines with a verifier solved " + ", ".join(f"{v} ({k})" for k, v in j["solved"].items()) + ".", "",
@@ -174,7 +304,18 @@ def to_markdown(r: dict) -> str:
          "## MBPP+ problems that the benchmark compares more leniently", "",
          f"EvalPlus accepts any order of items, or any result other than None, on {sp['special_problems']} problems. The harness asks for equal outputs.", "",
          "| Problems | special | false rejects of the 7B's reference | on special problems | MCC gain | MCC gain without them |", "|---|---|---|---|---|---|",
-         *[f"| {k} | {d['special_problems']} | {d['false_rejects']} | {d['on_special']} | {iv(d['mcc_gain'])} | {iv(d['mcc_gain_without_them'])} |" for k, d in sp.items() if k != "special_problems"]]
+         *[f"| {k} | {d['special_problems']} | {d['false_rejects']} | {d['on_special']} | {iv(d['mcc_gain'])} | {iv(d['mcc_gain_without_them'])} |" for k, d in sp.items() if k != "special_problems"], "",
+         "## The 14B against the 7B on the 276 unused MBPP+ problems (seed 0)", "", "| | MCC, 14B | MCC, 7B | MCC difference | false accepts | false rejects |", "|---|---|---|---|---|---|",
+         *[f"| {k} | {d['mcc']['14B']:.2f} | {d['mcc']['7B']:.2f} | {iv(d['mcc'])} | {iv(d['far'])} | {iv(d['frr'])} |" for k, d in r["size"].items()], "",
+         "## Choosing one of ten candidates, 276 unused MBPP+ problems", "", "Share of the possible gain captured (0 is random choice, 1 a perfect oracle).", "",
+         "| Verifier | seeds | reading | reference | reference minus reading |", "|---|---|---|---|---|",
+         *[f"| {k} | {d['reference']['seeds']} | {iv(d['reading'], 'gain_captured', f='.2f')} | {iv(d['reference'], 'gain_captured', f='.2f')} | {iv(d['difference'])} |" for k, d in r["selection_unused"].items()], "",
+         "A majority vote over the 7B's three seeds: " + "; ".join(f"{k}, MCC {v['single']['mcc']:.2f} single and {v['vote']['mcc']:.2f} by vote" for k in ("reading", "reference") for v in [r["selection_unused"]["7B"][k]["votes"]]) + ".",
+         "", "## Crashes against wrong outputs", "", "Share of incorrect code accepted. Obvious bugs fail the benchmark's original tests, subtle ones only the stricter tests.", "",
+         "| Verifier, problems | Strategy | crashes | wrong outputs | crashes minus wrong outputs, points | obvious: crash / wrong | subtle: crash / wrong | crashes that are subtle |", "|---|---|---|---|---|---|---|---|",
+         *[f"| {n} | {s} | {q['all']['crash']['far']:.0%} | {q['all']['wrong_output']['far']:.0%} | {100 * q['gap']:+.0f} [{100 * q['gap_ci'][0]:+.0f}, {100 * q['gap_ci'][1]:+.0f}] | "
+           + " | ".join(f"{q[k]['crash']['far']:.0%} / {q[k]['wrong_output']['far']:.0%}" for k in ("obvious", "subtle")) + f" | {d['crashes_subtle']} of {d['crashes']} |"
+           for n, d in r["crashes"].items() for s, q in d["strategies"].items()]]
     return "\n".join(L) + "\n"
 
 
@@ -183,8 +324,12 @@ def main(argv=None):
     ap.add_argument("--results", default="results")
     ap.add_argument("--out", default="reports/late-checks")
     a = ap.parse_args(argv)
-    lcb = livecodebench(a.results)
-    rep = {"all_problems": all_problems(a.results), "livecodebench": lcb, "break_even": break_even(a.results, lcb), "reject_everything": reject_everything(a.results), "deepseek_three_reference_seeds": deepseek(a.results), "special_tasks": special_tasks(a.results)}
+    parts = {"all_problems": all_problems, "livecodebench": livecodebench, "break_even": break_even, "reject_everything": reject_everything,
+             "deepseek_three_reference_seeds": deepseek, "special_tasks": special_tasks, "size": size, "selection_unused": selection_unused, "crashes": crashes}
+    with ProcessPoolExecutor(max_workers=4) as pool:  # the parts do not depend on each other, except that break_even needs livecodebench
+        jobs = {k: pool.submit(f, a.results) for k, f in parts.items() if k != "break_even"}
+        jobs["break_even"] = pool.submit(break_even, a.results, jobs["livecodebench"].result())
+        rep = {k: jobs[k].result() for k in parts}
     out = Path(a.out); out.mkdir(parents=True, exist_ok=True)
     (out / "late_checks.json").write_text(json.dumps(rep, indent=2))
     (out / "late_checks.md").write_text(to_markdown(rep))
