@@ -29,6 +29,17 @@ Candidate code never runs on the Mac (the sandbox refuses on macOS).
 | `perf_chain.sh` | diffref-perf P1/P2 + extra seeds (`reports/diffref-perf`) |
 | `ds_chain.sh`, `ds_long.sh`, `check_dedent.py` | DeepSeek X1/X2, truncation diagnosis, diffref-v2-long (`reports/heldout-mac-xds`) |
 | `nemoir_chain.sh`, `wait_final.sh` | NemoIR pilot (`reports/pilot-mac-x7b/compare_nemoir_vs_harness.json`) |
+| `openclaw_chain.sh`, `openclaw_skill_chain.sh`, `openclaw_skill_finish.sh` | OpenClaw pilot with the 7B, skill with Claude Haiku O1–O2 (`reports/heldout-claude-haiku`) |
+| `openclaw_local_skill_chain.sh` | the OpenClaw skill with the 7B through `openclaw/tool_adapter.py`, O3–O4 (`reports/openclaw-skill`) |
+| `claude_chain.sh`, `claude_more.sh` | Claude as verifier F1–F3, S1–S3, R1–R2 (`reports/heldout-claude*`, `reports/mbpp100-claude`, `reports/lcb50-claude`) |
+| `gen_haiku_chain.sh`, `loop_chain.sh` | code by Claude Haiku G1–G3, repair loop L1–L4 (`reports/haiku-generator`, `reports/repair-loop`) |
+| `agree_chain.sh` | output agreement A1 (`reports/agreement`) |
+| `subtle_chain.sh`, `subtle_ext_chain.sh`, `seeds_chain.sh`, `x14b_chain.sh` | 276 unused MBPP+ problems: B1–B4, C1–C2, D1–D4, M1–M2 (`reports/mbpp276-unseen*`) |
+| `open_models_chain.sh`, `ds_seeds_chain.sh` | DeepSeek on MBPP+ and the 14B on the held-out problems X3, X4, M3, M4 (`reports/open-models`); DeepSeek's seeds 1–2 |
+| `official_chain.sh` | official solutions in place of the references (`reports/error-model/official_check.md`) |
+| `own_chain.sh` | labels for the verifiers' own programs (`reports/own-program`) |
+| `emoji_fix.py` | the 35 replies that were run again after the emoji fault (`reports/emoji-fix`) |
+| `build_failure_types.py` | page for sorting 40 bugs by kind (`reports/failure-types`) |
 | `build_label_check.py`, `label_check_template.html` | blind label-check page (`results/label_check/`) |
 | `save_export.py` | decodes a Claude Docs export (base64 JSON) to a file |
 

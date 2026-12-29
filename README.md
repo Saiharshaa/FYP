@@ -63,12 +63,12 @@ and one was met only on its point estimate. Fourteen of the 20 survive a correct
 | `src/verifier/sandbox` | runs untrusted code |
 | `src/verifier/harness` | model clients, logging and resuming |
 | `src/verifier/analysis` | metrics, confidence intervals and every table in the report |
-| `openclaw/`, `nemoir/` | the reference strategy as an OpenClaw skill and as a NemoIR workflow |
+| `openclaw/`, `nemoir/` | the reference strategy as an OpenClaw skill, with an adapter for models that write tool calls as text, and as a NemoIR workflow |
 | `web/` | the demo |
 | `configs/`, `scripts/` | settings of each run and the scripts that ran them |
 | `reports/` | results of every run |
 | `notebook/` | the dated lab notebook |
-| `tests/` | about 240 tests |
+| `tests/` | about 300 tests |
 
 ## Setup
 
