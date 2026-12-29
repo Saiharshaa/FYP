@@ -2131,3 +2131,8 @@ the MBPP+ problems (exploratory result above), more than any pipeline with this 
 **What will be said.** L5 holds: with a weak coder the more reliable way of checking also gives the better pipeline. L5 fails: better verdicts did not turn into more solved problems. L6 fails: simply trying again does as well. L7 is reported either way.
 
 Order of runs: the references against the first answers run in CI now (no model). Everything else waits for a free night, after the runs that are queued.
+
+## 2026-12-29 (01:34): CHECK: the new variant of the reference check gives the old verdicts
+
+CI runs 52464278953 and 52464284572 ran the 7B's saved seed-0 references against the 1,197 first answers of the repair pipeline (L5--L7) with `diffref-v2-example`. All 1,197 verdicts equal the ones saved for `diffref-v2`. Of the 531 answers that were not accepted, 455 come with something to tell the coder (352 a wrong result, 77 an exception, 4 a call that did not finish, 22 code that could not be run at all),
+and 76 with nothing, 75 of them because the reference could not be used. The longest message has 175 characters. No repair exists yet. The registered comparisons of the pipeline are now also part of `scripts/independent_check.py` and of the correction for the number of tests.
