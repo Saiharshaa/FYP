@@ -23,6 +23,7 @@ TESTS = {  # id: (measure, runs and method of the first side, runs and method of
     "M3": ("mcc", ("verify-heldout-mac-x14b",), REF, None, READ, (0,)), "M4": ("far", ("verify-heldout-mac-x14b",), REF, None, READ, (0,)),
     "X1": ("mcc", ("verify-heldout-mac-xds",), REF, None, READ, (0,)), "X2": ("far", ("verify-heldout-mac-xds",), REF, None, READ, (0,)),
     "X3": ("mcc", UNSEEN("xds"), REF, None, READ, (0,)), "X4": ("mcc", UNSEEN("xds"), REF, None, PLAIN, (0,)),
+    "X5": ("mcc", UNSEEN("x7b"), REF, None, PLAIN, (0,)), "X6": ("mcc", UNSEEN("x14b"), REF, None, PLAIN, (0,)), "X7": ("mcc", ("verify-heldout-mac-x14b",), REF, None, PLAIN, (0,)),
     "F1": ("mcc", ("verify-heldout-claude",), REF, None, READ, (0,)), "S1": ("mcc", ("verify-heldout-claude-haiku",), REF, None, READ, (0,)),
     "S2": ("mcc", ("verify-heldout-claude-sonnet",), REF, None, READ, (0,)),
     "G1": ("mcc", ("verify-heldout-haiku-gen-x7b", "verify-lcb50-haiku-gen-x7b"), REF, None, READ, (0,)),

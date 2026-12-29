@@ -2184,3 +2184,21 @@ the reference beat the better prompt clearly, on the others it lost clearly, and
 Their gains were therefore measured against the stronger prompt, and DeepSeek's X3 against the weaker. On the 276 unused MBPP+ problems, however, the 7B and the 14B have only been asked with INCORRECT first.
 
 Holm's method over the 32 decided predictions keeps 16 of 23 confirmed ones; lost: F2, R1, L2, B2, B2g, M1, N1.
+
+## 2026-12-29 (02:22): PRE-REGISTRATION: the 7B and the 14B against the other reading prompt (X5, X6, X7)
+
+**Why.** X4 failed: DeepSeek's reference beat the registered reading prompt (INCORRECT first) by 0.32 in MCC but not its better prompt (CORRECT first). A comparison with one prompt can therefore mislead. The registered comparisons of the 7B and the 14B on the
+unused MBPP+ problems (C1, M1) used one prompt, and so will the 14B's on the held-out problems (M3). These three runs close the gap, so that all six pairs of open verifier and older benchmark are tested against both prompts.
+
+**Predictions.** MCC(reference) - MCC(reading, CORRECT first) is above zero with its whole 95% interval (bootstrap over problems, seed 0, benchmark labels, no verdict = reject; `verifier.analysis.open_models`):
+- **X5:** the 7B on the 276 unused MBPP+ problems;
+- **X6:** the 14B on the same problems;
+- **X7:** the 14B on the 123 held-out HumanEval+ problems.
+
+**Known before.** The reference's side of X5 and X6 (MCC 0.62 and 0.63) and the reading with INCORRECT first (0.48 and 0.53). For the 7B the gain over CORRECT first is known on the held-out problems (+0.36 [0.25, 0.46]) and on the first 100 MBPP+ problems
+(+0.25 [0.11, 0.38]), and for the 14B on the 40 pilot problems (+0.48 [0.22, 0.71]). In all of these CORRECT first was the weaker prompt for both models, so I expect all three to hold, with larger gains than against INCORRECT first. For DeepSeek it was the other way round,
+which is why this has to be tested and not assumed. No answer of these three runs exists.
+
+**What will be said.** If all three hold: the gains of the 7B and the 14B do not depend on which of the two prompts is used. If one fails: for that model and benchmark the reference beats one of two reading prompts, as for DeepSeek, and every statement of its gain says so.
+
+**Run.** `scripts/chains/plain_prompt_chain.sh`: 6,750 answers, about 3.7 hours, reading only, frozen prompts and settings. Stop rule as before: more than 20% of the answers without a verdict. X7 also needs the 14B's held-out references (M3). The register now has 55 entries, 45 with a direction.

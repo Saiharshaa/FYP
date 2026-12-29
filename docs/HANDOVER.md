@@ -14,8 +14,8 @@ produced every final result.
   executed again, no model was called, and every report was recomputed. No false accept and no registered outcome changed, but Claude's reference is now level with reading instead of slightly behind.
   `reports/emoji-fix/before_after.md` has both values. It also added the error model, the strict comparison and the benchmark-recall scan (`reports/error-model/`).
 - Branch `mbpp-14b-reference` (PR #10, from 24 December) adds the 14B's reference on the 276 unused MBPP+ problems (M1, M2: both confirmed). With them the register had 36 entries.
-- On 28 and 29 December the report was reviewed as an examiner would. Several claims became weaker (see the notebook entry "checks made after an examiner-style review"), new checks were added, and 16 more predictions were registered before their runs:
-  DeepSeek on MBPP+ and the 14B on the held-out problems (X3, X4, M3, M4), what one number can predict (E1, E2), solved against unsolved problems (K1, K2), reading when the references do not settle it (N1-N3), the OpenClaw skill with the 7B (O3, O4), and a repair pipeline with a weak coder (L5-L7). The register now has 52 entries. DeepSeek's run is finished: X3, K1 and N1 are confirmed, E1 held, and X4 is not confirmed, so the reference beats one of its two reading prompts.
+- On 28 and 29 December the report was reviewed as an examiner would. Several claims became weaker (see the notebook entry "checks made after an examiner-style review"), new checks were added, and 19 more predictions were registered before their runs:
+  DeepSeek on MBPP+ and the 14B on the held-out problems (X3, X4, M3, M4), what one number can predict (E1, E2), solved against unsolved problems (K1, K2), reading when the references do not settle it (N1-N3), the OpenClaw skill with the 7B (O3, O4), a repair pipeline with a weak coder (L5-L7), and the 7B and the 14B against the other reading prompt (X5-X7). The register now has 55 entries. DeepSeek's run is finished: X3, K1 and N1 are confirmed, E1 held, and X4 is not confirmed, so the reference beats one of its two reading prompts.
 - `python scripts/recompute_reports.py` recomputes every report from the logs. On 29 December it ran on another computer from a copy without any text (`scripts/export_verdicts.py`), and every number about a verifier was the same. Only the scan for replies that name the benchmark needs the replies themselves. The copy is not published.
 - Every result is logged in `notebook/LAB_NOTEBOOK.md` with its pre-registration, any deviation and the decision behind it.
 
@@ -129,7 +129,7 @@ All are dated in the notebook; this list is the index.
 
 ## 5. Open items
 
-- Predictions M3, M4, K2, E2, N2, N3, O3, O4 and L5-L7: runs under way. `scripts/chains/registered_runs.sh` does them one after the other and skips what is saved.
+- Predictions M3, M4, X5-X7, K2, E2, N2, N3, O3, O4 and L5-L7: runs under way. `scripts/chains/registered_runs.sh` does them one after the other and skips what is saved.
 - Final report: a full draft exists outside the repository. The student rewrites it in their own voice, then adds acknowledgements and the NTU AI-use declaration.
 - Oral presentation: the Verifier Lab demo is in `web/` (`python web/build_data.py > web/data.json`, then open
   `web/index.html`). Publishing it on GitHub Pages is approved; it contains HumanEval data only, never LCB text.

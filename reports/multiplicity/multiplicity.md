@@ -1,6 +1,6 @@
 # The 32 predictions with a direction, corrected for their number (exploratory)
 
-Two-sided bootstrap p-values over problems; Holm's method over all 32 at 5%. P2 was a limit on a point estimate and counts as p = 1. Still open and left out: K2, L5, L6, L7, M3, M4, N2, N3, O3, O4.
+Two-sided bootstrap p-values over problems; Holm's method over all 32 at 5%. P2 was a limit on a point estimate and counts as p = 1. Still open and left out: K2, L5, L6, L7, M3, M4, N2, N3, O3, O4, X5, X6, X7.
 
 | ID | estimate [95% CI] | p | p, Holm | confirmed as registered | survives |
 |---|---|---|---|---|---|

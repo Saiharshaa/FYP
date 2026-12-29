@@ -1,4 +1,4 @@
-"""Pre-registered 2026-12-28 (X3, X4, M3, M4): a reference against reading for the three open verifiers on both older benchmarks.
+"""Pre-registered 2026-12-28 (X3, X4, M3, M4) and 2026-12-29 (X5-X7): a reference against reading for the three open verifiers on both older benchmarks.
 
     python -m verifier.analysis.open_models --out reports/open-models
 
@@ -6,6 +6,8 @@ X3 (primary): DeepSeek, 276 unused MBPP+ problems, MCC(reference) - MCC(reading,
 X4: the same against reading with CORRECT first, the better of DeepSeek's two prompts on the held-out problems.
 M3 (primary): 14B, 123 held-out HumanEval+ problems, MCC(reference) - MCC(reading, INCORRECT first) > 0.
 M4: the same pair, false-accept rate < 0.
+X5, X6, X7: MCC(reference) - MCC(reading, CORRECT first) > 0 for the 7B on MBPP+, the 14B on MBPP+ and the 14B on HumanEval+. Registered after X4 had failed,
+so that all six pairs are tested against both reading prompts.
 Seed 0, benchmark labels, no verdict = reject, 95% bootstrap over problems, with the code that decided the earlier tests: `mbpp_confirm`
 for MBPP+ (C1, M1) and `compare` for HumanEval+ (H1, X1). The other pairs are repeated from the logs, so that the table of all six is complete.
 Descriptive: everything else, and the mean MCC difference over the six pairs, each weighted equally (problems resampled within a benchmark,
@@ -60,8 +62,9 @@ def mean_gain(tables: dict[tuple[str, str], np.ndarray], n: int = 100_000, seed:
 
 def decide(cells: dict) -> dict:
     """The registered decisions for which the runs exist. cells: (verifier, benchmark, prompt) -> cell."""
-    rules = {"X3": (("DeepSeek", MB, SWAPPED), lambda c: c["mcc"]["ci"][0] > 0), "X4": (("DeepSeek", MB, PLAIN), lambda c: c["mcc"]["ci"][0] > 0),
-             "M3": (("14B", HE, SWAPPED), lambda c: c["mcc"]["ci"][0] > 0), "M4": (("14B", HE, SWAPPED), lambda c: c["far"]["ci"][1] < 0)}
+    more = lambda c: c["mcc"]["ci"][0] > 0
+    rules = {"X3": (("DeepSeek", MB, SWAPPED), more), "X4": (("DeepSeek", MB, PLAIN), more), "M3": (("14B", HE, SWAPPED), more), "M4": (("14B", HE, SWAPPED), lambda c: c["far"]["ci"][1] < 0),
+             "X5": (("7B", MB, PLAIN), more), "X6": (("14B", MB, PLAIN), more), "X7": (("14B", HE, PLAIN), more)}
     return {k: f(cells[c]) for k, (c, f) in rules.items() if c in cells}
 
 
@@ -70,7 +73,7 @@ def analyse(results: str = "results") -> dict:
     for f in LABELS:
         labels.update(json.loads(Path(f).read_text())["labels"])
     cells = {}
-    for v, b, s in [(*k, SWAPPED) for k in RUNS] + [("DeepSeek", b, PLAIN) for b in (HE, MB)]:
+    for v, b, s in [(*k, s) for s in (SWAPPED, PLAIN) for k in RUNS]:
         try:
             cells[v, b, s] = cell(results, b, RUNS[v, b], s)
         except (FileNotFoundError, ValueError) as e:  # not run yet, or not finished
@@ -93,7 +96,7 @@ def to_markdown(rep: dict) -> str:
     m = rep.get("mean_of_six")
     rows = lambda ds: [f"| {n} | {d['problems']} | {f(d['mcc'])} | {f(d['far'], 100, '+.1f')} | {f(d['frr'], 100, '+.1f')} |" for n, d in ds.items()]
     head = ["| Verifier, benchmark, order in the reading prompt | problems | MCC reading | reference | difference | FAR reading | reference | difference | FRR reading | reference | difference |", "|" + "---|" * 11]
-    return "\n".join(["# A reference against reading: three open verifiers, two older benchmarks (seed 0)", "", "Registered 2026-12-28: "
+    return "\n".join(["# A reference against reading: three open verifiers, two older benchmarks (seed 0)", "", "Registered 2026-12-28 and 29: "
                       + ", ".join(f"{k} {'confirmed' if v else 'not confirmed'}" for k, v in rep["decisions"].items()) + ".", "", *head, *rows(rep["pairs"]), "",
                       *([f"Mean MCC difference over the {m['pairs']} pairs with INCORRECT first: {m['mean']:+.3f} [{m['ci'][0]:+.3f}, {m['ci'][1]:+.3f}] (descriptive).", ""] if m else []),
                       "## MBPP+ without contested candidates (first rater)", "", *head, *rows(rep["without_contested"]), "",
