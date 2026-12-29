@@ -2237,3 +2237,7 @@ When it did not load the skill, the 7B mostly announced that it would ("Checking
 
 **What this means for the predictions.** O3 and O4 stay as registered (80% of 369 turns; MCC difference above zero). But O3 is now easier: loading is no longer left to the model, so it mainly tests whether the references can be used. If both hold, the claim is: inside OpenClaw the skill helps a model that needs it, once the runtime is set up for a small model and its first
 tool call is started for it. The report will also say that without the last step it loaded the skill in 17 of 40 turns.
+
+## 2026-12-29 (03:11): CHECK: X3 and X4 worked out a second time
+
+`scripts/independent_check.py` now covers the DeepSeek run as well. It gives +0.320 for X3 and +0.058 for X4, as the project's analysis does, and the ends of the intervals differ by at most 0.004. That makes seventeen comparisons, and all agree.
