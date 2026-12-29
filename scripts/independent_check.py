@@ -61,7 +61,33 @@ def counts(runs: tuple, method: str, seeds: tuple) -> dict[str, list[int]]:
     return dict(out)
 
 
+def pipelines() -> dict[str, dict[str, list[float]]]:
+    """L5 to L7: problem -> [solved by the first pipeline, by the second], each start a third. The rule of every pipeline is written out here once more."""
+    rows = lambda path: [json.loads(x) for x in open(R / path)]
+    out = {"L5": {}, "L6": {}, "L7": {}}
+    for key, readings in (("he", ("verify-heldout-mac-x7b",)), ("mb", UNSEEN("x7b"))):
+        try:
+            right = {s: {(c["problem_id"], c["candidate_id"]): c["correct"] for c in rows(f"pipe-{s}-{key}/corpus.jsonl")} for s in ("first", "again1", "again2", "told1", "told2")}
+            by_ref = {s: {(d["problem_id"], d["candidate_id"]): accepted(d["response"]) for d in rows(f"gen-pipe-{s}-{key}-x7b/exec_records.jsonl")} for s in ("first", "again1", "told1")}
+            read = {(d["problem_id"], "s" + d["candidate_id"][5:]): accepted(d["response"]) for r in readings for d in rows(f"{r}/log.jsonl") if d["strategy"] == READ and d["seed"] == 0 and d["candidate_id"] in ("T0.8-0", "T0.8-1", "T0.8-2")}
+            read2 = {(d["problem_id"], d["candidate_id"]): accepted(d["response"]) for d in rows(f"verify-pipe-again1-{key}-x7b/log.jsonl")}
+        except FileNotFoundError:
+            return {}
+        for c in right["first"]:
+            blind = right["again2"][c]
+            reference = right["first"][c] if by_ref["first"][c] else right["again1"][c] if by_ref["again1"][c] else blind
+            reading = right["first"][c] if read[c] else right["again1"][c] if read2[c] else blind
+            told = right["first"][c] if by_ref["first"][c] else right["told1"][c] if by_ref["told1"][c] else right["told2"][c]
+            for k, a, b in (("L5", reference, reading), ("L6", reference, blind), ("L7", told, reference)):
+                x = out[k].setdefault(key + c[0], [0.0, 0.0])
+                x[0] += a / 3
+                x[1] += b / 3
+    return out
+
+
 def measure(name: str, t: list[int]) -> float:
+    if name == "solved":  # for L5 to L7: [solved by the pipeline, problems]
+        return t[0] / t[1]
     tp, fn, fp, tn = t
     if name == "far":
         return fp / (fp + tn)
@@ -71,7 +97,7 @@ def measure(name: str, t: list[int]) -> float:
 def compare(name: str, a: dict, b: dict, n: int = 2000) -> tuple[float, float, float]:
     assert a.keys() == b.keys(), "the two sides cover different problems"
     rng, keys = random.Random(7), sorted(a)
-    total = lambda d, ks: [sum(d[k][i] for k in ks) for i in range(4)]
+    total = lambda d, ks: [sum(d[k][i] for k in ks) for i in range(len(d[ks[0]]))]
     diff = lambda ks: measure(name, total(a, ks)) - measure(name, total(b, ks))
     draws = sorted(diff(rng.choices(keys, k=len(keys))) for _ in range(n))
     return diff(keys), draws[int(0.025 * n)], draws[int(0.975 * n) - 1]
@@ -82,9 +108,14 @@ def main() -> int:
     saved = json.loads(saved.read_text()) if saved.exists() else {}
     bad = 0
     print("| test | second calculation | the project's analysis | largest difference |\n|---|---|---|---|")
-    for k, (name, runs, method, other_runs, other, seeds) in TESTS.items():
+    pipes = pipelines()
+    for k in [*TESTS, *pipes]:
         try:
-            d, lo, hi = compare(name, counts(runs, method, seeds), counts(other_runs or runs, other, seeds))
+            if k in pipes:
+                d, lo, hi = compare("solved", *({p: [x[side], 1] for p, x in pipes[k].items()} for side in (0, 1)))
+            else:
+                name, runs, method, other_runs, other, seeds = TESTS[k]
+                d, lo, hi = compare(name, counts(runs, method, seeds), counts(other_runs or runs, other, seeds))
         except FileNotFoundError:
             continue
         s = saved.get(k)

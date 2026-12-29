@@ -1,9 +1,9 @@
 """How many of the confirmed predictions survive a correction for the number of tests? (exploratory; logged runs only)
 
-The register holds 39 predictions with a direction. Each was decided by its own 95% interval, without a correction. This script gives every
+The register holds 42 predictions with a direction. Each was decided by its own 95% interval, without a correction. This script gives every
 one a two-sided bootstrap p-value over problems (100,000 resamples, twice the smaller tail) and applies Holm's method to all of them at 5%.
 P2 was a limit on a point estimate and not a test, so it counts as p = 1. O1 and O3 ask for a share of at least 90% and 80%, and the share itself
-decides. Estimates must match the registered ones. The eleven predictions of 28 and 29 December are left out, and named, until their runs exist.
+decides. Estimates must match the registered ones. The fourteen predictions of 28 and 29 December are left out, and named, until their runs exist.
 
     python -m verifier.analysis.multiplicity --out reports/multiplicity
 """
@@ -16,7 +16,7 @@ from pathlib import Path
 
 import numpy as np
 
-from verifier.analysis import openclaw_skill
+from verifier.analysis import openclaw_skill, repair_pipeline
 from verifier.analysis.agreement import load as load_agreement
 from verifier.analysis.compare import load_items
 from verifier.analysis.fallback import NEW as FALLBACK_SET, SETS as FALLBACK_RUNS, load as load_fallback, rules as fallback_rules
@@ -33,7 +33,7 @@ Q7 = ["verify-pilot-mac-x7b", "verify-heldout-mac-x7b", "verify-mbpp100-mac-x7b"
 UNSEEN = {n: [f"verify-mbpp150-unseen-{n}", f"verify-mbpp126-rest-{n}"] for n in ("x7b", "x14b", "xds")}
 V14 = "verify-heldout-mac-x14b"
 LABELS = ("reports/mbpp150-unseen/labels.json", "reports/mbpp126-rest/labels.json")
-DIRECTIONAL, MAY_BE_OPEN = 39, {"X3", "X4", "M3", "M4", "K1", "K2", "N1", "N2", "N3", "O3", "O4"}
+DIRECTIONAL, MAY_BE_OPEN = 42, {"X3", "X4", "M3", "M4", "K1", "K2", "N1", "N2", "N3", "O3", "O4", "L5", "L6", "L7"}
 AT_LEAST = {"share": 0.9, "share 80": 0.8}  # O1, O3
 
 
@@ -180,10 +180,15 @@ def tests(results: str) -> dict[str, tuple[int, str, np.ndarray]]:
             per[p][0] += ok
             per[p][1] += 1
         return 1, "share 80", table(per, 2)[1]
+
+    def pipeline(name):
+        a, b = repair_pipeline.REGISTERED[name]
+        return 1, "mean pair", table({p: [*(np.mean([repair_pipeline.follow(c, x)["solved"] for c in starts]) for x in (a, b)), 1] for p, starts in repair_pipeline.load(results).items()}, 3)[1]
     late = {"X3": lambda: (1, "mcc", pair(UNSEEN["xds"], [0])), "X4": lambda: (1, "mcc", both(L(UNSEEN["xds"], REF, [0]), L(UNSEEN["xds"], "direct", [0]))),
             "M3": lambda: (1, "mcc", pair(V14, [0])), "M4": lambda: (-1, "far", pair(V14, [0])), "K1": lambda: solved("DeepSeek, MBPP+ unused"), "K2": lambda: solved("Qwen 14B, held-out"),
             "N1": lambda: fallback("one", "reference"), "N2": lambda: fallback("three", "vote"), "N3": lambda: fallback("three", "reading"),
-            "O3": skill_turns, "O4": lambda: (1, "mcc", both(L(openclaw_skill.RUN, openclaw_skill.SKILL, S3), L(openclaw_skill.RUN, openclaw_skill.ASKED, [0])))}
+            "O3": skill_turns, "O4": lambda: (1, "mcc", both(L(openclaw_skill.RUN, openclaw_skill.SKILL, S3), L(openclaw_skill.RUN, openclaw_skill.ASKED, [0]))),
+            "L5": lambda: pipeline("L5"), "L6": lambda: pipeline("L6"), "L7": lambda: pipeline("L7")}
     for k, make in late.items():
         try:
             T[k] = make()

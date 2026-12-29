@@ -53,3 +53,41 @@ def test_the_registered_differences_by_hand():
     r = d["repairs"]
     assert r["wrong answers that the repair fixes"]["share"] == 1 and r["repair minus fresh answer"]["share"] == 0.5 and r["right answers that stay right"]["of"] == 5
     assert "L7 (confirmed)" in rp.markdown(d) or "L7 (not confirmed)" in rp.markdown(d)
+
+
+def test_two_separate_programs_agree_on_a_made_up_experiment(tmp_path, monkeypatch):
+    """The analysis and scripts/independent_check.py read the same files and share no code. Verdicts and labels are random."""
+    import importlib.util
+    import random
+    from pathlib import Path
+    rng = random.Random(3)
+    says = lambda c, v: {"problem_id": c[0], "candidate_id": c[1], "strategy": "direct-swapped", "seed": 0, "verdict": v,
+                         "response": "VERDICT: " + {True: "CORRECT", False: "INCORRECT", None: "NONE"}[v] + "\n" + json.dumps({"result": {}})}
+    label = lambda cs: [{"problem_id": p, "candidate_id": s, "correct": rng.random() < 0.6} for p, s in cs]
+    verdict = lambda cs: {c: rng.choice([True, False, None]) for c in cs}
+    for key, k in rc.KEYS.items():
+        parts = [[f"{key}{i}{j}" for j in range(4)] for i in range(len(k["reading"]))]
+        cases = [(p, f"s{s}") for ps in parts for p in ps for s in range(3)]
+        for ps, run in zip(parts, k["reading"]):
+            write(tmp_path / run / "log.jsonl", [says((p, f"T0.8-{s}"), rng.random() < 0.6) for p in ps for s in range(3)])
+        for step in ("first", "again1", "again2"):
+            write(tmp_path / f"pipe-{step}-{key}/corpus.jsonl", label(cases))
+        first, told = verdict(cases), {}
+        sent = [c for c in cases if first[c] is not True]
+        told = verdict(sent)
+        write(tmp_path / f"pipe-told1-{key}/corpus.jsonl", label(sent))
+        write(tmp_path / f"pipe-told2-{key}/corpus.jsonl", label([c for c in sent if told[c] is not True]))
+        for step, v in (("first", first), ("again1", verdict(cases)), ("told1", told)):
+            write(tmp_path / f"gen-pipe-{step}-{key}-x7b/exec_records.jsonl", [says(c, x) for c, x in v.items()])
+        write(tmp_path / f"verify-pipe-again1-{key}-x7b/log.jsonl", [says(c, rng.random() < 0.6) for c in cases])
+    cases = rp.load(str(tmp_path))
+    d = rp.analyse(cases, {p: {f"s{s}": 0.5 for s in range(3)} for p in cases}, {p: True for p in cases})["registered"]
+    spec = importlib.util.spec_from_file_location("independent_check", Path(__file__).parents[1] / "scripts/independent_check.py")
+    ic = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(ic)
+    monkeypatch.setattr(ic, "R", tmp_path)
+    other = ic.pipelines()
+    assert len(cases) == 12 and {k: len(v) for k, v in other.items()} == {"L5": 12, "L6": 12, "L7": 12}
+    for k in d:
+        assert d[k]["diff"] == pytest.approx(sum(a - b for a, b in other[k].values()) / 12), k
+    assert any(abs(x["diff"]) > 0.01 for x in d.values())
