@@ -19,6 +19,26 @@ Rule: total error = 1 - k r. All ten finished runs give k = 0.928.
 
 Within 0.05 of the prediction: 9 of 10. Root mean square difference 0.038. The rule names the strategy with the lower total error in 10 of 10.
 
+## From a small sample to all other problems
+
+Root mean square difference between the total error on the problems outside the sample and its forecast from m problems inside it. Rule: 1 - k r, needs the solutions of the m problems only. Direct: the total error measured on them, needs ten labelled candidates for each.
+
+| Verifier, problems | m = 25: rule | direct | m = 50: rule | direct |
+|---|---|---|---|---|
+| Qwen 7B, held-out | 0.065 | 0.105 | 0.057 | 0.087 |
+| Qwen 7B, MBPP+ | 0.087 | 0.137 | 0.085 | 0.119 |
+| Qwen 14B, pilot | - | - | - | - |
+| DeepSeek, held-out | 0.075 | 0.116 | 0.066 | 0.095 |
+| Claude Haiku, held-out | 0.062 | 0.093 | 0.058 | 0.076 |
+| Claude Sonnet, held-out | 0.063 | 0.083 | 0.062 | 0.070 |
+| Claude Opus, held-out | 0.040 | 0.083 | 0.041 | 0.068 |
+| Claude Opus, MBPP+ | 0.063 | 0.114 | 0.065 | 0.101 |
+| Qwen 7B, MBPP+ unused | 0.086 | 0.123 | 0.066 | 0.093 |
+| Qwen 14B, MBPP+ unused | 0.095 | 0.138 | 0.076 | 0.104 |
+
+m = 25, over the 9 finished runs that are large enough: rule 0.072, direct 0.112.
+m = 50, over the 9 finished runs that are large enough: rule 0.065, direct 0.092.
+
 ## New runs (registered, k = 0.93)
 
 Not run yet.

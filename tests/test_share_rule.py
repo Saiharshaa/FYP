@@ -3,7 +3,7 @@ from collections import Counter
 
 import pytest
 
-from verifier.analysis.share_rule import better, coin, fit, off_by, outcome, share
+from verifier.analysis.share_rule import better, coin, fit, from_a_sample, off_by, outcome, share
 
 
 def test_a_wrong_reference_as_good_as_a_coin_leaves_only_the_right_ones():
@@ -27,3 +27,11 @@ def test_outcomes_fixed_in_advance():
     assert outcome(0.08, (0.01, 0.15)) == "failed"
     assert outcome(-0.08, (-0.2, 0.04)) == "inconclusive"
     assert better({"reading": 0.4, "predicted": 0.3, "observed": 0.5}) == {"by_rule": "reference", "observed": "reading"}
+
+
+def test_a_sample_of_identical_problems_predicts_the_rest_exactly():
+    # every problem has one right reference, one correct and one incorrect candidate, and no error: r = 1 and total error 0 everywhere
+    per = {f"P{i}": [Counter({("n", "right"): 1, ("ref", True, "right", True): 1, ("ref", False, "right", False): 1})] for i in range(8)}
+    assert from_a_sample(per, 1.0, 4, draws=20) == {"rule": pytest.approx(0.0), "direct": pytest.approx(0.0)}
+    assert from_a_sample(per, 0.9, 4, draws=20)["rule"] == pytest.approx(0.1)  # a wrong constant is off by 0.1 on every draw
+    assert from_a_sample(per, 1.0, 5) is None  # a sample must not be larger than the rest

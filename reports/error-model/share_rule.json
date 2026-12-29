@@ -22,6 +22,16 @@
       "better": {
         "by_rule": "reference",
         "observed": "reference"
+      },
+      "from_a_sample": {
+        "25": {
+          "rule": 0.06461767156391306,
+          "direct": 0.10528145345667456
+        },
+        "50": {
+          "rule": 0.057219529002114904,
+          "direct": 0.08650381854791334
+        }
       }
     },
     "Qwen 7B, MBPP+": {
@@ -43,6 +53,16 @@
       "better": {
         "by_rule": "reference",
         "observed": "reference"
+      },
+      "from_a_sample": {
+        "25": {
+          "rule": 0.08697534968844377,
+          "direct": 0.1372630540603839
+        },
+        "50": {
+          "rule": 0.08452984442723051,
+          "direct": 0.11855494627068881
+        }
       }
     },
     "Qwen 14B, pilot": {
@@ -64,7 +84,8 @@
       "better": {
         "by_rule": "reference",
         "observed": "reference"
-      }
+      },
+      "from_a_sample": {}
     },
     "DeepSeek, held-out": {
       "share_right": 0.5663956639566395,
@@ -85,6 +106,16 @@
       "better": {
         "by_rule": "reference",
         "observed": "reference"
+      },
+      "from_a_sample": {
+        "25": {
+          "rule": 0.07548928597622426,
+          "direct": 0.11561351387806428
+        },
+        "50": {
+          "rule": 0.06553765563806506,
+          "direct": 0.09511168523338635
+        }
       }
     },
     "Claude Haiku, held-out": {
@@ -106,6 +137,16 @@
       "better": {
         "by_rule": "reading",
         "observed": "reading"
+      },
+      "from_a_sample": {
+        "25": {
+          "rule": 0.062101586130269656,
+          "direct": 0.09323363744668461
+        },
+        "50": {
+          "rule": 0.05783814575329511,
+          "direct": 0.0757831350716662
+        }
       }
     },
     "Claude Sonnet, held-out": {
@@ -127,6 +168,16 @@
       "better": {
         "by_rule": "reading",
         "observed": "reading"
+      },
+      "from_a_sample": {
+        "25": {
+          "rule": 0.06301447190288027,
+          "direct": 0.08325677979723864
+        },
+        "50": {
+          "rule": 0.06160249467835353,
+          "direct": 0.06968172973354803
+        }
       }
     },
     "Claude Opus, held-out": {
@@ -148,6 +199,16 @@
       "better": {
         "by_rule": "reading",
         "observed": "reading"
+      },
+      "from_a_sample": {
+        "25": {
+          "rule": 0.03960839593028855,
+          "direct": 0.08305017855627367
+        },
+        "50": {
+          "rule": 0.040845011929299305,
+          "direct": 0.0675675035580797
+        }
       }
     },
     "Claude Opus, MBPP+": {
@@ -169,6 +230,16 @@
       "better": {
         "by_rule": "reference",
         "observed": "reference"
+      },
+      "from_a_sample": {
+        "25": {
+          "rule": 0.06280913653807994,
+          "direct": 0.11442605687381459
+        },
+        "50": {
+          "rule": 0.0649591686180304,
+          "direct": 0.10138652014764993
+        }
       }
     },
     "Qwen 7B, MBPP+ unused": {
@@ -190,6 +261,16 @@
       "better": {
         "by_rule": "reference",
         "observed": "reference"
+      },
+      "from_a_sample": {
+        "25": {
+          "rule": 0.08555926216218139,
+          "direct": 0.12250496055914233
+        },
+        "50": {
+          "rule": 0.06627470114295263,
+          "direct": 0.09276816552656038
+        }
       }
     },
     "Qwen 14B, MBPP+ unused": {
@@ -211,6 +292,16 @@
       "better": {
         "by_rule": "reference",
         "observed": "reference"
+      },
+      "from_a_sample": {
+        "25": {
+          "rule": 0.09516307036923918,
+          "direct": 0.13774476667469937
+        },
+        "50": {
+          "rule": 0.07628334581566458,
+          "direct": 0.10433226115875521
+        }
       }
     }
   },

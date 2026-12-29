@@ -1933,3 +1933,7 @@ For DeepSeek on the same problems and the 14B on the 123 held-out problems the r
 
 **Rule, as before.** A prediction is wrong if the 95% interval of observed minus predicted excludes zero. All runs are reported, together with the eight earlier ones, of which one was wrong (Opus on the held-out problems, by 0.003). Problems whose official solution does not equal its own second
 answer (Mbpp/737 last time) are kept in the main figure and left out in a second one, as before.
+
+**Addendum to E1 and E2, still before any reference of the two runs exists: is a small sample enough?** So far r and the total error come from the same problems. A user would measure r on a few solved problems and want to know the error on others. On the nine finished runs that are large enough, r from 25 random problems
+forecasts the total error on all the other problems with a root mean square difference of 0.072 (`share_rule`, 4,000 random samples, k from the other runs). The total error measured directly on the same 25 problems, which needs ten labelled candidates for each, is a worse forecast: 0.112. With 50 problems: 0.065 and 0.092.
+In all nine runs the rule is the better of the two. **Expected for both new runs (k = 0.93, 25 and 50 problems): the rule is again closer than the direct measurement.** Reported whatever comes out; not an entry of the register.

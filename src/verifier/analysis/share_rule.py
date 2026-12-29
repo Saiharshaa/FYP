@@ -18,6 +18,8 @@ import json
 from collections import Counter, defaultdict
 from pathlib import Path
 
+import numpy as np
+
 from verifier.analysis.by_category import _ci
 from verifier.analysis.error_model import RUNS, add, count, load, model
 from verifier.analysis.late_checks import LATER, UNUSED
@@ -25,6 +27,7 @@ from verifier.analysis.late_checks import LATER, UNUSED
 NEW = {"DeepSeek, MBPP+ unused": "E1", "Qwen 14B, held-out": "E2"}
 K = 0.93  # fixed on 2026-12-28 from the ten runs in finished(), before any reference of the two new runs existed
 MARGIN = 0.05
+SAMPLES = (25, 50)
 EARLIER = {"DeepSeek, MBPP+ unused": "DeepSeek, held-out", "Qwen 14B, held-out": "Qwen 14B, MBPP+ unused"}  # the simpler forecast: the same verifier's error elsewhere
 
 
@@ -75,6 +78,25 @@ def coin(counts) -> float | None:
     return None if None in (m["s"], m["d"]) else m["s"] + m["d"]
 
 
+def from_a_sample(per: dict, k: float, m: int, draws: int = 4000, seed: int = 2026) -> dict | None:
+    """How well do m random problems predict the total error on all the others? Root mean square difference for two ways to use the m problems:
+    rule: count the right references (needs their solutions only); direct: measure the total error itself (needs labelled candidates)."""
+    st, both = ("right", "wrong", "unusable"), (True, False)
+    x = np.array([[c["n", "right"], sum(c["n", s] for s in st)] + [n for ok, bad in ((False, True), (True, False))
+                  for n in (sum(c["ref", ok, s, bad] for s in st), sum(c["ref", ok, s, a] for s in st for a in both))] for (c,) in per.values()], float)
+    if m > len(x) / 2:
+        return None
+    rng, diffs = np.random.default_rng(seed), []
+    error = lambda v: v[2] / v[3] + v[4] / v[5]
+    for _ in range(draws):
+        i = rng.permutation(len(x))
+        a, b = x[i[:m]].sum(0), x[i[m:]].sum(0)
+        if a[3] and a[5] and b[3] and b[5]:  # both kinds of candidate on both sides
+            diffs.append((error(b) - (1 - k * a[0] / a[1]), error(b) - error(a)))
+    rule, direct = np.sqrt((np.array(diffs) ** 2).mean(0))
+    return {"rule": float(rule), "direct": float(direct)}
+
+
 def outcome(diff: float, ci) -> str:
     """held: within the margin. failed: outside it and the interval excludes zero. inconclusive: outside it, but zero is still possible."""
     if abs(diff) <= MARGIN:
@@ -94,7 +116,7 @@ def describe(per: dict, k: float) -> dict:
     m = model(c)
     d = {"share_right": share(c), "reading": m.get("error_reading"), "observed": total_error(c), "predicted": 1 - k * share(c), "k_used": k,
          "minus_predicted": off_by(k)(counts), "minus_predicted_ci": _ci(per, off_by(k)), "s_plus_d": coin(counts), "s_plus_d_ci": _ci(per, coin)}
-    return {**d, "better": better(d)}
+    return {**d, "better": better(d), "from_a_sample": {str(m): s for m in SAMPLES if (s := from_a_sample(per, k, m))}}
 
 
 def analyse(results: str) -> dict:
@@ -111,6 +133,11 @@ def analyse(results: str) -> dict:
     return out
 
 
+def sample_mean(ds, m) -> tuple[int, float, float]:
+    xs = [d["from_a_sample"][str(m)] for d in ds if str(m) in d["from_a_sample"]]
+    return len(xs), *((sum(x[k] ** 2 for x in xs) / len(xs)) ** .5 for k in ("rule", "direct"))
+
+
 def to_markdown(rep: dict) -> str:
     iv = lambda d, k, f="+.3f": f"{d[k]:{f}} [{d[k + '_ci'][0]:{f}}, {d[k + '_ci'][1]:{f}}]"
     row = lambda n, d: f"| {n} | {100 * d['share_right']:.0f}% | {iv(d, 's_plus_d', '.2f')} | {d['reading']:.3f} | {d['observed']:.3f} | {d['predicted']:.3f} | {iv(d, 'minus_predicted')} |"
@@ -120,6 +147,12 @@ def to_markdown(rep: dict) -> str:
                       "## Finished runs, each predicted with k from the other nine", "", *head, *(row(n, d) for n, d in rep["finished"].items()), "",
                       f"Within {rep['margin']} of the prediction: {sum(abs(x) <= rep['margin'] for x in miss)} of {len(miss)}. Root mean square difference {(sum(x * x for x in miss) / len(miss)) ** .5:.3f}. "
                       f"The rule names the strategy with the lower total error in {agree} of {len(miss)}.", "",
+                      "## From a small sample to all other problems", "", "Root mean square difference between the total error on the problems outside the sample and its forecast from m problems inside it. "
+                      "Rule: 1 - k r, needs the solutions of the m problems only. Direct: the total error measured on them, needs ten labelled candidates for each.", "",
+                      "| Verifier, problems | m = 25: rule | direct | m = 50: rule | direct |", "|---|---|---|---|---|",
+                      *(f"| {n} | " + " | ".join(f"{d['from_a_sample'][str(m)][w]:.3f}" if str(m) in d["from_a_sample"] else "-" for m in SAMPLES for w in ("rule", "direct")) + " |"
+                        for n, d in {**rep["finished"], **rep["new"]}.items()), "",
+                      *(f"m = {m}, over the {(s := sample_mean(rep['finished'].values(), m))[0]} finished runs that are large enough: rule {s[1]:.3f}, direct {s[2]:.3f}." for m in SAMPLES), "",
                       f"## New runs (registered, k = {rep['k_fixed']})", "",
                       *([*head, *(row(f"{n} ({d['id']})", d) for n, d in rep["new"].items()), "",
                          *(f"{d['id']}: {d['outcome']}. Simpler forecast, the same verifier's total error on its earlier problems: {d['simpler_forecast']:.3f}. "
