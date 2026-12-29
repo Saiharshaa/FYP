@@ -2136,3 +2136,10 @@ Order of runs: the references against the first answers run in CI now (no model)
 
 CI runs 52464278953 and 52464284572 ran the 7B's saved seed-0 references against the 1,197 first answers of the repair pipeline (L5--L7) with `diffref-v2-example`. All 1,197 verdicts equal the ones saved for `diffref-v2`. Of the 531 answers that were not accepted, 455 come with something to tell the coder (352 a wrong result, 77 an exception, 4 a call that did not finish, 22 code that could not be run at all),
 and 76 with nothing, 75 of them because the reference could not be used. The longest message has 175 characters. No repair exists yet. The registered comparisons of the pipeline are now also part of `scripts/independent_check.py` and of the correction for the number of tests.
+
+## 2026-12-29 (01:37): ADDITION to the repair pipeline before any repair exists (descriptive): asking again from scratch
+
+The plan compares one repair with one fresh answer. The same can be done for the whole pipeline without a model call: a rejected answer is thrown away and the coder is asked the plain task again. The coder's other answers at temperature 0.8 and the 7B's verdicts on them have existed since the corpora were made, so the result is known already, as the average over every order of those answers:
+62.4% of the problems with the 7B's reading [58.2, 66.4] and 66.2% with its reference [61.8, 70.3], against 57.2% without a verifier. If a repair pipeline does not beat these numbers, the rejected answer and the message were of no use to the coder, and only the new attempt was. `verifier.analysis.repair_pipeline` reports both beside the repair pipelines. L5 to L7 do not change.
+
+The remaining registered runs go into one job, the most informative first (`scripts/chains/registered_runs.sh`): the repair pipeline, the 14B on the held-out problems, the OpenClaw skill, DeepSeek's other two seeds.

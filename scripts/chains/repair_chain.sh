@@ -56,6 +56,7 @@ judged() {  # wait for their verdicts
 if [ "${1:-}" = first ]; then
   $PY -m verifier.harness.repair_chain first $KEYS; judge first; say "FIRST ANSWERS SENT"; exit 0
 fi
+if [ -s reports/repair-pipeline/repair_pipeline.json ]; then say "finished before"; exit 0; fi
 judged first
 coder
 write again1; write again2; write told1

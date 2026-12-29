@@ -15,11 +15,12 @@ from __future__ import annotations
 import argparse
 import json
 from collections import defaultdict
+from itertools import permutations
 from pathlib import Path
 
 import numpy as np
 
-from verifier.harness.repair_chain import KEYS, STARTS, executed, jsonl, run_name
+from verifier.harness.repair_chain import KEYS, REFERENCE, STARTS, executed, jsonl, run_name
 from verifier.strategies.judge import parse_verdict
 
 BENCHMARK = {"he": "HumanEval+ held-out", "mb": "MBPP+ unused"}
@@ -35,8 +36,9 @@ PIPES = {  # name: (which answers follow, whether the answer of a step is accept
     "perfect verifier": (AGAIN, lambda c, s: c["ok"][s]),
 }
 REGISTERED = {"L5": ("7B, reference", "7B, reading"), "L6": ("7B, reference", "every answer rejected"), "L7": ("7B, reference, failing call told", "7B, reference")}
+AFRESH = {"7B, reading, asked afresh": "reading", "7B, reference, asked afresh": "reference"}  # no repair: see ask_afresh
 OTHERS = [("7B, reading", "no verifier"), ("7B, reference", "no verifier"), ("every answer rejected", "no verifier"), ("7B, reading", "every answer rejected"), ("perfect verifier", "7B, reference"),
-          ("7B, reference or else reading", "7B, reference")]
+          ("7B, reference or else reading", "7B, reference"), ("7B, reference", "7B, reference, asked afresh"), ("7B, reference, failing call told", "7B, reference, asked afresh"), ("7B, reading", "7B, reading, asked afresh")]
 
 
 def follow(case: dict, pipe: str) -> dict:
@@ -92,7 +94,7 @@ def repairs(cases: dict, fresh: dict) -> dict:
             if c["ok"]["first"]:
                 s["right"] += 1; s["kept"] += c["ok"]["again1"]
             else:
-                s["wrong"] += 1; s["fixed"] += c["ok"]["again1"]; s["fresh"] += fresh[p][c["start"]]
+                s["wrong"] += 1; s["fixed"] += c["ok"]["again1"]; s["fresh"] += np.mean([x["ok"] for a, x in fresh[p].items() if a != c["start"]])
                 if "told1" in c["ok"]:
                     s["sent"] += 1; s["told"] += c["ok"]["told1"]; s["plain"] += c["ok"]["again1"]
         for name, a, b in zip(rows, (s["fixed"], s["fresh"], s["fixed"] - s["fresh"], s["kept"], s["told"], s["plain"], s["told"] - s["plain"]), (s["wrong"],) * 3 + (s["right"],) + (s["sent"],) * 3):
@@ -100,26 +102,40 @@ def repairs(cases: dict, fresh: dict) -> dict:
     return {k: dict(zip(("share", "ci"), shares(np.array(v))), of=int(np.array(v)[:, 1].sum())) for k, v in rows.items()}
 
 
-def fresh_answers(results: str) -> dict[tuple[str, str], dict[str, float]]:
-    """(key, problem) -> start -> how many of the coder's other answers at temperature 0.8 are right (they exist since the corpora were made)."""
-    out = {}
+def fresh_answers(results: str) -> dict[tuple[str, str], dict[str, dict]]:
+    """(key, problem) -> answer -> its label and the 7B's two verdicts, for all of the coder's answers at temperature 0.8. They exist since the corpora were made."""
+    out = defaultdict(dict)
     for key, k in KEYS.items():
-        per = defaultdict(dict)
-        for c in k["corpora"]:
+        for c, run in zip(k["corpora"], k["reading"]):
             for r in jsonl(Path(results) / c / "corpus.jsonl"):
                 if r["candidate_id"].startswith("T0.8-"):
-                    per[r["problem_id"]]["s" + r["candidate_id"][5:]] = bool(r["correct"])
-        for p, xs in per.items():
-            out[key, p] = {s: (sum(xs.values()) - v) / (len(xs) - 1) for s, v in xs.items()}
-    return out
+                    out[key, r["problem_id"]]["s" + r["candidate_id"][5:]] = {"ok": bool(r["correct"])}
+            for r in jsonl(Path(results) / run / "log.jsonl"):
+                if r["candidate_id"].startswith("T0.8-") and r["seed"] == 0 and r["strategy"] in ("direct-swapped", REFERENCE):
+                    out[key, r["problem_id"]]["s" + r["candidate_id"][5:]]["reading" if r["strategy"] == "direct-swapped" else "reference"] = parse_verdict(r["response"])
+    return dict(out)
+
+
+def ask_afresh(pool: dict, start: str, judge: str) -> dict:
+    """The same pipeline without a repair: a rejected answer is thrown away and the task is asked again. Average over every order of the coder's other answers."""
+    out = []
+    for a, b in permutations([s for s in pool if s != start], 2):
+        path = [start]
+        for nxt in (a, b):
+            if pool[path[-1]][judge] is True:
+                break
+            path.append(nxt)
+        out.append((pool[path[-1]]["ok"], len(path)))
+    return {"solved": sum(o for o, _ in out) / len(out), "calls": sum(n for _, n in out) / len(out), "fixed": 0, "broken": 0}
 
 
 def analyse(cases: dict, fresh: dict, own: dict) -> dict:
     done = {pipe: {p: [follow(c, pipe) for c in xs] for p, xs in cases.items()} for pipe in PIPES}
+    done |= {name: {p: [ask_afresh(fresh[p], c["start"], judge) for c in xs] for p, xs in cases.items()} for name, judge in AFRESH.items()}
     total = lambda pipe, what, keys: np.array([sum(o[what] for o in done[pipe][p]) / len(done[pipe][p]) for p in keys])
     out = {"problems": len(cases), "starts": STARTS, "pipelines": {}, "registered": {}, "differences": {}, "repairs": repairs(cases, fresh)}
     groups = {"all": sorted(cases), **{BENCHMARK[k]: sorted(p for p in cases if p[0] == k) for k in KEYS if any(p[0] == k for p in cases)}}
-    for pipe in PIPES:
+    for pipe in done:
         out["pipelines"][pipe] = {"calls": float(total(pipe, "calls", groups["all"]).mean()), "fixed": int(sum(o["fixed"] for xs in done[pipe].values() for o in xs)), "broken": int(sum(o["broken"] for xs in done[pipe].values() for o in xs)),
                                   "solved": {g: dict(zip(("share", "ci"), shares(np.stack([total(pipe, "solved", ps), np.ones(len(ps))], axis=1)))) for g, ps in groups.items()}}
     def difference(a, b):
@@ -138,7 +154,7 @@ def markdown(d: dict) -> str:
     groups = list(d["pipelines"]["no verifier"]["solved"])
     L = ["# Generate, verify, repair with a small coder", "", f"Coder: Qwen2.5-Coder 1.5B. {d['problems']} problems, {d['starts']} starts each, at most two repairs, the last answer counts.", "",
          "| Pipeline | solved, " + " | solved, ".join(groups) + " | coder calls per problem | repairs that fixed | that broke |", "|" + "---|" * (len(groups) + 4)]
-    L += [f"| {n} | " + " | ".join(pc(x["solved"][g]) for g in groups) + f" | {x['calls']:.2f} | {x['fixed']} | {x['broken']} |" for n, x in d["pipelines"].items()]
+    L += [f"| {n} | " + " | ".join(pc(x["solved"][g]) for g in groups) + f" | {x['calls']:.2f} | " + ("- | - |" if n in AFRESH else f"{x['fixed']} | {x['broken']} |") for n, x in d["pipelines"].items()]
     L += ["", "For comparison, the 7B's own program (its seed-0 reference) solves " + ", ".join(f"{100 * v:.1f}% ({g})" for g, v in d["own_program"].items()) + ".", "", "## Registered", ""]
     L += [f"- {k} ({x['outcome']}): {x['first']} minus {x['second']}: {pt(x)} points; " + "; ".join(f"{g} {pt(v)}" for g, v in x["by_benchmark"].items()) + "." for k, x in d["registered"].items()]
     L += ["", "## Other differences (descriptive)", "", "| | " + " | ".join(groups) + " |", "|" + "---|" * (len(groups) + 1)] + [f"| {k} | " + " | ".join(pt(v[g]) for g in groups) + " |" for k, v in d["differences"].items()]

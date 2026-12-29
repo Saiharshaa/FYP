@@ -47,7 +47,8 @@ def test_where_each_pipeline_stops(pipe, solved, calls, fixed, broken):
 def test_the_registered_differences_by_hand():
     good = {"start": "s0", "ok": {"first": True, "again1": True, "again2": True}, "reading": {"first": True, "again1": True}, "reference": {"first": True, "again1": True}}
     cases = {("he", f"P{i}"): [CASE] for i in range(3)} | {("mb", f"Q{i}"): [good] for i in range(5)}
-    d = rp.analyse(cases, {p: {"s0": 0.5} for p in cases}, {p: True for p in cases})
+    pool = {"s0": {"ok": False, "reading": True, "reference": False}, "s1": {"ok": True, "reading": True, "reference": True}, "s2": {"ok": False, "reading": True, "reference": None}}
+    d = rp.analyse(cases, {p: pool for p in cases}, {p: True for p in cases})
     assert d["pipelines"]["no verifier"]["solved"]["all"]["share"] == pytest.approx(5 / 8) and d["pipelines"]["perfect verifier"]["solved"]["all"]["share"] == 1
     assert d["registered"]["L5"]["diff"] == 0 and d["registered"]["L7"]["diff"] == pytest.approx(3 / 8) and d["registered"]["L7"]["by_benchmark"]["MBPP+ unused"]["diff"] == 0
     r = d["repairs"]
@@ -81,7 +82,8 @@ def test_two_separate_programs_agree_on_a_made_up_experiment(tmp_path, monkeypat
             write(tmp_path / f"gen-pipe-{step}-{key}-x7b/exec_records.jsonl", [says(c, x) for c, x in v.items()])
         write(tmp_path / f"verify-pipe-again1-{key}-x7b/log.jsonl", [says(c, rng.random() < 0.6) for c in cases])
     cases = rp.load(str(tmp_path))
-    d = rp.analyse(cases, {p: {f"s{s}": 0.5 for s in range(3)} for p in cases}, {p: True for p in cases})["registered"]
+    pool = {f"s{s}": {"ok": True, "reading": True, "reference": True} for s in range(3)}
+    d = rp.analyse(cases, {p: pool for p in cases}, {p: True for p in cases})["registered"]
     spec = importlib.util.spec_from_file_location("independent_check", Path(__file__).parents[1] / "scripts/independent_check.py")
     ic = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(ic)
@@ -91,3 +93,11 @@ def test_two_separate_programs_agree_on_a_made_up_experiment(tmp_path, monkeypat
     for k in d:
         assert d[k]["diff"] == pytest.approx(sum(a - b for a, b in other[k].values()) / 12), k
     assert any(abs(x["diff"]) > 0.01 for x in d.values())
+
+
+def test_asking_afresh_averages_over_every_order_of_the_other_answers():
+    pool = {"s0": {"ok": False, "reading": True, "reference": False}, "s1": {"ok": True, "reading": True, "reference": True}, "s2": {"ok": False, "reading": True, "reference": None}, "s3": {"ok": False, "reading": True, "reference": True}}
+    assert rp.ask_afresh(pool, "s0", "reading") == {"solved": 0, "calls": 1, "fixed": 0, "broken": 0}  # reading accepts the wrong answer at once
+    # the reference rejects s0; then s1 (right, accepted), s3 (wrong, accepted) or s2 (rejected) followed by s1 or s3: 2 + 2 orders of 2 calls, 2 of 3 calls
+    x = rp.ask_afresh(pool, "s0", "reference")
+    assert x["solved"] == pytest.approx(3 / 6) and x["calls"] == pytest.approx((4 * 2 + 2 * 3) / 6)
