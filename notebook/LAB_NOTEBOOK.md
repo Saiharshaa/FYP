@@ -1973,3 +1973,8 @@ Claude models on the held-out problems, the 14B on the pilot, the 7B and Opus on
 
 **What is known.** The share of references that are right on their own inputs, which is an upper bound for replies with inputs: 81% for the 7B on the held-out problems, 61% on the unused MBPP+ problems, 57% for DeepSeek, 91--97% for Claude. Picking with the reference ends with a correct program for about 75%, 67%, 68% and 78--80%.
 Expected: Claude's own programs beat even a perfect choice among the ten. For the open models the answer is open.
+
+**Two more questions, added at 00:20 before any of the labels was read** (the first CI run had finished; nothing had been opened).
+(f) A rule a user could follow: pick one of the accepted candidates, and if none is accepted take the verifier's own program instead of a random candidate. Compared with (a) and (b).
+(g) How well "right on its own inputs" stands for "correct": the share of references called right that pass all of the benchmark's tests, and the share of references called wrong that pass them too. The second group disagrees with the official solution only on inputs the
+benchmark does not test, so it measures how many "wrong" references are a matter of the inputs.
