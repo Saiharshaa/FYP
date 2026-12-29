@@ -2037,3 +2037,30 @@ The expectation written down before (Claude's own programs beat a perfect choice
 
 **(g) Right on its own inputs against correct by all tests.** Of the references called right, 85--95% pass all of the benchmark's tests. Of those called wrong, 11--41% pass them (60% of 15 for the 14B's pilot): they disagree with the official solution only where the benchmark does not look. And 61--71% of the 7B's and DeepSeek's unusable replies hold a
 correct program (130 of the 199); it is the list of inputs that failed. That is one reason why reading instead of rejecting helps (N1--N3).
+
+## 2026-12-29 (night): EXPLORATORY: checks made after an examiner-style review of the report
+
+The final report was reviewed as a strict examiner would, by a Claude model that had seen none of the work. These checks answer its questions. All use verdicts that were already logged, and none was planned before the data were known.
+
+**Is the reference better, or only stricter?** (`verifier.analysis.threshold_free`) Three verdicts per candidate give a score from 0 to 3, and the area under the ROC curve compares two such scores without a threshold.
+
+| | reading | reference | difference |
+|---|---|---|---|
+| 7B, held-out | 0.75 | 0.93 | +0.17 [0.11, 0.23] |
+| 7B, first 100 MBPP+ | 0.75 | 0.86 | +0.11 [0.04, 0.17] |
+| 7B, 276 unused MBPP+ | 0.76 | 0.85 | +0.10 [0.06, 0.14] |
+| DeepSeek, held-out (two verdicts per side: reading with each order of options, references of seeds 0 and 1) | 0.75 | 0.84 | +0.09 [0.02, 0.16] |
+
+Better, and not only stricter. If all three readings of the 7B have to accept, 43% of the incorrect held-out programs still pass.
+
+**How sure is the needed share?** (`late_checks`, bootstrap over problems) The point estimates were reported without intervals, and those are wide: 7B 53% [28, 67] on the held-out problems, 56% [22, 73] on the first 100 MBPP+ problems and 49% [33, 62] on the unused ones, 14B 67% [28, 93] on the pilot and 68% [59, 76],
+DeepSeek 43% [21, 59]. Only for the 7B on the held-out problems is the surplus (the share that was right minus the share needed) above zero with its whole interval: +28 points [12, 54]. On LiveCodeBench the 7B needed 41% [29, 52] and had 35%: -6 points [-20, 8]. The report now says "roughly half to two thirds" and gives the caution.
+
+**G1 by benchmark.** The registered test pooled two benchmarks (+0.03 [-0.15, 0.19]). Apart, the 7B's reference is ahead on Haiku's HumanEval+ code (+0.13 [-0.07, 0.33]) and behind on its LiveCodeBench code (-0.18 [-0.47, 0.07]). Neither interval excludes zero. "The advantage does not hold for a stronger generator" was too strong:
+it is not shown, and the two benchmarks point in different directions.
+
+**14B against 7B on the pilot** (MCC, same candidates): reading +0.12 [-0.10, 0.35], self-tests +0.07 [-0.04, 0.21], reference +0.09 [-0.08, 0.24], direct reading -0.02 [-0.17, 0.18]. Forty problems cannot show a size effect. The report no longer states one.
+
+**The 1.5B's missing verdicts.** 163 of its 1,200 reasoning answers have no verdict in the requested form. The report blamed LaTeX. Only 26 of them contain any, 32 were cut off, and the more tolerant second parser recovers 20. With it the MCC of a single answer falls from 0.06 to 0.03, and that of the vote from 0.22 [0.03, 0.39] to 0.09 [-0.08, 0.27].
+
+**A wrong statement about the logs.** The README said that no raw model output is public because some of it contains LiveCodeBench problem text. In fact twelve branches used to send programs to the CI sandbox do contain such text. The README is corrected. What happens to the branches is for the author to decide.
