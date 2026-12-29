@@ -1890,3 +1890,7 @@ prompts. If X3 fails, the advantage stays confirmed for Qwen models only. If M3 
 **Stop rule** as on 5 December: if the server's smoke test fails, or more than 20% of DeepSeek's reading answers give no verdict, the run stops and that is reported.
 
 Run: `scripts/chains/open_models_chain.sh`, tonight. References are written on the Mac and executed in CI.
+
+**Added the same night, before any answer of the run above was scored: seeds 1 and 2 for DeepSeek (descriptive).** So far its three reference seeds on the held-out problems are compared with one seed of reading. `scripts/chains/ds_seeds_chain.sh`
+adds seeds 1 and 2 of reading there, and of both strategies on the 276 unused MBPP+ problems, in runs of their own. Then DeepSeek has three seeds of both strategies on both benchmarks, like the 7B. The three-seed differences are reported next to
+X1 and X3, which stay decided by seed 0. They add no entry to the register.
