@@ -252,3 +252,21 @@ def test_v2_registry():
     assert s2.template_sha256 == EXEC_STRATEGIES["selftest"].template_sha256
     assert d2.artefact_strategy == "diffref-v2" and d2.harness == 2 and d2.max_tokens == 1536
     assert "never the expected result" in d2.template.replace("\\\n", "")
+
+
+def test_example_harness_gives_the_same_verdicts_and_the_shortest_failing_call():
+    art = "def reference(xs, k):\n    return sorted(xs)[:k]\ndef gen_inputs():\n    return [([5, 4, 3, 2, 1], 2), ([1, 2], 1), ([3, 1], 1), ([2, 2, 1], 3)]\n"
+    want = {
+        "def f(xs, k):\n    return sorted(xs)[:k]\n": None,
+        "def f(xs, k):\n    return xs[:k]\n": {"args": "[3, 1], 1", "expected": "[1]", "how": "returned", "got": "[3]"},
+        "def f(xs, k):\n    return sorted(xs)[k]\n": {"args": "[1, 2], 1", "expected": "[1]", "how": "returned", "got": "2"},
+        "def f(xs, k):\n    return 1 / (len(xs) - 2)\n": {"args": "[1, 2], 1", "expected": "[1]", "how": "raised", "got": "ZeroDivisionError"},
+        "def f(xs, k):\n    while xs[0] == 3: pass\n    return sorted(xs)[:k]\n": {"args": "[3, 1], 1", "expected": "[1]", "how": "timeout", "got": ""},
+    }
+    for sol, example in want.items():
+        out = {}
+        for harness in (2, 6):
+            p = subprocess.run([sys.executable, "-c", build_script("diffref", sol, art, "f", "@@n@@", harness=harness)], capture_output=True, text=True, timeout=60)
+            out[harness] = parse_result(p.stdout, "@@n@@")
+        assert out[6].pop("example") == example and out[2] == out[6], sol
+        assert decide("diffref", out[2]) == decide("diffref", out[6]) == (example is None)

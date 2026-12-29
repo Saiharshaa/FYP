@@ -2102,3 +2102,32 @@ A fault in the shared loading, scoring or bootstrap code would affect every resu
 reply itself and has its own random numbers. It covers the registered comparisons of two strategies, or of two verifiers' references, that are decided by MCC or by false accepts: H1, H2, C1, C2, M1, M2, X1, X2, F1, S1, S2, G1, F2, R1 and R2.
 
 All fifteen estimates agree to the sixth digit where the project's value is saved with that precision, and to three digits for S2. The ends of the intervals differ by at most 0.006. X3, X4, M3 and M4 are in the script and will be checked as soon as they exist.
+
+## 2026-12-29 (01:26): PRE-REGISTRATION: the repair pipeline with a weak coder, and the control that was missing (L5, L6, L7)
+
+**Why.** The first repair experiment (L1--L4) could not rank the verifiers. Its coder, Claude Haiku, was right at the first attempt on 160 of 173 problems, so there was little to repair, and a pipeline that rejects every answer was never run. The small generator of this project is wrong on about 40% of its first answers. With it as the coder,
+a verifier has something to do, no API is needed, and the missing control is cheap.
+
+**Design** (`verifier.harness.repair_chain`, `scripts/chains/repair_chain.sh`).
+- *Coder:* Qwen2.5-Coder 1.5B, temperature 0.8, as when it wrote the corpora. *Problems:* the 123 held-out HumanEval+ and the 276 unused MBPP+ problems. *Starts:* three per problem, the coder's answers `T0.8-0` to `T0.8-2`, which are labelled and judged already.
+- A rejected answer goes back with the task, the answer and the sentence of the first experiment. At most two repairs; the last answer counts, accepted or not.
+- **All verifiers share the coder's answers.** The message to the coder does not say who rejected the answer or why, so its reply is the same for every verifier. One chain of three answers per start serves all pipelines, and a verifier only decides where the chain stops. The pipelines then differ in nothing but the verdicts, not even in the coder's luck.
+- *Pipelines:* no verifier; **every answer rejected** (the control: two blind retries for all); the 7B by reading (INCORRECT first, seed 0); the 7B's reference (seed 0, its saved references, run in CI); reference or else reading (the rule of N1); a perfect verifier.
+- *One pipeline with answers of its own:* the 7B's reference with **a failing call told**. The message then also says, for example, "The call f(3) returned 3, but the correct result is 6." It is the call with the shortest arguments among those on which the two programs differ (new harness variant `diffref-v2-example`, same verdicts as `diffref-v2`, tested).
+  What the coder is told is the reference's result, which can be wrong. If the reference cannot be used there is nothing to tell, and the plain sentence is sent.
+- *Outcome:* the last answer passes all of the benchmark's tests. Each start counts a third of its problem; 95% bootstrap over the 399 problems, 2,000 resamples (`verifier.analysis.repair_pipeline`).
+
+**Predictions** (confirmed if the interval lies above zero).
+- **L5 (primary):** the pipeline with the 7B's reference solves more than the pipeline with its reading.
+- **L6:** the pipeline with the 7B's reference solves more than the control that rejects every answer.
+- **L7:** with a failing call told, the reference's pipeline solves more than with the plain sentence.
+
+**What is known.** The first answers, their labels and both verdicts of the 7B on them. No repair exists. If a repair were as good as one more fresh answer of the coder to the same problem, the existing answers and verdicts would give: no verifier 58%, every answer rejected 58%, reading 62%, reference 65%, perfect verifier 69%. L5 and L6 are therefore likely unless the small
+coder repairs worse than it writes. L7 is open: the fact helps only if a 1.5B model can use it, and about a third of the MBPP+ references are wrong.
+
+**Descriptive:** both benchmarks apart; coder calls per problem; right answers that a repair broke; whether a repair is better than one more fresh answer to the same problem (the coder's other answers at the same temperature exist); the failing call against the plain sentence on the same answers. For comparison, the 7B's own program alone solves 82% of the held-out and 70% of
+the MBPP+ problems (exploratory result above), more than any pipeline with this coder is expected to. The experiment is about what a verifier adds when the code comes from a weaker agent, not about the best way to solve these problems.
+
+**What will be said.** L5 holds: with a weak coder the more reliable way of checking also gives the better pipeline. L5 fails: better verdicts did not turn into more solved problems. L6 fails: simply trying again does as well. L7 is reported either way.
+
+Order of runs: the references against the first answers run in CI now (no model). Everything else waits for a free night, after the runs that are queued.

@@ -1,0 +1,166 @@
+"""Does a more reliable verifier lead to more solved problems when the coder is weak? (registered on 2026-12-29: L5 to L7)
+
+Coder: the 1.5B. Problems: 123 held-out HumanEval+ and 276 unused MBPP+, three starts each. A rejected answer goes back at most twice, and the last
+answer counts. All pipelines except the last one share the coder's answers (verifier.harness.repair_chain) and differ only in where they stop.
+
+L5 (primary): the 7B's reference solves more problems than its reading.
+L6: the 7B's reference solves more than a control that sends every answer back twice.
+L7: telling the coder a call on which its program and the reference differ solves more than the plain sentence.
+Decided by the 95% bootstrap interval over the 399 problems (each start counts a third). Everything else is descriptive.
+
+    python -m verifier.analysis.repair_pipeline --out reports/repair-pipeline
+"""
+from __future__ import annotations
+
+import argparse
+import json
+from collections import defaultdict
+from pathlib import Path
+
+import numpy as np
+
+from verifier.harness.repair_chain import KEYS, STARTS, executed, jsonl, run_name
+from verifier.strategies.judge import parse_verdict
+
+BENCHMARK = {"he": "HumanEval+ held-out", "mb": "MBPP+ unused"}
+OWN = {"he": "own-heldout-x7b", "mb": "own-mbpp276-x7b"}
+AGAIN, TOLD = ("first", "again1", "again2"), ("first", "told1", "told2")
+PIPES = {  # name: (which answers follow, whether the answer of a step is accepted)
+    "no verifier": (AGAIN, lambda c, s: True),
+    "every answer rejected": (AGAIN, lambda c, s: False),
+    "7B, reading": (AGAIN, lambda c, s: c["reading"][s] is True),
+    "7B, reference": (AGAIN, lambda c, s: c["reference"][s] is True),
+    "7B, reference or else reading": (AGAIN, lambda c, s: (c["reading"] if c["reference"][s] is None else c["reference"])[s] is True),
+    "7B, reference, failing call told": (TOLD, lambda c, s: c["reference"][s] is True),
+    "perfect verifier": (AGAIN, lambda c, s: c["ok"][s]),
+}
+REGISTERED = {"L5": ("7B, reference", "7B, reading"), "L6": ("7B, reference", "every answer rejected"), "L7": ("7B, reference, failing call told", "7B, reference")}
+OTHERS = [("7B, reading", "no verifier"), ("7B, reference", "no verifier"), ("every answer rejected", "no verifier"), ("7B, reading", "every answer rejected"), ("perfect verifier", "7B, reference"),
+          ("7B, reference or else reading", "7B, reference")]
+
+
+def follow(case: dict, pipe: str) -> dict:
+    """One start through one pipeline: whether the last answer is right, the coder's calls, and what the repairs changed."""
+    steps, accepts = PIPES[pipe]
+    path = [steps[0]]
+    for nxt in steps[1:]:
+        if accepts(case, path[-1]):
+            break
+        path.append(nxt)
+    ok = [case["ok"][s] for s in path]
+    return {"solved": ok[-1], "calls": len(path), "fixed": sum(b and not a for a, b in zip(ok, ok[1:])), "broken": sum(a and not b for a, b in zip(ok, ok[1:]))}
+
+
+def load(results: str = "results") -> dict[tuple[str, str], list[dict]]:
+    """(key, problem) -> its three starts, each with labels and verdicts by step."""
+    root, out = Path(results), defaultdict(list)
+    for key, k in KEYS.items():
+        ok = {s: {(r["problem_id"], r["candidate_id"]): bool(r["correct"]) for r in jsonl(root / run_name(s, key) / "corpus.jsonl")} for s in {*AGAIN, *TOLD}}
+        ref = {s: {c: v for c, (v, _) in executed(root, s, key).items()} for s in ("first", "again1", "told1")}
+        read = {"first": {}, "again1": {}}
+        for run in k["reading"]:
+            for r in jsonl(root / run / "log.jsonl"):
+                if r["strategy"] == "direct-swapped" and r["seed"] == 0 and r["candidate_id"].startswith("T0.8-") and int(r["candidate_id"][5:]) < STARTS:
+                    read["first"][r["problem_id"], "s" + r["candidate_id"][5:]] = parse_verdict(r["response"])
+        for r in jsonl(root / f"verify-{run_name('again1', key)}-x7b" / "log.jsonl"):
+            read["again1"][r["problem_id"], r["candidate_id"]] = parse_verdict(r["response"])
+        for c in ok["first"]:
+            missing = [s for s in AGAIN if c not in ok[s]] + [s for s in ref if s != "told1" and c not in ref[s]] + [s for s in read if c not in read[s]]
+            if ref["first"].get(c) is not True:  # rejected, so the pipeline with a failing call goes on
+                missing += [s for s in ("told1",) if c not in ok[s] or c not in ref[s]] + (["told2"] if ref["told1"].get(c) is not True and c not in ok["told2"] else [])
+            if missing:
+                raise ValueError(f"{key} {c}: not finished: {missing}")
+            out[key, c[0]].append({"start": c[1], "ok": {s: v[c] for s, v in ok.items() if c in v}, "reference": {s: v[c] for s, v in ref.items() if c in v}, "reading": {s: v[c] for s, v in read.items()}})
+    return dict(out)
+
+
+def shares(x: np.ndarray, n: int = 2000, seed: int = 2026) -> tuple[float, list[float]]:
+    """Mean over problems of the first column divided by that of the second, with its bootstrap interval."""
+    rng = np.random.default_rng(seed)
+    s = rng.multinomial(len(x), np.full(len(x), 1 / len(x)), size=n) @ x
+    keep = s[:, 1] > 0
+    return float(x[:, 0].sum() / x[:, 1].sum()), [float(v) for v in np.percentile(s[keep, 0] / s[keep, 1], [2.5, 97.5])]
+
+
+def repairs(cases: dict, fresh: dict) -> dict:
+    """What happens to an answer that is sent back once, and whether a repair is better than one more fresh answer to the same problem."""
+    rows = {k: [] for k in ("wrong answers that the repair fixes", "the coder's other answers to these problems that are right", "repair minus fresh answer", "right answers that stay right",
+                            "fixed with a failing call told", "fixed with the plain sentence, same answers", "told minus plain")}
+    for p, xs in cases.items():
+        s = defaultdict(float)
+        for c in xs:
+            if c["ok"]["first"]:
+                s["right"] += 1; s["kept"] += c["ok"]["again1"]
+            else:
+                s["wrong"] += 1; s["fixed"] += c["ok"]["again1"]; s["fresh"] += fresh[p][c["start"]]
+                if "told1" in c["ok"]:
+                    s["sent"] += 1; s["told"] += c["ok"]["told1"]; s["plain"] += c["ok"]["again1"]
+        for name, a, b in zip(rows, (s["fixed"], s["fresh"], s["fixed"] - s["fresh"], s["kept"], s["told"], s["plain"], s["told"] - s["plain"]), (s["wrong"],) * 3 + (s["right"],) + (s["sent"],) * 3):
+            rows[name].append([a, b])
+    return {k: dict(zip(("share", "ci"), shares(np.array(v))), of=int(np.array(v)[:, 1].sum())) for k, v in rows.items()}
+
+
+def fresh_answers(results: str) -> dict[tuple[str, str], dict[str, float]]:
+    """(key, problem) -> start -> how many of the coder's other answers at temperature 0.8 are right (they exist since the corpora were made)."""
+    out = {}
+    for key, k in KEYS.items():
+        per = defaultdict(dict)
+        for c in k["corpora"]:
+            for r in jsonl(Path(results) / c / "corpus.jsonl"):
+                if r["candidate_id"].startswith("T0.8-"):
+                    per[r["problem_id"]]["s" + r["candidate_id"][5:]] = bool(r["correct"])
+        for p, xs in per.items():
+            out[key, p] = {s: (sum(xs.values()) - v) / (len(xs) - 1) for s, v in xs.items()}
+    return out
+
+
+def analyse(cases: dict, fresh: dict, own: dict) -> dict:
+    done = {pipe: {p: [follow(c, pipe) for c in xs] for p, xs in cases.items()} for pipe in PIPES}
+    total = lambda pipe, what, keys: np.array([sum(o[what] for o in done[pipe][p]) / len(done[pipe][p]) for p in keys])
+    out = {"problems": len(cases), "starts": STARTS, "pipelines": {}, "registered": {}, "differences": {}, "repairs": repairs(cases, fresh)}
+    groups = {"all": sorted(cases), **{BENCHMARK[k]: sorted(p for p in cases if p[0] == k) for k in KEYS if any(p[0] == k for p in cases)}}
+    for pipe in PIPES:
+        out["pipelines"][pipe] = {"calls": float(total(pipe, "calls", groups["all"]).mean()), "fixed": int(sum(o["fixed"] for xs in done[pipe].values() for o in xs)), "broken": int(sum(o["broken"] for xs in done[pipe].values() for o in xs)),
+                                  "solved": {g: dict(zip(("share", "ci"), shares(np.stack([total(pipe, "solved", ps), np.ones(len(ps))], axis=1)))) for g, ps in groups.items()}}
+    def difference(a, b):
+        return {g: dict(zip(("diff", "ci"), shares(np.stack([total(a, "solved", ps) - total(b, "solved", ps), np.ones(len(ps))], axis=1)))) for g, ps in groups.items()}
+    for k, (a, b) in REGISTERED.items():
+        d = difference(a, b)
+        out["registered"][k] = {"first": a, "second": b, **d["all"], "outcome": "confirmed" if d["all"]["ci"][0] > 0 else "not confirmed", "by_benchmark": {g: v for g, v in d.items() if g != "all"}}
+    out["differences"] = {f"{a} minus {b}": difference(a, b) for a, b in OTHERS}
+    out["own_program"] = {g: float(np.mean([own[p] for p in ps])) for g, ps in groups.items()}
+    return out
+
+
+def markdown(d: dict) -> str:
+    pc = lambda x: f"{100 * x['share']:.1f}% [{100 * x['ci'][0]:.1f}, {100 * x['ci'][1]:.1f}]"
+    pt = lambda x: f"{100 * x['diff']:+.1f} [{100 * x['ci'][0]:+.1f}, {100 * x['ci'][1]:+.1f}]"
+    groups = list(d["pipelines"]["no verifier"]["solved"])
+    L = ["# Generate, verify, repair with a small coder", "", f"Coder: Qwen2.5-Coder 1.5B. {d['problems']} problems, {d['starts']} starts each, at most two repairs, the last answer counts.", "",
+         "| Pipeline | solved, " + " | solved, ".join(groups) + " | coder calls per problem | repairs that fixed | that broke |", "|" + "---|" * (len(groups) + 4)]
+    L += [f"| {n} | " + " | ".join(pc(x["solved"][g]) for g in groups) + f" | {x['calls']:.2f} | {x['fixed']} | {x['broken']} |" for n, x in d["pipelines"].items()]
+    L += ["", "For comparison, the 7B's own program (its seed-0 reference) solves " + ", ".join(f"{100 * v:.1f}% ({g})" for g, v in d["own_program"].items()) + ".", "", "## Registered", ""]
+    L += [f"- {k} ({x['outcome']}): {x['first']} minus {x['second']}: {pt(x)} points; " + "; ".join(f"{g} {pt(v)}" for g, v in x["by_benchmark"].items()) + "." for k, x in d["registered"].items()]
+    L += ["", "## Other differences (descriptive)", "", "| | " + " | ".join(groups) + " |", "|" + "---|" * (len(groups) + 1)] + [f"| {k} | " + " | ".join(pt(v[g]) for g in groups) + " |" for k, v in d["differences"].items()]
+    L += ["", "## What one repair does (descriptive)", "", "| | share [95% CI] | of |", "|---|---|---|"] + [f"| {k} | {pc(v)} | {v['of']} |" for k, v in d["repairs"].items()]
+    return "\n".join(L) + "\n"
+
+
+def own_programs(results: str) -> dict[tuple[str, str], bool]:
+    return {(key, r["problem_id"]): bool(r["correct"]) for key, run in OWN.items() for r in jsonl(Path(results) / run / "corpus.jsonl") if r["candidate_id"] == "own-s0"}
+
+
+def main(argv=None) -> None:
+    ap = argparse.ArgumentParser(prog="python -m verifier.analysis.repair_pipeline")
+    ap.add_argument("--results", default="results")
+    ap.add_argument("--out", default="reports/repair-pipeline")
+    a = ap.parse_args(argv)
+    d, o = analyse(load(a.results), fresh_answers(a.results), own_programs(a.results)), Path(a.out)
+    o.mkdir(parents=True, exist_ok=True)
+    (o / "repair_pipeline.json").write_text(json.dumps(d, indent=1))
+    (o / "repair_pipeline.md").write_text(markdown(d))
+    print(markdown(d))
+
+
+if __name__ == "__main__":
+    main()
