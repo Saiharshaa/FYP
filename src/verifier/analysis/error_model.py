@@ -48,10 +48,11 @@ def _jl(path: Path):
     return [json.loads(line) for line in path.open() if line.strip()]
 
 
-def load(results, verify: str, gen: str, corpus: str, strict: bool = False) -> dict[str, list[dict]]:
+def load(results, verify: str, gen: str, corpus: str, strict: bool = False, reading: str = READING) -> dict[str, list[dict]]:
     """Per problem, one row per candidate, strategy and seed. state: right / wrong / unusable (reference only).
 
-    strict: the reference's verdicts and states when a list is not equal to a tuple (verifier.analysis.strict_compare)."""
+    strict: the reference's verdicts and states when a list is not equal to a tuple (verifier.analysis.strict_compare).
+    reading: the reading prompt to use; its rows are called READING whichever it is."""
     results = Path(results)
     name, suffix = (REFERENCE + "-strict", ".strict") if strict else (REFERENCE, "")
     label = {(r["problem_id"], r["candidate_id"]): bool(r["correct"]) for r in _jl(results / corpus / "corpus.jsonl")}
@@ -59,7 +60,7 @@ def load(results, verify: str, gen: str, corpus: str, strict: bool = False) -> d
              for r in _jl(results / gen / f"artefact_checks{suffix}.jsonl") if r["strategy"] == name}
     rows = defaultdict(list)
     for r in _jl(results / verify / "log.jsonl") + (_jl(results / gen / "exec_records.strict.jsonl") if strict else []):
-        if r["strategy"] not in (READING, name):
+        if r["strategy"] not in (reading, name):
             continue
         v, state = parse_verdict(r["response"]), None
         if r["strategy"] == name:

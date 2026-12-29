@@ -11,6 +11,8 @@ Registered on 2026-12-29 for two runs whose references had not been executed yet
 the 14B on the 123 held-out HumanEval+ problems. On the solved part the total error of the reference is lower than that of reading (interval below
 zero). The other part is reported, not counted. The finished runs, and the idea, were known before.
 
+DeepSeek reads much better with CORRECT listed first than with the registered prompt, so its split is also given with that prompt (descriptive).
+
     python -m verifier.analysis.solved_split --out reports/error-model
 """
 from __future__ import annotations
@@ -73,10 +75,10 @@ def split(x: np.ndarray, n: int = 10_000, seed: int = 0) -> dict:
     return out
 
 
-def rows_of(results: str, parts) -> dict[str, list[dict]]:
+def rows_of(results: str, parts, **options) -> dict[str, list[dict]]:
     out = defaultdict(list)  # one problem can be spread over runs with different seeds
     for part in parts:
-        for p, rs in load(results, *part).items():
+        for p, rs in load(results, *part, **options).items():
             out[p] += rs
     return out
 
@@ -87,6 +89,12 @@ def analyse(results: str) -> dict:
     for n, k in NEW.items():
         if n in out:
             out[n] |= {"id": k, "confirmed": out[n]["solved"]["ci"][1] < 0}
+    for n in out:
+        if n.startswith("DeepSeek"):
+            rows = rows_of(results, ALL[n], reading="direct")
+            read, ref = ({(r["id"], r["seed"]) for rs in rows.values() for r in rs if bool(r["state"]) == s} for s in (False, True))
+            if {k for k in ref if k[1] == 0} <= read:  # the run is finished
+                out[n]["correct_first"] = split(table(rows))
     return out
 
 
@@ -97,6 +105,10 @@ def to_markdown(rep: dict) -> str:
          "| Verifier, problems | solved: reading | reference | difference | not solved: reading | reference | difference | reading: solved minus not solved | judgements solved / not | problems with an unsolved seed |", "|" + "---|" * 10]
     L += [f"| {n}{' (' + d['id'] + ')' if 'id' in d else ''} | {f(d['solved'])} | {f(d['not_solved'])} | {iv(d['reading_solved_minus_not'])} | {d['solved']['judgements']} / {d['not_solved']['judgements']} | "
           f"{d['problems_with_an_unsolved_seed']} of {d['problems']} |" for n, d in rep.items()]
+    plain = {n: d["correct_first"] for n, d in rep.items() if "correct_first" in d}
+    if plain:
+        L += ["", "With CORRECT listed first in the reading prompt (descriptive):", "", "| Verifier, problems | solved: reading | reference | difference | not solved: reading | reference | difference |", "|" + "---|" * 7]
+        L += [f"| {n} | {f(d['solved'])} | {f(d['not_solved'])} |" for n, d in plain.items()]
     new = [d for d in rep.values() if "id" in d]
     return "\n".join([*L, "", "Registered: " + (", ".join(f"{d['id']} {'confirmed' if d['confirmed'] else 'not confirmed'}" for d in new) if new else "K1 and K2 not run yet") + "."]) + "\n"
 

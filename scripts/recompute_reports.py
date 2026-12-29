@@ -92,12 +92,13 @@ def tasks(o):
     add("auto_labels", "report", "--out", f"{o}/reference-probe")
     add("second_rater", "agree", "--key", "reports/label-agreement/cases.json", "--rater", "opus56=reports/label-agreement/rater_a.json",
         "sonnet56=reports/label-agreement/rater_b.json", "--out", f"{o}/label-agreement")
-    unseen = {n: [f"verify-mbpp150-unseen-{n}", f"verify-mbpp126-rest-{n}"] for n in ("x7b", "x14b")}
+    unseen = {n: [f"verify-mbpp150-unseen-{n}", f"verify-mbpp126-rest-{n}"] for n in ("x7b", "x14b", "xds")}
     labels = ["reports/mbpp150-unseen/labels.json", "reports/mbpp126-rest/labels.json"]
     add("subtle_confirm", "--run7", unseen["x7b"][0], "--run14", unseen["x14b"][0], "--out", f"{o}/mbpp150-unseen")
     add("screened_confirm", "--run7", *unseen["x7b"], "--run14", *unseen["x14b"], "--labels", *labels, "--out", f"{o}/mbpp276-unseen")
     add("mbpp_confirm", "--runs", *unseen["x7b"], "--labels", *labels, "--earlier", "verify-mbpp100-mac-x7b", "--out", f"{o}/mbpp276-unseen")
     add("mbpp_confirm", "--runs", *unseen["x14b"], "--labels", *labels, "--out", f"{o}/mbpp276-unseen-x14b")
+    add("mbpp_confirm", "--runs", *unseen["xds"], "--labels", *labels, "--out", f"{o}/mbpp276-unseen-xds")
     add("unseen_robustness", "--out", f"{o}/mbpp276-unseen")
     add("mbpp_seeds", "--out", f"{o}/mbpp276-unseen")
     add("error_model", "--out", f"{o}/error-model")
@@ -111,6 +112,7 @@ def tasks(o):
     add("own_program", "--out", f"{o}/own-program")
     add("fallback", "--out", f"{o}/fallback")
     add("openclaw_skill", "--out", f"{o}/openclaw-skill")
+    add("repair_pipeline", "--out", f"{o}/repair-pipeline")
     add("multiplicity", "--out", f"{o}/multiplicity")
     add("late_checks", "--out", f"{o}/late-checks")
     T.sort(key=lambda t: t[0] not in ("second_rater", "mbpp_seeds", "unseen_robustness"))  # the slowest first: 2-3 minutes each
@@ -167,7 +169,7 @@ def main():
     ap.add_argument("--only", help="only commands whose arguments contain this text, e.g. a run name or a report folder")
     a = ap.parse_args()
     bad = 0
-    for d in [*Q, *ONLY_REPORT, "review-tables", "subtle-review", "mbpp276-unseen", "mbpp276-unseen-x14b", "mbpp150-unseen", "label-agreement", "reference-probe", "error-model"]:
+    for d in [*Q, *ONLY_REPORT, "review-tables", "subtle-review", "mbpp276-unseen", "mbpp276-unseen-x14b", "mbpp276-unseen-xds", "mbpp150-unseen", "label-agreement", "reference-probe", "error-model"]:
         Path(a.out, d).mkdir(parents=True, exist_ok=True)
     if Path(a.out).resolve() != Path("reports").resolve():
         shutil.copy("reports/subtle-review/labels.json", Path(a.out, "subtle-review"))

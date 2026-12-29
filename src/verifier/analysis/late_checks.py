@@ -334,6 +334,16 @@ def break_even(results: str, lcb: dict) -> dict:
                      "recurring": {"share": recurring(add(counts))["share"], "ci": _ci(per, lambda x: (recurring(add(x)) or {}).get("share"))} if len(seeds) == 3 else None}
         if name in UNUSED or name in LATER:
             out[name]["accept_gap"] = {"diff": gap(counts), "ci": _ci(per, gap)}
+        if name.startswith("DeepSeek"):  # it reads better with CORRECT listed first than with the registered prompt (descriptive)
+            other = defaultdict(list)
+            for part in parts:
+                for p, rs in load(results, *part, reading="direct").items():
+                    other[p] += rs
+            answers = lambda rows: sum(not r["state"] for rs in rows.values() for r in rs)
+            if answers(other) >= answers(rows):  # the run is finished
+                per2 = {p: [count(rs)] for p, rs in other.items()}
+                counts2 = [x[0] for x in per2.values()]
+                out[name]["correct_first"] = {"reading": model(add(counts2))["error_reading"], **{k: stat(k)(counts2) for k in ("needed", "margin")}, "margin_ci": _ci(per2, stat("margin")), "needed_ci": _ci(per2, stat("needed"))}
     b, n = lcb["by reference"], lcb["references"]
     wrong, right, reading = sum(b["wrong"].values()), sum(b["right"].values()), sum(lcb["three seeds"]["reading, seed 0"].values())
     share, need = n["right"] / sum(n.values()), needed(reading, right, wrong)
@@ -381,6 +391,8 @@ def to_markdown(r: dict) -> str:
          f"On LiveCodeBench {n['right']} of {sum(n.values())} references were right ({pc(n['right'] / sum(n.values()))}), {n['wrong']} wrong and {n['unusable']} unusable. Right means that it accepts at least one of Haiku's correct candidates.", "",
          "## How often a reference must be right to match reading", "", "| Verifier | needed [95% CI] | right | margin [95% CI] |", "|---|---|---|---|",
          *[f"| {k} | {pc(d['needed'])} [{pc(d['needed_ci'][0])}, {pc(d['needed_ci'][1])}] | {pc(d['share'])} | {iv(d, 'margin', 'margin_ci')} |" for k, d in r["break_even"].items()], "",
+         *[f"{k}, with CORRECT first in the reading prompt (descriptive): total error of reading {x['reading']:.2f}, needed {pc(x['needed'])} [{pc(x['needed_ci'][0])}, {pc(x['needed_ci'][1])}], margin {iv(x, 'margin', 'margin_ci')}."
+           for k, d in r["break_even"].items() if (x := d.get("correct_first"))], "",
          "## Whose mistake is a false accept?", "", "Share of the reference's false accepts whose reference was wrong too. The others had a right reference and inputs that missed the bug.", "",
          "| Verifier | references right / wrong / unusable | false accepts | with a wrong reference [95% CI] | from problems (wrong / right reference) |", "|---|---|---|---|---|",
          *[f"| {k} | {' / '.join(str(d['references'].get(s, 0)) for s in ('right', 'wrong', 'unusable'))} | {x['false_accepts']} | {pc(x['share'])} [{pc(x['ci'][0])}, {pc(x['ci'][1])}] | {x['problems']['wrong']} / {x['problems']['right']} |"
