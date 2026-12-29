@@ -25,7 +25,7 @@ def _logs(tmp, official):
 def test_observed_and_predicted(tmp_path):
     # the inputs written with the wrong reference (P2) do not expose the bug, so the prediction of the error model is too low
     _logs(tmp_path, {("P1", "ok"): True, ("P1", "bad"): False, ("P2", "ok"): True, ("P2", "bad"): True, ("P3", "ok"): None, ("P3", "bad"): None})
-    d = analyse(tmp_path, {"x": ("v", "g", "c")})["x"]
+    d = analyse(tmp_path, {"x": [("v", "g", "c")]})["x"]
     assert (d["predicted"], d["reading"]) == (0.0, 1.0)
     assert (d["far"], d["frr"], d["minus_predicted"]) == (0.5, 0.0, 0.5)
     assert d["incorrect_accepted_by_state"] == {"right": 0.0, "wrong": 1.0, "unusable": None}
@@ -36,14 +36,26 @@ def test_observed_and_predicted(tmp_path):
 def test_every_candidate_must_be_judged(tmp_path):
     _logs(tmp_path, {("P1", "ok"): True})
     with pytest.raises(ValueError):
-        analyse(tmp_path, {"x": ("v", "g", "c")})
+        analyse(tmp_path, {"x": [("v", "g", "c")]})
 
 
 def test_a_problem_whose_official_solution_fails_itself_is_also_left_out(tmp_path):
     # Mbpp/737 returns a match object, which equals nothing else: the planned numbers keep the problem, a second set leaves it out
     _logs(tmp_path, {("P1", "ok"): True, ("P1", "bad"): False, ("P2", "ok"): False, ("P2", "bad"): False, ("P3", "ok"): None, ("P3", "bad"): None})
     _write(tmp_path / "g" / "artefact_checks.official.jsonl", [{"problem_id": p, "canonical_accepted": a} for p, a in (("P1", True), ("P2", False), ("P3", None))])
-    d = analyse(tmp_path, {"x": ("v", "g", "c")})["x"]
+    d = analyse(tmp_path, {"x": [("v", "g", "c")]})["x"]
     assert (d["frr"], d["minus_predicted"]) == (0.5, 0.5)
     rest = d["without_problems_the_official_solution_fails"]
     assert (rest["problems"], rest["observed"], rest["minus_predicted"], rest["minus_reading"]) == (["P2"], 0.0, 0.0, -1.0)
+
+
+def test_a_problem_spread_over_two_runs_is_one_problem(tmp_path):
+    # the same three problems with other seeds in a second run: rates are pooled, and the bootstrap still draws three problems
+    good = {("P1", "ok"): True, ("P1", "bad"): False, ("P2", "ok"): True, ("P2", "bad"): True, ("P3", "ok"): None, ("P3", "bad"): None}
+    _logs(tmp_path / "a", good)
+    _logs(tmp_path / "b", {**good, ("P2", "bad"): False})
+    for f in ("c", "g", "v"):  # one results folder with the runs c, g, v and c2, g2, v2
+        (tmp_path / "b" / f).rename(tmp_path / "a" / f"{f}2")
+    d = analyse(tmp_path / "a", {"x": [("v", "g", "c"), ("v2", "g2", "c2")]})["x"]
+    assert (d["far"], d["frr"]) == (0.25, 0.0)
+    assert (d["judgements_without_inputs"], d["judgements"]) == (4, 12)

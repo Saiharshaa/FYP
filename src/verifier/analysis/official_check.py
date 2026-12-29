@@ -23,8 +23,10 @@ from pathlib import Path
 
 from verifier.analysis.by_category import _ci
 from verifier.analysis.error_model import REFERENCE, RUNS, _jl, _share, add, count, load, model
+from verifier.analysis.late_checks import LATER, UNUSED
 
 OFFICIAL = "diffref-v2-official"
+ALL = {**{k: [v] for k, v in RUNS.items()}, **UNUSED, **LATER}  # the last two groups were added on 2026-12-28, planned before they were run
 
 
 def official_counts(results, gen: str, rows: dict[str, list[dict]], strict: bool = False) -> dict[str, Counter]:
@@ -68,12 +70,18 @@ def _by_state(counts):
     return None if a is None or b is None else a - b
 
 
-def analyse(results, runs=RUNS, strict: bool = False) -> dict:
+def analyse(results, runs=ALL, strict: bool = False) -> dict:
+    """runs: name -> [(verification run, reference run, corpus), ...]. One problem can be spread over runs with different seeds."""
     out = {}
-    for name, (verify, gen, corpus) in runs.items():
-        rows = load(results, verify, gen, corpus, strict)
-        off = official_counts(results, gen, rows, strict)
-        per = {p: [count(rs) + off[p]] for p, rs in rows.items()}
+    for name, parts in runs.items():
+        merged, odd = {}, set()
+        for verify, gen, corpus in parts:
+            rows = load(results, verify, gen, corpus, strict)
+            off = official_counts(results, gen, rows, strict)
+            for p, rs in rows.items():
+                merged[p] = merged.get(p, Counter()) + count(rs) + off[p]
+            odd |= disagrees_with_itself(results, gen, strict)
+        per = {p: [c] for p, c in merged.items()}
         c = add(x[0] for x in per.values())
         far, frr = observed(c)
         d = {"far": far, "frr": frr, "observed": far + frr, "predicted": model(c)["error_perfect_references"],
@@ -85,7 +93,6 @@ def analyse(results, runs=RUNS, strict: bool = False) -> dict:
              "wrong_minus_right": _by_state([c]), "wrong_minus_right_ci": _ci(per, _by_state)}
         for key, kind in (("minus_predicted", "error_perfect_references"), ("minus_reading", "error_reading"), ("minus_own_reference", "error_reference")):
             d[key], d[key + "_ci"] = _diff(kind)([c]), _ci(per, _diff(kind))
-        odd = disagrees_with_itself(results, gen, strict)
         if odd:  # added after the results were read; the numbers above are the planned ones
             rest = {p: x for p, x in per.items() if p not in odd}
             k = add(x[0] for x in rest.values())
@@ -134,7 +141,7 @@ def main(argv=None):
     a = ap.parse_args(argv)
     out = Path(a.out); out.mkdir(parents=True, exist_ok=True)
     for strict, name, note in ((False, "official_check", ""), (True, "official_check_strict", ", strict comparison")):
-        ready = {n: r for n, r in RUNS.items() if (Path(a.results) / r[1] / records(strict)).exists()}
+        ready = {n: parts for n, parts in ALL.items() if all((Path(a.results) / gen / records(strict)).exists() for _, gen, _ in parts)}
         rep = analyse(a.results, ready, strict)
         (out / f"{name}.json").write_text(json.dumps(rep, indent=2))
         (out / f"{name}.md").write_text(to_markdown(rep, note))

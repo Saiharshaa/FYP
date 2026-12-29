@@ -1916,3 +1916,20 @@ names the strategy with the lower total error in all ten. Module: `verifier.anal
 **Known at this moment:** DeepSeek is still reading the first 150 problems, and its verdicts have not been scored. No reference of either run exists. The labels of all candidates are known.
 
 **What the report will say.** Both hold: the share of right references predicted the error of two runs that did not exist when the rule was fixed. One holds: for which verifier it failed, and by how much. Neither: the rule describes the finished runs only.
+
+## 2026-12-28 (night): PLAN: official solutions as references on problems the error model has not seen (fixed before it is run)
+
+**Why.** The check of 23 December asked whether references that are never wrong would bring the total error down to g + e. It covered eight runs, none of them on the 276 unused MBPP+ problems. The same check is now done there and on tonight's two runs: same variant (`diffref-v2-official`), CI only, no
+model calls, same analysis (`verifier.analysis.official_check`, which can now pool several runs of one verifier).
+
+**Predictions** (g + e, from `reports/late-checks/late_checks.md`).
+
+| | reading | predicted with official solutions |
+|---|---|---|
+| 7B, 276 unused MBPP+ problems, three seeds | 0.546 | 0.235 |
+| 14B, 276 unused MBPP+ problems, seed 0 | 0.478 | 0.189 |
+
+For DeepSeek on the same problems and the 14B on the 123 held-out problems the references do not exist yet. Their predictions will be added here before the official solutions are run on them.
+
+**Rule, as before.** A prediction is wrong if the 95% interval of observed minus predicted excludes zero. All runs are reported, together with the eight earlier ones, of which one was wrong (Opus on the held-out problems, by 0.003). Problems whose official solution does not equal its own second
+answer (Mbpp/737 last time) are kept in the main figure and left out in a second one, as before.
