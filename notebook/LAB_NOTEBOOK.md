@@ -1863,3 +1863,30 @@ The other thirteen are the same as before.
 - **How reliable a verifier must be.** The rule of thumb from the older runs, half of the selection gain at a J of about 0.6, holds on the unused problems: J 0.60 and 0.49 of the gain for the 7B's reference, 0.63 and 0.55 for the 14B's.
 
 **What the report says now:** the advantage of the reference on MBPP+ is confirmed for two verifiers, the 7B and the 14B, both from the Qwen family. For the 14B the gain in MCC is small and rests on one seed.
+
+## 2026-12-28: PRE-REGISTRATION: the two missing pairs of open verifier and older benchmark (X3, X4, M3, M4)
+
+**Why.** The report has three open verifiers and two older benchmarks. On problems that no design decision had used, only four of the six pairs were run: the 7B on both (H1, C1), DeepSeek on the held-out HumanEval+ problems
+(X1) and the 14B on the unused MBPP+ problems (M1). Every confirmed pair belongs to one model family, Qwen, which also wrote the code.
+
+**What is known.** All results of the 7B. The 14B's on the 40 pilot problems (MCC +0.23 [0.00, 0.45]) and on MBPP+ (M1: +0.10 [0.02, 0.18]). DeepSeek's on the held-out problems (X1: +0.11 [-0.05, 0.25]; with three
+reference seeds +0.15 [0.04, 0.27]). There its reading swung with the order of the answers: MCC 0.40 and 49% false accepts with CORRECT first, 0.37 and 5% with INCORRECT first. DeepSeek has judged no MBPP+ problem, and the
+14B none of the 123 held-out problems.
+
+**Tests.** Seed 0, T = 0.7, frozen prompts, the benchmark's labels, no verdict = reject, 95% bootstrap over problems (2,000 resamples), decided by the code of the earlier tests: `mbpp_confirm` for MBPP+ (C1, M1) and
+`compare` for HumanEval+ (H1, X1). `verifier.analysis.open_models` collects them; on the four known pairs it gives the registered numbers.
+- **X3 (primary, DeepSeek, 276 unused MBPP+ problems):** MCC, reference minus reading with INCORRECT first, > 0. This is the test of H1, C1, M1 and X1.
+- **X4:** MCC, reference minus reading with CORRECT first, > 0. That was the better of DeepSeek's two prompts on the held-out problems, so X3 alone could be a win over a weak baseline.
+- **M3 (primary, 14B, 123 held-out HumanEval+ problems):** MCC, reference minus reading with INCORRECT first, > 0.
+- **M4:** false-accept rate, the same pair, < 0.
+- **Descriptive:** false accepts and false rejects for every pair, DeepSeek's unusable references, MBPP+ without contested candidates (first rater's labels), the selection gain, and the mean MCC difference over all six pairs.
+
+There is no false-accept test for DeepSeek: under reading that rate depends on the prompt (5% or 49%), so its sign would say little. The intervals should be about 0.08 wide on each side with 276 problems and 0.12 with 123,
+so M3 can confirm only a gain of roughly 0.12 or more.
+
+**Reading the outcome.** If X3 and X4 both hold, the report says that the advantage on the older benchmarks is not limited to one model family. If only X3 holds, it says that DeepSeek's reference beats one of its two reading
+prompts. If X3 fails, the advantage stays confirmed for Qwen models only. If M3 fails, the 14B's advantage is confirmed on MBPP+ only. All four join the register, which then has forty entries, whatever the outcome.
+
+**Stop rule** as on 5 December: if the server's smoke test fails, or more than 20% of DeepSeek's reading answers give no verdict, the run stops and that is reported.
+
+Run: `scripts/chains/open_models_chain.sh`, tonight. References are written on the Mac and executed in CI.
