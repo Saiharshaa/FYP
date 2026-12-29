@@ -2241,3 +2241,27 @@ tool call is started for it. The report will also say that without the last step
 ## 2026-12-29 (03:11): CHECK: X3 and X4 worked out a second time
 
 `scripts/independent_check.py` now covers the DeepSeek run as well. It gives +0.320 for X3 and +0.058 for X4, as the project's analysis does, and the ends of the intervals differ by at most 0.004. That makes seventeen comparisons, and all agree.
+
+## 2026-12-29 (03:22): PLAN: is reading only held back by where it draws the line? (fixed before it is run; exploratory, not part of the register)
+
+**Why.** DeepSeek's result depends on the order of the two answers (X3, X4), and a verdict by reading is one draw at temperature 0.7. A reader could therefore say that the reference wins because reading is badly set up: its line between CORRECT and INCORRECT may be in the wrong place, and chance adds errors. The model's own probabilities can settle this, because they give every possible line at once.
+
+**What is measured.** The two reading prompts, unchanged, for the same candidates. The reply is made with the most likely token at every step, and the probabilities of the 20 most likely tokens are saved at the place where the verdict begins (`verifier.harness.verdict_odds`). The score of a candidate is ln P(CORRECT) - ln P(INCORRECT). The server may reuse the start of a prompt that it has already read. No code is executed.
+- 7B and DeepSeek: 40 pilot, 123 held-out, the first 100 and the 276 unused MBPP+ problems, first in the queue (about two hours).
+- 14B: the same, near the end of the queue (about two and a half hours).
+
+**Three readers:** each order of the answers, and the mean of the two scores.
+
+**Comparisons** for each verifier, on the held-out and on the unused MBPP+ problems. Benchmark labels, 95% bootstrap over problems (10,000), code in `verifier.analysis.best_cutoff`, written and tested before the run:
+1. Main: MCC of the reference (every seed that exists, pooled) minus MCC of the reader and the cut-off that are best on these same problems. The best is chosen again in every resample. Nobody could choose it in advance, so this favours reading. An interval above zero means that no order and no cut-off would have been enough.
+2. The same with the cut-off set on other problems, which is what a user can do: the pilot for the held-out problems, the first 100 for the unused ones.
+3. The same at even odds, which is reading at temperature 0.
+4. The area under the ROC curve of the two orders. Does the order change what a model can tell apart, or only where it draws the line?
+5. Picking the candidate with the highest score, against picking one that the reference accepts.
+6. A check of the method: the share of accepted candidates that the probabilities imply at temperature 0.7 with the server's default filters (top-p 0.95, min-p 0.05), against the share in the saved verdicts. If they differ by more than 3 points, the cause is looked for before anything else is read.
+
+**What I expect,** to be reported whether it comes out or not. For the 7B, (1) is above zero on the held-out problems, and I cannot say for the unused MBPP+ problems. For DeepSeek it is not above zero on either. In (4) the two orders differ by less than 0.05 in area for every verifier, so that DeepSeek's two prompts differ mostly in where they draw the line.
+
+**How it will be read.** If (1) is above zero, the gain of that verifier does not depend on the order, the temperature or the cut-off. If it is not above zero where the registered test was, the report says that a well-placed cut-off could have matched the reference there, and (2) shows whether a user could have found it. If (4) comes out otherwise, the order changes more than the line. The registered results stay as they are.
+
+**What is known.** Every saved verdict, and from three verdicts per candidate a rough area for the 7B's reading (0.75 on the held-out problems, 0.93 for the reference). The tool was tried on two pilot problems with the 7B and one with DeepSeek, to see that every reply has a verdict, that both words are among the 20 tokens, and how long a call takes. That showed the wording of the replies (38 of 40 CORRECT for the 7B, 19 of 20 for DeepSeek). The probabilities were not looked at, and these files were deleted.

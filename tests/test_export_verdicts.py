@@ -53,3 +53,13 @@ def test_a_failing_call_keeps_only_how_it_failed():
     out = ex.answer("VERDICT: INCORRECT\n" + json.dumps(full))
     assert "secret" not in out and json.loads(out.split("\n", 1)[1])["result"]["example"] == {"how": "returned"}
     assert "secret" not in json.dumps(ex.slim("artefact_checks.jsonl", {"problem_id": "HumanEval/5", **full}))
+
+
+def test_probabilities_keep_only_the_words_of_the_verdict():
+    from verifier.harness.verdict_odds import chances
+    row = {"problem_id": "HumanEval/1", "candidate_id": "T0.2-0", "strategy": "direct", "reply": " VERDICT: CORRECT", "at": 4, "input_tokens": 400, "latency_s": 0.4,
+           "top": [[" COR", -0.2], [" IN", -2.0], [' "return', -5.0], ["Correct", -6.0], ["\n", -9.0]]}
+    out = ex.slim("odds.jsonl", row)
+    assert out["top"] == [["COR", -0.2], ["IN", -2.0], ["Correct", -6.0], ["-", -9.0]] and chances(out["top"]) == chances(row["top"])
+    assert out["reply"] == "VERDICT: CORRECT" and out["at"] == 4
+    assert ex.slim("odds.jsonl", {**row, "top": [], "at": None, "reply": "the code"})["top"] == []

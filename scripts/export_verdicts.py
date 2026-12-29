@@ -15,6 +15,7 @@ import re
 import tarfile
 from pathlib import Path
 
+from verifier.harness.verdict_odds import WORDS, begins
 from verifier.strategies.judge import parse_verdict, parse_verdict_v2
 
 NAME = re.compile(r"\*|[\w .:/#+@,;()-]{0,100}")  # * stands for all candidates of a problem; ids, models, states, exception names, hashes and times; no quote, bracket, equals sign or line break
@@ -70,6 +71,9 @@ def pick(row: dict, fields) -> dict:
 def slim(name: str, row: dict) -> dict:
     if name.startswith("corpus"):
         return {**pick(row, CORPUS), "solution": ""}
+    if name.startswith("odds"):  # of the most likely tokens only those that begin a verdict, and the probability of the last one listed
+        top = [[t.strip(), lp] for t, lp in row["top"] if any(begins(t, w) for w in WORDS)] + ([["-", min(lp for _, lp in row["top"])]] if row["top"] else [])
+        return plain({**pick(row, ("problem_id", "candidate_id", "strategy", "at", "input_tokens", "latency_s")), "reply": answer(row["reply"]), "top": top})
     if name.startswith("artefact_checks"):
         return pick(without_call(row), CHECK)
     if name.startswith(("exec_records.refs", "exec_records.full")):
@@ -87,7 +91,7 @@ def export(results: Path, out: Path) -> dict[str, int]:
             to = out / d.name / f.name
             if SKIP.search(f.name):
                 continue
-            if f.suffix == ".jsonl" and f.name.startswith(("log", "corpus", "artefact_checks", "exec_records")):
+            if f.suffix == ".jsonl" and f.name.startswith(("log", "corpus", "artefact_checks", "exec_records", "odds")):
                 with f.open(encoding="utf-8") as h:
                     rows = [slim(f.name, json.loads(line)) for line in h if line.strip()]
                 to.parent.mkdir(parents=True, exist_ok=True)
