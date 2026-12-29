@@ -69,6 +69,7 @@ and one was met only on its point estimate. Fourteen of the 20 survive a correct
 | `reports/` | results of every run |
 | `notebook/` | the dated lab notebook |
 | `tests/` | about 300 tests |
+| `scripts/independent_check.py` | works out the registered comparisons a second time, without the project's analysis code (same estimates) |
 
 ## Setup
 

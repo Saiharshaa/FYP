@@ -2095,3 +2095,10 @@ A turn that ends in an error counts as a failure of the agent (no verdict = reje
 Every number that says something about a verifier is the same in the other files too. They differ in the labelling computer's details (left out of the copy), in the layout of three old comparison files, in strategies that were merged after two old files had been written, and in the last digit of some interval ends. One scan needs the replies themselves and cannot be repeated (which replies name the benchmark).
 Three reports failed because the references run on the failed tests were missing from the copy. They were added, with each output replaced by a short code, and the three reports are now identical as well. Reports that need tonight's runs could not be made yet.
 The copy is not published. That is for the author to decide.
+
+## 2026-12-29 (01:18): CHECK: the registered comparisons worked out a second time, with other code
+
+A fault in the shared loading, scoring or bootstrap code would affect every result alike, and the project's own tests might miss it. `scripts/independent_check.py` therefore starts again from the saved replies and labels. It uses only the standard library, imports nothing from `verifier`, takes the verdict from the
+reply itself and has its own random numbers. It covers the registered comparisons of two strategies, or of two verifiers' references, that are decided by MCC or by false accepts: H1, H2, C1, C2, M1, M2, X1, X2, F1, S1, S2, G1, F2, R1 and R2.
+
+All fifteen estimates agree to the sixth digit where the project's value is saved with that precision, and to three digits for S2. The ends of the intervals differ by at most 0.006. X3, X4, M3 and M4 are in the script and will be checked as soon as they exist.
