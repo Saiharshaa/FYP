@@ -2000,3 +2000,40 @@ For Claude nothing changes, because its references always run. On LiveCodeBench 
 - **N3**: `three` beats reading (seed 0).
 
 N2 and N3 wait for the second overnight job. If it does not finish, they stay open. A failed prediction is reported as such and the rule is then described as exploratory. False accepts are expected to rise and false rejects to fall by more; both are reported.
+
+## 2026-12-29 (night): RESULT: official solutions on the 276 unused MBPP+ problems
+
+Six CI runs, complete. All ten runs so far are in `reports/error-model/official_check.md`.
+
+| | reading | own reference | predicted (g + e) | observed | observed minus predicted |
+|---|---|---|---|---|---|
+| 7B, three seeds | 0.546 | 0.405 | 0.235 | 0.186 | -0.049 [-0.114, 0.016] |
+| 14B, seed 0 | 0.478 | 0.366 | 0.189 | 0.177 | -0.012 [-0.056, 0.033] |
+
+Both predictions hold by the rule fixed before. **The rule was too easy to pass**, as noted at 00:09: most judgements cannot differ from the prediction. On the inputs that came with a wrong or unusable reference the total error is 0.39 for the 7B (predicted 0.24: +0.16 [-0.00, 0.30]) and 0.40 for the 14B (0.19: +0.21 [0.02, 0.41]). In the ten runs it is above the
+prediction nine times. The official solutions accept almost no bugs there (0--4%) but reject 20--53% of the correct code, because many of those inputs lie outside the problem. Two misses in opposite directions made the totals agree. **The report will no longer call this a confirmed prediction.** It stays as an upper bound on what better references could bring:
+total error 0.22 and 0.19 below the verifiers' own references, 0.36 and 0.30 below reading. Without Mbpp/787 and Mbpp/794, whose official solutions do not equal their own second answer, the observed values are 0.183 and 0.174.
+
+## 2026-12-29 (night): RESULT: the verifier's own program (exploratory)
+
+Ten CI runs, 3,669 programs. Share of problems that end with a correct program (`reports/own-program/own_program.md`):
+
+| | own program | picked with its reference | own minus picked | accepted candidate, else own program |
+|---|---|---|---|---|
+| 7B, held-out | 82.1% | 74.7% | +7.4 [2.0, 13.1] | 80.8% |
+| 7B, first 100 MBPP+ | 69.0% | 66.2% | +2.8 [-2.5, 8.4] | 68.4% |
+| 7B, 276 unused MBPP+ | 70.4% | 67.4% | +3.1 [0.0, 6.2] | 69.3% |
+| 14B, pilot | 89.2% | 84.4% | +4.7 [-3.7, 14.6] | 88.6% |
+| 14B, 276 unused MBPP+ | 74.6% | 68.4% | +6.3 [2.3, 10.2] | 73.6% |
+| DeepSeek, held-out | 69.9% | 67.8% | +2.1 [-3.7, 7.9] | 69.7% |
+| Claude Haiku, held-out | 80.5% | 78.4% | +2.1 [-5.9, 10.0] | 88.6% |
+| Claude Sonnet, held-out | 87.5% | 79.7% | +7.9 [0.4, 15.3] | 89.7% |
+| Claude Opus, held-out | 90.2% | 79.6% | +10.6 [3.5, 17.8] | 92.1% |
+| Claude Opus, first 100 MBPP+ | 85.7% | 69.1% | +16.6 [8.5, 25.1] | 84.7% |
+
+**In no run did picking a candidate do better than keeping the verifier's own program.** Every verifier here is stronger than the generator, so this says: with a stronger model at hand, let it write the program. Checking pays for code that already exists. The programs were written as slow references, not as answers, which costs them some of the tests.
+Rule (f), an accepted candidate or else the own program, is level with the own program for the open models and Opus and better for Haiku (+8.1 [3.4, 13.2]). When two programs agree this is good evidence for Claude: on the held-out problems an accepted candidate was correct in 95--97% of cases. For the open models it was 78--90%.
+The expectation written down before (Claude's own programs beat a perfect choice among the ten) holds for Opus only (+8.9 [1.6, 16.3] and +12.7 [4.3, 21.7]).
+
+**(g) Right on its own inputs against correct by all tests.** Of the references called right, 85--95% pass all of the benchmark's tests. Of those called wrong, 11--41% pass them (60% of 15 for the 14B's pilot): they disagree with the official solution only where the benchmark does not look. And 61--71% of the 7B's and DeepSeek's unusable replies hold a
+correct program (129 of the 197); it is the list of inputs that failed. That is one reason why reading instead of rejecting helps (N1--N3).

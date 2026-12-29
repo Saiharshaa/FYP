@@ -64,6 +64,18 @@ def _diff(kind: str):
     return f
 
 
+FAILED = ("wrong", "unusable")
+
+
+def _on_failed(counts):
+    """Total error on the inputs that came with a wrong or unusable reference, minus g + e. Only these judgements can contradict the prediction:
+    where the verifier's reference is right, the official solution repeats its verdicts."""
+    c = add(counts)
+    far, frr = observed(c, FAILED)
+    predicted = model(c).get("error_perfect_references")
+    return None if None in (far, frr, predicted) else far + frr - predicted
+
+
 def _by_state(counts):
     c = add(counts)
     a, b = observed(c, ("wrong",))[0], observed(c, ("right",))[0]
@@ -91,6 +103,9 @@ def analyse(results, runs=ALL, strict: bool = False) -> dict:
              "incorrect_accepted_by_state": {s: observed(c, (s,))[0] for s in ("right", "wrong", "unusable")},
              "correct_rejected_by_state": {s: observed(c, (s,))[1] for s in ("right", "wrong", "unusable")},  # added after the results were read
              "wrong_minus_right": _by_state([c]), "wrong_minus_right_ci": _ci(per, _by_state)}
+        far, frr = observed(c, FAILED)  # the deciding figure since 2026-12-29
+        d["failed_references"] = {"judgements": sum(v for k, v in c.items() if k[0] == "off" and k[2] in FAILED), "far": far, "frr": frr, "observed": None if None in (far, frr) else far + frr,
+                                  "minus_predicted": _on_failed([c]), "minus_predicted_ci": _ci(per, _on_failed)}
         for key, kind in (("minus_predicted", "error_perfect_references"), ("minus_reading", "error_reading"), ("minus_own_reference", "error_reference")):
             d[key], d[key + "_ci"] = _diff(kind)([c]), _ci(per, _diff(kind))
         if odd:  # added after the results were read; the numbers above are the planned ones
@@ -131,6 +146,9 @@ def to_markdown(rep: dict, note: str = "") -> str:
         if x:
             L += ["", f"{n}: the official solution of {', '.join(x['problems'])} does not equal its own second answer, so it rejects all correct code there. Without it: predicted {x['predicted']:.3f}, observed {x['observed']:.3f}, "
                       f"observed - predicted {iv(x, 'minus_predicted')}, observed - reading {iv(x, 'minus_reading')}."]
+    L += ["", "## Only the inputs that came with a wrong or unusable reference", "", "Where the verifier's reference is right, the official solution repeats its verdicts, so only these judgements can contradict the prediction.", "",
+          "| Verifier | judgements | incorrect accepted | correct rejected | total error | predicted (g + e) | difference |", "|---|---|---|---|---|---|---|",
+          *(f"| {n} | {x['judgements']} of {d['judgements']} | {pc(x['far'])} | {pc(x['frr'])} | {x['observed']:.3f} | {d['predicted']:.3f} | {iv(x, 'minus_predicted')} |" for n, d in rep.items() if (x := d["failed_references"])["observed"] is not None)]
     return "\n".join(L) + "\n"
 
 

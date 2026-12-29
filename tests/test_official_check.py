@@ -31,6 +31,8 @@ def test_observed_and_predicted(tmp_path):
     assert d["incorrect_accepted_by_state"] == {"right": 0.0, "wrong": 1.0, "unusable": None}
     assert (d["judgements_without_inputs"], d["judgements"]) == (2, 6)
     assert d["own_reference"] == pytest.approx(1 / 3 + 2 / 3) and d["minus_own_reference"] == pytest.approx(-0.5)
+    x = d["failed_references"]  # P2 alone: its bug is accepted, its correct program too
+    assert (x["judgements"], x["far"], x["frr"], x["observed"], x["minus_predicted"]) == (2, 1.0, 0.0, 1.0, 1.0)
 
 
 def test_every_candidate_must_be_judged(tmp_path):

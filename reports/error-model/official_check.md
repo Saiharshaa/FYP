@@ -22,3 +22,20 @@ Claude Opus, MBPP+: the official solution of Mbpp/737 does not equal its own sec
 Qwen 7B, MBPP+ unused: the official solution of Mbpp/787, Mbpp/794 does not equal its own second answer, so it rejects all correct code there. Without it: predicted 0.235, observed 0.183, observed - predicted -0.052 [-0.114, +0.009], observed - reading -0.356 [-0.427, -0.281].
 
 Qwen 14B, MBPP+ unused: the official solution of Mbpp/787, Mbpp/794 does not equal its own second answer, so it rejects all correct code there. Without it: predicted 0.189, observed 0.174, observed - predicted -0.015 [-0.060, +0.031], observed - reading -0.296 [-0.381, -0.218].
+
+## Only the inputs that came with a wrong or unusable reference
+
+Where the verifier's reference is right, the official solution repeats its verdicts, so only these judgements can contradict the prediction.
+
+| Verifier | judgements | incorrect accepted | correct rejected | total error | predicted (g + e) | difference |
+|---|---|---|---|---|---|---|
+| Qwen 7B, held-out | 640 of 3690 | 3.7% | 33.0% | 0.367 | 0.110 | +0.257 [-0.020, +0.535] |
+| Qwen 7B, MBPP+ | 710 of 3000 | 2.9% | 34.2% | 0.371 | 0.185 | +0.186 [-0.129, +0.461] |
+| Qwen 14B, pilot | 150 of 1200 | 0.0% | 35.4% | 0.354 | 0.182 | +0.171 [-0.205, +0.513] |
+| DeepSeek, held-out | 770 of 3690 | 3.3% | 19.7% | 0.230 | 0.164 | +0.066 [-0.179, +0.321] |
+| Claude Haiku, held-out | 340 of 3690 | 0.6% | 31.0% | 0.316 | 0.080 | +0.236 [-0.061, +0.579] |
+| Claude Sonnet, held-out | 220 of 3690 | 0.7% | 53.2% | 0.539 | 0.051 | +0.488 [-0.062, +0.942] |
+| Claude Opus, held-out | 90 of 3690 | 0.0% | 0.0% | 0.000 | 0.069 | -0.069 [-0.136, -0.015] |
+| Claude Opus, MBPP+ | 320 of 3000 | 0.0% | 29.3% | 0.293 | 0.152 | +0.141 [-0.224, +0.670] |
+| Qwen 7B, MBPP+ unused | 2571 of 8280 | 2.0% | 36.9% | 0.390 | 0.235 | +0.155 [-0.004, +0.303] |
+| Qwen 14B, MBPP+ unused | 670 of 2760 | 1.3% | 38.5% | 0.398 | 0.189 | +0.209 [+0.015, +0.407] |
