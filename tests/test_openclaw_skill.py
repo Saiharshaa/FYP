@@ -1,0 +1,56 @@
+"""The analysis of the OpenClaw skill with the 7B, on made-up turns, and the runner's list of turns."""
+import json
+import sys
+from pathlib import Path
+
+import pytest
+
+from verifier.analysis import openclaw_skill as oc
+
+sys.path.insert(0, str(Path(__file__).parents[1] / "openclaw"))
+
+
+def write(path: Path, rows: list[dict]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("".join(json.dumps(r) + "\n" for r in rows))
+
+
+@pytest.fixture
+def results(tmp_path):
+    """Four problems with two candidates each (one right). The skill is right on problems 0-2 and unusable on 3; asking accepts everything."""
+    corpus = [{"problem_id": f"HumanEval/{p}", "candidate_id": c, "correct": c == "good", "solution": "", "failure_category": "none"} for p in range(4) for c in ("good", "bad")]
+    write(tmp_path / "heldout" / "corpus.jsonl", corpus)
+    log = lambda run, s, seeds, say: [{"run_id": run, "problem_id": r["problem_id"], "candidate_id": r["candidate_id"], "strategy": s, "seed": k, "prompt": "", "response": say(r), "verdict": None, "input_tokens": 0,
+                                       "output_tokens": 0, "latency_s": 0, "timestamp": "", "model": "m", "temperature": 0.7, "max_tokens": 1, "finish_reason": "stop"} for k in seeds for r in corpus]
+    right = lambda r: "NO VERDICT" if r["problem_id"].endswith("3") else "VERDICT: CORRECT" if r["correct"] else "VERDICT: INCORRECT"
+    yes = lambda r: "VERDICT: CORRECT"
+    write(tmp_path / oc.RUN / "log.jsonl", log(oc.RUN, oc.SKILL, oc.S3, right) + log(oc.RUN, oc.ASKED, [0], yes))
+    write(tmp_path / oc.HARNESS / "log.jsonl", log(oc.HARNESS, "direct-swapped", oc.S3, yes) + log(oc.HARNESS, "diffref-v2", oc.S3, right))
+    for run in (oc.RUN, oc.HARNESS):
+        (tmp_path / run / "verify_meta.json").write_text(json.dumps({"corpus_run": "heldout"}))
+    turns = [(p, k) for k in oc.S3 for p in range(4)]
+    write(tmp_path / oc.GEN / "log.jsonl", [{"problem_id": f"HumanEval/{p}", "seed": k} for p, k in turns])
+    write(tmp_path / oc.GEN / "turns.jsonl", [{"problem_id": f"HumanEval/{p}", "seed": k, "tools": None if (p, k) == (0, 0) else {"calls": 1, "tools": ["read"], "failures": int((p, k) == (1, 0))}} for p, k in turns])
+    write(tmp_path / oc.GEN / "artefact_checks.jsonl", [{"problem_id": f"HumanEval/{p}", "seed": k, "canonical_accepted": None if p == 3 else p != 2} for p, k in turns])
+    return tmp_path
+
+
+def test_turns_and_outcomes(results):
+    d = oc.build(str(results))
+    t = d["turns"]
+    assert (t["turns"], t["loaded"], t["usable"], t["right"], t["loaded_and_usable"]) == (12, 10, 9, 6, 7)
+    assert d["O3"] == "not confirmed" and d["skill_vs_asked"]["mcc"]["diff"] > 0.5 and d["skill_vs_harness_reference"]["mcc"]["diff"] == 0
+    assert "| skill, against" in oc.markdown(d)
+
+
+def test_the_runner_asks_each_problem_or_each_candidate_once_per_seed():
+    from run_local_skill import record, turns
+    rows = [{"problem_id": p, "candidate_id": c, "solution": "return x"} for p in ("a", "b") for c in ("1", "2")]
+    problems = {p: {"entry_point": f"f_{p}", "prompt": f"def f_{p}(x): ..."} for p in ("a", "b")}
+    skill, asked = turns("skill", rows, problems, [0, 1]), turns("reading", rows, problems, [0])
+    assert [x[:3] for x in skill] == [(0, "a", "*"), (0, "b", "*"), (1, "a", "*"), (1, "b", "*")] and skill[0][3].startswith("/diffref-oracle Function name: f_a")
+    assert [x[:3] for x in asked] == [(0, "a", "1"), (0, "a", "2"), (0, "b", "1"), (0, "b", "2")] and "return x" in asked[0][3] and "diffref" not in asked[0][3]
+    ok = {"ok": True, "final": "VERDICT: INCORRECT", "usage": {"input": 5, "output": 2}}
+    assert record("reading", "r", 0, "a", "1", "m", ok, "", 1.0).verdict is False
+    failed = record("reading", "r", 0, "a", "1", "m", {"ok": False, "error": {"kind": "incomplete_turn", "message": "x"}}, "", 1.0)
+    assert failed.verdict is None and failed.finish_reason == "openclaw-error" and failed.response.startswith("OPENCLAW ERROR: incomplete_turn")

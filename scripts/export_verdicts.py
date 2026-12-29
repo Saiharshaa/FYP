@@ -9,6 +9,7 @@ no problem text from any benchmark. The analysis code runs on it unchanged:
 Only named fields are copied, and every string must look like a name (`NAME`). Anything else stops the export.
 """
 import argparse
+import hashlib
 import json
 import re
 import tarfile
@@ -22,8 +23,9 @@ CORPUS = ("problem_id", "candidate_id", "model", "temperature", "seed", "truncat
           "base_status", "plus_status", "n_base_passed", "n_plus_passed", "failing_suite", "failing_index", "failure_category", "correct")
 CHECK = ("problem_id", "strategy", "seed", "canonical_accepted", "result", "timed_out")
 META = ("run_id", "corpus_run", "generator_models", "verifier_model", "strategies", "condition", "created", "n_candidates", "n_correct", "failure_categories", "models", "generation", "excluded", "evalplus",
-        "dataset_dataset", "dataset_version", "dataset_md5")
-SKIP = re.compile(r"before-emoji-fix|exec_records\.(refs|full)")  # superseded logs, and the probe that belongs to another folder
+        "dataset_dataset", "dataset_version", "dataset_md5", "labelling_workers", "timeout_multiplier")
+PROBE = ("case", "model", "seed", "match", "problem", "candidates", "tests", "tests_run", "failing", "passes_with_more_time")  # the references run on the failed tests
+SKIP = re.compile(r"before-emoji-fix")  # superseded logs
 
 
 def plain(x):
@@ -63,6 +65,11 @@ def slim(name: str, row: dict) -> dict:
         return {**pick(row, CORPUS), "solution": ""}
     if name.startswith("artefact_checks"):
         return pick(row, CHECK)
+    if name.startswith(("exec_records.refs", "exec_records.full")):
+        out, said = pick(row, PROBE), row.get("output")  # the analysis only asks whether two references gave the same answer
+        if "output" in row:
+            out["output"] = said if said is None or said.startswith("raised ") else "answer " + hashlib.sha256(said.encode()).hexdigest()[:12]
+        return plain(out)
     return {**pick(row, LOG), "prompt": "", "response": answer(row["response"])}
 
 

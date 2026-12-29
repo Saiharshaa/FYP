@@ -78,6 +78,11 @@ def run_turn(config_path: Path, message: str, seed: int, timeout_s: int, mode: s
     override = {} if mode == "skill" else {"agents": {"defaults": {"models": {MODEL_REF: {"params": {
         "temperature": TEMPERATURE, "maxTokens": MAX_TOKENS,
         "extra_body": {"seed": seed, "cache_prompt": False}}}}}}}
+    return run_openclaw(config_path, override, message, timeout_s, env)
+
+
+def run_openclaw(config_path: Path, override: dict, message: str, timeout_s: int, env: dict | None = None) -> tuple[dict | None, str]:
+    """One headless agent turn. Returns OpenClaw's JSON answer, or None, and the end of its error output."""
     with tempfile.NamedTemporaryFile("w", suffix=".md", delete=False) as f:
         f.write(message)
         msg_path = f.name

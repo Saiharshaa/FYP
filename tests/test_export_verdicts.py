@@ -38,3 +38,11 @@ def test_only_named_fields_are_copied(tmp_path):
     assert ex.export(tmp_path / "r", tmp_path / "out") == {"log": 1}
     files = [f for f in (tmp_path / "out").rglob("*") if f.is_file()]
     assert [f.name for f in files] == ["log.jsonl"] and "secret" not in files[0].read_text()
+
+
+def test_reference_answers_become_codes_that_keep_equality():
+    said = lambda o: ex.slim("exec_records.refs.jsonl", {"case": "HumanEval/5 base#0", "model": "claude-opus-5-5", "seed": 1, "match": False, "output": o, "note": "secret"})
+    a, b, c = said("[1, 'secret']"), said("[1, 'secret']"), said("[2]")
+    assert a == b and a["output"] != c["output"] and a["output"].startswith("answer ") and "secret" not in json.dumps(a)
+    assert said(None)["output"] is None and said("raised ValueError")["output"] == "raised ValueError"
+    assert "output" not in ex.slim("exec_records.refs.jsonl", {"case": "HumanEval/5 base#0", "match": True})

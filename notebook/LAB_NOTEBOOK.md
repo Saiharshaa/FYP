@@ -2064,3 +2064,34 @@ it is not shown, and the two benchmarks point in different directions.
 **The 1.5B's missing verdicts.** 163 of its 1,200 reasoning answers have no verdict in the requested form. The report blamed LaTeX. Only 26 of them contain any, 32 were cut off, and the more tolerant second parser recovers 20. With it the MCC of a single answer falls from 0.06 to 0.03, and that of the vote from 0.22 [0.03, 0.39] to 0.09 [-0.08, 0.27].
 
 **A wrong statement about the logs.** The README said that no raw model output is public because some of it contains LiveCodeBench problem text. In fact twelve branches used to send programs to the CI sandbox do contain such text. The README is corrected. What happens to the branches is for the author to decide.
+
+## 2026-12-29 (01:05): PRE-REGISTRATION: the OpenClaw skill with the model that gains from a reference (O3, O4)
+
+**Why.** Claude Haiku can load the `diffref-oracle` skill in OpenClaw but gains nothing from a reference, because it already reads well (O1, O2). The 7B gains most from a reference but could not load the skill (14 Dec). So the project has not yet shown that the skill helps any model inside OpenClaw. That is the point of the skill and of the project's title.
+
+**What stopped the 7B.** Not the task. Qwen2.5-Coder writes a tool call as plain text, `{"name": "read", "arguments": {...}}`, instead of returning a structured call. OpenClaw then ends the turn with "The model wrote a tool call as text instead of calling the tool". A stand-in model that answers in this way reproduced the error today.
+
+**The adapter** (`openclaw/tool_adapter.py`) sits between OpenClaw and llama-server. If a reply ends in a tool call for a tool that OpenClaw offered in that request, the call is returned as a structured one. Nothing else is changed: no prompt, no other text, no repair of broken calls. It runs nothing, and OpenClaw's rules decide as before whether
+a call is allowed (one tool, `read`, limited to the workspace). With the stand-in model OpenClaw now loads the skill and finishes the turn. The 7B itself has not been tried through the adapter when this is written.
+
+**Design** (`openclaw/run_local_skill.py`, `openclaw/openclaw-local-skill.json5`). The 123 held-out problems, 7B, 16K context, temperature 0.7, at most 1,536 tokens per reply. One configuration for both conditions; only the user message differs.
+- *With the skill:* `/diffref-oracle`, the function name and the specification, as for Claude Haiku. Seeds 0--2, 369 turns. The instructions come only from the skill. References run in the CI sandbox.
+- *Without it:* the harness's reading prompt with INCORRECT first (`direct-swapped`) and one candidate per turn. Seed 0, 1,230 turns.
+A turn that ends in an error counts as a failure of the agent (no verdict = reject). It is not repeated. Only if the model server itself is down does the run stop, and it goes on later.
+
+**Smoke tests first, on five pilot problems** (HumanEval/0, 3, 10, 15, 17; not part of the test). If the adapter or the configuration has to be changed for them, the change is noted here before the held-out run starts.
+
+**Predictions** (`verifier.analysis.openclaw_skill`).
+- **O3:** at least 80% of the 369 turns load the skill and return a usable reference (one that gives a verdict on the official solution). In the pilot, with the instructions in the message, 87.5% were usable.
+- **O4:** MCC with the skill (seeds 0--2) minus MCC without it (seed 0) is above zero with its whole 95% interval (bootstrap over problems).
+
+**Known when this is written:** the 7B's results in the harness on the same problems (reading 0.53, reference 0.76) and in the text-only OpenClaw pilot (0.58 against 0.64 in the harness, 40 other problems). A gain is therefore likely if the skill loads. What is open is whether a small model can work as an agent with a skill, and whether the gain survives.
+
+**What will be said.** Both hold: the skill helps a model that needs it, inside OpenClaw. Only O4: it helps, but too many turns fail for unattended use. Only O3: the skill loads, and no gain is shown. Neither: the skill does not work for this model. Descriptive beside them: FAR and FRR, the skill against the harness's reference and reading, and reading in OpenClaw against reading in the harness.
+
+## 2026-12-29 (01:05): RESULT: the reports recomputed on another computer from a copy without any text
+
+`scripts/export_verdicts.py` copies every verdict, label, count and time, and no prompt, program, test input or reply (5.2 MB). On this copy `scripts/recompute_reports.py` ran on a Linux server in 11 minutes, with the public code and nothing else from the Mac. It wrote 191 files, of which 139 were identical byte for byte.
+Every number that says something about a verifier is the same in the other files too. They differ in the labelling computer's details (left out of the copy), in the layout of three old comparison files, in strategies that were merged after two old files had been written, and in the last digit of some interval ends. One scan needs the replies themselves and cannot be repeated (which replies name the benchmark).
+Three reports failed because the references run on the failed tests were missing from the copy. They were added, with each output replaced by a short code, and the three reports are now identical as well. Reports that need tonight's runs could not be made yet.
+The copy is not published. That is for the author to decide.
