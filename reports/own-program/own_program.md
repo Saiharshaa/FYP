@@ -10,6 +10,7 @@ Share of problems that end with a correct program, in percent. Differences in po
 | Qwen 14B, pilot | 89.2 | 84.4 | 88.6 | 75.9 | 67.5 | 90.0 | +4.7 [-3.7, +14.6] | -0.6 [-7.1, +5.5] | -0.8 [-10.0, +9.2] |
 | Qwen 14B, MBPP+ unused | 74.6 | 68.4 | 73.6 | 66.6 | 58.9 | 76.1 | +6.3 [+2.3, +10.2] | -1.1 [-3.0, +0.7] | -1.4 [-6.2, +3.3] |
 | DeepSeek, held-out | 69.9 | 67.8 | 69.7 | 61.9 | 60.1 | 81.3 | +2.1 [-3.7, +7.9] | -0.3 [-2.8, +2.0] | -11.4 [-18.7, -4.1] |
+| DeepSeek, MBPP+ unused | 64.5 | 65.8 | 65.3 | 60.2 | 58.9 | 76.1 | -1.3 [-5.4, +2.8] | +0.8 [-0.7, +2.5] | -11.6 [-16.7, -6.5] |
 | Claude Haiku, held-out | 80.5 | 78.4 | 88.6 | 78.3 | 60.1 | 81.3 | +2.1 [-5.9, +10.0] | +8.1 [+3.4, +13.2] | -0.8 [-9.5, +7.9] |
 | Claude Sonnet, held-out | 87.5 | 79.7 | 89.7 | 79.1 | 60.1 | 81.3 | +7.9 [+0.4, +15.3] | +2.2 [-2.1, +6.9] | +6.2 [-1.4, +13.8] |
 | Claude Opus, held-out | 90.2 | 79.6 | 92.1 | 79.2 | 60.1 | 81.3 | +10.6 [+3.5, +17.8] | +1.9 [-1.9, +6.0] | +8.9 [+1.6, +16.3] |
@@ -27,6 +28,7 @@ References that pass all of the benchmark's tests, by their state in the verdict
 | Qwen 14B, pilot | 97 of 104 (93%) | 9 of 15 (60%) | 1 of 1 (100%) |
 | Qwen 14B, MBPP+ unused | 183 of 200 (92%) | 15 of 67 (22%) | 8 of 9 (89%) |
 | DeepSeek, held-out | 194 of 209 (93%) | 10 of 74 (14%) | 54 of 86 (63%) |
+| DeepSeek, MBPP+ unused | 140 of 160 (88%) | 12 of 66 (18%) | 26 of 50 (52%) |
 | Claude Haiku, held-out | 285 of 335 (85%) | 12 of 34 (35%) | 0 of 0 |
 | Claude Sonnet, held-out | 317 of 346 (92%) | 6 of 22 (27%) | 0 of 1 (0%) |
 | Claude Opus, held-out | 332 of 359 (92%) | 1 of 9 (11%) | 0 of 1 (0%) |

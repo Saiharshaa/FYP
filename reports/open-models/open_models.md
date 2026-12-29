@@ -1,0 +1,24 @@
+# A reference against reading: three open verifiers, two older benchmarks (seed 0)
+
+Registered 2026-12-28: X3 confirmed, X4 not confirmed.
+
+| Verifier, benchmark, order in the reading prompt | problems | MCC reading | reference | difference | FAR reading | reference | difference | FRR reading | reference | difference |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 7B, HumanEval+ held-out, INCORRECT first | 123 | 0.53 | 0.76 | +0.23 [+0.11, +0.35] | 47.5 | 16.5 | -31.0 [-40.8, -21.6] | 6.0 | 7.8 | +1.9 [-4.2, +8.9] |
+| 7B, MBPP+ unused, INCORRECT first | 276 | 0.48 | 0.62 | +0.13 [+0.05, +0.22] | 44.6 | 19.5 | -25.1 [-30.9, -19.5] | 10.8 | 18.3 | +7.4 [+2.1, +13.0] |
+| 14B, MBPP+ unused, INCORRECT first | 276 | 0.53 | 0.63 | +0.10 [+0.02, +0.18] | 31.4 | 19.1 | -12.3 [-16.8, -7.8] | 16.4 | 17.5 | +1.1 [-4.7, +7.1] |
+| DeepSeek, HumanEval+ held-out, INCORRECT first | 123 | 0.37 | 0.47 | +0.11 [-0.05, +0.25] | 4.9 | 17.9 | +13.0 [+4.5, +22.5] | 62.9 | 33.8 | -29.1 [-42.3, -15.8] |
+| DeepSeek, MBPP+ unused, INCORRECT first | 276 | 0.18 | 0.50 | +0.32 [+0.21, +0.42] | 3.4 | 18.7 | +15.3 [+9.9, +21.3] | 85.5 | 30.1 | -55.4 [-63.2, -47.2] |
+| DeepSeek, HumanEval+ held-out, CORRECT first | 123 | 0.40 | 0.47 | +0.07 [-0.09, +0.23] | 49.1 | 17.9 | -31.2 [-41.5, -22.0] | 14.1 | 33.8 | +19.8 [+8.0, +32.6] |
+| DeepSeek, MBPP+ unused, CORRECT first | 276 | 0.45 | 0.50 | +0.06 [-0.03, +0.16] | 48.7 | 18.7 | -30.0 [-37.0, -23.1] | 10.9 | 30.1 | +19.2 [+12.3, +26.2] |
+
+## MBPP+ without contested candidates (first rater)
+
+| Verifier, benchmark, order in the reading prompt | problems | MCC reading | reference | difference | FAR reading | reference | difference | FRR reading | reference | difference |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 7B, INCORRECT first | 272 | 0.55 | 0.67 | +0.12 [+0.04, +0.20] | 37.1 | 13.4 | -23.7 [-29.6, -18.1] | 10.8 | 18.3 | +7.4 [+2.1, +13.1] |
+| 14B, INCORRECT first | 272 | 0.60 | 0.71 | +0.11 [+0.03, +0.19] | 23.2 | 10.1 | -13.1 [-18.0, -8.7] | 16.4 | 17.5 | +1.1 [-5.1, +7.2] |
+| DeepSeek, INCORRECT first | 272 | 0.19 | 0.56 | +0.36 [+0.27, +0.46] | 2.6 | 12.4 | +9.8 [+5.0, +15.1] | 85.5 | 30.1 | -55.4 [-63.4, -47.6] |
+| DeepSeek, CORRECT first | 272 | 0.50 | 0.56 | +0.06 [-0.04, +0.16] | 42.9 | 12.4 | -30.5 [-37.9, -23.5] | 10.9 | 30.1 | +19.2 [+12.2, +26.1] |
+
+No verdict with a reference: 7B, HumanEval+ held-out 1.6%, 7B, MBPP+ unused 8.3%, 14B, MBPP+ unused 3.3%, DeepSeek, HumanEval+ held-out 21.1%, DeepSeek, MBPP+ unused 18.1%.

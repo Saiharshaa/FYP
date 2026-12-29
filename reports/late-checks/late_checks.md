@@ -27,7 +27,11 @@ On LiveCodeBench 51 of 147 references were right (35%), 85 wrong and 11 unusable
 | Claude Opus, MBPP+ | 89% [58%, 108%] | 89% | +0.00 [-0.19, +0.31] |
 | Qwen 7B, MBPP+ unused | 49% [33%, 62%] | 61% | +0.11 [-0.02, +0.28] |
 | Qwen 14B, MBPP+ unused | 68% [59%, 76%] | 72% | +0.04 [-0.05, +0.14] |
+| DeepSeek, MBPP+ unused | 17% [-9%, 34%] | 58% | +0.41 [+0.24, +0.66] |
 | Qwen 7B, LiveCodeBench | 41% [29%, 52%] | 35% | -0.06 [-0.20, +0.08] |
+
+DeepSeek, held-out, with CORRECT first in the reading prompt (descriptive): total error of reading 0.63, needed 48% [31%, 62%], margin +0.08 [-0.06, +0.26].
+DeepSeek, MBPP+ unused, with CORRECT first in the reading prompt (descriptive): total error of reading 0.60, needed 56% [39%, 68%], margin +0.02 [-0.11, +0.19].
 
 ## Whose mistake is a false accept?
 
@@ -45,8 +49,9 @@ Share of the reference's false accepts whose reference was wrong too. The others
 | Claude Opus, MBPP+ | 267 / 32 / 1 | 183 | 27% [1%, 54%] | 4 / 12 |
 | Qwen 7B, MBPP+ unused | 503 / 250 / 75 | 690 | 58% [43%, 73%] | 39 / 27 |
 | Qwen 14B, MBPP+ unused | 200 / 67 / 9 | 217 | 52% [35%, 70%] | 24 / 23 |
+| DeepSeek, MBPP+ unused | 160 / 66 / 50 | 212 | 48% [30%, 66%] | 22 / 23 |
 
-Incorrect code accepted by wrong references minus right ones, in points: Qwen 7B, MBPP+ unused +3 [-9, 14]; Qwen 14B, MBPP+ unused +8 [-3, 20].
+Incorrect code accepted by wrong references minus right ones, in points: Qwen 7B, MBPP+ unused +3 [-9, 14]; Qwen 14B, MBPP+ unused +8 [-3, 20]; DeepSeek, MBPP+ unused +0 [-13, 14].
 
 ## Repair loop without a verifier (estimate, not run)
 
@@ -80,6 +85,7 @@ Share of the possible gain captured (0 is random choice, 1 a perfect oracle).
 |---|---|---|---|---|
 | 7B | 3 | 0.31 [0.22, 0.41] | 0.49 [0.39, 0.60] | +0.19 [+0.07, +0.30] |
 | 14B | 1 | 0.45 [0.33, 0.57] | 0.55 [0.43, 0.68] | +0.10 [-0.04, +0.26] |
+| DeepSeek | 1 | 0.07 [-0.00, 0.15] | 0.40 [0.27, 0.53] | +0.33 [+0.18, +0.48] |
 
 A majority vote over the 7B's three seeds: reading, MCC 0.50 single and 0.50 by vote; reference, MCC 0.59 single and 0.62 by vote.
 
@@ -97,3 +103,5 @@ Share of incorrect code accepted. Obvious bugs fail the benchmark's original tes
 | Qwen 7B, MBPP+ unused | reference | 27% | 18% | +9 [-6, +24] | 10% / 10% | 59% / 55% | 88 of 251 |
 | Qwen 14B, MBPP+ unused | reading | 45% | 28% | +18 [+2, +32] | 26% / 17% | 80% / 71% | 88 of 251 |
 | Qwen 14B, MBPP+ unused | reference | 30% | 16% | +14 [-3, +30] | 6% / 7% | 75% / 56% | 88 of 251 |
+| DeepSeek, MBPP+ unused | reading | 5% | 3% | +2 [-3, +8] | 4% / 1% | 7% / 10% | 88 of 251 |
+| DeepSeek, MBPP+ unused | reference | 31% | 15% | +15 [+0, +30] | 13% / 9% | 64% / 42% | 88 of 251 |

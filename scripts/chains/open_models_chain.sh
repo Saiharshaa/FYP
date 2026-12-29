@@ -48,7 +48,8 @@ EOF
 }
 
 SETS="mbpp150-unseen:mbpp_unseen mbpp126-rest:mbpp_rest"
-if [ ! -s results/gen-mbpp126-rest-xds/exec_records.jsonl ] || [ ! -s results/gen-mbpp150-unseen-xds/exec_records.jsonl ]; then
+plain=$(cat results/verify-mbpp150-unseen-xds/log.jsonl results/verify-mbpp126-rest-xds/log.jsonl 2>/dev/null | grep -c '"strategy": "direct",' || true)  # the last part of the block below
+if [ "$plain" -lt 2760 ] || [ ! -s results/gen-mbpp126-rest-xds/exec_records.jsonl ] || [ ! -s results/gen-mbpp150-unseen-xds/exec_records.jsonl ]; then
   serve DeepSeek-Coder-V2-Lite-Instruct-Q4_K_M.gguf deepseek-coder-v2-lite-instruct-q4km
   bash scripts/serve_mac.sh smoke || { say "SMOKE TEST FAILED (stop rule)"; exit 1; }
   for x in $SETS; do n=${x%%:*}; export VERIFIER_CONFIG=configs/${x#*:}.toml; read_code "$n-q15b" "verify-$n-xds" direct-swapped; done

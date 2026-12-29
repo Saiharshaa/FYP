@@ -2149,3 +2149,38 @@ The remaining registered runs go into one job, the most informative first (`scri
 The references of both sets are executed and merged (CI runs 52460153984 and 52466067164): of 276, 160 are right on their own inputs (58%), 66 wrong and 50 unusable. For DeepSeek on the unused MBPP+ problems g = 0.231 and e = 0.027, so with official solutions in place of the references the error model gives a total error of **g + e = 0.258**.
 As fixed on 29 December (00:09), the deciding figure is the total error on the inputs that came with a wrong or unusable reference, against the same 0.258. In nine of the ten finished runs that figure was higher than g + e, because these inputs often lie outside the problem and even the official solution then rejects correct code (20--53% of it). **Expected here: the same, a total error
 above 0.258 on those inputs, and at least a fifth of the correct code rejected.** Replies without usable inputs are counted and not scored, as before. (Of the 50 unusable replies 27 were cut off at the output limit, 13 lack one of the two functions, 4 do not parse and 6 fail on all of their own inputs.)
+
+## 2026-12-29 (02:20): RESULT: DeepSeek on the 276 unused MBPP+ problems (X3, X4, K1, E1, N1; plans 85a253c, ad1db58, 3d1e878, ee41d0f)
+
+The references were executed in CI (runs 52460153984 and 52466067164). Of the 276, 160 were right on their own inputs, 66 wrong and 50 unusable (58% right). Seed 0, 2,760 candidates.
+
+| DeepSeek | MCC | incorrect code accepted | correct code rejected |
+|---|---|---|---|
+| reading, INCORRECT first (registered) | 0.18 | 3.4% | 85.5% |
+| reading, CORRECT first | 0.45 | 48.7% | 10.9% |
+| reference | 0.50 | 18.7% | 30.1% |
+
+- **X3 confirmed.** MCC +0.32 [0.21, 0.42]. The reference accepted 15.3 points more incorrect code [9.9, 21.3] and rejected 55.4 points less correct code. The size of this gain owes much to the weak registered prompt.
+- **X4 NOT confirmed.** Against the better prompt: MCC +0.06 [-0.03, 0.16]; it accepted 30.0 points less incorrect code [23.1, 37.0] and rejected 19.2 points more correct code [12.3, 26.2], a trade without a clear net gain.
+- **Without the contested candidates** (first rater's labels): INCORRECT first +0.36 [0.27, 0.46]; CORRECT first +0.06 [-0.04, 0.16].
+- **K1 confirmed.** On the problems that DeepSeek had solved the total error was 0.26 with its reference and 0.90 by reading (-0.65 [-0.75, -0.54]). On the others it was 1.06 against 0.87 (+0.19 [0.07, 0.32]). With CORRECT first (descriptive): solved 0.26 against 0.63 (-0.37 [-0.47, -0.27]), others 1.06 against 0.61 (+0.46 [0.32, 0.59]).
+- **E1 held.** Predicted total error 0.461, observed 0.488 (+0.027 [-0.047, 0.102]). The simpler forecast, DeepSeek's error on its earlier problems (0.470), was closer, so this result alone does not show that the share of right references is the better guide. From 25 solved problems the rule forecasts the rest with an error of 0.098, against 0.152 for measuring directly; from 50 problems 0.075 against 0.114, as expected.
+- **N1 confirmed, barely.** Reading the code when the reference is unusable: MCC +0.025 [0.001, 0.051]. N2 and N3 need seeds 1 and 2.
+
+**Descriptive.** To match its registered reading DeepSeek needed 17% right references [-9, 34], and with CORRECT first 56% [39, 68]; it had 58%. Of its false accepts 48% had a wrong reference [30, 66]. A wrong reference
+let through as much incorrect code as a right one (+0 [-13, 14] points).
+
+**Official solutions on DeepSeek's inputs** (prediction above, 8f19d21): observed 0.196 against 0.258 predicted (-0.061 [-0.130, 0.003]). Without Mbpp/787, whose official solution fails its own comparison, 0.193 (-0.065 [-0.129, -0.002]), so on
+that reading the error was lower than predicted. On the inputs that came with a failed reference, the part that could contradict the prediction, it was 0.307 (+0.049 [-0.133, 0.236]): 2.8% of the bugs accepted and 27.9% of the correct code rejected, as expected.
+
+**DeepSeek's own programs** (exploratory): 64.5% correct, against 65.8% for the candidate picked with the reference (-1.3 [-5.4, 2.8] points). This is the first of eleven runs in which the program is not ahead.
+
+**The report will say**, as fixed in the plan: DeepSeek's reference beats one of its two reading prompts. It is **not** shown that the advantage carries over to another model family.
+
+**Why X4 failed, by the error model** (descriptive; worked out after the result): with CORRECT first DeepSeek needed about as many right references as it had (see above), so no clear net gain could be expected. The split says the same. On the problems it had solved
+the reference beat the better prompt clearly, on the others it lost clearly, and the two cancel.
+
+**What this means for the other two verifiers.** For the 7B and the 14B the registered prompt, INCORRECT first, was the better of the two wherever both were run (7B held-out MCC 0.53 against 0.40, first 100 MBPP+ 0.50 against 0.42; 14B pilot 0.55 against 0.31).
+Their gains were therefore measured against the stronger prompt, and DeepSeek's X3 against the weaker. On the 276 unused MBPP+ problems, however, the 7B and the 14B have only been asked with INCORRECT first.
+
+Holm's method over the 32 decided predictions keeps 16 of 23 confirmed ones; lost: F2, R1, L2, B2, B2g, M1, N1.
