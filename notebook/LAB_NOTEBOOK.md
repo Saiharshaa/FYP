@@ -1960,3 +1960,16 @@ wider. The rule forecasts only the reference's error. To choose between the two 
 **3. The check with official solutions is weaker than its description.** Where the verifier's reference is right, the official solution gives the same verdicts on the same inputs, so those judgements cannot differ from the prediction. For the 7B on the held-out problems they are about 80% of all. Only the inputs that came with a wrong or
 unusable reference can contradict it. There the official solutions accepted fewer bugs than predicted and rejected more correct code in most runs, and the two misses partly cancel in the total. The result on the 276 unused problems, already in (7B 0.186 observed, 0.235 predicted; 14B 0.177 and 0.189), has the same weakness. For DeepSeek on the unused
 problems and the 14B on the held-out ones the **deciding figure is therefore the total error on the inputs of wrong or unusable references**, against g + e. The figure over all inputs is reported as well.
+
+## 2026-12-29 (night): PLAN: the verifier's own program as the baseline (exploratory, fixed before the labels exist)
+
+**Question.** A reference is the verifier's own solution. If it is usually right, a user could keep it and throw the candidates away. The report never compares the two.
+
+**Measure.** Share of problems that end with a correct program, by the benchmark's full tests: (a) the verifier's own program, (b) one of the ten candidates picked with its reference, (c) picked by its reading, (d) picked at random, (e) picked perfectly. (b) to (d) as in the selection analysis: a random one of the accepted candidates, or of all ten if none is accepted.
+Seeds are averaged, differences are paired over problems, 95% bootstrap.
+
+**How.** `verifier.corpus.own_programs` turns every saved reference reply into an answer to its problem, with the same extraction as for every other candidate. A reply that was cut off inside its list of inputs is unusable as a reference, but its program counts here. The existing labelling job grades them in CI. No model is called. Runs: the 7B, DeepSeek and the three
+Claude models on the held-out problems, the 14B on the pilot, the 7B and Opus on the first 100 MBPP+ problems, the 7B and the 14B on the 276 unused ones; DeepSeek on the unused problems and the 14B on the held-out ones follow when their references exist.
+
+**What is known.** The share of references that are right on their own inputs, which is an upper bound for replies with inputs: 81% for the 7B on the held-out problems, 61% on the unused MBPP+ problems, 57% for DeepSeek, 91--97% for Claude. Picking with the reference ends with a correct program for about 75%, 67%, 68% and 78--80%.
+Expected: Claude's own programs beat even a perfect choice among the ten. For the open models the answer is open.
