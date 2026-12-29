@@ -110,6 +110,7 @@ def tasks(o):
     add("threshold_free", "--out", f"{o}/late-checks")
     add("own_program", "--out", f"{o}/own-program")
     add("fallback", "--out", f"{o}/fallback")
+    add("openclaw_skill", "--out", f"{o}/openclaw-skill")
     add("multiplicity", "--out", f"{o}/multiplicity")
     add("late_checks", "--out", f"{o}/late-checks")
     T.sort(key=lambda t: t[0] not in ("second_rater", "mbpp_seeds", "unseen_robustness"))  # the slowest first: 2-3 minutes each

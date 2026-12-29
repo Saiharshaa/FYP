@@ -10,6 +10,7 @@ Seed 0, benchmark labels, no verdict = reject, 95% bootstrap over problems, with
 for MBPP+ (C1, M1) and `compare` for HumanEval+ (H1, X1). The other pairs are repeated from the logs, so that the table of all six is complete.
 Descriptive: everything else, and the mean MCC difference over the six pairs, each weighted equally (problems resampled within a benchmark,
 the same ones for all three verifiers).
+Pairs whose run does not exist yet, or is not finished, are left out, and the mean is given only for all six.
 """
 from __future__ import annotations
 
@@ -58,36 +59,43 @@ def mean_gain(tables: dict[tuple[str, str], np.ndarray], n: int = 100_000, seed:
 
 
 def decide(cells: dict) -> dict:
-    """The four registered decisions. cells: (verifier, benchmark, prompt) -> cell."""
-    x3, x4, m3 = cells["DeepSeek", MB, SWAPPED], cells["DeepSeek", MB, PLAIN], cells["14B", HE, SWAPPED]
-    return {"X3": x3["mcc"]["ci"][0] > 0, "X4": x4["mcc"]["ci"][0] > 0, "M3": m3["mcc"]["ci"][0] > 0, "M4": m3["far"]["ci"][1] < 0}
+    """The registered decisions for which the runs exist. cells: (verifier, benchmark, prompt) -> cell."""
+    rules = {"X3": (("DeepSeek", MB, SWAPPED), lambda c: c["mcc"]["ci"][0] > 0), "X4": (("DeepSeek", MB, PLAIN), lambda c: c["mcc"]["ci"][0] > 0),
+             "M3": (("14B", HE, SWAPPED), lambda c: c["mcc"]["ci"][0] > 0), "M4": (("14B", HE, SWAPPED), lambda c: c["far"]["ci"][1] < 0)}
+    return {k: f(cells[c]) for k, (c, f) in rules.items() if c in cells}
 
 
 def analyse(results: str = "results") -> dict:
     labels = {}
     for f in LABELS:
         labels.update(json.loads(Path(f).read_text())["labels"])
-    cells = {(v, b, SWAPPED): cell(results, b, runs, SWAPPED) for (v, b), runs in RUNS.items()}
-    cells.update({("DeepSeek", b, PLAIN): cell(results, b, RUNS["DeepSeek", b], PLAIN) for b in (HE, MB)})
-    tables = {k: both(*(confusion(load_items(results, runs, s, [0])) for s in (REF, SWAPPED))) for k, runs in RUNS.items()}
+    cells = {}
+    for v, b, s in [(*k, SWAPPED) for k in RUNS] + [("DeepSeek", b, PLAIN) for b in (HE, MB)]:
+        try:
+            cells[v, b, s] = cell(results, b, RUNS[v, b], s)
+        except (FileNotFoundError, ValueError) as e:  # not run yet, or not finished
+            print(f"left out: {v}, {b}, {s}: {type(e).__name__}: {str(e)[:100]}")
+    runs = {k: r for k, r in RUNS.items() if (*k, SWAPPED) in cells}
     unusable = {}
-    for (v, b), runs in RUNS.items():
-        items = load_items(results, runs, REF, 0)
+    for (v, b), r in runs.items():
+        items = load_items(results, r, REF, 0)
         unusable[f"{v}, {b}"] = sum(i.verdict is None for i in items) / len(items)
-    return {"decisions": decide(cells), "pairs": {f"{v}, {b}, {'INCORRECT' if s == SWAPPED else 'CORRECT'} first": d for (v, b, s), d in cells.items()},
-            "without_contested": {f"{v}, {'INCORRECT' if s == SWAPPED else 'CORRECT'} first": cell(results, MB, RUNS[v, MB], s, labels)
-                                  for v, s in (("7B", SWAPPED), ("14B", SWAPPED), ("DeepSeek", SWAPPED), ("DeepSeek", PLAIN))},
-            "mean_of_six": mean_gain(tables), "no_verdict_with_reference": unusable}
+    first = lambda s: "INCORRECT" if s == SWAPPED else "CORRECT"
+    out = {"decisions": decide(cells), "pairs": {f"{v}, {b}, {first(s)} first": d for (v, b, s), d in cells.items()},
+           "without_contested": {f"{v}, {first(s)} first": cell(results, MB, RUNS[v, MB], s, labels) for v, b, s in cells if b == MB}, "no_verdict_with_reference": unusable}
+    if len(runs) == len(RUNS):
+        out["mean_of_six"] = mean_gain({k: both(*(confusion(load_items(results, r, s, [0])) for s in (REF, SWAPPED))) for k, r in runs.items()})
+    return out
 
 
 def to_markdown(rep: dict) -> str:
     f = lambda d, k=1, s="+.2f": f"{d['reading'] * k:{s[1:]}} | {d['reference'] * k:{s[1:]}} | {d['diff'] * k:{s}} [{d['ci'][0] * k:{s}}, {d['ci'][1] * k:{s}}]"
-    m = rep["mean_of_six"]
+    m = rep.get("mean_of_six")
     rows = lambda ds: [f"| {n} | {d['problems']} | {f(d['mcc'])} | {f(d['far'], 100, '+.1f')} | {f(d['frr'], 100, '+.1f')} |" for n, d in ds.items()]
     head = ["| Verifier, benchmark, order in the reading prompt | problems | MCC reading | reference | difference | FAR reading | reference | difference | FRR reading | reference | difference |", "|" + "---|" * 11]
     return "\n".join(["# A reference against reading: three open verifiers, two older benchmarks (seed 0)", "", "Registered 2026-12-28: "
                       + ", ".join(f"{k} {'confirmed' if v else 'not confirmed'}" for k, v in rep["decisions"].items()) + ".", "", *head, *rows(rep["pairs"]), "",
-                      f"Mean MCC difference over the {m['pairs']} pairs with INCORRECT first: {m['mean']:+.3f} [{m['ci'][0]:+.3f}, {m['ci'][1]:+.3f}] (descriptive).", "",
+                      *([f"Mean MCC difference over the {m['pairs']} pairs with INCORRECT first: {m['mean']:+.3f} [{m['ci'][0]:+.3f}, {m['ci'][1]:+.3f}] (descriptive).", ""] if m else []),
                       "## MBPP+ without contested candidates (first rater)", "", *head, *rows(rep["without_contested"]), "",
                       "No verdict with a reference: " + ", ".join(f"{k} {v:.1%}" for k, v in rep["no_verdict_with_reference"].items()) + "."]) + "\n"
 

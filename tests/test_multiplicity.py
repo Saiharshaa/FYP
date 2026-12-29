@@ -21,3 +21,8 @@ def test_total_error_reference_minus_reading():
     row = np.array([10, 1, 20, 2, 10, 5, 20, 4], dtype=float)
     assert STATS["total error"](row) == pytest.approx((0.1 + 0.1) - (0.5 + 0.2))
     assert np.isnan(STATS["total error"](np.zeros(8)))  # a resample without solved problems is dropped
+
+
+def test_a_share_is_measured_from_its_own_limit():
+    turns = np.array([[17, 20]], dtype=float)
+    assert STATS["share"](turns)[0] == pytest.approx(-0.05) and STATS["share 80"](turns)[0] == pytest.approx(0.05)

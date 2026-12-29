@@ -15,19 +15,19 @@ On LiveCodeBench 51 of 147 references were right (35%), 85 wrong and 11 unusable
 
 ## How often a reference must be right to match reading
 
-| Verifier | needed | right | margin [95% CI] |
+| Verifier | needed [95% CI] | right | margin [95% CI] |
 |---|---|---|---|
-| Qwen 7B, held-out | 53% | 81% | +0.28 [+0.12, +0.54] |
-| Qwen 7B, MBPP+ | 56% | 66% | +0.10 [-0.09, +0.46] |
-| Qwen 14B, pilot | 67% | 87% | +0.19 [-0.10, +0.63] |
-| DeepSeek, held-out | 43% | 57% | +0.14 [-0.03, +0.35] |
-| Claude Haiku, held-out | 97% | 91% | -0.07 [-0.17, +0.03] |
-| Claude Sonnet, held-out | 96% | 94% | -0.03 [-0.13, +0.07] |
-| Claude Opus, held-out | 99% | 97% | -0.02 [-0.64, +0.34] |
-| Claude Opus, MBPP+ | 89% | 89% | +0.00 [-0.19, +0.31] |
-| Qwen 7B, MBPP+ unused | 49% | 61% | +0.11 [-0.02, +0.28] |
-| Qwen 14B, MBPP+ unused | 68% | 72% | +0.04 [-0.05, +0.14] |
-| Qwen 7B, LiveCodeBench | 41% | 35% | -0.06 |
+| Qwen 7B, held-out | 53% [28%, 67%] | 81% | +0.28 [+0.12, +0.54] |
+| Qwen 7B, MBPP+ | 56% [22%, 73%] | 66% | +0.10 [-0.09, +0.46] |
+| Qwen 14B, pilot | 67% [28%, 93%] | 87% | +0.19 [-0.10, +0.63] |
+| DeepSeek, held-out | 43% [21%, 59%] | 57% | +0.14 [-0.03, +0.35] |
+| Claude Haiku, held-out | 97% [89%, 108%] | 91% | -0.07 [-0.17, +0.03] |
+| Claude Sonnet, held-out | 96% [88%, 106%] | 94% | -0.03 [-0.13, +0.07] |
+| Claude Opus, held-out | 99% [64%, 160%] | 97% | -0.02 [-0.64, +0.34] |
+| Claude Opus, MBPP+ | 89% [58%, 108%] | 89% | +0.00 [-0.19, +0.31] |
+| Qwen 7B, MBPP+ unused | 49% [33%, 62%] | 61% | +0.11 [-0.02, +0.28] |
+| Qwen 14B, MBPP+ unused | 68% [59%, 76%] | 72% | +0.04 [-0.05, +0.14] |
+| Qwen 7B, LiveCodeBench | 41% [29%, 52%] | 35% | -0.06 [-0.20, +0.08] |
 
 ## Whose mistake is a false accept?
 

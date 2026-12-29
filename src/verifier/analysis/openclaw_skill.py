@@ -26,15 +26,23 @@ def lines(path: Path) -> list[dict]:
     return [json.loads(x) for x in path.read_text().splitlines() if x.strip()]
 
 
-def turns(results: str) -> dict:
-    """How many turns loaded the skill, how many references could be used, and how many turns did both."""
+def states(results: str) -> dict[tuple[str, int], tuple[bool, bool | None]]:
+    """(problem, seed) -> whether the turn loaded the skill, and whether its reference was right (None: it could not be used)."""
     d = Path(results) / GEN
     loaded = {(t["problem_id"], t["seed"]): bool(t["tools"]) and t["tools"]["calls"] > t["tools"]["failures"] for t in lines(d / "turns.jsonl")}
     state = {(c["problem_id"], c["seed"]): c["canonical_accepted"] for c in lines(d / "artefact_checks.jsonl")}
-    keys = [(r["problem_id"], r["seed"]) for r in lines(d / "log.jsonl")]
-    usable = {k: state.get(k) is not None for k in keys}
-    out = {"turns": len(keys), "loaded": sum(loaded.get(k, False) for k in keys), "usable": sum(usable.values()), "right": sum(state.get(k) is True for k in keys),
-           "loaded_and_usable": sum(loaded.get(k, False) and usable[k] for k in keys)}
+    return {k: (loaded.get(k, False), state.get(k)) for k in ((r["problem_id"], r["seed"]) for r in lines(d / "log.jsonl"))}
+
+
+def turn_states(results: str) -> list[tuple[str, bool]]:
+    """For O3: the problem of each turn, and whether the skill was loaded and the reference could be used."""
+    return [(p, loaded and right is not None) for (p, _), (loaded, right) in states(results).items()]
+
+
+def turns(results: str) -> dict:
+    """How many turns loaded the skill, how many references could be used, and how many turns did both."""
+    x = list(states(results).values())
+    out = {"turns": len(x), "loaded": sum(a for a, _ in x), "usable": sum(b is not None for _, b in x), "right": sum(b is True for _, b in x), "loaded_and_usable": sum(a and b is not None for a, b in x)}
     out["share"] = out["loaded_and_usable"] / out["turns"]
     return out
 

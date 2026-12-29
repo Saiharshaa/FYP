@@ -1,9 +1,9 @@
 """How many of the confirmed predictions survive a correction for the number of tests? (exploratory; logged runs only)
 
-The register holds 37 predictions with a direction. Each was decided by its own 95% interval, without a correction. This script gives every
+The register holds 39 predictions with a direction. Each was decided by its own 95% interval, without a correction. This script gives every
 one a two-sided bootstrap p-value over problems (100,000 resamples, twice the smaller tail) and applies Holm's method to all of them at 5%.
-P2 was a limit on a point estimate and not a test, so it counts as p = 1. Estimates must match the registered ones. N2 and N3 need DeepSeek's
-references for seeds 1 and 2. Until those exist the two are open and left out.
+P2 was a limit on a point estimate and not a test, so it counts as p = 1. O1 and O3 ask for a share of at least 90% and 80%, and the share itself
+decides. Estimates must match the registered ones. The eleven predictions of 28 and 29 December are left out, and named, until their runs exist.
 
     python -m verifier.analysis.multiplicity --out reports/multiplicity
 """
@@ -16,6 +16,7 @@ from pathlib import Path
 
 import numpy as np
 
+from verifier.analysis import openclaw_skill
 from verifier.analysis.agreement import load as load_agreement
 from verifier.analysis.compare import load_items
 from verifier.analysis.fallback import NEW as FALLBACK_SET, SETS as FALLBACK_RUNS, load as load_fallback, rules as fallback_rules
@@ -32,7 +33,8 @@ Q7 = ["verify-pilot-mac-x7b", "verify-heldout-mac-x7b", "verify-mbpp100-mac-x7b"
 UNSEEN = {n: [f"verify-mbpp150-unseen-{n}", f"verify-mbpp126-rest-{n}"] for n in ("x7b", "x14b", "xds")}
 V14 = "verify-heldout-mac-x14b"
 LABELS = ("reports/mbpp150-unseen/labels.json", "reports/mbpp126-rest/labels.json")
-DIRECTIONAL, MAY_BE_OPEN = 37, {"N2", "N3"}
+DIRECTIONAL, MAY_BE_OPEN = 39, {"X3", "X4", "M3", "M4", "K1", "K2", "N1", "N2", "N3", "O3", "O4"}
+AT_LEAST = {"share": 0.9, "share 80": 0.8}  # O1, O3
 
 
 def table(pairs: dict, width: int) -> tuple[list, np.ndarray]:
@@ -73,7 +75,8 @@ STATS = {
     "gain": lambda s: ratio(s[..., 1] - s[..., 0], s[..., 2] - s[..., 0]),                # random, verifier, oracle
     "gain pair": lambda s: ratio(s[..., 1] - s[..., 2], s[..., 3] - s[..., 0]),           # random, a, b, oracle
     "mean pair": lambda s: ratio(s[..., 0] - s[..., 1], s[..., 2]),                       # solved by a, by b, problems
-    "share": lambda s: ratio(s[..., 0], s[..., 1]) - 0.9,                                 # O1: at least 90%
+    "share": lambda s: ratio(s[..., 0], s[..., 1]) - AT_LEAST["share"],
+    "share 80": lambda s: ratio(s[..., 0], s[..., 1]) - AT_LEAST["share 80"],
     "total error": lambda s: sum(k * ratio(s[..., i + 1], s[..., i]) for i, k in ((0, 1), (2, 1), (4, -1), (6, -1))),  # (judged, wrong) for incorrect and correct code: reference, then reading
 }
 
@@ -162,15 +165,30 @@ def tests(results: str) -> dict[str, tuple[int, str, np.ndarray]]:
         T[k] = (1, "groups", groups(rows, lambda r: r["group"] == "genuine", lambda r: r["group"] == "obvious"))
     for k, n in (("C", "x7b"), ("M", "x14b")):
         T[k + "1"], T[k + "2"] = (1, "mcc", pair(UNSEEN[n], [0])), (-1, "far", pair(UNSEEN[n], [0]))
-    T["X3"], T["X4"] = (1, "mcc", pair(UNSEEN["xds"], [0])), (1, "mcc", both(L(UNSEEN["xds"], REF, [0]), L(UNSEEN["xds"], "direct", [0])))
-    T["M3"], T["M4"] = (1, "mcc", pair(V14, [0])), (-1, "far", pair(V14, [0]))
-    for k, name in (("K1", "DeepSeek, MBPP+ unused"), ("K2", "Qwen 14B, held-out")):  # only the problems that the verifier solved
+
+    def solved(name):  # only the problems that the verifier solved
         x = split_table(rows_of(results, SPLIT_RUNS[name]))[:, :, SOLVED]
-        T[k] = (-1, "total error", np.concatenate([x[:, REFERENCE].reshape(len(x), 4), x[:, READING].reshape(len(x), 4)], axis=1))
-    x = {k: confusion(v) for k, v in fallback_rules(*load_fallback(results, FALLBACK_RUNS[FALLBACK_SET])).items()}
-    for k, a, b in (("N1", "one", "reference"), ("N2", "three", "vote"), ("N3", "three", "reading")):
-        if a in x:
-            T[k] = (1, "mcc", both(x[a], x[b]))
+        return -1, "total error", np.concatenate([x[:, REFERENCE].reshape(len(x), 4), x[:, READING].reshape(len(x), 4)], axis=1)
+
+    def fallback(a, b):
+        x = {k: confusion(v) for k, v in fallback_rules(*load_fallback(results, FALLBACK_RUNS[FALLBACK_SET])).items()}
+        return 1, "mcc", both(x[a], x[b])
+
+    def skill_turns():
+        per = defaultdict(lambda: [0, 0])
+        for p, ok in openclaw_skill.turn_states(results):
+            per[p][0] += ok
+            per[p][1] += 1
+        return 1, "share 80", table(per, 2)[1]
+    late = {"X3": lambda: (1, "mcc", pair(UNSEEN["xds"], [0])), "X4": lambda: (1, "mcc", both(L(UNSEEN["xds"], REF, [0]), L(UNSEEN["xds"], "direct", [0]))),
+            "M3": lambda: (1, "mcc", pair(V14, [0])), "M4": lambda: (-1, "far", pair(V14, [0])), "K1": lambda: solved("DeepSeek, MBPP+ unused"), "K2": lambda: solved("Qwen 14B, held-out"),
+            "N1": lambda: fallback("one", "reference"), "N2": lambda: fallback("three", "vote"), "N3": lambda: fallback("three", "reading"),
+            "O3": skill_turns, "O4": lambda: (1, "mcc", both(L(openclaw_skill.RUN, openclaw_skill.SKILL, S3), L(openclaw_skill.RUN, openclaw_skill.ASKED, [0])))}
+    for k, make in late.items():
+        try:
+            T[k] = make()
+        except (FileNotFoundError, KeyError, ValueError) as e:  # the run does not exist, or is not finished
+            print(f"{k} is open: {type(e).__name__}: {str(e)[:110]}")
     return T
 
 
@@ -180,8 +198,9 @@ def analyse(results: str = "results", n: int = B) -> dict:
         f = STATS[stat]
         d = bootstrap(x, f, n)
         est, ci = float(f(x.sum(axis=0))), [float(v) for v in np.percentile(d, [2.5, 97.5])]
-        out[k] = {"estimate": est + (0.9 if stat == "share" else 0), "ci": [c + (0.9 if stat == "share" else 0) for c in ci], "problems": len(x), "p": p_value(d),
-                  "confirmed": sign * (ci[0] if sign > 0 else ci[1]) > 0}
+        at_least = AT_LEAST.get(stat, 0)
+        out[k] = {"estimate": est + at_least, "ci": [c + at_least for c in ci], "problems": len(x), "p": p_value(d),
+                  "confirmed": bool(est >= 0 if at_least else sign * (ci[0] if sign > 0 else ci[1]) > 0)}
     out["P2"] = {"estimate": None, "ci": None, "problems": None, "p": 1.0, "confirmed": False}
     if len(out) + len(MAY_BE_OPEN - out.keys()) != DIRECTIONAL:
         raise ValueError(f"{len(out)} tests, expected {DIRECTIONAL}")
