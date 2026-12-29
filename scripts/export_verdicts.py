@@ -39,6 +39,13 @@ def plain(x):
     return x
 
 
+def without_call(row: dict) -> dict:
+    """Of the failing call that the repair pipeline tells the coder, only how it failed is kept."""
+    if (row.get("result") or {}).get("example"):
+        row = {**row, "result": {**row["result"], "example": {"how": row["result"]["example"]["how"]}}}
+    return row
+
+
 def answer(text: str) -> str:
     """The shortest reply that both parsers read as they read the full one, with the counts of an executed check."""
     word = {True: "CORRECT", False: "INCORRECT"}
@@ -50,7 +57,7 @@ def answer(text: str) -> str:
     else:  # only the second parser finds one, or the two disagree
         out = (f"{word[v1]} " if v1 is not None else "NO VERDICT ") + rf"\boxed{{{word[v2]}}}"
     if text.startswith(("VERDICT: ", "NO VERDICT\n")) and "\n{" in text:
-        out += "\n" + json.dumps(plain(json.loads(text.split("\n", 1)[1])))
+        out += "\n" + json.dumps(plain(without_call(json.loads(text.split("\n", 1)[1]))))
     if (parse_verdict(out), parse_verdict_v2(out)) != (v1, v2):
         raise ValueError("the short reply is read differently")
     return out
@@ -64,7 +71,7 @@ def slim(name: str, row: dict) -> dict:
     if name.startswith("corpus"):
         return {**pick(row, CORPUS), "solution": ""}
     if name.startswith("artefact_checks"):
-        return pick(row, CHECK)
+        return pick(without_call(row), CHECK)
     if name.startswith(("exec_records.refs", "exec_records.full")):
         out, said = pick(row, PROBE), row.get("output")  # the analysis only asks whether two references gave the same answer
         if "output" in row:

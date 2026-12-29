@@ -46,3 +46,10 @@ def test_reference_answers_become_codes_that_keep_equality():
     assert a == b and a["output"] != c["output"] and a["output"].startswith("answer ") and "secret" not in json.dumps(a)
     assert said(None)["output"] is None and said("raised ValueError")["output"] == "raised ValueError"
     assert "output" not in ex.slim("exec_records.refs.jsonl", {"case": "HumanEval/5 base#0", "match": True})
+
+
+def test_a_failing_call_keeps_only_how_it_failed():
+    full = {"result": {"status": "ok", "mismatches": 1, "example": {"args": "('secret',)", "expected": "'secret'", "how": "returned", "got": "None"}}, "timed_out": False}
+    out = ex.answer("VERDICT: INCORRECT\n" + json.dumps(full))
+    assert "secret" not in out and json.loads(out.split("\n", 1)[1])["result"]["example"] == {"how": "returned"}
+    assert "secret" not in json.dumps(ex.slim("artefact_checks.jsonl", {"problem_id": "HumanEval/5", **full}))
