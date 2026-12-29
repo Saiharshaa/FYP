@@ -2143,3 +2143,9 @@ The plan compares one repair with one fresh answer. The same can be done for the
 62.4% of the problems with the 7B's reading [58.2, 66.4] and 66.2% with its reference [61.8, 70.3], against 57.2% without a verifier. If a repair pipeline does not beat these numbers, the rejected answer and the message were of no use to the coder, and only the new attempt was. `verifier.analysis.repair_pipeline` reports both beside the repair pipelines. L5 to L7 do not change.
 
 The remaining registered runs go into one job, the most informative first (`scripts/chains/registered_runs.sh`): the repair pipeline, the 14B on the held-out problems, the OpenClaw skill, DeepSeek's other two seeds.
+
+## 2026-12-29 (01:47): PREDICTION for the official solutions on DeepSeek's inputs, before they are run
+
+The references of both sets are executed and merged (CI runs 52460153984 and 52466067164): of 276, 160 are right on their own inputs (58%), 66 wrong and 50 unusable. For DeepSeek on the unused MBPP+ problems g = 0.231 and e = 0.027, so with official solutions in place of the references the error model gives a total error of **g + e = 0.258**.
+As fixed on 29 December (00:09), the deciding figure is the total error on the inputs that came with a wrong or unusable reference, against the same 0.258. In nine of the ten finished runs that figure was higher than g + e, because these inputs often lie outside the problem and even the official solution then rejects correct code (20--53% of it). **Expected here: the same, a total error
+above 0.258 on those inputs, and at least a fifth of the correct code rejected.** Replies without usable inputs are counted and not scored, as before. (Of the 50 unusable replies 27 were cut off at the output limit, 13 lack one of the two functions, 4 do not parse and 6 fail on all of their own inputs.)
