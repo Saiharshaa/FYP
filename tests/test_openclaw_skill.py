@@ -48,9 +48,17 @@ def test_the_runner_asks_each_problem_or_each_candidate_once_per_seed():
     rows = [{"problem_id": p, "candidate_id": c, "solution": "return x"} for p in ("a", "b") for c in ("1", "2")]
     problems = {p: {"entry_point": f"f_{p}", "prompt": f"def f_{p}(x): ..."} for p in ("a", "b")}
     skill, asked = turns("skill", rows, problems, [0, 1]), turns("reading", rows, problems, [0])
-    assert [x[:3] for x in skill] == [(0, "a", "*"), (0, "b", "*"), (1, "a", "*"), (1, "b", "*")] and skill[0][3].startswith("/diffref-oracle Function name: f_a")
+    assert [x[:3] for x in skill] == [(0, "a", "*"), (0, "b", "*"), (1, "a", "*"), (1, "b", "*")] and "\n- diffref-oracle\n\nUser request:\n/diffref-oracle Function name: f_a" in skill[0][3]
     assert [x[:3] for x in asked] == [(0, "a", "1"), (0, "a", "2"), (0, "b", "1"), (0, "b", "2")] and "return x" in asked[0][3] and "diffref" not in asked[0][3]
     ok = {"ok": True, "final": "VERDICT: INCORRECT", "usage": {"input": 5, "output": 2}}
     assert record("reading", "r", 0, "a", "1", "m", ok, "", 1.0).verdict is False
     failed = record("reading", "r", 0, "a", "1", "m", {"ok": False, "error": {"kind": "incomplete_turn", "message": "x"}}, "", 1.0)
     assert failed.verdict is None and failed.finish_reason == "openclaw-error" and failed.response.startswith("OPENCLAW ERROR: incomplete_turn")
+
+
+def test_the_7b_gets_the_same_skill_as_claude_and_the_words_that_the_adapter_looks_for():
+    import run_local_skill as r
+    import tool_adapter
+    here = Path(r.HERE)
+    assert (here / "workspace-local/skills/diffref-oracle/SKILL.md").read_bytes() == (here / "workspace/skills/diffref-oracle/SKILL.md").read_bytes()
+    assert r.NAMED_SKILL.startswith(tool_adapter.NAMED) and "WORKSPACE_DIR" in r.CONFIG.read_text()

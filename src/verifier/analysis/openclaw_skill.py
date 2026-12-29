@@ -4,7 +4,8 @@ O3: at least 80% of the turns load the skill and return a reference that can be 
 O4: with the skill (seeds 0-2) the agent has a higher MCC than the same agent asked for a verdict without it (seed 0).
 Beside them: the skill against the harness's own reference, and reading in OpenClaw against reading in the harness.
 
-A turn has loaded the skill if one of its tool calls was made without a failure. The only tool is `read`, and the workspace holds only the skill.
+A turn has loaded the skill if one of its tool calls was made without a failure. The only tools are `read` and `skills_read`, and the workspace holds only
+the skill and a short AGENTS.md. The first tool call is started for the model (openclaw/tool_adapter.py), so O3 is mainly a test of the references.
 A reference can be used if it gives a verdict on the benchmark's official solution.
 
     python -m verifier.analysis.openclaw_skill --out reports/openclaw-skill

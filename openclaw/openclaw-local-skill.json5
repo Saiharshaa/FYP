@@ -1,6 +1,8 @@
 // OpenClaw configuration for the local 7B with the diffref-oracle skill (pinned openclaw@2026.12.11).
 // The model is reached through tool_adapter.py on port 8081, which turns the 7B's tool calls, written as text, into real ones.
-// The only tool is `read`, restricted to the workspace, so the agent can load skills/diffref-oracle/SKILL.md.
+// The only tools read files in the workspace (`read`) and load a skill from it (`skills_read`), so the agent can load skills/diffref-oracle/SKILL.md.
+// Changed after a smoke test in which the 7B never loaded the skill: OpenClaw's own skills are hidden and tool search is off, so the one skill and
+// the tool that loads it are offered directly. AGENTS.md in the workspace says that the runtime note at the end of each request is not a request.
 // No shell, no writes, no web, no browser, no sessions: the same rules as in openclaw-claude.json5.
 {
   agents: {
@@ -9,6 +11,7 @@
       model: { primary: "fyp-llamacpp/qwen2.5-coder-7b-instruct-q4km" },
       models: { "fyp-llamacpp/qwen2.5-coder-7b-instruct-q4km": { params: { temperature: 0.7, maxTokens: 1536 } } },
       sandbox: { mode: "off" },
+      skills: ["diffref-oracle"],
     },
   },
   models: {
@@ -29,6 +32,7 @@
     },
   },
   tools: {
+    toolSearch: false,
     profile: "coding",
     allow: ["read"],
     deny: ["group:runtime", "group:web", "group:ui", "group:automation", "group:sessions", "group:nodes",

@@ -1,7 +1,7 @@
 """The diffref-oracle skill with the local 7B in OpenClaw, and the same agent asked for a verdict without the skill.
 
-Both conditions use one OpenClaw configuration (openclaw-local-skill.json5: a single tool, `read`, limited to the workspace) and reach the model
-through tool_adapter.py, because the 7B writes its tool calls as text. Only the user message differs:
+Both conditions use one OpenClaw configuration (openclaw-local-skill.json5: two tools, `read` and `skills_read`, limited to the workspace) and reach
+the model through tool_adapter.py, because the 7B writes its tool calls as text. Only the user message differs:
 
     skill     "/diffref-oracle", the function name and the specification     one turn per problem and seed      a reference and inputs for the CI sandbox
     reading   the harness's direct-swapped prompt, INCORRECT first           one turn per candidate and seed    a verdict
@@ -25,27 +25,32 @@ import urllib.request
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
-from run_diffref_pilot import DIFFREF_V2, HERE, MODEL, MODEL_REF, WORKSPACE, openclaw_version, run_openclaw, skill_message
+from run_diffref_pilot import DIFFREF_V2, HERE, MODEL, MODEL_REF, openclaw_version, run_openclaw, skill_message
 from verifier.corpus.labelling import load_problems
 from verifier.harness.runlog import LogRecord, RunLog, _now
 from verifier.harness.verify import load_corpus
 from verifier.strategies.judge import DIRECT_SWAPPED, parse_verdict
 
 CONFIG = HERE / "openclaw-local-skill.json5"
+LOCAL_WORKSPACE = HERE / "workspace-local"  # the same skill, and an AGENTS.md about the runtime note
+# What OpenClaw 2026.12.11 itself puts before a message that starts with a skill's command (expandExplicitSkillReferences). It does so for chat turns
+# but not for `openclaw agent exec`, so it is added here.
+NAMED_SKILL = "Use the following explicitly referenced skills for this request. Read each skill's SKILL.md before acting:\n- diffref-oracle\n\nUser request:\n"
 STRATEGY = {"skill": "diffref-openclaw-skill", "reading": "direct-openclaw"}
 TEMPERATURE, MAX_TOKENS = 0.7, 1536
 
 
 def settings(seed: int) -> dict:
-    """What is set per turn: the seed, and no reuse of the server's prompt cache, as in the harness."""
-    return {"agents": {"defaults": {"models": {MODEL_REF: {"params": {"temperature": TEMPERATURE, "maxTokens": MAX_TOKENS, "extra_body": {"seed": seed, "cache_prompt": False}}}}}}}
+    """What is set per turn: the seed. The server may reuse the prompt's unchanged start (about 2,300 tokens), unlike in the harness: OpenClaw writes the
+    time and a new session number into every message, so a turn could not be repeated exactly without the cache either."""
+    return {"agents": {"defaults": {"models": {MODEL_REF: {"params": {"temperature": TEMPERATURE, "maxTokens": MAX_TOKENS, "extra_body": {"seed": seed, "cache_prompt": True}}}}}}}
 
 
 def turns(mode: str, rows: list[dict], problems: dict, seeds: list[int], limit: int | None = None) -> list[tuple[int, str, str, str]]:
     """(seed, problem, candidate, message) for every turn, one seed after the other."""
     pids = list(dict.fromkeys(r["problem_id"] for r in rows))[:limit]
     if mode == "skill":
-        return [(s, p, "*", skill_message(problems[p])) for s in seeds for p in pids]
+        return [(s, p, "*", NAMED_SKILL + skill_message(problems[p])) for s in seeds for p in pids]
     return [(s, r["problem_id"], r["candidate_id"], DIRECT_SWAPPED.build_prompt(problems[r["problem_id"]], r["solution"])) for s in seeds for r in rows if r["problem_id"] in pids]
 
 
@@ -81,7 +86,7 @@ def main() -> None:
     ap.add_argument("--results", default="results")
     a = ap.parse_args()
     rows, corpus_meta = load_corpus(a.results, a.corpus)
-    config_text = CONFIG.read_text().replace("WORKSPACE_DIR", str(WORKSPACE))
+    config_text = CONFIG.read_text().replace("WORKSPACE_DIR", str(LOCAL_WORKSPACE))
     config = Path(tempfile.mkdtemp(prefix="openclaw-cfg-")) / "openclaw.json5"
     config.write_text(config_text)
     folder = Path(a.results) / a.run_id
@@ -101,7 +106,7 @@ def main() -> None:
         seed, pid, cid, message = turn
         t0 = time.perf_counter()
         try:
-            out, diag = run_openclaw(config, settings(seed), message, a.timeout)
+            out, diag = run_openclaw(config, settings(seed), message, a.timeout, workspace=LOCAL_WORKSPACE)
         except subprocess.TimeoutExpired:
             out, diag = None, "no answer in time"
         return record(a.mode, a.run_id, seed, pid, cid, message, out, diag, time.perf_counter() - t0), out

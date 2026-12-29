@@ -41,7 +41,8 @@ def test_a_real_tool_call_is_not_touched():
     assert ad.adapt(json.loads(json.dumps(real)), {"tools": [{"function": {"name": "read"}}]}) == real
 
 
-def test_through_the_server_as_a_stream():
+def ask(**front):
+    """What the model server gets and what comes back for one request, with a stand-in that answers with a call written as text."""
     seen = []
 
     class Model(BaseHTTPRequestHandler):
@@ -50,22 +51,46 @@ def test_through_the_server_as_a_stream():
 
         def do_POST(self):
             seen.append(json.loads(self.rfile.read(int(self.headers["Content-Length"]))))
-            body = json.dumps({"id": "1", "created": 1, "model": "m", "choices": [{"index": 0, "message": {"role": "assistant", "content": json.dumps(READ)}, "finish_reason": "stop"}], "usage": {"total_tokens": 3}}).encode()
+            last = seen[-1]["messages"][-1:]
+            text = json.dumps(READ)[len(ad.START):] if last and last[0]["role"] == "assistant" else json.dumps(READ)  # goes on from a given start
+            body = json.dumps({"id": "1", "created": 1, "model": "m", "choices": [{"index": 0, "message": {"role": "assistant", "content": text}, "finish_reason": "stop"}], "usage": {"total_tokens": 3}}).encode()
             self.send_response(200)
             self.send_header("Content-Length", str(len(body)))
             self.end_headers()
             self.wfile.write(body)
 
     model = ThreadingHTTPServer(("127.0.0.1", 0), Model)
-    front = ThreadingHTTPServer(("127.0.0.1", 0), ad.handler(f"http://127.0.0.1:{model.server_port}"))
-    for s in (model, front):
+    adapter = ThreadingHTTPServer(("127.0.0.1", 0), ad.handler(f"http://127.0.0.1:{model.server_port}", start=front.pop("start", True)))
+    for s in (model, adapter):
         threading.Thread(target=s.serve_forever, daemon=True).start()
-    ask = {"model": "m", "stream": True, "stream_options": {"include_usage": True}, "seed": 5, "messages": [], "tools": [{"type": "function", "function": {"name": "read"}}]}
-    req = urllib.request.Request(f"http://127.0.0.1:{front.server_port}/v1/chat/completions", json.dumps(ask).encode(), {"Content-Type": "application/json"})
+    body = {"model": "m", "stream": True, "stream_options": {"include_usage": True}, "seed": 5, "messages": [], "tools": [{"type": "function", "function": {"name": "read"}}], **front}
+    req = urllib.request.Request(f"http://127.0.0.1:{adapter.server_port}/v1/chat/completions", json.dumps(body).encode(), {"Content-Type": "application/json"})
     events = [json.loads(x[6:]) for x in urllib.request.urlopen(req).read().decode().split("\n\n") if x.startswith("data: {")]
+    for s in (model, adapter):
+        s.shutdown()
+    return seen[0], events
+
+
+def test_through_the_server_as_a_stream():
+    seen, events = ask()
     call = events[0]["choices"][0]["delta"]["tool_calls"][0]
     assert call["function"]["name"] == "read" and json.loads(call["function"]["arguments"]) == READ["arguments"]
     assert events[1]["choices"][0]["finish_reason"] == "tool_calls" and events[-1]["usage"] == {"total_tokens": 3}
-    assert "stream" not in seen[0] and seen[0]["seed"] == 5
-    for s in (model, front):
-        s.shutdown()
+    assert "stream" not in seen and seen["seed"] == 5 and seen["messages"] == []
+
+
+NAMED = {"role": "user", "content": f"[Tue] {ad.NAMED} Read each skill's SKILL.md before acting:\n- diffref-oracle"}
+
+
+def test_the_first_reply_to_a_named_skill_is_started_for_the_model():
+    seen, events = ask(messages=[NAMED, {"role": "user", "content": "note"}])
+    assert seen["messages"][-1] == {"role": "assistant", "content": ad.START} and len(seen["messages"]) == 3
+    assert json.loads(events[0]["choices"][0]["delta"]["tool_calls"][0]["function"]["arguments"]) == READ["arguments"]
+
+
+@pytest.mark.parametrize("front", [{"messages": [NAMED, {"role": "assistant", "content": None}, {"role": "tool", "content": "the skill"}]},  # the skill is loaded
+                                   {"messages": [{"role": "user", "content": "Reply with exactly one line: VERDICT: CORRECT"}]},  # no skill is named
+                                   {"messages": [NAMED], "tools": []}, {"messages": [NAMED], "start": False}])
+def test_every_other_reply_is_left_to_the_model(front):
+    seen, _ = ask(**dict(front))
+    assert seen["messages"] == front["messages"]

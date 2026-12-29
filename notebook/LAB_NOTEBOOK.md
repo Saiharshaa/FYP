@@ -2202,3 +2202,38 @@ which is why this has to be tested and not assumed. No answer of these three run
 **What will be said.** If all three hold: the gains of the 7B and the 14B do not depend on which of the two prompts is used. If one fails: for that model and benchmark the reference beats one of two reading prompts, as for DeepSeek, and every statement of its gain says so.
 
 **Run.** `scripts/chains/plain_prompt_chain.sh`: 6,750 answers, about 3.7 hours, reading only, frozen prompts and settings. Stop rule as before: more than 20% of the answers without a verdict. X7 also needs the 14B's held-out references (M3). The register now has 55 entries, 45 with a direction.
+
+## 2026-12-29 (03:03): CHANGE before the run: how the 7B gets the OpenClaw skill (O3, O4)
+
+The registration of O3 and O4 allowed changes to the adapter and the configuration after smoke tests on pilot problems, to be noted here before the first held-out turn. No held-out turn has been run.
+
+**With the registered setup the skill never loaded** (five pilot problems, 0 of 5 turns). The log shows three reasons:
+1. OpenClaw ends each request with a note about date and time, as a message from the user. The 7B answered the note ("Understood. I'll use the provided runtime context").
+2. The skill was one of 25 in the list, and loading it took two steps through OpenClaw's tool search.
+3. In a chat, OpenClaw turns `/diffref-oracle` into an instruction to read that skill first. `openclaw agent exec`, used here, does not.
+
+**What was changed.** The first four are settings or texts from OpenClaw's own documentation or code. The fifth is new.
+1. `skills: ["diffref-oracle"]`: the agent sees only this skill (its text is unchanged, and a test compares it with Claude's copy).
+2. `toolSearch: false`: the tool that loads a skill, `skills_read`, is offered directly beside `read`.
+3. The message starts with the instruction that OpenClaw writes in a chat ("Use the following explicitly referenced skills for this request. Read each skill's SKILL.md before acting").
+4. `AGENTS.md` says that the note at the end is background and not a request.
+5. The adapter starts the first reply with `{"name": "`, the first characters of a tool call, if the user names a skill and no tool has answered yet. Which tool is called, and with what, is up to the model.
+Also new: the server may reuse the unchanged start of the prompt. OpenClaw writes the time and a new session number into each message, so its turns could not be repeated exactly before either. A reading turn now takes about 5 seconds instead of 31. Changes 1, 2 and 4 and the reuse apply to both conditions.
+
+**All attempts, on pilot problems only:**
+
+| setup | turns that loaded the skill |
+|---|---|
+| as registered | 0 of 5 |
+| changes 1 to 4 | 2 of 5 |
+| and "call the tool in the same reply" in `AGENTS.md` | 10 of 12 |
+| the same rule in other words, 12 other problems | 5 of 12 |
+| `tool_choice: "required"` instead, as OpenClaw's guide advises | 0 of 6: each reply went on to its limit of 1,536 tokens instead of ending with a call; stopped early |
+| changes 1 to 4, first replies only, all 40 pilot problems | 17 of 40 |
+| changes 1 to 5, first replies only, all 40 pilot problems | 40 of 40 |
+| changes 1 to 5, complete turns | 12 of 12, each with a reference and inputs |
+
+When it did not load the skill, the 7B mostly announced that it would ("Checking the diffref-oracle skill first.") and stopped. OpenClaw's system prompt asks for such an announcement before a tool call.
+
+**What this means for the predictions.** O3 and O4 stay as registered (80% of 369 turns; MCC difference above zero). But O3 is now easier: loading is no longer left to the model, so it mainly tests whether the references can be used. If both hold, the claim is: inside OpenClaw the skill helps a model that needs it, once the runtime is set up for a small model and its first
+tool call is started for it. The report will also say that without the last step it loaded the skill in 17 of 40 turns.
