@@ -4,7 +4,7 @@ from collections import Counter
 
 import pytest
 
-from verifier.analysis.late_checks import crash_rates, needed, reject_everything, shared_mistakes
+from verifier.analysis.late_checks import crash_rates, needed, reject_everything, shared_mistakes, three_seed_runs
 from verifier.analysis.multiplicity import holm
 
 
@@ -49,3 +49,9 @@ def test_crash_rates():
     assert r["obvious"]["crash"]["far"] == 0.5 and r["obvious"]["wrong_output"]["far"] == 0.0  # obvious: already caught by the original tests
     assert r["subtle"]["crash"]["far"] == r["subtle"]["wrong_output"]["far"] == 1.0
     assert crash_rates([])["all"]["crash"] == {"n": 0, "far": None}
+
+
+def test_runs_that_hold_three_seeds():
+    ds, q7 = three_seed_runs("xds"), three_seed_runs("x7b")
+    assert ds["HumanEval+ held-out"] == ["verify-heldout-mac-xds", "verify-heldout-mac-xds-s12"] and q7["HumanEval+ held-out"] == ["verify-heldout-mac-x7b"]
+    assert all(len(r["MBPP+ unused"]) == 4 and sum(x.endswith("-s12") for x in r["MBPP+ unused"]) == 2 for r in (ds, q7))

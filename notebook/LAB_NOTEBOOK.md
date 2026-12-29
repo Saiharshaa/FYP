@@ -1894,3 +1894,25 @@ Run: `scripts/chains/open_models_chain.sh`, tonight. References are written on t
 **Added the same night, before any answer of the run above was scored: seeds 1 and 2 for DeepSeek (descriptive).** So far its three reference seeds on the held-out problems are compared with one seed of reading. `scripts/chains/ds_seeds_chain.sh`
 adds seeds 1 and 2 of reading there, and of both strategies on the 276 unused MBPP+ problems, in runs of their own. Then DeepSeek has three seeds of both strategies on both benchmarks, like the 7B. The three-seed differences are reported next to
 X1 and X3, which stay decided by seed 0. They add no entry to the register.
+
+## 2026-12-28 (night): PRE-REGISTRATION: one number should predict the reference strategy (E1, E2)
+
+**Seen in the finished runs (exploratory).** In the error model a wrong reference gives s + d close to 1: it tells right code from wrong code about as well as a coin. An unusable reference rejects everything, which is also a total error of 1. Then only right references carry information, and with one constant for all verifiers
+
+    1 - (FAR + FRR) = k r,   r = share of right references
+
+Fitted through the origin over the ten finished runs, k = 0.928. With each run predicted from the other nine, nine of ten total errors lie within 0.05 of the prediction (root mean square difference 0.038), while the total errors themselves run from 0.08 to 0.47. The exception is the 14B on the 40 pilot problems (+0.085). The rule also
+names the strategy with the lower total error in all ten. Module: `verifier.analysis.share_rule`; report: `reports/error-model/share_rule.md`.
+
+**Why it matters.** r can be measured on problems with a known solution, without any labelled candidates. If the rule holds on new runs, one can tell beforehand whether a verifier should write references or read.
+
+**Test, on the two runs of tonight, seed 0.** k = 0.93 is fixed now. r comes from the references and the official solutions only (`artefact_checks.jsonl`). Prediction: total error with a reference = 1 - 0.93 r.
+
+- E1: DeepSeek, 276 unused MBPP+ problems. E2: the 14B, 123 held-out HumanEval+ problems.
+- Each prediction **holds** if the observed total error is within 0.05 of it, the margin that nine of the ten finished runs keep. It **fails** if the difference is larger and its 95% interval (bootstrap over problems) excludes zero. Otherwise the test is **inconclusive**: one seed leaves an interval of roughly 0.07 to 0.1 on each side.
+- For comparison, the simpler forecast that a verifier makes as many errors as on its earlier problems: DeepSeek 0.470 (held-out), 14B 0.366 (unused MBPP+).
+- Also reported: whether the rule names the better strategy, and E1 over three seeds if the extra seeds are finished (descriptive).
+
+**Known at this moment:** DeepSeek is still reading the first 150 problems, and its verdicts have not been scored. No reference of either run exists. The labels of all candidates are known.
+
+**What the report will say.** Both hold: the share of right references predicted the error of two runs that did not exist when the rule was fixed. One holds: for which verifier it failed, and by how much. Neither: the rule describes the finished runs only.

@@ -14,7 +14,8 @@
    repairs that were made. It was not run.
 5. deepseek: the comparison of X1 with all three reference runs.
 6. special_tasks: the MBPP+ problems on which the benchmark compares outputs more leniently than the harness.
-7. size: the 14B against the 7B on the 276 unused MBPP+ problems, by reading and with a reference, seed 0 (added on 2026-12-24).
+7. size: the 14B against the 7B on the 276 unused MBPP+ problems, by reading and with a reference, seed 0 (added on 2026-12-24), and on the
+   123 held-out HumanEval+ problems (added on 2026-12-28 with the registered runs X3, X4, M3 and M4).
 8. selection_unused: the share of the selection gain captured on the same 276 problems, and a majority vote over the 7B's three seeds
    (added on 2026-12-24; the report had given the held-out problems only).
 9. crashes: whether a verifier catches crashes more often than wrong outputs, on each set of problems, split by whether the
@@ -30,7 +31,7 @@ from collections import Counter, defaultdict
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
-from verifier.analysis import strict_compare
+from verifier.analysis import review_tables, strict_compare
 from verifier.analysis.by_category import _ci
 from verifier.analysis.compare import load_items, paired
 from verifier.analysis.error_model import RUNS, add, count, load, model, recurring
@@ -43,8 +44,9 @@ from verifier.strategies import parse_verdict
 READ, REF, S3 = "direct-swapped", "diffref-v2", [0, 1, 2]
 FIRST = ["verify-pilot-mac-x7b", "verify-heldout-mac-x7b", "verify-mbpp100-mac-x7b"]
 UNSEEN = ["verify-mbpp150-unseen-x7b", "verify-mbpp126-rest-x7b"]
-UNUSED = {f"Qwen {n}, MBPP+ unused": [(f"verify-{p}-{v}", f"gen-{p}-{v}", f"{p}-q15b") for v in vs for p in ("mbpp150-unseen", "mbpp126-rest")]
-          for n, vs in (("7B", ("x7b", "x7b-s12")), ("14B", ("x14b",)))}
+UNUSED = {f"{n}, MBPP+ unused": [(f"verify-{p}-{v}", f"gen-{p}-{v}", f"{p}-q15b") for v in vs for p in ("mbpp150-unseen", "mbpp126-rest")]
+          for n, vs in (("Qwen 7B", ("x7b", "x7b-s12")), ("Qwen 14B", ("x14b",)), ("DeepSeek", ("xds",)))}
+LATER = {"Qwen 14B, held-out": [("verify-heldout-mac-x14b", "gen-heldout-mac-x14b", "heldout-mac-q15b")]}  # run on 2026-12-28; no official solutions
 LCB = {"1.5B": "verify-lcb50-mac-x7b", "Haiku": "verify-lcb50-haiku-gen-x7b"}
 
 
@@ -79,13 +81,17 @@ def special_tasks(results: str) -> dict:
     return out
 
 
-def size(results: str) -> dict:
-    get = lambda v, s: load_items(results, [part[0] for part in UNUSED[f"Qwen {v}, MBPP+ unused"]][:2], s, [0])
+def size(results: str, runs: dict | None = None) -> dict:
+    runs = runs or {v: [part[0] for part in UNUSED[f"Qwen {v}, MBPP+ unused"]][:2] for v in ("14B", "7B")}
     out = {}
     for name, s in (("reading", READ), ("reference", REF)):
-        r = paired(get("14B", s), get("7B", s))
+        r = paired(*(load_items(results, runs[v], s, [0]) for v in ("14B", "7B")))
         out[name] = {m: {"14B": r[m]["a"], "7B": r[m]["b"], "diff": r[m]["diff"], "ci": list(r[m]["diff_ci95"])} for m in ("mcc", "far", "frr")}
     return out
+
+
+def size_heldout(results: str) -> dict:
+    return size(results, {"14B": ["verify-heldout-mac-x14b"], "7B": ["verify-heldout-mac-x7b"]})
 
 
 def selection_unused(results: str) -> dict:
@@ -96,9 +102,9 @@ def selection_unused(results: str) -> dict:
     outcomes = lambda sets: {p: [problem_outcome([bool(c["correct"]) for c in cs], [s[key(c)] is True for c in cs]) for s in sets] for p, cs in by.items()}
     captured = lambda o, ps: summarise([x for p in ps for x in o[p]])["gain_captured"]
     out = {}
-    for name in ("7B", "14B"):
+    for name, full in (("7B", "Qwen 7B"), ("14B", "Qwen 14B"), ("DeepSeek", "DeepSeek")):
         sets = {s: defaultdict(dict) for s in (READ, REF)}
-        for verify, _, _ in UNUSED[f"Qwen {name}, MBPP+ unused"]:
+        for verify, _, _ in UNUSED[f"{full}, MBPP+ unused"]:
             for x in RunLog(verify, results).records():
                 if x.strategy in sets:
                     sets[x.strategy][x.seed][x.problem_id, x.candidate_id] = parse_verdict(x.response)
@@ -204,6 +210,31 @@ def deepseek(results: str) -> dict:
     return {m: {"diff": v[0], "ci": v[1:]} for m, v in d.items()}
 
 
+def three_seed_runs(v: str) -> dict:
+    """The runs that together hold seeds 0-2 of both strategies. DeepSeek's first held-out run read the code with seed 0 only."""
+    held = f"verify-heldout-mac-{v}"
+    return {"HumanEval+ held-out": [held] + ([held + "-s12"] if v == "xds" else []),
+            "MBPP+ unused": [f"verify-{p}-{v}{s}" for p in ("mbpp150-unseen", "mbpp126-rest") for s in ("", "-s12")]}
+
+
+def open_three_seeds(results: str, verifiers=(("7B", "x7b"), ("DeepSeek", "xds"))) -> dict:
+    """Reference against reading over seeds 0-2 on both sides, on both older benchmarks (planned on 2026-12-28 for DeepSeek, descriptive)."""
+    out = {}
+    for name, v in verifiers:
+        for b, runs in three_seed_runs(v).items():
+            d = {READ: {}, REF: {}}
+            for run in runs:
+                got = review_tables.verdicts(results, run)
+                for s in d:
+                    if d[s].keys() & got.get(s, {}).keys():
+                        raise ValueError(f"{run}: verdicts counted twice")
+                    d[s].update(got.get(s, {}))
+            if d[READ].keys() != d[REF].keys() or {k[2] for k in d[REF]} != {0, 1, 2}:
+                raise ValueError(f"{name}, {b}: the two strategies do not cover the same candidates over three seeds")
+            out[f"{name}, {b}"] = {"problems": len({k[0] for k in d[REF]}), "judgements": len(d[REF]), **review_tables.paired(d[REF], d[READ])}
+    return out
+
+
 def needed(reading: float, right: float, wrong: float) -> float:
     """Share of right references at which the reference's total error equals that of reading (an unusable reference counts as wrong)."""
     return 1 - (reading - right) / (wrong - right)
@@ -233,7 +264,7 @@ def break_even(results: str, lcb: dict) -> dict:
         m = model(add(counts))
         return None if None in (m["s"], m["g"]) else m["s"] - m["g"]
     out = {}
-    for name, parts in {**{k: [v] for k, v in RUNS.items()}, **UNUSED}.items():
+    for name, parts in {**{k: [v] for k, v in RUNS.items()}, **UNUSED, **LATER}.items():
         rows = defaultdict(list)  # one problem can be spread over runs with different seeds
         refs = Counter()
         for part in parts:
@@ -249,7 +280,7 @@ def break_even(results: str, lcb: dict) -> dict:
                      "references": dict(refs), "s": m["s"], "g": m["g"], "d": m["d"], "e": m["e"],
                      "shared_mistakes": {**shared_mistakes(counts), "ci": _ci(per, lambda x: shared_mistakes(x)["share"])},
                      "recurring": {"share": recurring(add(counts))["share"], "ci": _ci(per, lambda x: (recurring(add(x)) or {}).get("share"))} if len(seeds) == 3 else None}
-        if name in UNUSED:
+        if name in UNUSED or name in LATER:
             out[name]["accept_gap"] = {"diff": gap(counts), "ci": _ci(per, gap)}
     b, n = lcb["by reference"], lcb["references"]
     wrong, right, reading = sum(b["wrong"].values()), sum(b["right"].values()), sum(lcb["three seeds"]["reading, seed 0"].values())
@@ -307,6 +338,8 @@ def to_markdown(r: dict) -> str:
          *[f"| {k} | {d['special_problems']} | {d['false_rejects']} | {d['on_special']} | {iv(d['mcc_gain'])} | {iv(d['mcc_gain_without_them'])} |" for k, d in sp.items() if k != "special_problems"], "",
          "## The 14B against the 7B on the 276 unused MBPP+ problems (seed 0)", "", "| | MCC, 14B | MCC, 7B | MCC difference | false accepts | false rejects |", "|---|---|---|---|---|---|",
          *[f"| {k} | {d['mcc']['14B']:.2f} | {d['mcc']['7B']:.2f} | {iv(d['mcc'])} | {iv(d['far'])} | {iv(d['frr'])} |" for k, d in r["size"].items()], "",
+         "## The 14B against the 7B on the 123 held-out HumanEval+ problems (seed 0)", "", "| | MCC, 14B | MCC, 7B | MCC difference | false accepts | false rejects |", "|---|---|---|---|---|---|",
+         *[f"| {k} | {d['mcc']['14B']:.2f} | {d['mcc']['7B']:.2f} | {iv(d['mcc'])} | {iv(d['far'])} | {iv(d['frr'])} |" for k, d in r["size_heldout"].items()], "",
          "## Choosing one of ten candidates, 276 unused MBPP+ problems", "", "Share of the possible gain captured (0 is random choice, 1 a perfect oracle).", "",
          "| Verifier | seeds | reading | reference | reference minus reading |", "|---|---|---|---|---|",
          *[f"| {k} | {d['reference']['seeds']} | {iv(d['reading'], 'gain_captured', f='.2f')} | {iv(d['reference'], 'gain_captured', f='.2f')} | {iv(d['difference'])} |" for k, d in r["selection_unused"].items()], "",
@@ -325,7 +358,7 @@ def main(argv=None):
     ap.add_argument("--out", default="reports/late-checks")
     a = ap.parse_args(argv)
     parts = {"all_problems": all_problems, "livecodebench": livecodebench, "break_even": break_even, "reject_everything": reject_everything,
-             "deepseek_three_reference_seeds": deepseek, "special_tasks": special_tasks, "size": size, "selection_unused": selection_unused, "crashes": crashes}
+             "deepseek_three_reference_seeds": deepseek, "special_tasks": special_tasks, "size": size, "size_heldout": size_heldout, "selection_unused": selection_unused, "crashes": crashes}
     with ProcessPoolExecutor(max_workers=4) as pool:  # the parts do not depend on each other, except that break_even needs livecodebench
         jobs = {k: pool.submit(f, a.results) for k, f in parts.items() if k != "break_even"}
         jobs["break_even"] = pool.submit(break_even, a.results, jobs["livecodebench"].result())
