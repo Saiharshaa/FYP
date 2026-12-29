@@ -352,5 +352,121 @@
         -0.017360269773319614
       ]
     }
+  },
+  "Qwen 7B, MBPP+ unused": {
+    "far": 0.09364873622812703,
+    "frr": 0.09280177187153932,
+    "observed": 0.18645050809966635,
+    "predicted": 0.23508587819638296,
+    "reading": 0.5456688164765245,
+    "own_reference": 0.40474888875872883,
+    "judgements_without_inputs": 679,
+    "judgements": 8280,
+    "incorrect_accepted_by_state": {
+      "right": 0.18608058608058609,
+      "wrong": 0.018485390578413835,
+      "unusable": 0.09090909090909091
+    },
+    "correct_rejected_by_state": {
+      "right": 0.0286493860845839,
+      "wrong": 0.37300613496932516,
+      "unusable": 0.2857142857142857
+    },
+    "wrong_minus_right": -0.16759519550217225,
+    "wrong_minus_right_ci": [
+      -0.24809011479822984,
+      -0.09575964451201491
+    ],
+    "minus_predicted": -0.04863537009671662,
+    "minus_predicted_ci": [
+      -0.11429218092714577,
+      0.01571488606243851
+    ],
+    "minus_reading": -0.3592183083768582,
+    "minus_reading_ci": [
+      -0.4321349045624102,
+      -0.2827510012954152
+    ],
+    "minus_own_reference": -0.21829838065906249,
+    "minus_own_reference_ci": [
+      -0.2831642459785497,
+      -0.15674514452854876
+    ],
+    "without_problems_the_official_solution_fails": {
+      "problems": [
+        "Mbpp/787",
+        "Mbpp/794"
+      ],
+      "observed": 0.183409918691136,
+      "predicted": 0.23508587819638296,
+      "minus_predicted": -0.05167595950524698,
+      "minus_predicted_ci": [
+        -0.11425675168322325,
+        0.008961263319961055
+      ],
+      "minus_reading": -0.35648293485057625,
+      "minus_reading_ci": [
+        -0.4268714264586299,
+        -0.2812352992962019
+      ]
+    }
+  },
+  "Qwen 14B, MBPP+ unused": {
+    "far": 0.09793351302785265,
+    "frr": 0.0789980732177264,
+    "observed": 0.17693158624557903,
+    "predicted": 0.18866452819918947,
+    "reading": 0.4775246165160064,
+    "own_reference": 0.3660197713088242,
+    "judgements_without_inputs": 90,
+    "judgements": 2760,
+    "incorrect_accepted_by_state": {
+      "right": 0.15821812596006143,
+      "wrong": 0.012987012987012988,
+      "unusable": null
+    },
+    "correct_rejected_by_state": {
+      "right": 0.03187546330615271,
+      "wrong": 0.38461538461538464,
+      "unusable": null
+    },
+    "wrong_minus_right": -0.14523111297304844,
+    "wrong_minus_right_ci": [
+      -0.2254601226993865,
+      -0.06967981257321358
+    ],
+    "minus_predicted": -0.011732941953610437,
+    "minus_predicted_ci": [
+      -0.05571775944540233,
+      0.03303785937306439
+    ],
+    "minus_reading": -0.3005930302704274,
+    "minus_reading_ci": [
+      -0.3824764345406123,
+      -0.22155914997074522
+    ],
+    "minus_own_reference": -0.18908818506324515,
+    "minus_own_reference_ci": [
+      -0.25499951781573993,
+      -0.12543736077924134
+    ],
+    "without_problems_the_official_solution_fails": {
+      "problems": [
+        "Mbpp/787",
+        "Mbpp/794"
+      ],
+      "observed": 0.17392961876832846,
+      "predicted": 0.18866452819918947,
+      "minus_predicted": -0.014734909430861004,
+      "minus_predicted_ci": [
+        -0.059702080997834694,
+        0.03111998675736294
+      ],
+      "minus_reading": -0.29620838891143775,
+      "minus_reading_ci": [
+        -0.3806263318166001,
+        -0.21767136400781972
+      ]
+    }
   }
 }

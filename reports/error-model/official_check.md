@@ -12,7 +12,13 @@ Total error is FAR + FRR. The plan and the predictions were committed before the
 | Claude Sonnet, held-out | 0.082 | 0.093 | 0.051 | 0.065 | +0.015 [-0.007, +0.048] | -0.016 [-0.089, +0.054] | -0.027 [-0.080, +0.016] | 5.1% / 0.7% / - | 0.0% / 53.2% / - | 10 of 3690 |
 | Claude Opus, held-out | 0.075 | 0.076 | 0.069 | 0.066 | -0.003 [-0.009, -0.000] | -0.010 [-0.052, +0.046] | -0.010 [-0.028, +0.001] | 6.3% / 0.0% / - | 0.5% / 0.0% / - | 10 of 3690 |
 | Claude Opus, MBPP+ | 0.212 | 0.191 | 0.152 | 0.144 | -0.009 [-0.044, +0.031] | -0.069 [-0.149, +0.015] | -0.047 [-0.112, +0.015] | 12.9% / 0.0% / - | 2.3% / 29.3% / - | 10 of 3000 |
+| Qwen 7B, MBPP+ unused | 0.546 | 0.405 | 0.235 | 0.186 | -0.049 [-0.114, +0.016] | -0.359 [-0.432, -0.283] | -0.218 [-0.283, -0.157] | 18.6% / 1.8% / 9.1% | 2.9% / 37.3% / 28.6% | 679 of 8280 |
+| Qwen 14B, MBPP+ unused | 0.478 | 0.366 | 0.189 | 0.177 | -0.012 [-0.056, +0.033] | -0.301 [-0.382, -0.222] | -0.189 [-0.255, -0.125] | 15.8% / 1.3% / - | 3.2% / 38.5% / - | 90 of 2760 |
 
 Qwen 7B, MBPP+: the official solution of Mbpp/737 does not equal its own second answer, so it rejects all correct code there. Without it: predicted 0.185, observed 0.133, observed - predicted -0.052 [-0.124, +0.011], observed - reading -0.405 [-0.514, -0.301].
 
 Claude Opus, MBPP+: the official solution of Mbpp/737 does not equal its own second answer, so it rejects all correct code there. Without it: predicted 0.152, observed 0.129, observed - predicted -0.024 [-0.051, -0.007], observed - reading -0.085 [-0.168, -0.017].
+
+Qwen 7B, MBPP+ unused: the official solution of Mbpp/787, Mbpp/794 does not equal its own second answer, so it rejects all correct code there. Without it: predicted 0.235, observed 0.183, observed - predicted -0.052 [-0.114, +0.009], observed - reading -0.356 [-0.427, -0.281].
+
+Qwen 14B, MBPP+ unused: the official solution of Mbpp/787, Mbpp/794 does not equal its own second answer, so it rejects all correct code there. Without it: predicted 0.189, observed 0.174, observed - predicted -0.015 [-0.060, +0.031], observed - reading -0.296 [-0.381, -0.218].

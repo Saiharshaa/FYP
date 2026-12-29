@@ -1937,3 +1937,26 @@ answer (Mbpp/737 last time) are kept in the main figure and left out in a second
 **Addendum to E1 and E2, still before any reference of the two runs exists: is a small sample enough?** So far r and the total error come from the same problems. A user would measure r on a few solved problems and want to know the error on others. On the nine finished runs that are large enough, r from 25 random problems
 forecasts the total error on all the other problems with a root mean square difference of 0.072 (`share_rule`, 4,000 random samples, k from the other runs). The total error measured directly on the same 25 problems, which needs ten labelled candidates for each, is a worse forecast: 0.112. With 50 problems: 0.065 and 0.092.
 In all nine runs the rule is the better of the two. **Expected for both new runs (k = 0.93, 25 and 50 problems): the rule is again closer than the direct measurement.** Reported whatever comes out; not an entry of the register.
+
+## 2026-12-29 (night): PRE-REGISTRATION: solved and unsolved problems (K1, K2), and the limits of two plans above
+
+A second strict outside reading of the report (Claude Opus as the examiner) arrived at 00:05. Three points concern the two runs whose references do not exist or have not been executed yet, so they are settled now. DeepSeek has written 12 references for the unused MBPP+ problems; none has been executed. The 14B has not started.
+
+**1. K1 and K2.** The report advises to ask for a reference when a model can solve the problem but judges code poorly. That was never tested directly. A reference is the verifier's own solution, so the logs show for each seed whether the verifier solved the problem. In all six finished runs of open verifiers the reference has a much lower total
+error (FAR + FRR) than reading where the own solution is right, for example 0.11 against 0.58 for the 7B on the held-out problems, and a higher one where it is not (1.07 against 0.45). The 7B does not read better on problems that it solved than on the others. For Claude the two strategies are level on solved problems. Module:
+`verifier.analysis.solved_split`; report: `reports/error-model/solved_split.md`.
+
+Registered, seed 0, benchmark labels, no verdict = reject, 95% bootstrap over problems:
+
+- **K1**, DeepSeek, 276 unused MBPP+ problems, and **K2**, the 14B, 123 held-out HumanEval+ problems: on the problems that the verifier solved, the total error of the reference is lower than that of reading (interval below zero).
+- On the problems that it did not solve, the reference is expected to be worse than reading. This is reported and not counted. The 14B may leave few such problems.
+
+*Limits.* A reference that is known to be right makes few errors partly by definition. What can fail is the claim that the same verifier reads badly where it could solve the problem. The idea comes from the finished runs, so K1 and K2 repeat a known pattern on new data.
+
+**2. The one-number rule (E1, E2) holds only for the small generator's code on the two older benchmarks.** It was fitted there, and finished runs outside that set break it. On Claude Haiku's code for the held-out problems the total error with a reference is 0.65 for the 7B and 0.64 for Opus, where the rule gives 0.25 and 0.10: +0.40 [0.11, 0.67]
+and +0.55 [0.23, 0.79]. The bugs of a stronger generator are subtle, so that even right references let most of them through (g = 0.75 and 0.56). The rule also needs correct candidates on hard problems, which LiveCodeBench lacks for the small generator. E1 and E2 therefore test whether the rule carries over to another verifier or benchmark **with the same generator**, and nothing
+wider. The rule forecasts only the reference's error. To choose between the two strategies one still needs the error of reading, which takes labelled candidates.
+
+**3. The check with official solutions is weaker than its description.** Where the verifier's reference is right, the official solution gives the same verdicts on the same inputs, so those judgements cannot differ from the prediction. For the 7B on the held-out problems they are about 80% of all. Only the inputs that came with a wrong or
+unusable reference can contradict it. There the official solutions accepted fewer bugs than predicted and rejected more correct code in most runs, and the two misses partly cancel in the total. The result on the 276 unused problems, already in (7B 0.186 observed, 0.235 predicted; 14B 0.177 and 0.189), has the same weakness. For DeepSeek on the unused
+problems and the 14B on the held-out ones the **deciding figure is therefore the total error on the inputs of wrong or unusable references**, against g + e. The figure over all inputs is reported as well.
