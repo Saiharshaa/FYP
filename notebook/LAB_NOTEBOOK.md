@@ -1974,7 +1974,29 @@ Claude models on the held-out problems, the 14B on the pilot, the 7B and Opus on
 **What is known.** The share of references that are right on their own inputs, which is an upper bound for replies with inputs: 81% for the 7B on the held-out problems, 61% on the unused MBPP+ problems, 57% for DeepSeek, 91--97% for Claude. Picking with the reference ends with a correct program for about 75%, 67%, 68% and 78--80%.
 Expected: Claude's own programs beat even a perfect choice among the ten. For the open models the answer is open.
 
-**Two more questions, added at 00:20 before any of the labels was read** (the first CI run had finished; nothing had been opened).
+**Two more questions, added at 00:18 before any of the labels was read** (the first CI run had finished; nothing had been opened).
 (f) A rule a user could follow: pick one of the accepted candidates, and if none is accepted take the verifier's own program instead of a random candidate. Compared with (a) and (b).
 (g) How well "right on its own inputs" stands for "correct": the share of references called right that pass all of the benchmark's tests, and the share of references called wrong that pass them too. The second group disagrees with the official solution only on inputs the
 benchmark does not test, so it measures how many "wrong" references are a matter of the inputs.
+
+## 2026-12-29 (night): PRE-REGISTRATION N1--N3: read the code when the references do not settle it
+
+Written at 00:24. DeepSeek's references for the 276 unused MBPP+ problems are being written (seed 0, about 70 of 276); none has been executed. Seeds 1 and 2 do not exist.
+
+**Why.** On problems that a verifier solved, its reference beats its reading. On the others it is worse than its reading, in all six runs of the open models (`solved_split`). A verifier cannot know that its reference is wrong. It can see that a reference does not run, or that
+its references disagree. Until now an unusable reference rejected all ten candidates.
+
+**The rules** (`verifier.analysis.fallback`). Reading means the swapped prompt, seed 0.
+- `one`: the verdict of the reference; if the reference is unusable, reading.
+- `three`: the majority of those of the three references that run; if they are split or none runs, reading.
+
+**How they were chosen.** After seeing the results of four rules on all finished runs. The other two read unless all three, or the first two, references agree; they won more on some runs and lost on others. The gains so far (MCC, exploratory): `one` against the reference alone +0.03 [0.00, 0.08],
++0.03 [-0.05, 0.12] and +0.03 [-0.01, 0.08] for the 7B, +0.03 [0.01, 0.06] for the 14B, +0.08 [0.02, 0.15] for DeepSeek; `three` against the plain vote +0.01, +0.03 and +0.06 [0.02, 0.11] for the 7B, +0.09 [-0.00, 0.18] for DeepSeek. Most of it comes from unusable references, which are common on MBPP+ and for DeepSeek.
+For Claude nothing changes, because its references always run. On LiveCodeBench the rules did not help (-0.11 and -0.08 with the small generator's code).
+
+**Predictions for DeepSeek on the 276 unused MBPP+ problems** (MCC, paired bootstrap over problems, 2,000 resamples; confirmed if the 95% interval lies above zero):
+- **N1**: `one` beats the reference alone, seed 0.
+- **N2**: `three` beats the plain majority vote of the three references.
+- **N3**: `three` beats reading (seed 0).
+
+N2 and N3 wait for the second overnight job. If it does not finish, they stay open. A failed prediction is reported as such and the rule is then described as exploratory. False accepts are expected to rise and false rejects to fall by more; both are reported.
