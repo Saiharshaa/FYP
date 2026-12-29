@@ -1,8 +1,9 @@
 """How many of the confirmed predictions survive a correction for the number of tests? (exploratory; logged runs only)
 
-The register holds 28 predictions with a direction. Each was decided by its own 95% interval, without a correction. This script gives every
-one a two-sided bootstrap p-value over problems (100,000 resamples, twice the smaller tail) and applies Holm's method to all 28 at 5%.
-P2 was a limit on a point estimate and not a test, so it counts as p = 1. Estimates must match the registered ones.
+The register holds 37 predictions with a direction. Each was decided by its own 95% interval, without a correction. This script gives every
+one a two-sided bootstrap p-value over problems (100,000 resamples, twice the smaller tail) and applies Holm's method to all of them at 5%.
+P2 was a limit on a point estimate and not a test, so it counts as p = 1. Estimates must match the registered ones. N2 and N3 need DeepSeek's
+references for seeds 1 and 2. Until those exist the two are open and left out.
 
     python -m verifier.analysis.multiplicity --out reports/multiplicity
 """
@@ -17,17 +18,21 @@ import numpy as np
 
 from verifier.analysis.agreement import load as load_agreement
 from verifier.analysis.compare import load_items
+from verifier.analysis.fallback import NEW as FALLBACK_SET, SETS as FALLBACK_RUNS, load as load_fallback, rules as fallback_rules
 from verifier.analysis.plan_checks import items as plan_items
 from verifier.analysis.screened_confirm import rows_for
 from verifier.analysis.selection import problem_outcome
+from verifier.analysis.solved_split import ALL as SPLIT_RUNS, READING, REFERENCE, SOLVED, rows_of, table as split_table
 
 B, CHUNK, SEED = 100_000, 5_000, 2026
 READ, REF = "direct-swapped", "diffref-v2"
 S3 = [0, 1, 2]
 V7, VDS, VH, VS, VO = "verify-heldout-mac-x7b", "verify-heldout-mac-xds", "verify-heldout-claude-haiku", "verify-heldout-claude-sonnet", "verify-heldout-claude"
 Q7 = ["verify-pilot-mac-x7b", "verify-heldout-mac-x7b", "verify-mbpp100-mac-x7b"]
-UNSEEN = {n: [f"verify-mbpp150-unseen-{n}", f"verify-mbpp126-rest-{n}"] for n in ("x7b", "x14b")}
+UNSEEN = {n: [f"verify-mbpp150-unseen-{n}", f"verify-mbpp126-rest-{n}"] for n in ("x7b", "x14b", "xds")}
+V14 = "verify-heldout-mac-x14b"
 LABELS = ("reports/mbpp150-unseen/labels.json", "reports/mbpp126-rest/labels.json")
+DIRECTIONAL, MAY_BE_OPEN = 37, {"N2", "N3"}
 
 
 def table(pairs: dict, width: int) -> tuple[list, np.ndarray]:
@@ -69,6 +74,7 @@ STATS = {
     "gain pair": lambda s: ratio(s[..., 1] - s[..., 2], s[..., 3] - s[..., 0]),           # random, a, b, oracle
     "mean pair": lambda s: ratio(s[..., 0] - s[..., 1], s[..., 2]),                       # solved by a, by b, problems
     "share": lambda s: ratio(s[..., 0], s[..., 1]) - 0.9,                                 # O1: at least 90%
+    "total error": lambda s: sum(k * ratio(s[..., i + 1], s[..., i]) for i, k in ((0, 1), (2, 1), (4, -1), (6, -1))),  # (judged, wrong) for incorrect and correct code: reference, then reading
 }
 
 
@@ -156,6 +162,15 @@ def tests(results: str) -> dict[str, tuple[int, str, np.ndarray]]:
         T[k] = (1, "groups", groups(rows, lambda r: r["group"] == "genuine", lambda r: r["group"] == "obvious"))
     for k, n in (("C", "x7b"), ("M", "x14b")):
         T[k + "1"], T[k + "2"] = (1, "mcc", pair(UNSEEN[n], [0])), (-1, "far", pair(UNSEEN[n], [0]))
+    T["X3"], T["X4"] = (1, "mcc", pair(UNSEEN["xds"], [0])), (1, "mcc", both(L(UNSEEN["xds"], REF, [0]), L(UNSEEN["xds"], "direct", [0])))
+    T["M3"], T["M4"] = (1, "mcc", pair(V14, [0])), (-1, "far", pair(V14, [0]))
+    for k, name in (("K1", "DeepSeek, MBPP+ unused"), ("K2", "Qwen 14B, held-out")):  # only the problems that the verifier solved
+        x = split_table(rows_of(results, SPLIT_RUNS[name]))[:, :, SOLVED]
+        T[k] = (-1, "total error", np.concatenate([x[:, REFERENCE].reshape(len(x), 4), x[:, READING].reshape(len(x), 4)], axis=1))
+    x = {k: confusion(v) for k, v in fallback_rules(*load_fallback(results, FALLBACK_RUNS[FALLBACK_SET])).items()}
+    for k, a, b in (("N1", "one", "reference"), ("N2", "three", "vote"), ("N3", "three", "reading")):
+        if a in x:
+            T[k] = (1, "mcc", both(x[a], x[b]))
     return T
 
 
@@ -168,8 +183,8 @@ def analyse(results: str = "results", n: int = B) -> dict:
         out[k] = {"estimate": est + (0.9 if stat == "share" else 0), "ci": [c + (0.9 if stat == "share" else 0) for c in ci], "problems": len(x), "p": p_value(d),
                   "confirmed": sign * (ci[0] if sign > 0 else ci[1]) > 0}
     out["P2"] = {"estimate": None, "ci": None, "problems": None, "p": 1.0, "confirmed": False}
-    if len(out) != 28:
-        raise ValueError(f"{len(out)} tests, expected 28")
+    if len(out) + len(MAY_BE_OPEN - out.keys()) != DIRECTIONAL:
+        raise ValueError(f"{len(out)} tests, expected {DIRECTIONAL}")
     for k, v in holm({k: d["p"] for k, d in out.items()}).items():
         out[k]["p_holm"] = v
         out[k]["survives"] = bool(out[k]["confirmed"] and v < 0.05)
@@ -177,8 +192,9 @@ def analyse(results: str = "results", n: int = B) -> dict:
 
 
 def to_markdown(rep: dict) -> str:
-    L = ["# The 28 predictions with a direction, corrected for their number (exploratory)", "",
-         "Two-sided bootstrap p-values over problems; Holm's method over all 28 at 5%. P2 was a limit on a point estimate and counts as p = 1.", "",
+    L = [f"# The {len(rep)} predictions with a direction, corrected for their number (exploratory)", "",
+         f"Two-sided bootstrap p-values over problems; Holm's method over all {len(rep)} at 5%. P2 was a limit on a point estimate and counts as p = 1."
+         + (f" Still open and left out: {', '.join(sorted(MAY_BE_OPEN - rep.keys()))}." if MAY_BE_OPEN - rep.keys() else ""), "",
          "| ID | estimate [95% CI] | p | p, Holm | confirmed as registered | survives |", "|---|---|---|---|---|---|"]
     for k, d in sorted(rep.items(), key=lambda kv: kv[1]["p"]):
         e = "-" if d["ci"] is None else f"{d['estimate']:+.3f} [{d['ci'][0]:+.3f}, {d['ci'][1]:+.3f}]"

@@ -9,7 +9,8 @@
    The rows for the 276 unused MBPP+ problems were added on 2026-12-24, after M1 and M2 (7B: three seeds; 14B: its only seed).
    shared_mistakes is the share of false accepts whose reference was wrong too, with the number of problems behind each part.
    accept_gap, for the unused problems, is s - g: how much more incorrect code a wrong reference accepts than a right one. For the other
-   runs it is in reports/*/oracle_errors.json.
+   runs it is in reports/*/oracle_errors.json. The intervals of the needed share, and both intervals on LiveCodeBench, were added on
+   2026-12-29: the needed share is an estimate too, and a wide one.
 4. reject_everything: what the repair loop would have solved with no verifier at all, sending every answer back twice, estimated from the
    repairs that were made. It was not run.
 5. deepseek: the comparison of X1 with all three reference runs.
@@ -248,6 +249,38 @@ def shared_mistakes(counts: list) -> dict:
             "problems": {st: sum(1 for c in counts if c["ref", False, st, True]) for st in n}}
 
 
+def lcb_counts(results: str) -> dict[str, Counter]:
+    """The break-even counts per LiveCodeBench problem, with the states of the references as in livecodebench()."""
+    where = lambda i: (i.problem_id.split(":", 1)[1], i.candidate_id.rsplit("#s", 1)[1])
+    get = lambda s, seeds: [i for run in LCB.values() for i in load_items(results, run, s, seeds)]
+    seen = defaultdict(list)
+    for i in load_items(results, LCB["Haiku"], REF, S3):
+        if i.correct:
+            seen[where(i)].append(i.verdict)
+    kind = {k: "right" if any(v is True for v in vs) else "unusable" if all(v is None for v in vs) else "wrong" for k, vs in seen.items()}
+    per = defaultdict(Counter)
+    for (p, _), k in kind.items():
+        per[p]["n", k] += 1
+    for i in get(REF, S3):
+        if where(i) in kind:
+            per[where(i)[0]]["ref", kind[where(i)], i.correct, i.verdict is True] += 1
+    for i in get(READ, [0]):
+        per[i.problem_id.split(":", 1)[1]]["read", i.correct, i.verdict is True] += 1
+    return dict(per)
+
+
+def lcb_margin(counts: list[Counter]) -> dict | None:
+    c = add(counts)
+    rate = lambda *k: c[(*k, True)] / (c[(*k, True)] + c[(*k, False)])
+    try:
+        error = lambda *k: rate(*k, False) + 1 - rate(*k, True)
+        share = c["n", "right"] / sum(c["n", k] for k in ("right", "wrong", "unusable"))
+        need = needed(error("read"), error("ref", "right"), error("ref", "wrong"))
+    except ZeroDivisionError:  # a resample without a wrong reference, or without a correct candidate
+        return None
+    return {"share": share, "needed": need, "margin": share - need}
+
+
 def break_even(results: str, lcb: dict) -> dict:
     def stat(kind):
         def f(counts):
@@ -276,7 +309,7 @@ def break_even(results: str, lcb: dict) -> dict:
         m = model(add(counts))
         seeds = {r["seed"] for rs in rows.values() for r in rs if r["state"]}
         out[name] = {"wrong_reference_total_error": m["s"] + m["d"], "right_reference_total_error": m["g"] + m["e"], "reading": m["error_reading"],
-                     **{k: stat(k)([x[0] for x in per.values()]) for k in ("share", "needed", "margin")}, "margin_ci": _ci(per, stat("margin")),
+                     **{k: stat(k)([x[0] for x in per.values()]) for k in ("share", "needed", "margin")}, "margin_ci": _ci(per, stat("margin")), "needed_ci": _ci(per, stat("needed")),
                      "references": dict(refs), "s": m["s"], "g": m["g"], "d": m["d"], "e": m["e"],
                      "shared_mistakes": {**shared_mistakes(counts), "ci": _ci(per, lambda x: shared_mistakes(x)["share"])},
                      "recurring": {"share": recurring(add(counts))["share"], "ci": _ci(per, lambda x: (recurring(add(x)) or {}).get("share"))} if len(seeds) == 3 else None}
@@ -286,6 +319,12 @@ def break_even(results: str, lcb: dict) -> dict:
     wrong, right, reading = sum(b["wrong"].values()), sum(b["right"].values()), sum(lcb["three seeds"]["reading, seed 0"].values())
     share, need = n["right"] / sum(n.values()), needed(reading, right, wrong)
     out["Qwen 7B, LiveCodeBench"] = {"wrong_reference_total_error": wrong, "right_reference_total_error": right, "reading": reading, "share": share, "needed": need, "margin": share - need}
+    per = {p: [c] for p, c in lcb_counts(results).items()}
+    pooled = lcb_margin([x[0] for x in per.values()])
+    if any(abs(pooled[k] - out["Qwen 7B, LiveCodeBench"][k]) > 1e-9 for k in pooled):
+        raise ValueError(f"LiveCodeBench: the counts per problem give {pooled}")
+    pick = lambda k: lambda xs: (lcb_margin(xs) or {}).get(k)
+    out["Qwen 7B, LiveCodeBench"] |= {f"{k}_ci": _ci(per, pick(k)) for k in ("needed", "margin")}
     return out
 
 
@@ -321,8 +360,8 @@ def to_markdown(r: dict) -> str:
          "## The 7B's reference against its reading on every problem", "", "| Problems | n | MCC | false accepts | false rejects |", "|---|---|---|---|---|",
          *[row(k, a[k]) for k in ("all", "HumanEval+", "MBPP+")], row("LiveCodeBench, code of both generators, seed 0", l["seed 0"]), "",
          f"On LiveCodeBench {n['right']} of {sum(n.values())} references were right ({pc(n['right'] / sum(n.values()))}), {n['wrong']} wrong and {n['unusable']} unusable. Right means that it accepts at least one of Haiku's correct candidates.", "",
-         "## How often a reference must be right to match reading", "", "| Verifier | needed | right | margin [95% CI] |", "|---|---|---|---|",
-         *[f"| {k} | {pc(d['needed'])} | {pc(d['share'])} | {iv(d, 'margin', 'margin_ci') if 'margin_ci' in d else format(d['margin'], '+.2f')} |" for k, d in r["break_even"].items()], "",
+         "## How often a reference must be right to match reading", "", "| Verifier | needed [95% CI] | right | margin [95% CI] |", "|---|---|---|---|",
+         *[f"| {k} | {pc(d['needed'])} [{pc(d['needed_ci'][0])}, {pc(d['needed_ci'][1])}] | {pc(d['share'])} | {iv(d, 'margin', 'margin_ci')} |" for k, d in r["break_even"].items()], "",
          "## Whose mistake is a false accept?", "", "Share of the reference's false accepts whose reference was wrong too. The others had a right reference and inputs that missed the bug.", "",
          "| Verifier | references right / wrong / unusable | false accepts | with a wrong reference [95% CI] | from problems (wrong / right reference) |", "|---|---|---|---|---|",
          *[f"| {k} | {' / '.join(str(d['references'].get(s, 0)) for s in ('right', 'wrong', 'unusable'))} | {x['false_accepts']} | {pc(x['share'])} [{pc(x['ci'][0])}, {pc(x['ci'][1])}] | {x['problems']['wrong']} / {x['problems']['right']} |"

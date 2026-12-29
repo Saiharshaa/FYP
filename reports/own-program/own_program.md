@@ -23,7 +23,7 @@ References that pass all of the benchmark's tests, by their state in the verdict
 |---|---|---|---|
 | Qwen 7B, held-out | 283 of 298 (95%) | 15 of 64 (23%) | 5 of 7 (71%) |
 | Qwen 7B, MBPP+ | 177 of 198 (89%) | 11 of 71 (15%) | 19 of 31 (61%) |
-| Qwen 7B, MBPP+ unused | 463 of 503 (92%) | 69 of 252 (27%) | 51 of 73 (70%) |
+| Qwen 7B, MBPP+ unused | 463 of 503 (92%) | 68 of 250 (27%) | 52 of 75 (69%) |
 | Qwen 14B, pilot | 97 of 104 (93%) | 9 of 15 (60%) | 1 of 1 (100%) |
 | Qwen 14B, MBPP+ unused | 183 of 200 (92%) | 15 of 67 (22%) | 8 of 9 (89%) |
 | DeepSeek, held-out | 194 of 209 (93%) | 10 of 74 (14%) | 54 of 86 (63%) |

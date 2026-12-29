@@ -68,9 +68,12 @@ def interval(x: np.ndarray, n: int = 10_000) -> dict:
     return {"value": float(x.mean()), "ci": [float(q) for q in np.percentile(w @ x, [2.5, 97.5])]}
 
 
+STATE = {True: "right", False: "wrong", None: "unusable"}  # does the official solution agree with the reference on all of its inputs? None: no input could be used
+
+
 def load(results: str, own_run: str, runs: list[str]):
     root = Path(results)
-    correct, accepted, usable = defaultdict(dict), {READ: defaultdict(set), REF: defaultdict(set)}, set()
+    correct, accepted = defaultdict(dict), {READ: defaultdict(set), REF: defaultdict(set)}
     for run in runs:
         corpus = json.loads((root / f"verify-{run}" / "verify_meta.json").read_text())["corpus_run"]
         for r in load_corpus(results, corpus)[0]:
@@ -79,13 +82,11 @@ def load(results: str, own_run: str, runs: list[str]):
             if r.strategy in accepted:
                 v = parse_verdict(r.response)
                 accepted[r.strategy][r.problem_id, r.seed].update([r.candidate_id] if v is True else [])
-                if r.strategy == REF and v is not None:
-                    usable.add((r.problem_id, r.seed))
     own = {(r["problem_id"], r["seed"]): bool(r["correct"]) for r in _jl(root / own_run / "corpus.jsonl")}
-    right = {(r["problem_id"], r["seed"]): bool(r["canonical_accepted"]) for run in runs for r in _jl(root / f"gen-{run}" / "artefact_checks.jsonl") if r["strategy"] == REF}
+    accepts = {(r["problem_id"], r["seed"]): r["canonical_accepted"] for run in runs for r in _jl(root / f"gen-{run}" / "artefact_checks.jsonl") if r["strategy"] == REF}
     if own.keys() != accepted[REF].keys():
         raise ValueError(f"{own_run}: labels for {len(own)} programs, verdicts for {len(accepted[REF])}")
-    state = {k: "unusable" if k not in usable else "right" if right[k] else "wrong" for k in own}
+    state = {k: STATE[accepts[k]] for k in own}
     return correct, accepted, own, state
 
 

@@ -4,8 +4,18 @@ from collections import Counter
 
 import pytest
 
-from verifier.analysis.late_checks import crash_rates, needed, reject_everything, shared_mistakes, three_seed_runs
+from verifier.analysis.late_checks import crash_rates, lcb_margin, needed, reject_everything, shared_mistakes, three_seed_runs
 from verifier.analysis.multiplicity import holm
+
+
+def test_livecodebench_margin_from_counts_per_problem():
+    # a right reference errs 1/4 + 0/4, a wrong one 2/4 + 4/4, reading 2/4 + 1/4; 1 of 4 references is right
+    a = Counter({("n", "right"): 1, ("ref", "right", False, True): 1, ("ref", "right", False, False): 3, ("ref", "right", True, True): 4})
+    b = Counter({("n", "wrong"): 2, ("n", "unusable"): 1, ("ref", "wrong", False, True): 2, ("ref", "wrong", False, False): 2, ("ref", "wrong", True, False): 4,
+                 ("read", False, True): 2, ("read", False, False): 2, ("read", True, False): 1, ("read", True, True): 3})
+    m = lcb_margin([a, b])
+    assert m["share"] == 0.25 and m["needed"] == pytest.approx(1 - (0.75 - 0.25) / (1.5 - 0.25)) and m["margin"] == pytest.approx(0.25 - 0.6)
+    assert lcb_margin([a]) is None  # no reading and no wrong reference in this resample
 
 
 def test_share_of_right_references_needed():

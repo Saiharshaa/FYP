@@ -21,6 +21,7 @@ Q = {  # report folder: (verification run, reference runs, corpus)
     "pilot-mac-x14b": ("verify-pilot-mac-x14b", ["gen-pilot-mac-x14b"], "pilot-mac-q15b"),
     "heldout-mac-x7b": ("verify-heldout-mac-x7b", ["gen-heldout-mac-x7b", "gen-heldout-mac-x7b-perf"], "heldout-mac-q15b"),
     "heldout-mac-xds": ("verify-heldout-mac-xds", ["gen-heldout-mac-xds"], "heldout-mac-q15b"),
+    "heldout-mac-x14b": ("verify-heldout-mac-x14b", ["gen-heldout-mac-x14b"], "heldout-mac-q15b"),
     "mbpp100-mac-x7b": ("verify-mbpp100-mac-x7b", ["gen-mbpp100-mac-x7b", "gen-mbpp100-mac-x7b-perf"], "mbpp100-mac-q15b"),
     "lcb50-mac-x7b": ("verify-lcb50-mac-x7b", ["gen-lcb50-mac-x7b"], "lcb50-mac-q15b"),
     "heldout-claude": ("verify-heldout-claude", ["gen-heldout-claude"], "heldout-mac-q15b"),
@@ -32,6 +33,7 @@ Q = {  # report folder: (verification run, reference runs, corpus)
 ONLY_REPORT = {
     "mbpp150-unseen/x7b": "verify-mbpp150-unseen-x7b", "mbpp150-unseen/x14b": "verify-mbpp150-unseen-x14b",
     "mbpp126-rest/x7b": "verify-mbpp126-rest-x7b", "mbpp126-rest/x14b": "verify-mbpp126-rest-x14b",
+    "mbpp150-unseen/xds": "verify-mbpp150-unseen-xds", "mbpp126-rest/xds": "verify-mbpp126-rest-xds",
     **{f"haiku-generator/verify-{c}-haiku-gen-{v}": f"verify-{c}-haiku-gen-{v}" for c in ("heldout", "lcb50") for v in ("x7b", "xopus")},
 }
 SEEDS3 = ["--seeds", "0", "1", "2"]
@@ -64,7 +66,7 @@ def tasks(o):
     for d, v in ONLY_REPORT.items():
         add("report", "--run-id", v, "--out", f"{o}/{d}")
     for d, name in (("heldout-mac-x7b", "H1H2"), ("mbpp100-mac-x7b", "diffref_vs_swapped"), ("pilot-mac-x14b", "diffref_vs_swapped"),
-                    ("lcb50-mac-x7b", "diffref_vs_swapped"), ("heldout-mac-xds", "X1X2")):
+                    ("lcb50-mac-x7b", "diffref_vs_swapped"), ("heldout-mac-xds", "X1X2"), ("heldout-mac-x14b", "M3M4")):
         add("compare", "--run-id", Q[d][0], *REF, *READ, "--seed", 0, "--out", f"{o}/{d}/compare_{name}.json")
     for b, name in (("direct", "direct"), ("direct-swapped", "swapped")):
         add("compare", "--run-id", "verify-heldout-mac-xds", "--a", "diffref-v2-long", "--b", b, "--seed", 0, "--out", f"{o}/heldout-mac-xds/compare_long_vs_{name}.json")
@@ -102,6 +104,12 @@ def tasks(o):
     add("strict_compare", "--out", f"{o}/error-model")
     add("recall_scan", "--out", f"{o}/error-model")
     add("official_check", "--out", f"{o}/error-model")
+    add("open_models", "--out", f"{o}/open-models")
+    add("share_rule", "--out", f"{o}/error-model")
+    add("solved_split", "--out", f"{o}/error-model")
+    add("threshold_free", "--out", f"{o}/late-checks")
+    add("own_program", "--out", f"{o}/own-program")
+    add("fallback", "--out", f"{o}/fallback")
     add("multiplicity", "--out", f"{o}/multiplicity")
     add("late_checks", "--out", f"{o}/late-checks")
     T.sort(key=lambda t: t[0] not in ("second_rater", "mbpp_seeds", "unseen_robustness"))  # the slowest first: 2-3 minutes each

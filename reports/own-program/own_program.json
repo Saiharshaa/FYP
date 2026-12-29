@@ -285,14 +285,14 @@
         "share": 0.9204771371769384
       },
       "wrong": {
-        "programs": 252,
-        "correct": 69,
-        "share": 0.27380952380952384
+        "programs": 250,
+        "correct": 68,
+        "share": 0.272
       },
       "unusable": {
-        "programs": 73,
-        "correct": 51,
-        "share": 0.6986301369863014
+        "programs": 75,
+        "correct": 52,
+        "share": 0.6933333333333334
       }
     }
   },

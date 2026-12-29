@@ -2036,4 +2036,4 @@ Rule (f), an accepted candidate or else the own program, is level with the own p
 The expectation written down before (Claude's own programs beat a perfect choice among the ten) holds for Opus only (+8.9 [1.6, 16.3] and +12.7 [4.3, 21.7]).
 
 **(g) Right on its own inputs against correct by all tests.** Of the references called right, 85--95% pass all of the benchmark's tests. Of those called wrong, 11--41% pass them (60% of 15 for the 14B's pilot): they disagree with the official solution only where the benchmark does not look. And 61--71% of the 7B's and DeepSeek's unusable replies hold a
-correct program (129 of the 197); it is the list of inputs that failed. That is one reason why reading instead of rejecting helps (N1--N3).
+correct program (130 of the 199); it is the list of inputs that failed. That is one reason why reading instead of rejecting helps (N1--N3).
