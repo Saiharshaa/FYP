@@ -233,7 +233,8 @@
    "mismatches": 1,
    "candidate_errors": 1,
    "candidate_timeouts": 0
-  }
+  },
+  "label_note": "EvalPlus labels this program correct, but it crashes on the third example in the problem, where one key is the number 8. EvalPlus keeps its test inputs in a file that turns such keys into text, so its tests never try one. The verifier's reference gets the same example wrong in another way: it ignores the number. The rejection is therefore right, for the wrong reason. The verdicts below are marked by EvalPlus's label."
  },
  {
   "bucket": "reference-wrong",

@@ -1,0 +1,824 @@
+{
+  "corpora": {
+    "HumanEval+ pilot": {
+      "counts": {
+        "candidates": 400,
+        "labelled correct": 270,
+        "labelled incorrect": 130
+      },
+      "labelled_correct_but_fails": [],
+      "base_result_differs": [],
+      "official solutions that fail": [],
+      "official solutions": 40
+    },
+    "HumanEval+ held-out": {
+      "counts": {
+        "candidates": 1230,
+        "labelled correct": 739,
+        "labelled incorrect": 491
+      },
+      "labelled_correct_but_fails": [
+        [
+          "HumanEval/95",
+          "T0.2-2",
+          {
+            "pass": 6,
+            "error": 1
+          },
+          "file format"
+        ],
+        [
+          "HumanEval/95",
+          "T0.8-1",
+          {
+            "pass": 6,
+            "error": 1
+          },
+          "file format"
+        ],
+        [
+          "HumanEval/95",
+          "T0.8-2",
+          {
+            "pass": 6,
+            "error": 1
+          },
+          "file format"
+        ],
+        [
+          "HumanEval/95",
+          "T0.8-4",
+          {
+            "pass": 6,
+            "error": 1
+          },
+          "file format"
+        ]
+      ],
+      "base_result_differs": [
+        [
+          "HumanEval/95",
+          "T0.2-2",
+          "pass",
+          null,
+          {
+            "pass": 6,
+            "error": 1
+          }
+        ],
+        [
+          "HumanEval/95",
+          "T0.8-1",
+          "pass",
+          null,
+          {
+            "pass": 6,
+            "error": 1
+          }
+        ],
+        [
+          "HumanEval/95",
+          "T0.8-2",
+          "pass",
+          null,
+          {
+            "pass": 6,
+            "error": 1
+          }
+        ],
+        [
+          "HumanEval/95",
+          "T0.8-4",
+          "pass",
+          null,
+          {
+            "pass": 6,
+            "error": 1
+          }
+        ]
+      ],
+      "official solutions that fail": [],
+      "official solutions": 123
+    },
+    "MBPP+ sample": {
+      "counts": {
+        "candidates": 1000,
+        "labelled incorrect": 425,
+        "labelled correct": 575
+      },
+      "labelled_correct_but_fails": [
+        [
+          "Mbpp/87",
+          "T0.2-0",
+          {
+            "pass": 1,
+            "fail": 2
+          },
+          "EvalPlus changed the input"
+        ],
+        [
+          "Mbpp/87",
+          "T0.2-1",
+          {
+            "pass": 1,
+            "fail": 2
+          },
+          "EvalPlus changed the input"
+        ],
+        [
+          "Mbpp/87",
+          "T0.2-2",
+          {
+            "pass": 1,
+            "fail": 2
+          },
+          "EvalPlus changed the input"
+        ],
+        [
+          "Mbpp/87",
+          "T0.2-3",
+          {
+            "pass": 1,
+            "fail": 2
+          },
+          "EvalPlus changed the input"
+        ],
+        [
+          "Mbpp/87",
+          "T0.2-4",
+          {
+            "pass": 1,
+            "fail": 2
+          },
+          "EvalPlus changed the input"
+        ],
+        [
+          "Mbpp/87",
+          "T0.8-0",
+          {
+            "pass": 1,
+            "fail": 2
+          },
+          "EvalPlus changed the input"
+        ],
+        [
+          "Mbpp/87",
+          "T0.8-1",
+          {
+            "pass": 1,
+            "fail": 2
+          },
+          "EvalPlus changed the input"
+        ],
+        [
+          "Mbpp/87",
+          "T0.8-2",
+          {
+            "pass": 1,
+            "fail": 2
+          },
+          "EvalPlus changed the input"
+        ],
+        [
+          "Mbpp/87",
+          "T0.8-3",
+          {
+            "pass": 1,
+            "fail": 2
+          },
+          "EvalPlus changed the input"
+        ],
+        [
+          "Mbpp/87",
+          "T0.8-4",
+          {
+            "pass": 1,
+            "fail": 2
+          },
+          "EvalPlus changed the input"
+        ]
+      ],
+      "base_result_differs": [
+        [
+          "Mbpp/87",
+          "T0.2-0",
+          "pass",
+          null,
+          {
+            "pass": 1,
+            "fail": 2
+          }
+        ],
+        [
+          "Mbpp/87",
+          "T0.2-1",
+          "pass",
+          null,
+          {
+            "pass": 1,
+            "fail": 2
+          }
+        ],
+        [
+          "Mbpp/87",
+          "T0.2-2",
+          "pass",
+          null,
+          {
+            "pass": 1,
+            "fail": 2
+          }
+        ],
+        [
+          "Mbpp/87",
+          "T0.2-3",
+          "pass",
+          null,
+          {
+            "pass": 1,
+            "fail": 2
+          }
+        ],
+        [
+          "Mbpp/87",
+          "T0.2-4",
+          "pass",
+          null,
+          {
+            "pass": 1,
+            "fail": 2
+          }
+        ],
+        [
+          "Mbpp/87",
+          "T0.8-0",
+          "pass",
+          null,
+          {
+            "pass": 1,
+            "fail": 2
+          }
+        ],
+        [
+          "Mbpp/87",
+          "T0.8-1",
+          "pass",
+          null,
+          {
+            "pass": 1,
+            "fail": 2
+          }
+        ],
+        [
+          "Mbpp/87",
+          "T0.8-2",
+          "pass",
+          null,
+          {
+            "pass": 1,
+            "fail": 2
+          }
+        ],
+        [
+          "Mbpp/87",
+          "T0.8-3",
+          "pass",
+          null,
+          {
+            "pass": 1,
+            "fail": 2
+          }
+        ],
+        [
+          "Mbpp/87",
+          "T0.8-4",
+          "pass",
+          null,
+          {
+            "pass": 1,
+            "fail": 2
+          }
+        ]
+      ],
+      "official solutions that fail": [],
+      "official solutions": 100
+    },
+    "MBPP+ unused (150)": {
+      "counts": {
+        "candidates": 1500,
+        "labelled correct": 920,
+        "labelled incorrect": 580
+      },
+      "labelled_correct_but_fails": [
+        [
+          "Mbpp/140",
+          "T0.2-1",
+          {
+            "error": 3
+          },
+          "file format"
+        ],
+        [
+          "Mbpp/579",
+          "T0.8-3",
+          {
+            "fail": 3
+          },
+          "EvalPlus ignores the order"
+        ]
+      ],
+      "base_result_differs": [
+        [
+          "Mbpp/140",
+          "T0.2-1",
+          "pass",
+          null,
+          {
+            "error": 3
+          }
+        ],
+        [
+          "Mbpp/579",
+          "T0.8-3",
+          "pass",
+          null,
+          {
+            "fail": 3
+          }
+        ]
+      ],
+      "official solutions that fail": [],
+      "official solutions": 150
+    },
+    "MBPP+ unused (126)": {
+      "counts": {
+        "candidates": 1260,
+        "labelled correct": 706,
+        "labelled incorrect": 554
+      },
+      "labelled_correct_but_fails": [
+        [
+          "Mbpp/2",
+          "T0.2-0",
+          {
+            "fail": 3
+          },
+          "EvalPlus ignores the order"
+        ],
+        [
+          "Mbpp/2",
+          "T0.2-1",
+          {
+            "fail": 3
+          },
+          "EvalPlus ignores the order"
+        ],
+        [
+          "Mbpp/2",
+          "T0.2-2",
+          {
+            "fail": 3
+          },
+          "EvalPlus ignores the order"
+        ],
+        [
+          "Mbpp/2",
+          "T0.2-3",
+          {
+            "fail": 3
+          },
+          "EvalPlus ignores the order"
+        ],
+        [
+          "Mbpp/2",
+          "T0.2-4",
+          {
+            "fail": 3
+          },
+          "EvalPlus ignores the order"
+        ],
+        [
+          "Mbpp/2",
+          "T0.8-0",
+          {
+            "fail": 3
+          },
+          "EvalPlus ignores the order"
+        ],
+        [
+          "Mbpp/2",
+          "T0.8-1",
+          {
+            "fail": 3
+          },
+          "EvalPlus ignores the order"
+        ],
+        [
+          "Mbpp/2",
+          "T0.8-2",
+          {
+            "fail": 3
+          },
+          "EvalPlus ignores the order"
+        ],
+        [
+          "Mbpp/2",
+          "T0.8-3",
+          {
+            "fail": 3
+          },
+          "EvalPlus ignores the order"
+        ],
+        [
+          "Mbpp/2",
+          "T0.8-4",
+          {
+            "fail": 3
+          },
+          "EvalPlus ignores the order"
+        ],
+        [
+          "Mbpp/104",
+          "T0.8-1",
+          {
+            "fail": 3
+          },
+          "file format"
+        ],
+        [
+          "Mbpp/145",
+          "T0.8-4",
+          {
+            "error": 3
+          },
+          "file format"
+        ]
+      ],
+      "base_result_differs": [
+        [
+          "Mbpp/2",
+          "T0.2-0",
+          "pass",
+          null,
+          {
+            "fail": 3
+          }
+        ],
+        [
+          "Mbpp/2",
+          "T0.2-1",
+          "pass",
+          null,
+          {
+            "fail": 3
+          }
+        ],
+        [
+          "Mbpp/2",
+          "T0.2-2",
+          "pass",
+          null,
+          {
+            "fail": 3
+          }
+        ],
+        [
+          "Mbpp/2",
+          "T0.2-3",
+          "pass",
+          null,
+          {
+            "fail": 3
+          }
+        ],
+        [
+          "Mbpp/2",
+          "T0.2-4",
+          "pass",
+          null,
+          {
+            "fail": 3
+          }
+        ],
+        [
+          "Mbpp/2",
+          "T0.8-0",
+          "pass",
+          null,
+          {
+            "fail": 3
+          }
+        ],
+        [
+          "Mbpp/2",
+          "T0.8-1",
+          "pass",
+          null,
+          {
+            "fail": 3
+          }
+        ],
+        [
+          "Mbpp/2",
+          "T0.8-2",
+          "pass",
+          null,
+          {
+            "fail": 3
+          }
+        ],
+        [
+          "Mbpp/2",
+          "T0.8-3",
+          "pass",
+          null,
+          {
+            "fail": 3
+          }
+        ],
+        [
+          "Mbpp/2",
+          "T0.8-4",
+          "pass",
+          null,
+          {
+            "fail": 3
+          }
+        ],
+        [
+          "Mbpp/104",
+          "T0.8-1",
+          "pass",
+          null,
+          {
+            "fail": 3
+          }
+        ],
+        [
+          "Mbpp/145",
+          "T0.8-4",
+          "pass",
+          null,
+          {
+            "error": 3
+          }
+        ]
+      ],
+      "official solutions that fail": [],
+      "official solutions": 126
+    },
+    "Code by Claude Haiku, held-out": {
+      "counts": {
+        "candidates": 1230,
+        "labelled correct": 1147,
+        "labelled incorrect": 83
+      },
+      "labelled_correct_but_fails": [],
+      "base_result_differs": [],
+      "official solutions that fail": [],
+      "official solutions": 123
+    }
+  },
+  "comparisons": {
+    "H1 7B, held-out, reference - reading, seed 0": {
+      "labels as used": {
+        "mcc": {
+          "a": 0.7631289978444376,
+          "b": 0.5301457717800315,
+          "diff": 0.23298322606440602,
+          "ci": [
+            0.11227415181290679,
+            0.3467262281537803
+          ]
+        },
+        "far": {
+          "a": 0.164969450101833,
+          "b": 0.4745417515274949,
+          "diff": -0.3095723014256619,
+          "ci": [
+            -0.4081196581196581,
+            -0.21636363636363637
+          ]
+        },
+        "frr": {
+          "a": 0.07848443843031123,
+          "b": 0.05953991880920163,
+          "diff": 0.018944519621109608,
+          "ci": [
+            -0.04160688665710187,
+            0.08902077151335311
+          ]
+        }
+      },
+      "corrected labels": {
+        "mcc": {
+          "a": 0.7705666299748186,
+          "b": 0.5295031042823295,
+          "diff": 0.24106352569248912,
+          "ci": [
+            0.1253143415222434,
+            0.35024777263329915
+          ]
+        },
+        "far": {
+          "a": 0.16363636363636364,
+          "b": 0.4767676767676768,
+          "diff": -0.31313131313131315,
+          "ci": [
+            -0.4122448979591837,
+            -0.22165820642978
+          ]
+        },
+        "frr": {
+          "a": 0.07346938775510205,
+          "b": 0.058503401360544216,
+          "diff": 0.014965986394557831,
+          "ci": [
+            -0.04289544235924933,
+            0.0844250363901019
+          ]
+        }
+      }
+    },
+    "7B, all of HumanEval+, reference - reading, three seeds": {
+      "labels as used": {
+        "mcc": {
+          "a": 0.7268123152890711,
+          "b": 0.5107949290555217,
+          "diff": 0.21601738623354938,
+          "ci": [
+            0.12164113332102111,
+            0.3157908795748093
+          ]
+        },
+        "far": {
+          "a": 0.18303811057434247,
+          "b": 0.5265700483091788,
+          "diff": -0.34353193773483626,
+          "ci": [
+            -0.426537216828479,
+            -0.2627627627627628
+          ]
+        },
+        "frr": {
+          "a": 0.0944829864552362,
+          "b": 0.0459200528576148,
+          "diff": 0.0485629335976214,
+          "ci": [
+            0.0022158911047800017,
+            0.09483368719037508
+          ]
+        }
+      },
+      "corrected labels": {
+        "mcc": {
+          "a": 0.7325126318697068,
+          "b": 0.5086121057360166,
+          "diff": 0.22390052613369027,
+          "ci": [
+            0.13053122322920863,
+            0.31776963880334813
+          ]
+        },
+        "far": {
+          "a": 0.18186666666666668,
+          "b": 0.5290666666666667,
+          "diff": -0.3472,
+          "ci": [
+            -0.4291732490784623,
+            -0.2676518883415435
+          ]
+        },
+        "frr": {
+          "a": 0.09087893864013268,
+          "b": 0.045771144278606964,
+          "diff": 0.04510779436152571,
+          "ci": [
+            0.0,
+            0.08990186767964545
+          ]
+        }
+      }
+    },
+    "F1 Opus, held-out, reference - reading, seed 0": {
+      "labels as used": {
+        "mcc": {
+          "a": 0.9308545978411469,
+          "b": 0.9305430927619458,
+          "diff": 0.00031150507920107984,
+          "ci": [
+            -0.047142017055788465,
+            0.039156287906913834
+          ]
+        },
+        "far": {
+          "a": 0.06924643584521385,
+          "b": 0.06109979633401222,
+          "diff": 0.008146639511201634,
+          "ci": [
+            -0.03260869565217391,
+            0.058823529411764705
+          ]
+        },
+        "frr": {
+          "a": 0.009472259810554804,
+          "b": 0.014884979702300407,
+          "diff": -0.005412719891745603,
+          "ci": [
+            -0.020463847203274217,
+            0.008156606851549755
+          ]
+        }
+      },
+      "corrected labels": {
+        "mcc": {
+          "a": 0.9381257793718667,
+          "b": 0.9376979445134737,
+          "diff": 0.00042783485839303914,
+          "ci": [
+            -0.04650355310193699,
+            0.03900368298202761
+          ]
+        },
+        "far": {
+          "a": 0.06868686868686869,
+          "b": 0.06060606060606061,
+          "diff": 0.008080808080808077,
+          "ci": [
+            -0.032188841201716736,
+            0.05833333333333332
+          ]
+        },
+        "frr": {
+          "a": 0.004081632653061225,
+          "b": 0.009523809523809525,
+          "diff": -0.0054421768707483,
+          "ci": [
+            -0.020463847203274217,
+            0.008156606851549755
+          ]
+        }
+      }
+    },
+    "M3 14B, held-out, reference - reading, seed 0": {
+      "labels as used": {
+        "mcc": {
+          "a": 0.744155592048595,
+          "b": 0.6865784163796679,
+          "diff": 0.05757717566892717,
+          "ci": [
+            -0.06796493165551087,
+            0.18062586828017257
+          ]
+        },
+        "far": {
+          "a": 0.15274949083503056,
+          "b": 0.1384928716904277,
+          "diff": 0.014256619144602856,
+          "ci": [
+            -0.07535641547861507,
+            0.10297482837528604
+          ]
+        },
+        "frr": {
+          "a": 0.10284167794316644,
+          "b": 0.16508795669824086,
+          "diff": -0.06224627875507442,
+          "ci": [
+            -0.14174252275682703,
+            0.02691218130311615
+          ]
+        }
+      },
+      "corrected labels": {
+        "mcc": {
+          "a": 0.751278714776913,
+          "b": 0.6930915413438246,
+          "diff": 0.058187173433088435,
+          "ci": [
+            -0.06796493165551087,
+            0.18066694493203805
+          ]
+        },
+        "far": {
+          "a": 0.15151515151515152,
+          "b": 0.13737373737373737,
+          "diff": 0.01414141414141415,
+          "ci": [
+            -0.07469879518072288,
+            0.10126582278481011
+          ]
+        },
+        "frr": {
+          "a": 0.09795918367346938,
+          "b": 0.16054421768707483,
+          "diff": -0.06258503401360545,
+          "ci": [
+            -0.14208389715832206,
+            0.02737752161383286
+          ]
+        }
+      }
+    }
+  }
+}

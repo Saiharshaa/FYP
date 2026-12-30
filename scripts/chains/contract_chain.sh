@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # A check of the labels: the benchmark's official solution with its validity rule, on the inputs that the verifiers wrote. CI only, no model calls.
-#   contract_chain.sh push GEN:CORPUS ...   start the CI runs (branches exec-contract/GEN)
+#   contract_chain.sh push GEN:CORPUS ...   start the CI runs (branches exec-contract2/GEN; exec-contract/ is a first start that compared results too strictly)
 #   contract_chain.sh fetch GEN:CORPUS ...  wait for them and save exec_records.contract.jsonl and artefact_checks.contract.jsonl
 set -euo pipefail
 cd /Users/saiharshav/FYP/.claude/worktrees/mac-7b-verifier
@@ -8,7 +8,7 @@ say() { echo "[$(date '+%m-%d %H:%M:%S')] $*"; }
 . scripts/chains/lib_push.sh
 mode=$1; shift
 for x in "$@"; do
-  g=${x%%:*}; c=${x#*:}; br=exec-contract/$g
+  g=${x%%:*}; c=${x#*:}; br=exec-contract2/$g
   if [ "$mode" = push ]; then
     if git ls-remote --exit-code origin "refs/heads/$br" >/dev/null; then say "$br is already there"; continue; fi
     [ -s "results/$g/verifier_config.txt" ] || echo "configs/pilot_local.toml" > "results/$g/verifier_config.txt"

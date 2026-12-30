@@ -34,3 +34,9 @@ def test_page_is_built_from_the_template_and_the_data():
     cases = json.loads((ROOT / "web/data.json").read_text(encoding="utf-8"))
     assert (ROOT / "web/index.html").read_text(encoding="utf-8") == build.page((ROOT / "web/template.html").read_text(encoding="utf-8"), cases)
     assert [f"{c['problem_id'].split('/')[1]} {c['candidate_id']}" for c in cases] == build.ORDER
+
+
+def test_only_the_wrong_label_has_a_note():
+    cases = json.loads((ROOT / "web/data.json").read_text(encoding="utf-8"))
+    assert [i for i, c in enumerate(cases, 1) if "label_note" in c] == [5]
+    c = cases[4]; assert c["correct"] and "8:" in c["prompt"] and "isinstance" not in c["candidate"]  # labelled correct, a number as key in the example, no check of the type

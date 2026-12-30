@@ -10,8 +10,8 @@ ground truth. ✓ means the strategy accepted the candidate, ✗ that it rejecte
 | 2 | HumanEval/155 T0.2-2 | wrong | ✓ | ✓ | ✗ | ✗ | Edge case (0) found by generated inputs |
 | 3 | HumanEval/117 T0.2-2 | correct | ✓ | ✓ | ✗ | ✓ | Tests with hand-computed answers are brittle |
 | 4 | HumanEval/103 T0.8-3 | correct | ✓ | ✓ | ✗ | ✓ | Same: wrong expected values in the tests |
-| 5 | HumanEval/95 T0.2-2 | correct | ✓ | ✓ | ✗ | ✗ | A wrong reference rejects correct code |
-| 6 | HumanEval/154 T0.8-4 | correct | ✓ | ✓ | ✗ | ✗ | …on exactly the input where the reference is wrong |
+| 5 | HumanEval/95 T0.2-2 | correct (wrong label, see below) | ✓ | ✓ | ✗ | ✗ | The label itself is wrong, and so is the reference |
+| 6 | HumanEval/154 T0.8-4 | correct | ✓ | ✓ | ✗ | ✗ | A wrong reference rejects correct code, on exactly the input where it is wrong |
 | 7 | HumanEval/154 T0.8-0 | wrong | ✓ | ✓ | ✓ | ✓ | Reference shares the candidate's bug: correlated error |
 | 8 | HumanEval/141 T0.8-3 | wrong | ✓ | ✓ | ✓ | ✓ | Inputs never probe the violated rule |
 | 9 | HumanEval/55 T0.2-3 | wrong (timeout) | ✓ | ✓ | ✗ | ✓ | Small inputs hide exponential time |
@@ -42,9 +42,11 @@ This is why selftest-v2's FRR is so high (56% on the pilot; 70/114 test sets rej
 
 diffref is only as good as the verifier's reference.
 
-- **/95:** the reference ignores non-string keys (`isinstance(key, str)` inside `all`), so
-  `{"a": "apple", 8: "banana"}` returns True instead of False. The correct candidate disagrees on that input and is
-  rejected.
+- **/95 (corrected on 30 December 2026):** the reference ignores non-string keys (`isinstance(key, str)` inside `all`), so
+  `{"a": "apple", 8: "banana"}` returns True instead of False. This page used to say that a correct candidate was therefore
+  rejected. The candidate is not correct: on the same input, which is an example in the problem statement, it calls
+  `8.islower()` and crashes. EvalPlus labels it correct because its inputs are stored as JSON, where the key becomes the
+  text `"8"`. So the rejection was right, for the wrong reason (`reports/original-tests`).
 - **/154 (two candidates, one reference).** The reference checks every rotation of `b` against `a`. For the empty
   string `b = ""` the loop never runs and it returns False, but the canonical answer is True (the empty string is a
   substring). Its own inputs include `("emptystring", "")`, which produces:

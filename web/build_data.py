@@ -24,6 +24,10 @@ STRATS = ["direct", "direct-swapped", "selftest-v2", "diffref-v2"]
 WEB = Path(__file__).resolve().parent
 # The report's Appendix C discusses the cases in this order (its table numbers them 1 to 11).
 ORDER = ["124 T0.8-2", "155 T0.2-2", "117 T0.2-2", "103 T0.8-3", "95 T0.2-2", "154 T0.8-4", "154 T0.8-0", "141 T0.8-3", "55 T0.2-3", "131 T0.8-0", "59 T0.2-1"]
+# A label that is wrong by the problem statement (found on 30 December 2026, verifier.analysis.original_tests). The verdicts stay marked by EvalPlus's label.
+LABEL_NOTES = {"95 T0.2-2": "EvalPlus labels this program correct, but it crashes on the third example in the problem, where one key is the number 8. EvalPlus keeps its test "
+                            "inputs in a file that turns such keys into text, so its tests never try one. The verifier's reference gets the same example wrong in another way: it ignores the "
+                            "number. The rejection is therefore right, for the wrong reason. The verdicts below are marked by EvalPlus's label."}
 
 
 def page(template: str, cases: list[dict]) -> str:
@@ -86,6 +90,7 @@ def main() -> None:
                 "verdicts": {s: v(k, s) for s in STRATS},
                 "selftest_code": art.get((k[0], "selftest"), ""), "reference_code": art.get((k[0], "diffref-v2"), ""),
                 "selftest_result": detail[k].get("selftest-v2"), "diffref_result": detail[k].get("diffref-v2"),
+                **({"label_note": LABEL_NOTES[f"{k[0].split('/')[1]} {k[1]}"]} if f"{k[0].split('/')[1]} {k[1]}" in LABEL_NOTES else {}),
             })
         print(f"{name}: pool {len(pool)}, picked {len(chosen)}", file=sys.stderr)
     picked.sort(key=lambda c: ORDER.index(f"{c['problem_id'].split('/')[1]} {c['candidate_id']}"))

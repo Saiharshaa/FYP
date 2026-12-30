@@ -145,8 +145,9 @@ tr.diff td{color:var(--red)}
     caseEl.replaceChildren();
     caseEl.append(el('h2', {textContent: 'Case ' + (i + 1) + '. ' + c.problem_id + ': ' + c.entry_point}));
     const truth = el('span', {className: 'truth' + (c.correct ? '' : ' bad'),
-      textContent: c.correct ? 'Actually correct' : 'Actually incorrect' + (c.failure_category ? ' (' + c.failure_category.replace('_', ' ') + ')' : '')});
+      textContent: c.label_note ? 'Labelled correct, but the label is wrong' : c.correct ? 'Actually correct' : 'Actually incorrect' + (c.failure_category ? ' (' + c.failure_category.replace('_', ' ') + ')' : '')});
     caseEl.append(el('p', {className: 'note'}, ['Ground truth from EvalPlus hidden tests: ', truth]));
+    if (c.label_note) caseEl.append(el('p', {className: 'note', textContent: c.label_note}));
     const calls = el('div', {className: 'calls'});
     for (const s of Object.keys(NAMES)) {
       const v = c.verdicts[s], right = (v === true) === c.correct && v !== null;

@@ -505,8 +505,42 @@ def _note(args, exp, how, got=""):
 
 _EXAMPLE_BODY = _with_example(_DIFFREF_BODY_V2)
 assert _EXAMPLE_BODY.count("_note(") == 4 and '"example": _example' in _EXAMPLE_BODY
-_CONTRACT_BODY = _with_example(_OFFICIAL_BODY)  # harness 7: harness 4 with an example; the official solution comes with its contract (with_contract)
-assert _CONTRACT_BODY.count("_note(") == 4 and "__OFFICIAL__" in _CONTRACT_BODY
+# Harness 7: harness 4 with an example, for checking labels. The official solution comes with its contract (with_contract), and results are compared by
+# EvalPlus's own rules (evalplus.eval._special_oracle and unsafe_execute), which are looser than == for some problems and for numbers.
+_SAME = r'''
+_SETS = {"similar_elements", "find_char_long", "common_in_nested_lists", "extract_singly", "larg_nnum", "intersection_array", "find_dissimilar", "Diff"}
+_SOME = {"check_str", "text_match_three", "text_starta_endb"}
+def _near(a, b, tol):
+    if isinstance(a, (int, float)) and isinstance(b, (int, float)) and not (isinstance(a, bool) or isinstance(b, bool)):
+        return a == b or abs(a - b) <= tol + 1e-7 * abs(b)
+    if isinstance(a, (list, tuple)) and isinstance(b, (list, tuple)):
+        return len(a) == len(b) and all(_near(x, y, tol) for x, y in zip(a, b))
+    if isinstance(a, dict) and isinstance(b, dict):
+        return a.keys() == b.keys() and all(_near(a[k], b[k], tol) for k in a)
+    return _eq(a, b)
+def _same(args, got, exp):
+    tol = max(_ons.get("_ATOL", 0), 1e-6)
+    try:
+        if _eq(got, exp) or _ENTRY == "are_equivalent" or (_ENTRY == "sum_div" and got == 0):
+            return True
+        if _ENTRY in _SETS:
+            return set(got) == set(exp)
+        if _ENTRY in _SOME:
+            return (got if isinstance(got, bool) else got is not None) == (exp if isinstance(exp, bool) else exp is not None)
+        if _ENTRY == "surface_Area":
+            b, h = args
+            return abs(got - round(b ** 2 + 2 * b * math.sqrt((b / 2) ** 2 + h ** 2))) <= tol
+        if _ENTRY == "digit_distance_nums":
+            x, y = map(str, args); n = max(len(x), len(y))
+            return got == sum(abs(int(p) - int(q)) for p, q in zip(x.zfill(n), y.zfill(n)))
+        if _ENTRY == "find_zero":
+            return abs(sum(c * math.pow(got, i) for i, c in enumerate(args[0]))) <= tol
+        return _near(got, exp, tol)
+    except BaseException:
+        return False
+'''
+_CONTRACT_BODY = _with_example(_OFFICIAL_BODY.replace(_LOOP_START, _SAME + _LOOP_START)).replace("if not _eq(_got, _exp):", "if not _same(_args, _got, _exp):")
+assert _CONTRACT_BODY.count("_note(") == 4 and "__OFFICIAL__" in _CONTRACT_BODY and _CONTRACT_BODY.count("_same(") == 2
 
 _BODIES = {("diffref", 7): _CONTRACT_BODY, ("diffref", 6): _EXAMPLE_BODY, ("diffref", 5): _OFFICIAL_STRICT_BODY, ("diffref", 4): _OFFICIAL_BODY, ("diffref", 3): _STRICT_BODY, ("agree", 2): _AGREE_BODY, ("selftest", 1): _SELFTEST_BODY, ("diffref", 1): _DIFFREF_BODY,
            ("selftest", 2): _SELFTEST_BODY_V2, ("diffref", 2): _DIFFREF_BODY_V2,
@@ -515,12 +549,13 @@ _BODIES = {("diffref", 7): _CONTRACT_BODY, ("diffref", 6): _EXAMPLE_BODY, ("diff
 
 def with_contract(problem: dict) -> str:
     """The official solution with the benchmark's validity rule as the first lines of the function: an invalid input raises an exception, and the
-    harness skips every input that the reference cannot evaluate."""
+    harness skips every input that the reference cannot evaluate. The problem's tolerance for numbers comes along as _ATOL."""
+    tail = f"\n_ATOL = {float(problem.get('atol') or 0)!r}\n"
     if "def " + problem["entry_point"] not in problem["canonical_solution"]:  # HumanEval: the solution is only the body
-        return problem["prompt"] + problem["contract"] + problem["canonical_solution"]
+        return problem["prompt"] + problem["contract"] + problem["canonical_solution"] + tail
     lines = problem["canonical_solution"].split("\n")
     i = next(i for i, x in enumerate(lines) if re.match(rf"def {re.escape(problem['entry_point'])}\b", x))
-    return "\n".join(lines[:i + 1] + [problem["contract"].strip("\n")] + lines[i + 1:])
+    return "\n".join(lines[:i + 1] + [problem["contract"].strip("\n")] + lines[i + 1:]) + tail
 
 
 def build_script(kind: str, solution: str, artefact: str, entry_point: str, nonce: str,

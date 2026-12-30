@@ -158,6 +158,32 @@ def test_contract_harness_only_counts_valid_inputs():
             assert decide("diffref", r) is want and r["example"] == example and (r["n_inputs"], r["n_valid"]) == (3, 2), (sol, r)
 
 
+def test_contract_harness_compares_as_the_benchmark_does():
+    """EvalPlus compares some problems by special rules and numbers with a tolerance. Harness 4 does not, harness 7 must."""
+    from evalplus.data import get_human_eval_plus, get_mbpp_plus
+    from evalplus.eval import _special_oracle as oracle
+    from verifier.strategies import exec_based
+    names = {p["entry_point"] for p in [*get_mbpp_plus().values(), *get_human_eval_plus().values()]}
+    rules = {}; exec(exec_based._SAME.split("def _near")[0], rules)
+    assert rules["_SETS"] == set(oracle.MBPP_OUTPUT_SET_EQ_TASKS) and rules["_SOME"] == set(oracle.MBPP_OUTPUT_NOT_NONE_TASKS)
+    assert {"surface_Area", "digit_distance_nums", "find_zero"} <= names  # are_equivalent and sum_div are no longer part of MBPP+
+    cases = [  # entry point, official answer, tolerance, answer of the program, inputs, equal by the benchmark's rule?
+        ("Diff", "[1, 2, 2]", 0, "(2, 1)", "(0,)", True), ("Diff", "[1, 2]", 0, "[1]", "(0,)", False), ("other", "[1, 2]", 0, "[2, 1]", "(0,)", False),
+        ("check_str", "__import__('re').search('a', 'a')", 0, "__import__('re').search('a', 'a')", "(0,)", True), ("check_str", "None", 0, "False", "(0,)", True),
+        ("check_str", "None", 0, "True", "(0,)", False), ("sum_div", "5", 0, "0", "(0,)", True), ("sum_div", "5", 0, "4", "(0,)", False),
+        ("are_equivalent", "True", 0, "False", "(0,)", True), ("surface_Area", "33", 0, "40", "(4, 2)", False), ("surface_Area", "1", 0, "39", "(4, 2)", True),
+        ("digit_distance_nums", "0", 0, "6", "(1, 25)", True), ("digit_distance_nums", "0", 0, "5", "(1, 25)", False),
+        ("find_zero", "-0.5", 1e-4, "-0.50001", "([1, 2],)", True), ("find_zero", "-0.5", 1e-4, "-0.6", "([1, 2],)", False),
+        ("other", "1.0", 0, "1.0000009", "(0,)", True), ("other", "1.0", 0, "1.00005", "(0,)", False), ("other", "[1.0]", 1e-4, "[1.00005]", "(0,)", True),
+        ("other", "0", 0, "False", "(0,)", True), ("other", "'a'", 0, "'b'", "(0,)", False), ("other", "{'a': 1}", 0, "{'a': 1.0}", "(0,)", True)]
+    for name, official, tol, got, inputs, want in cases:
+        prob = {"entry_point": name, "prompt": "", "contract": "\n  assert True\n", "canonical_solution": f"\ndef {name}(*a):\n  return {official}\n", "atol": tol}
+        script = build_script("diffref", f"def {name}(*a):\n    return {got}\n", f"def reference(*a):\n    return 0\n\ndef gen_inputs():\n    return [{inputs}]\n", name, "@@n@@",
+                              harness=7, official=exec_based.with_contract(prob))
+        r = parse_result(subprocess.run([sys.executable, "-c", script], capture_output=True, text=True, timeout=60).stdout, "@@n@@")
+        assert decide("diffref", r) is want, (name, official, got, r)
+
+
 def test_other_harnesses_ignore_the_official_solution():
     for kind, h in (("diffref", 1), ("diffref", 2), ("diffref", 3), ("selftest", 2), ("diffperf", 2), ("agree", 2)):
         assert build_script(kind, "s", "a", "f", "n", harness=h, official="secret") == build_script(kind, "s", "a", "f", "n", harness=h)
