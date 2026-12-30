@@ -2626,3 +2626,44 @@ branches, tags and pull requests that stay, with their whole history (1,333 file
 
 No result changes. The LiveCodeBench runs can still be repeated from the dataset itself, but their candidates, tests and references are no longer
 public. The report says so (Section 4.6 and Appendix E), and the handover file is corrected.
+
+## 2026-12-30 (15:35): two checks after a second strict review of the report. Plan, before any of their numbers
+
+Claude Fable 5.2 read the whole report as a second examiner (read only; mark 82). It found no wrong number, but two missing controls. Both use
+runs that exist, so both are exploratory. The rules below were written before anything was computed.
+
+**A. Is the 7B's advantage recall?** The reference wins on problems that the 7B can solve, and HumanEval's solutions may be in its training data.
+Qwen's report says that training texts sharing ten words in a row with HumanEval or MBPP were removed (section 5 of arXiv 2409.12186). DeepSeek's says nothing on
+this. If the 7B writes down solutions it remembers, its references should look like the official ones.
+
+- *Program:* from a saved reply the function `reference` and what it uses, without `gen_inputs`. From the benchmark the official solution and what it uses.
+- *Normal form:* no comments, docstrings, type hints or imports. Every name that the program defines is renamed in order of appearance. Then Python tokens,
+  without line breaks and indentation.
+- *Similarity:* 1 minus the edit distance between the two token lists, divided by the length of the longer one. Also given with the original names.
+- *Near-copy:* a similarity of at least 0.8. A reply that cannot be parsed is not a near-copy.
+- *Main number:* the gain in MCC of the reference over reading (INCORRECT first), 7B, 123 held-out problems, seed 0, without the problems whose reference is a
+  near-copy; 95% bootstrap over the problems left. If the interval excludes zero, the gain does not rest on near-copies. The split favours reading, because
+  every wrong or unusable reference stays in.
+- *Also:* CORRECT first, all three seeds, the 276 unused MBPP+ problems, the 14B and DeepSeek, and the limits 0.5, 0.6, 0.7 and 0.9 instead of 0.8. All are reported.
+- *How alike are programs written independently?* For the 7B's right references: the similarity with the official solution against the similarity with Claude's
+  right references (same prompt) and with the 1.5B's correct candidates for the same problem. If the official solution is no closer than those, nothing points to copying.
+- *Limit:* a model that remembers an idea and writes it in its own words is not found.
+
+Expected: a tenth to a third of the references are near-copies, mostly of very short solutions, and the gain holds without them.
+
+**B. What do the examples in the problem statement catch for free?** Running them needs no model. A verifier is worth having only if it adds something.
+
+- *Examples:* on MBPP+ the one assert in each statement. On HumanEval+ every call with a stated result in the docstring, taken out by a script. Where the script
+  finds none, examples given in words are typed in by hand if they state a result. All are run on the official solution first. If it fails one, a copying mistake is
+  corrected and a mistake of the benchmark is kept.
+- *Rule:* reject a candidate that fails an example (wrong result, crash, or more than 2 seconds). Accept all others, also when there is no example.
+- *Compared* on the 123 held-out and the 276 unused MBPP+ problems, benchmark labels, seed 0, 95% bootstrap over problems: the rule alone, reading and the
+  reference alone, and the rule followed by either of them.
+- *Main question:* once the examples have been run, is the 7B's reference still more reliable than its reading? MCC of "examples, then reference" minus MCC of
+  "examples, then reading".
+- *Second question:* does "examples, then reference" beat the examples alone, and does the reference alone?
+- The same for the 14B, DeepSeek and the three Claude models where runs exist.
+
+Expected, knowing how many failures the original tests catch: the examples alone beat the 7B's reading on both benchmarks. The reference stays ahead of them on
+HumanEval+. On MBPP+ it may not.
+
