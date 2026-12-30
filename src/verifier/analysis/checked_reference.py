@@ -174,6 +174,17 @@ def older(results: str = "results", only_right: bool = False) -> dict:
     return out
 
 
+def first_sample(results: str = "results") -> dict:
+    """The first MBPP+ sample, where Claude Opus also judged: what the 7B's checked reference reaches, and Opus by reading against it and against the examples (added last)."""
+    where, tag = ["refs-mbpp100"], "gen-mbpp100-mac-x7b-s0"
+    ok, refs = passed(results, ["mbpp100-mac-q15b"]), passed(results, where)
+    C = checked(load_items(results, ["verify-mbpp100-mac-x7b"], REF, 0), ok, {p: m[tag] for p, m in refs.items() if tag in m})
+    O = load_items(results, ["verify-mbpp100-claude"], SWAPPED, 0)
+    E = alone(O, ok)
+    return {"examples": rates(E), "7B, checked": rates(C), "Opus, reading": rates(O), "7B, checked, minus examples": versus(C, E), "Opus, reading, minus 7B, checked": versus(O, C),
+            "cost, Opus, reading, minus examples": cost_at(O, E), "cost, 7B, checked, minus examples": cost_at(C, E)}
+
+
 def older_markdown(r: dict) -> str:
     q = lambda x: f"{x['far']:.0%} / {x['frr']:.0%} / {x['mcc']:.2f}"
     c = lambda x, f: f"{x['diff']:{f}} [{x['ci'][0]:{f}}, {x['ci'][1]:{f}}]"
@@ -302,10 +313,12 @@ def main(argv=None):
         print(prepare(a.results, a.names))
         return
     if a.mode == "older":
-        rep, right = older(a.results), older(a.results, True)
+        rep, right, first = older(a.results), older(a.results, True), first_sample(a.results)
         text = older_markdown(rep) + "\n# Without the examples that the official solution fails\n" + older_markdown(right).split("\n", 3)[3]
+        show = lambda x: f"{x['far']:.0%} / {x['frr']:.0%} / {x['mcc']:.2f}" if "far" in x else f"{x['diff']:+.2f} [{x['ci'][0]:+.2f}, {x['ci'][1]:+.2f}]"
+        text += f"\n# The first MBPP+ sample, 100 problems, with Claude Opus (added last)\n\nIncorrect accepted / correct rejected / MCC, differences in MCC, and costs for each 100 candidates at k = {PRICE}.\n\n| | |\n|---|---|\n" + "".join(f"| {k} | {show(x)} |\n" for k, x in first.items())
         Path(a.out).mkdir(parents=True, exist_ok=True)
-        (Path(a.out) / "older_problems.json").write_text(json.dumps({"as stated": rep, "without wrong examples": right}, indent=2))
+        (Path(a.out) / "older_problems.json").write_text(json.dumps({"as stated": rep, "without wrong examples": right, "first MBPP+ sample": first}, indent=2))
         (Path(a.out) / "older_problems.md").write_text(text)
         print(text)
         return

@@ -292,6 +292,34 @@ def own_tests(results: str = "results") -> dict:
     return out
 
 
+def disputed(results: str = "results", corpus: str = "mbpp100-mac-q15b") -> dict[str, set[tuple[str, str]]]:
+    """Labelling rule -> the incorrect candidates (problem, candidate) whose label it calls contested. The first rule drops the most, the second needs no rater."""
+    from verifier.analysis.auto_labels import candidate_labels, support
+    from verifier.analysis.label_sensitivity import label
+    L = json.loads(Path("reports/subtle-review/labels.json").read_text())
+    probes = [str(Path(results) / d) for d in ("refprobe", "refprobe2")]
+    return {"first rater": {(r["problem_id"], r["candidate_id"]) for r in load_corpus(results, corpus)[0] if label(r, corpus, L) == "contested"},
+            "Claude's references": {k[1:] for k, v in candidate_labels(probes[0], support(probes), "frontier").items() if k[0] == corpus and v == "unsupported"}}
+
+
+def first_mbpp_sample(results: str = "results") -> dict:
+    """The 100 MBPP+ problems of the first sample, the only MBPP+ problems that a frontier model judged (added last, see the notebook). With and without contested labels."""
+    ok, drop = passed(results, ["mbpp100-mac-q15b"]), {"all labels": set(), **disputed(results)}
+    out = {"examples alone": {}, "minus the examples": {}, "left out": {k: len(v) for k, v in drop.items()}}
+    for v, run in (("7B", "verify-mbpp100-mac-x7b"), ("Claude Opus", "verify-mbpp100-claude")):
+        for name, strategy in (("reading, INCORRECT first", SWAPPED), ("reading, CORRECT first", PLAIN), ("reference", REF)):
+            for seed in (0, 1, 2):
+                try:
+                    items = load_items(results, [run], strategy, seed)
+                except (FileNotFoundError, ValueError):
+                    continue
+                for rule, gone in drop.items():
+                    x = [i for i in items if (i.problem_id.split(":", 1)[-1], i.candidate_id.split("#s")[0]) not in gone]
+                    out["examples alone"].setdefault(rule, rates(alone(x, ok)))
+                    out["minus the examples"][f"{v}, {name}, seed {seed}, {rule}"] = {**rates(x), **versus(x, alone(x, ok))}
+    return out
+
+
 def to_markdown(r: dict) -> str:
     c = lambda x: f"{x['diff']:+.2f} [{x['ci'][0]:+.2f}, {x['ci'][1]:+.2f}]"
     q = lambda x: f"{x['far']:.0%} / {x['frr']:.0%} / {x['mcc']:.2f}"
@@ -334,7 +362,12 @@ def main(argv=None):
     own = own_tests(a.results)
     text += "\n# Are the examples among the benchmark's own tests, and do the labels hang on that? (added later)\n\n| problems | examples | also an original test | also an extended test | incorrect programs that fail an example | of these, also fail an extended test that is no example | not known |\n|---|---|---|---|---|---|---|\n" \
         + "".join(f"| {b} | " + " | ".join(str(v) for v in x.values()) + " |\n" for b, x in own.items())
-    (out / "statement_examples.json").write_text(json.dumps({**rep, "without wrong examples": right, "LiveCodeBench": lcb, "all HumanEval+": he, "own tests": own}, indent=2))
+    first = first_mbpp_sample(a.results)
+    q = lambda x: f"{x['far']:.0%} / {x['frr']:.0%} / {x['mcc']:.2f}"
+    text += "\n# The first MBPP+ sample, 100 problems, with Claude Opus (added last)\n\nExamples alone: " + "; ".join(f"{k}: {q(x)} ({first['left out'][k]} candidates left out)" for k, x in first["examples alone"].items()) \
+        + ".\n\n| verifier, strategy, seed, labels | accepted / rejected / MCC | MCC minus the examples [95% CI] |\n|---|---|---|\n" \
+        + "".join(f"| {k} | {q(x)} | {x['diff']:+.2f} [{x['ci'][0]:+.2f}, {x['ci'][1]:+.2f}] |\n" for k, x in first["minus the examples"].items())
+    (out / "statement_examples.json").write_text(json.dumps({**rep, "without wrong examples": right, "LiveCodeBench": lcb, "all HumanEval+": he, "own tests": own, "first MBPP+ sample": first}, indent=2))
     (out / "statement_examples.md").write_text(text)
     print(text)
 

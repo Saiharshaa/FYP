@@ -109,3 +109,55 @@ Examples alone: 30% / 2% / 0.73 [0.66, 0.81]
 |---|---|---|---|---|---|---|
 | HumanEval+ held-out | 329 | 240 | 19 | 356 | 345 | 11 |
 | MBPP+ unused | 276 | 274 | 0 | 771 | 763 | 0 |
+
+# The first MBPP+ sample, 100 problems, with Claude Opus (added last)
+
+Examples alone: all labels: 31% / 0% / 0.75 (0 candidates left out); first rater: 18% / 0% / 0.86 (69 candidates left out); Claude's references: 24% / 0% / 0.80 (38 candidates left out).
+
+| verifier, strategy, seed, labels | accepted / rejected / MCC | MCC minus the examples [95% CI] |
+|---|---|---|
+| 7B, reading, INCORRECT first, seed 0, all labels | 46% / 9% / 0.50 | -0.24 [-0.35, -0.15] |
+| 7B, reading, INCORRECT first, seed 0, first rater | 37% / 9% / 0.59 | -0.27 [-0.39, -0.17] |
+| 7B, reading, INCORRECT first, seed 0, Claude's references | 41% / 9% / 0.54 | -0.26 [-0.37, -0.16] |
+| 7B, reading, INCORRECT first, seed 1, all labels | 48% / 6% / 0.53 | -0.22 [-0.32, -0.13] |
+| 7B, reading, INCORRECT first, seed 1, first rater | 39% / 6% / 0.61 | -0.25 [-0.36, -0.15] |
+| 7B, reading, INCORRECT first, seed 1, Claude's references | 43% / 6% / 0.57 | -0.24 [-0.35, -0.14] |
+| 7B, reading, INCORRECT first, seed 2, all labels | 48% / 6% / 0.53 | -0.22 [-0.32, -0.13] |
+| 7B, reading, INCORRECT first, seed 2, first rater | 38% / 6% / 0.61 | -0.25 [-0.35, -0.15] |
+| 7B, reading, INCORRECT first, seed 2, Claude's references | 43% / 6% / 0.57 | -0.23 [-0.34, -0.14] |
+| 7B, reading, CORRECT first, seed 0, all labels | 72% / 0% / 0.41 | -0.33 [-0.42, -0.25] |
+| 7B, reading, CORRECT first, seed 0, first rater | 67% / 0% / 0.47 | -0.39 [-0.47, -0.30] |
+| 7B, reading, CORRECT first, seed 0, Claude's references | 70% / 0% / 0.45 | -0.36 [-0.45, -0.27] |
+| 7B, reading, CORRECT first, seed 1, all labels | 73% / 0% / 0.41 | -0.33 [-0.42, -0.26] |
+| 7B, reading, CORRECT first, seed 1, first rater | 68% / 0% / 0.47 | -0.39 [-0.47, -0.31] |
+| 7B, reading, CORRECT first, seed 1, Claude's references | 71% / 0% / 0.44 | -0.36 [-0.45, -0.28] |
+| 7B, reading, CORRECT first, seed 2, all labels | 73% / 0% / 0.41 | -0.34 [-0.42, -0.26] |
+| 7B, reading, CORRECT first, seed 2, first rater | 68% / 0% / 0.47 | -0.39 [-0.48, -0.31] |
+| 7B, reading, CORRECT first, seed 2, Claude's references | 71% / 0% / 0.44 | -0.37 [-0.45, -0.28] |
+| 7B, reference, seed 0, all labels | 18% / 15% / 0.66 | -0.08 [-0.20, +0.03] |
+| 7B, reference, seed 0, first rater | 12% / 15% / 0.71 | -0.15 [-0.26, -0.04] |
+| 7B, reference, seed 0, Claude's references | 12% / 15% / 0.72 | -0.08 [-0.20, +0.03] |
+| 7B, reference, seed 1, all labels | 20% / 20% / 0.60 | -0.15 [-0.28, -0.02] |
+| 7B, reference, seed 1, first rater | 13% / 20% / 0.66 | -0.20 [-0.33, -0.07] |
+| 7B, reference, seed 1, Claude's references | 14% / 20% / 0.66 | -0.15 [-0.28, -0.02] |
+| 7B, reference, seed 2, all labels | 20% / 19% / 0.60 | -0.15 [-0.26, -0.03] |
+| 7B, reference, seed 2, first rater | 13% / 19% / 0.66 | -0.20 [-0.31, -0.09] |
+| 7B, reference, seed 2, Claude's references | 14% / 19% / 0.66 | -0.15 [-0.27, -0.03] |
+| Claude Opus, reading, INCORRECT first, seed 0, all labels | 15% / 6% / 0.80 | +0.06 [-0.03, +0.14] |
+| Claude Opus, reading, INCORRECT first, seed 0, first rater | 8% / 6% / 0.87 | +0.01 [-0.07, +0.08] |
+| Claude Opus, reading, INCORRECT first, seed 0, Claude's references | 8% / 6% / 0.86 | +0.06 [-0.03, +0.14] |
+| Claude Opus, reading, INCORRECT first, seed 1, all labels | 16% / 6% / 0.79 | +0.04 [-0.05, +0.13] |
+| Claude Opus, reading, INCORRECT first, seed 1, first rater | 9% / 6% / 0.85 | -0.01 [-0.09, +0.07] |
+| Claude Opus, reading, INCORRECT first, seed 1, Claude's references | 10% / 6% / 0.85 | +0.04 [-0.05, +0.13] |
+| Claude Opus, reading, INCORRECT first, seed 2, all labels | 15% / 6% / 0.80 | +0.05 [-0.04, +0.14] |
+| Claude Opus, reading, INCORRECT first, seed 2, first rater | 8% / 6% / 0.86 | -0.00 [-0.09, +0.07] |
+| Claude Opus, reading, INCORRECT first, seed 2, Claude's references | 9% / 6% / 0.85 | +0.05 [-0.05, +0.13] |
+| Claude Opus, reference, seed 0, all labels | 13% / 3% / 0.84 | +0.10 [+0.02, +0.18] |
+| Claude Opus, reference, seed 0, first rater | 6% / 3% / 0.91 | +0.05 [-0.02, +0.11] |
+| Claude Opus, reference, seed 0, Claude's references | 6% / 3% / 0.90 | +0.10 [+0.02, +0.18] |
+| Claude Opus, reference, seed 1, all labels | 13% / 5% / 0.82 | +0.07 [-0.02, +0.16] |
+| Claude Opus, reference, seed 1, first rater | 6% / 5% / 0.88 | +0.02 [-0.06, +0.10] |
+| Claude Opus, reference, seed 1, Claude's references | 6% / 5% / 0.88 | +0.08 [-0.02, +0.17] |
+| Claude Opus, reference, seed 2, all labels | 16% / 5% / 0.80 | +0.05 [-0.04, +0.13] |
+| Claude Opus, reference, seed 2, first rater | 8% / 5% / 0.86 | +0.01 [-0.08, +0.08] |
+| Claude Opus, reference, seed 2, Claude's references | 8% / 5% / 0.86 | +0.06 [-0.03, +0.15] |

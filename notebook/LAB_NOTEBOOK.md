@@ -2902,3 +2902,23 @@ Plan: the entry before this one, committed as `be369f0` before any of these numb
 **Added after I had seen these numbers** (so not planned): how often a run ends with a wrong answer that the check had accepted. Examples 16.0% [13.0, 19.4], checked reference 8.9% [6.5, 11.5], difference -7.1 points [-9.3, -5.1]; plain reference 11.0%, reading 26.3%. So the 7B's reference does not get more problems solved here, but nearly halves the wrong answers that are passed on as good. The rest of its unsolved runs end with an answer that is marked as rejected.
 
 **Checks.** A second program that reads only the raw files gives the same ten numbers. The registered results L5 to L7 and all older rows of the report are unchanged. One new test covers the two judges and the count of accepted wrong answers.
+
+## 2026-12-30 (17:17): CORRECTION (exploratory): on MBPP+ even Opus is not clearly better than the printed examples
+
+**What was wrong.** I had written that only the frontier models beat the printed examples, by 0.11 to 0.18 in MCC. That is true on the 123 held-out problems. Opus also judged the first MBPP+ sample (100 problems), and there I had never made the comparison. I noticed it while filling an empty cell in a table of the paper. So this check was not planned, and the first number was seen before the function for it was written.
+
+**Result** (`reports/statement-examples/`, last section; incorrect accepted / correct rejected / MCC):
+
+| 100 MBPP+ problems, seed 0 | all labels | without those the first rater calls contested (69) | without those that Claude's references do not support (38) |
+|---|---|---|---|
+| examples alone | 31% / 0% / 0.75 | 18% / 0% / 0.86 | 24% / 0% / 0.80 |
+| Opus, reading | 15% / 6% / 0.80 | 8% / 6% / 0.87 | 8% / 6% / 0.86 |
+| minus the examples | +0.06 [-0.03, 0.14] | +0.01 [-0.07, 0.08] | +0.06 [-0.03, 0.14] |
+| Opus, reference | 13% / 3% / 0.84 | 6% / 3% / 0.91 | 6% / 3% / 0.90 |
+| minus the examples | +0.10 [0.02, 0.18] | +0.05 [-0.02, 0.11] | +0.10 [0.02, 0.18] |
+
+Seeds 1 and 2 give +0.04 and +0.05 for reading and +0.07 and +0.05 for the reference, none of them clear. Disputed labels do not explain it: the examples let through many of the same candidates.
+
+**What stays true.** Opus lets through half as much incorrect code there as the examples do. If a missed bug costs twice as much as a needless rejection, its reading is cheaper than the examples by 10.5 per 100 candidates [3.4, 18.3]. The 7B's checked reference reaches 0.79 on the same problems, level with Opus (Opus minus checked +0.02 [-0.08, 0.10]).
+
+**Consequence.** Every text that said "frontier models beat the examples" now says where. It rests on one sample of 100 problems and one frontier model.

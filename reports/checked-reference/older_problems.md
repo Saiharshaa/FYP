@@ -93,3 +93,17 @@ Main question: is the 7B's checked reference cheaper than the examples alone on 
 | examples, then reading, INCORRECT first | 22% / 9% / 0.70 | -6.1 [-8.9, -3.4] | +0.08 [+0.04, +0.12] |
 | reading, CORRECT first | 77% / 1% / 0.35 | -46.0 [-51.7, -40.3] | +0.43 [+0.38, +0.48] |
 | examples, then reading, CORRECT first | 28% / 2% / 0.75 | -6.8 [-9.8, -3.9] | +0.03 [-0.01, +0.07] |
+
+# The first MBPP+ sample, 100 problems, with Claude Opus (added last)
+
+Incorrect accepted / correct rejected / MCC, differences in MCC, and costs for each 100 candidates at k = 2.
+
+| | |
+|---|---|
+| examples | 31% / 0% / 0.75 |
+| 7B, checked | 19% / 4% / 0.79 |
+| Opus, reading | 15% / 6% / 0.80 |
+| 7B, checked, minus examples | +0.04 [-0.03, +0.11] |
+| Opus, reading, minus 7B, checked | +0.02 [-0.08, +0.10] |
+| cost, Opus, reading, minus examples | -10.50 [-18.30, -3.40] |
+| cost, 7B, checked, minus examples | -7.80 [-14.80, -1.90] |

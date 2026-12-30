@@ -87,3 +87,22 @@ def test_labels_that_do_not_hang_on_an_example():
     rows = [row("P/1", "a", False, "fail"), row("P/1", "b", False, "pass"), row("P/1", "c", False, "fail"), row("P/1", "d", True, "pass"), row("P/2", "a", False, "timeout"), row("P/3", "a", False, "fail")]
     ok = {"P/1": {"a": False, "b": False, "c": True, "d": False}, "P/2": {"a": False}}  # P/3 prints no example
     assert se._also_fail(rows, ok, {"P/2"}) == {"incorrect that fail an example": 3, "also fail another test": 1, "not known": 1}
+
+
+def test_the_first_mbpp_sample_drops_the_same_candidates_on_both_sides(monkeypatch):
+    """Without a contested candidate, both the verifier and the examples are scored on what is left."""
+    rows = [("Mbpp/1", "a", True, True), ("Mbpp/1", "b", False, True), ("Mbpp/2", "a", True, False), ("Mbpp/2", "b", False, False)]
+
+    def load(results, runs, strategy, seed):
+        if seed or strategy != se.SWAPPED:
+            raise ValueError("not run")
+        return [Item(f"mbpp100:{p}", f"{c}#s0", ok, v) for p, c, ok, v in rows]
+
+    monkeypatch.setattr(se, "load_items", load)
+    monkeypatch.setattr(se, "passed", lambda *a, **k: {"Mbpp/1": {"a": True, "b": True}, "Mbpp/2": {"a": True, "b": False}})
+    monkeypatch.setattr(se, "disputed", lambda *a: {"rule": {("Mbpp/1", "b")}})
+    out = se.first_mbpp_sample()
+    assert out["left out"] == {"all labels": 0, "rule": 1}
+    assert (out["examples alone"]["all labels"]["far"], out["examples alone"]["rule"]["far"]) == (0.5, 0) and out["examples alone"]["rule"]["mcc"] == 1
+    a, b = (out["minus the examples"][f"Claude Opus, reading, INCORRECT first, seed 0, {k}"] for k in ("all labels", "rule"))
+    assert (a["far"], a["frr"]) == (0.5, 0.5) and (b["far"], b["frr"]) == (0, 0.5) and b["diff"] == pytest.approx(b["mcc"] - 1)
