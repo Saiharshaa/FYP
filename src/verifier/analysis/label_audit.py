@@ -82,7 +82,13 @@ def false_rejects(results: str, bad: dict, wrong: dict) -> dict:
     return out
 
 
-def score(results: str, readings: dict) -> dict:
+def by_original_tests(report: Path) -> dict[str, set]:
+    """{part: programs labelled correct that fail an original test because of EvalPlus's file format} (verifier.analysis.original_tests)."""
+    d = json.loads(report.read_text())["corpora"] if report.exists() else {}
+    return {name: {(p, c) for p, c, _, cause in x["labelled_correct_but_fails"] if cause == "file format"} for name, x in d.items()}
+
+
+def score(results: str, readings: dict, format_errors: dict = {}) -> dict:
     out, bad, wrong = {"corpora": {}}, defaultdict(set), defaultdict(set)
     for corpus, name in NAMES.items():
         rows, _ = load_corpus(results, corpus)
@@ -100,6 +106,8 @@ def score(results: str, readings: dict) -> dict:
         d = [e for x in xs for e in x["differ"] if e["problem"] not in skip]; n = Counter(e["reading"] for e in d)
         out["groups"][g] = {"labelled correct": sum(x["labelled correct"] for x in xs), "differ": len(d), "problems": len({e["problem"] for e in d}),
                             **{r: [n[r], len({e["problem"] for e in d if e["reading"] == r})] for r in READINGS}, "left out": sorted(skip)}
+        both = {(e["problem"], e["program"]) for e in d if e["reading"] == "wrong"}.union(*(format_errors.get(NAMES[c], set()) for c in cs))
+        out["groups"][g]["wrong by either check"] = [len(both), len({p for p, _ in both})]
     out["false rejects"] = false_rejects(results, bad, wrong)
     return out
 
@@ -112,6 +120,8 @@ def render(o: dict) -> str:
     for g, x in o["groups"].items():
         L.append(f"| {g} | {x['labelled correct']} | {x['differ']} ({100 * x['differ'] / x['labelled correct']:.1f}%) on {x['problems']} | " + " | ".join(f"{x[r][0]} ({x[r][1]})" for r in READINGS) + " |")
     out = [f"{g}: {', '.join(x['left out'])}" for g, x in o["groups"].items() if x["left out"]]
+    L += ["", "Wrong by this check or by the original tests (`reports/original-tests`): " + "; ".join(
+        f"{g} {x['wrong by either check'][0]} of {x['labelled correct']} ({100 * x['wrong by either check'][0] / x['labelled correct']:.1f}%), on {x['wrong by either check'][1]} problems" for g, x in o["groups"].items()) + "."]
     L += ["", "Left out, because the official solution differs from itself: " + ("; ".join(out) or "none") + "."]
     L += ["", "## Shortest input", "", "Programs that share a problem, a reading and an input are in one row.", "", "| Problem | Programs | Input | Official answer | The program | Reading |", "|---|---|---|---|---|---|"]
     esc = lambda s: s.replace("|", "\\|").replace("\n", " ")[:90]
@@ -133,7 +143,7 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="python -m verifier.analysis.label_audit")
     ap.add_argument("--results", default="results"); ap.add_argument("--out", default="reports/label-audit")
     a = ap.parse_args(argv); d = Path(a.out); d.mkdir(parents=True, exist_ok=True); f = d / "reading.json"
-    o = score(a.results, json.loads(f.read_text())["readings"] if f.exists() else {})
+    o = score(a.results, json.loads(f.read_text())["readings"] if f.exists() else {}, by_original_tests(d.parent / "original-tests/original_tests.json"))
     (d / "label_audit.json").write_text(json.dumps(o, indent=2)); (d / "label_audit.md").write_text(render(o)); print(render(o))
     return 0
 

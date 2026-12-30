@@ -1,0 +1,2162 @@
+{
+  "corpora": {
+    "HumanEval+ pilot": {
+      "labelled correct": 270,
+      "differ": [],
+      "only too slow": [],
+      "inputs": {
+        "pilot-mac-x7b": {
+          "inputs": 2530,
+          "valid": 2339
+        },
+        "pilot-mac-x14b": {
+          "inputs": 2477,
+          "valid": 2411
+        }
+      },
+      "official solutions that differ from themselves": []
+    },
+    "HumanEval+ held-out": {
+      "labelled correct": 739,
+      "differ": [
+        {
+          "problem": "HumanEval/106",
+          "program": "T0.2-0",
+          "runs": [
+            "heldout-mac-x7b"
+          ],
+          "example": {
+            "args": "too long to show",
+            "expected": "",
+            "how": "raised",
+            "got": "",
+            "run": "heldout-mac-x7b"
+          },
+          "reading": "wrong"
+        },
+        {
+          "problem": "HumanEval/106",
+          "program": "T0.2-1",
+          "runs": [
+            "heldout-mac-x7b"
+          ],
+          "example": {
+            "args": "too long to show",
+            "expected": "",
+            "how": "raised",
+            "got": "",
+            "run": "heldout-mac-x7b"
+          },
+          "reading": "wrong"
+        },
+        {
+          "problem": "HumanEval/106",
+          "program": "T0.2-4",
+          "runs": [
+            "heldout-mac-x7b"
+          ],
+          "example": {
+            "args": "too long to show",
+            "expected": "",
+            "how": "raised",
+            "got": "",
+            "run": "heldout-mac-x7b"
+          },
+          "reading": "wrong"
+        },
+        {
+          "problem": "HumanEval/27",
+          "program": "T0.2-1",
+          "runs": [
+            "heldout-claude-haiku"
+          ],
+          "example": {
+            "args": "'\u01c5'",
+            "expected": "'\u01c5'",
+            "how": "returned",
+            "got": "'\u01c4'",
+            "run": "heldout-claude-haiku"
+          },
+          "reading": "open"
+        },
+        {
+          "problem": "HumanEval/27",
+          "program": "T0.2-2",
+          "runs": [
+            "heldout-claude-haiku"
+          ],
+          "example": {
+            "args": "'\u01c5'",
+            "expected": "'\u01c5'",
+            "how": "returned",
+            "got": "'\u01c4'",
+            "run": "heldout-claude-haiku"
+          },
+          "reading": "open"
+        },
+        {
+          "problem": "HumanEval/27",
+          "program": "T0.8-0",
+          "runs": [
+            "heldout-claude-haiku"
+          ],
+          "example": {
+            "args": "'\u01c5'",
+            "expected": "'\u01c5'",
+            "how": "returned",
+            "got": "'\u01c4'",
+            "run": "heldout-claude-haiku"
+          },
+          "reading": "open"
+        },
+        {
+          "problem": "HumanEval/27",
+          "program": "T0.8-1",
+          "runs": [
+            "heldout-claude-haiku"
+          ],
+          "example": {
+            "args": "'\u01c5'",
+            "expected": "'\u01c5'",
+            "how": "returned",
+            "got": "'\u01c4'",
+            "run": "heldout-claude-haiku"
+          },
+          "reading": "open"
+        },
+        {
+          "problem": "HumanEval/27",
+          "program": "T0.8-2",
+          "runs": [
+            "heldout-claude-haiku"
+          ],
+          "example": {
+            "args": "'\u01c5'",
+            "expected": "'\u01c5'",
+            "how": "returned",
+            "got": "'\u01c4'",
+            "run": "heldout-claude-haiku"
+          },
+          "reading": "open"
+        },
+        {
+          "problem": "HumanEval/6",
+          "program": "T0.8-3",
+          "runs": [
+            "heldout-mac-x14b"
+          ],
+          "example": {
+            "args": "'( ( ) )'",
+            "expected": "[1, 1, 0, 0]",
+            "how": "returned",
+            "got": "[1, 2, 0, 0]",
+            "run": "heldout-mac-x14b"
+          },
+          "reading": "outside"
+        },
+        {
+          "problem": "HumanEval/95",
+          "program": "T0.2-2",
+          "runs": [
+            "heldout-claude",
+            "heldout-claude-haiku",
+            "heldout-claude-sonnet",
+            "heldout-mac-x14b",
+            "heldout-mac-x7b",
+            "heldout-mac-xds"
+          ],
+          "example": {
+            "args": "{1: 'a'}",
+            "expected": "False",
+            "how": "raised",
+            "got": "AttributeError",
+            "run": "heldout-claude"
+          },
+          "reading": "wrong"
+        },
+        {
+          "problem": "HumanEval/95",
+          "program": "T0.8-1",
+          "runs": [
+            "heldout-claude",
+            "heldout-claude-haiku",
+            "heldout-claude-sonnet",
+            "heldout-mac-x14b",
+            "heldout-mac-x7b",
+            "heldout-mac-xds"
+          ],
+          "example": {
+            "args": "{1: 'a'}",
+            "expected": "False",
+            "how": "raised",
+            "got": "AttributeError",
+            "run": "heldout-claude"
+          },
+          "reading": "wrong"
+        },
+        {
+          "problem": "HumanEval/95",
+          "program": "T0.8-2",
+          "runs": [
+            "heldout-claude",
+            "heldout-claude-haiku",
+            "heldout-claude-sonnet",
+            "heldout-mac-x14b",
+            "heldout-mac-x7b",
+            "heldout-mac-xds"
+          ],
+          "example": {
+            "args": "{1: 'a'}",
+            "expected": "False",
+            "how": "raised",
+            "got": "AttributeError",
+            "run": "heldout-claude"
+          },
+          "reading": "wrong"
+        },
+        {
+          "problem": "HumanEval/95",
+          "program": "T0.8-4",
+          "runs": [
+            "heldout-claude",
+            "heldout-claude-haiku",
+            "heldout-claude-sonnet",
+            "heldout-mac-x14b",
+            "heldout-mac-x7b",
+            "heldout-mac-xds"
+          ],
+          "example": {
+            "args": "{1: 'a'}",
+            "expected": "False",
+            "how": "raised",
+            "got": "AttributeError",
+            "run": "heldout-claude"
+          },
+          "reading": "wrong"
+        }
+      ],
+      "only too slow": [],
+      "inputs": {
+        "heldout-claude": {
+          "inputs": 11061,
+          "valid": 11012
+        },
+        "heldout-claude-haiku": {
+          "inputs": 10742,
+          "valid": 10602
+        },
+        "heldout-claude-sonnet": {
+          "inputs": 10390,
+          "valid": 10324
+        },
+        "heldout-mac-x14b": {
+          "inputs": 2468,
+          "valid": 2434
+        },
+        "heldout-mac-x7b": {
+          "inputs": 7672,
+          "valid": 7307
+        },
+        "heldout-mac-xds": {
+          "inputs": 9913,
+          "valid": 9455
+        }
+      },
+      "official solutions that differ from themselves": []
+    },
+    "MBPP+ sample": {
+      "labelled correct": 575,
+      "differ": [
+        {
+          "problem": "Mbpp/404",
+          "program": "T0.2-1",
+          "runs": [
+            "mbpp100-mac-x7b"
+          ],
+          "example": {
+            "args": "nan, 1",
+            "expected": "nan",
+            "how": "returned",
+            "got": "1",
+            "run": "mbpp100-mac-x7b"
+          },
+          "reading": "open"
+        },
+        {
+          "problem": "Mbpp/404",
+          "program": "T0.8-0",
+          "runs": [
+            "mbpp100-mac-x7b"
+          ],
+          "example": {
+            "args": "nan, 1",
+            "expected": "nan",
+            "how": "returned",
+            "got": "1",
+            "run": "mbpp100-mac-x7b"
+          },
+          "reading": "open"
+        },
+        {
+          "problem": "Mbpp/404",
+          "program": "T0.8-3",
+          "runs": [
+            "mbpp100-mac-x7b"
+          ],
+          "example": {
+            "args": "nan, 1",
+            "expected": "nan",
+            "how": "returned",
+            "got": "1",
+            "run": "mbpp100-mac-x7b"
+          },
+          "reading": "open"
+        },
+        {
+          "problem": "Mbpp/643",
+          "program": "T0.2-0",
+          "runs": [
+            "mbpp100-claude"
+          ],
+          "example": {
+            "args": "'az a'",
+            "expected": "False",
+            "how": "returned",
+            "got": "True",
+            "run": "mbpp100-claude"
+          },
+          "reading": "open"
+        },
+        {
+          "problem": "Mbpp/736",
+          "program": "T0.8-0",
+          "runs": [
+            "mbpp100-claude",
+            "mbpp100-mac-x7b"
+          ],
+          "example": {
+            "args": "[1, 1, 1], 1",
+            "expected": "0",
+            "how": "returned",
+            "got": "1",
+            "run": "mbpp100-claude"
+          },
+          "reading": "wrong"
+        },
+        {
+          "problem": "Mbpp/87",
+          "program": "T0.2-0",
+          "runs": [
+            "mbpp100-claude",
+            "mbpp100-mac-x7b"
+          ],
+          "example": {
+            "args": "{}, {'a': 2}, {'a': 3}",
+            "expected": "{'a': 2}",
+            "how": "returned",
+            "got": "{'a': 3}",
+            "run": "mbpp100-claude"
+          },
+          "reading": "open"
+        },
+        {
+          "problem": "Mbpp/87",
+          "program": "T0.2-1",
+          "runs": [
+            "mbpp100-claude",
+            "mbpp100-mac-x7b"
+          ],
+          "example": {
+            "args": "{}, {'a': 2}, {'a': 3}",
+            "expected": "{'a': 2}",
+            "how": "returned",
+            "got": "{'a': 3}",
+            "run": "mbpp100-claude"
+          },
+          "reading": "open"
+        },
+        {
+          "problem": "Mbpp/87",
+          "program": "T0.2-2",
+          "runs": [
+            "mbpp100-claude",
+            "mbpp100-mac-x7b"
+          ],
+          "example": {
+            "args": "{}, {'a': 2}, {'a': 3}",
+            "expected": "{'a': 2}",
+            "how": "returned",
+            "got": "{'a': 3}",
+            "run": "mbpp100-claude"
+          },
+          "reading": "open"
+        },
+        {
+          "problem": "Mbpp/87",
+          "program": "T0.2-3",
+          "runs": [
+            "mbpp100-claude",
+            "mbpp100-mac-x7b"
+          ],
+          "example": {
+            "args": "{}, {'a': 2}, {'a': 3}",
+            "expected": "{'a': 2}",
+            "how": "returned",
+            "got": "{'a': 3}",
+            "run": "mbpp100-claude"
+          },
+          "reading": "open"
+        },
+        {
+          "problem": "Mbpp/87",
+          "program": "T0.2-4",
+          "runs": [
+            "mbpp100-claude",
+            "mbpp100-mac-x7b"
+          ],
+          "example": {
+            "args": "{}, {'a': 2}, {'a': 3}",
+            "expected": "{'a': 2}",
+            "how": "returned",
+            "got": "{'a': 3}",
+            "run": "mbpp100-claude"
+          },
+          "reading": "open"
+        },
+        {
+          "problem": "Mbpp/87",
+          "program": "T0.8-0",
+          "runs": [
+            "mbpp100-claude",
+            "mbpp100-mac-x7b"
+          ],
+          "example": {
+            "args": "{}, {'a': 2}, {'a': 3}",
+            "expected": "{'a': 2}",
+            "how": "returned",
+            "got": "{'a': 3}",
+            "run": "mbpp100-claude"
+          },
+          "reading": "open"
+        },
+        {
+          "problem": "Mbpp/87",
+          "program": "T0.8-1",
+          "runs": [
+            "mbpp100-claude",
+            "mbpp100-mac-x7b"
+          ],
+          "example": {
+            "args": "{}, {'a': 2}, {'a': 3}",
+            "expected": "{'a': 2}",
+            "how": "returned",
+            "got": "{'a': 3}",
+            "run": "mbpp100-claude"
+          },
+          "reading": "open"
+        },
+        {
+          "problem": "Mbpp/87",
+          "program": "T0.8-2",
+          "runs": [
+            "mbpp100-claude",
+            "mbpp100-mac-x7b"
+          ],
+          "example": {
+            "args": "{}, {'a': 2}, {'a': 3}",
+            "expected": "{'a': 2}",
+            "how": "returned",
+            "got": "{'a': 3}",
+            "run": "mbpp100-claude"
+          },
+          "reading": "open"
+        },
+        {
+          "problem": "Mbpp/87",
+          "program": "T0.8-3",
+          "runs": [
+            "mbpp100-claude",
+            "mbpp100-mac-x7b"
+          ],
+          "example": {
+            "args": "{}, {'a': 2}, {'a': 3}",
+            "expected": "{'a': 2}",
+            "how": "returned",
+            "got": "{'a': 3}",
+            "run": "mbpp100-claude"
+          },
+          "reading": "open"
+        },
+        {
+          "problem": "Mbpp/87",
+          "program": "T0.8-4",
+          "runs": [
+            "mbpp100-claude",
+            "mbpp100-mac-x7b"
+          ],
+          "example": {
+            "args": "{}, {'a': 2}, {'a': 3}",
+            "expected": "{'a': 2}",
+            "how": "returned",
+            "got": "{'a': 3}",
+            "run": "mbpp100-claude"
+          },
+          "reading": "open"
+        },
+        {
+          "problem": "Mbpp/9",
+          "program": "T0.8-4",
+          "runs": [
+            "mbpp100-claude",
+            "mbpp100-mac-x7b"
+          ],
+          "example": {
+            "args": "'a'",
+            "expected": "1",
+            "how": "returned",
+            "got": "0",
+            "run": "mbpp100-claude"
+          },
+          "reading": "wrong"
+        },
+        {
+          "problem": "Mbpp/94",
+          "program": "T0.8-0",
+          "runs": [
+            "mbpp100-claude",
+            "mbpp100-mac-x7b"
+          ],
+          "example": {
+            "args": "[(None, 4), ('z', 5)]",
+            "expected": "None",
+            "how": "returned",
+            "got": "'None'",
+            "run": "mbpp100-claude"
+          },
+          "reading": "wrong"
+        }
+      ],
+      "only too slow": [],
+      "inputs": {
+        "mbpp100-claude": {
+          "inputs": 8499,
+          "valid": 8314
+        },
+        "mbpp100-mac-x7b": {
+          "inputs": 5890,
+          "valid": 5204
+        }
+      },
+      "official solutions that differ from themselves": []
+    },
+    "MBPP+ unused (150)": {
+      "labelled correct": 920,
+      "differ": [
+        {
+          "problem": "Mbpp/140",
+          "program": "T0.2-1",
+          "runs": [
+            "mbpp150-unseen-x7b",
+            "mbpp150-unseen-x7b-s12"
+          ],
+          "example": {
+            "args": "[(1, 2, 3)]",
+            "expected": "{1, 2, 3}",
+            "how": "raised",
+            "got": "TypeError",
+            "run": "mbpp150-unseen-x7b-s12"
+          },
+          "reading": "wrong"
+        },
+        {
+          "problem": "Mbpp/253",
+          "program": "T0.8-4",
+          "runs": [
+            "mbpp150-unseen-x14b",
+            "mbpp150-unseen-x7b-s12"
+          ],
+          "example": {
+            "args": "[True, False, 0, 1]",
+            "expected": "4",
+            "how": "returned",
+            "got": "2",
+            "run": "mbpp150-unseen-x14b"
+          },
+          "reading": "open"
+        },
+        {
+          "problem": "Mbpp/478",
+          "program": "T0.2-0",
+          "runs": [
+            "mbpp150-unseen-x14b",
+            "mbpp150-unseen-x7b",
+            "mbpp150-unseen-x7b-s12",
+            "mbpp150-unseen-xds"
+          ],
+          "example": {
+            "args": "'123'",
+            "expected": "'123'",
+            "how": "returned",
+            "got": "''",
+            "run": "mbpp150-unseen-x7b"
+          },
+          "reading": "wrong"
+        },
+        {
+          "problem": "Mbpp/478",
+          "program": "T0.2-1",
+          "runs": [
+            "mbpp150-unseen-x14b",
+            "mbpp150-unseen-x7b",
+            "mbpp150-unseen-x7b-s12",
+            "mbpp150-unseen-xds"
+          ],
+          "example": {
+            "args": "'123'",
+            "expected": "'123'",
+            "how": "returned",
+            "got": "''",
+            "run": "mbpp150-unseen-x7b"
+          },
+          "reading": "wrong"
+        },
+        {
+          "problem": "Mbpp/478",
+          "program": "T0.2-2",
+          "runs": [
+            "mbpp150-unseen-x14b",
+            "mbpp150-unseen-x7b",
+            "mbpp150-unseen-x7b-s12",
+            "mbpp150-unseen-xds"
+          ],
+          "example": {
+            "args": "'123'",
+            "expected": "'123'",
+            "how": "returned",
+            "got": "''",
+            "run": "mbpp150-unseen-x7b"
+          },
+          "reading": "wrong"
+        },
+        {
+          "problem": "Mbpp/478",
+          "program": "T0.2-3",
+          "runs": [
+            "mbpp150-unseen-x14b",
+            "mbpp150-unseen-x7b",
+            "mbpp150-unseen-x7b-s12",
+            "mbpp150-unseen-xds"
+          ],
+          "example": {
+            "args": "'123'",
+            "expected": "'123'",
+            "how": "returned",
+            "got": "''",
+            "run": "mbpp150-unseen-x7b"
+          },
+          "reading": "wrong"
+        },
+        {
+          "problem": "Mbpp/478",
+          "program": "T0.2-4",
+          "runs": [
+            "mbpp150-unseen-x14b",
+            "mbpp150-unseen-x7b",
+            "mbpp150-unseen-x7b-s12",
+            "mbpp150-unseen-xds"
+          ],
+          "example": {
+            "args": "'123'",
+            "expected": "'123'",
+            "how": "returned",
+            "got": "''",
+            "run": "mbpp150-unseen-x7b"
+          },
+          "reading": "wrong"
+        },
+        {
+          "problem": "Mbpp/478",
+          "program": "T0.8-1",
+          "runs": [
+            "mbpp150-unseen-x14b",
+            "mbpp150-unseen-x7b",
+            "mbpp150-unseen-x7b-s12",
+            "mbpp150-unseen-xds"
+          ],
+          "example": {
+            "args": "'123'",
+            "expected": "'123'",
+            "how": "returned",
+            "got": "''",
+            "run": "mbpp150-unseen-x7b"
+          },
+          "reading": "wrong"
+        },
+        {
+          "problem": "Mbpp/478",
+          "program": "T0.8-3",
+          "runs": [
+            "mbpp150-unseen-x14b",
+            "mbpp150-unseen-x7b",
+            "mbpp150-unseen-x7b-s12",
+            "mbpp150-unseen-xds"
+          ],
+          "example": {
+            "args": "'123'",
+            "expected": "'123'",
+            "how": "returned",
+            "got": "''",
+            "run": "mbpp150-unseen-x7b"
+          },
+          "reading": "wrong"
+        },
+        {
+          "problem": "Mbpp/478",
+          "program": "T0.8-4",
+          "runs": [
+            "mbpp150-unseen-x14b",
+            "mbpp150-unseen-x7b",
+            "mbpp150-unseen-x7b-s12",
+            "mbpp150-unseen-xds"
+          ],
+          "example": {
+            "args": "'123'",
+            "expected": "'123'",
+            "how": "returned",
+            "got": "''",
+            "run": "mbpp150-unseen-x7b"
+          },
+          "reading": "wrong"
+        },
+        {
+          "problem": "Mbpp/793",
+          "program": "T0.8-0",
+          "runs": [
+            "mbpp150-unseen-x14b",
+            "mbpp150-unseen-x7b",
+            "mbpp150-unseen-x7b-s12"
+          ],
+          "example": {
+            "args": "[1], 1",
+            "expected": "0",
+            "how": "returned",
+            "got": "-1",
+            "run": "mbpp150-unseen-x7b"
+          },
+          "reading": "wrong"
+        },
+        {
+          "problem": "Mbpp/799",
+          "program": "T0.2-2",
+          "runs": [
+            "mbpp150-unseen-x7b",
+            "mbpp150-unseen-x7b-s12",
+            "mbpp150-unseen-xds"
+          ],
+          "example": {
+            "args": "1, 32",
+            "expected": "4294967297",
+            "how": "returned",
+            "got": "1",
+            "run": "mbpp150-unseen-x7b"
+          },
+          "reading": "official"
+        },
+        {
+          "problem": "Mbpp/799",
+          "program": "T0.8-1",
+          "runs": [
+            "mbpp150-unseen-x7b",
+            "mbpp150-unseen-x7b-s12",
+            "mbpp150-unseen-xds"
+          ],
+          "example": {
+            "args": "1, 32",
+            "expected": "4294967297",
+            "how": "returned",
+            "got": "1",
+            "run": "mbpp150-unseen-x7b"
+          },
+          "reading": "official"
+        },
+        {
+          "problem": "Mbpp/799",
+          "program": "T0.8-4",
+          "runs": [
+            "mbpp150-unseen-x14b",
+            "mbpp150-unseen-x7b",
+            "mbpp150-unseen-x7b-s12"
+          ],
+          "example": {
+            "args": "65536, 16",
+            "expected": "4294967297",
+            "how": "returned",
+            "got": "4295032832",
+            "run": "mbpp150-unseen-x7b"
+          },
+          "reading": "wrong"
+        }
+      ],
+      "only too slow": [
+        [
+          "Mbpp/420",
+          "T0.2-1"
+        ],
+        [
+          "Mbpp/420",
+          "T0.2-2"
+        ],
+        [
+          "Mbpp/420",
+          "T0.2-3"
+        ],
+        [
+          "Mbpp/420",
+          "T0.2-4"
+        ],
+        [
+          "Mbpp/420",
+          "T0.8-0"
+        ],
+        [
+          "Mbpp/420",
+          "T0.8-1"
+        ],
+        [
+          "Mbpp/420",
+          "T0.8-2"
+        ],
+        [
+          "Mbpp/420",
+          "T0.8-3"
+        ],
+        [
+          "Mbpp/420",
+          "T0.8-4"
+        ]
+      ],
+      "inputs": {
+        "mbpp150-unseen-x7b": {
+          "inputs": 2989,
+          "valid": 2482
+        },
+        "mbpp150-unseen-x7b-s12": {
+          "inputs": 5811,
+          "valid": 4886
+        },
+        "mbpp150-unseen-x14b": {
+          "inputs": 2898,
+          "valid": 2656
+        },
+        "mbpp150-unseen-xds": {
+          "inputs": 3994,
+          "valid": 3547
+        }
+      },
+      "official solutions that differ from themselves": []
+    },
+    "MBPP+ unused (126)": {
+      "labelled correct": 706,
+      "differ": [
+        {
+          "problem": "Mbpp/100",
+          "program": "T0.8-3",
+          "runs": [
+            "mbpp126-rest-x14b",
+            "mbpp126-rest-x7b",
+            "mbpp126-rest-x7b-s12"
+          ],
+          "example": {
+            "args": "999999",
+            "expected": "1000001",
+            "how": "returned",
+            "got": "None",
+            "run": "mbpp126-rest-x7b-s12"
+          },
+          "reading": "wrong"
+        },
+        {
+          "problem": "Mbpp/145",
+          "program": "T0.8-4",
+          "runs": [
+            "mbpp126-rest-x14b"
+          ],
+          "example": {
+            "args": "(5,)",
+            "expected": "0",
+            "how": "raised",
+            "got": "AttributeError",
+            "run": "mbpp126-rest-x14b"
+          },
+          "reading": "wrong"
+        },
+        {
+          "problem": "Mbpp/160",
+          "program": "T0.2-0",
+          "runs": [
+            "mbpp126-rest-x14b",
+            "mbpp126-rest-xds"
+          ],
+          "example": {
+            "args": "0, 1, 0",
+            "expected": "(0, 0)",
+            "how": "raised",
+            "got": "ZeroDivisionError",
+            "run": "mbpp126-rest-x14b"
+          },
+          "reading": "wrong"
+        },
+        {
+          "problem": "Mbpp/160",
+          "program": "T0.2-3",
+          "runs": [
+            "mbpp126-rest-x14b",
+            "mbpp126-rest-xds"
+          ],
+          "example": {
+            "args": "0, 1, 0",
+            "expected": "(0, 0)",
+            "how": "raised",
+            "got": "ZeroDivisionError",
+            "run": "mbpp126-rest-x14b"
+          },
+          "reading": "wrong"
+        },
+        {
+          "problem": "Mbpp/160",
+          "program": "T0.2-4",
+          "runs": [
+            "mbpp126-rest-x14b",
+            "mbpp126-rest-xds"
+          ],
+          "example": {
+            "args": "0, 1, 0",
+            "expected": "(0, 0)",
+            "how": "raised",
+            "got": "ZeroDivisionError",
+            "run": "mbpp126-rest-x14b"
+          },
+          "reading": "wrong"
+        },
+        {
+          "problem": "Mbpp/160",
+          "program": "T0.8-0",
+          "runs": [
+            "mbpp126-rest-x14b",
+            "mbpp126-rest-xds"
+          ],
+          "example": {
+            "args": "0, 1, 0",
+            "expected": "(0, 0)",
+            "how": "raised",
+            "got": "ZeroDivisionError",
+            "run": "mbpp126-rest-x14b"
+          },
+          "reading": "wrong"
+        },
+        {
+          "problem": "Mbpp/160",
+          "program": "T0.8-3",
+          "runs": [
+            "mbpp126-rest-x14b",
+            "mbpp126-rest-xds"
+          ],
+          "example": {
+            "args": "0, 1, 0",
+            "expected": "(0, 0)",
+            "how": "raised",
+            "got": "ZeroDivisionError",
+            "run": "mbpp126-rest-x14b"
+          },
+          "reading": "wrong"
+        },
+        {
+          "problem": "Mbpp/285",
+          "program": "T0.2-0",
+          "runs": [
+            "mbpp126-rest-x14b",
+            "mbpp126-rest-x7b",
+            "mbpp126-rest-x7b-s12"
+          ],
+          "example": {
+            "args": "'ab'",
+            "expected": "False",
+            "how": "returned",
+            "got": "True",
+            "run": "mbpp126-rest-x7b-s12"
+          },
+          "reading": "wrong"
+        },
+        {
+          "problem": "Mbpp/285",
+          "program": "T0.2-2",
+          "runs": [
+            "mbpp126-rest-x14b",
+            "mbpp126-rest-x7b",
+            "mbpp126-rest-x7b-s12"
+          ],
+          "example": {
+            "args": "'ab'",
+            "expected": "False",
+            "how": "returned",
+            "got": "True",
+            "run": "mbpp126-rest-x7b-s12"
+          },
+          "reading": "wrong"
+        },
+        {
+          "problem": "Mbpp/285",
+          "program": "T0.2-3",
+          "runs": [
+            "mbpp126-rest-x14b",
+            "mbpp126-rest-x7b",
+            "mbpp126-rest-x7b-s12"
+          ],
+          "example": {
+            "args": "'ab'",
+            "expected": "False",
+            "how": "returned",
+            "got": "True",
+            "run": "mbpp126-rest-x7b-s12"
+          },
+          "reading": "wrong"
+        },
+        {
+          "problem": "Mbpp/285",
+          "program": "T0.2-4",
+          "runs": [
+            "mbpp126-rest-x14b",
+            "mbpp126-rest-x7b",
+            "mbpp126-rest-x7b-s12"
+          ],
+          "example": {
+            "args": "'ab'",
+            "expected": "False",
+            "how": "returned",
+            "got": "True",
+            "run": "mbpp126-rest-x7b-s12"
+          },
+          "reading": "wrong"
+        },
+        {
+          "problem": "Mbpp/285",
+          "program": "T0.8-1",
+          "runs": [
+            "mbpp126-rest-x14b",
+            "mbpp126-rest-x7b",
+            "mbpp126-rest-x7b-s12"
+          ],
+          "example": {
+            "args": "'ab'",
+            "expected": "False",
+            "how": "returned",
+            "got": "True",
+            "run": "mbpp126-rest-x7b-s12"
+          },
+          "reading": "wrong"
+        },
+        {
+          "problem": "Mbpp/285",
+          "program": "T0.8-2",
+          "runs": [
+            "mbpp126-rest-x14b",
+            "mbpp126-rest-x7b",
+            "mbpp126-rest-x7b-s12"
+          ],
+          "example": {
+            "args": "'ab'",
+            "expected": "False",
+            "how": "returned",
+            "got": "True",
+            "run": "mbpp126-rest-x7b-s12"
+          },
+          "reading": "wrong"
+        },
+        {
+          "problem": "Mbpp/285",
+          "program": "T0.8-4",
+          "runs": [
+            "mbpp126-rest-x14b",
+            "mbpp126-rest-x7b",
+            "mbpp126-rest-x7b-s12"
+          ],
+          "example": {
+            "args": "'ab'",
+            "expected": "False",
+            "how": "returned",
+            "got": "True",
+            "run": "mbpp126-rest-x7b-s12"
+          },
+          "reading": "wrong"
+        },
+        {
+          "problem": "Mbpp/472",
+          "program": "T0.2-0",
+          "runs": [
+            "mbpp126-rest-x14b",
+            "mbpp126-rest-x7b",
+            "mbpp126-rest-x7b-s12",
+            "mbpp126-rest-xds"
+          ],
+          "example": {
+            "args": "[1, 3, 2]",
+            "expected": "True",
+            "how": "returned",
+            "got": "False",
+            "run": "mbpp126-rest-x7b"
+          },
+          "reading": "open"
+        },
+        {
+          "problem": "Mbpp/472",
+          "program": "T0.2-1",
+          "runs": [
+            "mbpp126-rest-x14b",
+            "mbpp126-rest-x7b",
+            "mbpp126-rest-x7b-s12",
+            "mbpp126-rest-xds"
+          ],
+          "example": {
+            "args": "[1, 3, 2]",
+            "expected": "True",
+            "how": "returned",
+            "got": "False",
+            "run": "mbpp126-rest-x7b"
+          },
+          "reading": "open"
+        },
+        {
+          "problem": "Mbpp/472",
+          "program": "T0.2-2",
+          "runs": [
+            "mbpp126-rest-x14b",
+            "mbpp126-rest-x7b",
+            "mbpp126-rest-x7b-s12",
+            "mbpp126-rest-xds"
+          ],
+          "example": {
+            "args": "[1, 3, 2]",
+            "expected": "True",
+            "how": "returned",
+            "got": "False",
+            "run": "mbpp126-rest-x7b"
+          },
+          "reading": "open"
+        },
+        {
+          "problem": "Mbpp/472",
+          "program": "T0.2-3",
+          "runs": [
+            "mbpp126-rest-x14b",
+            "mbpp126-rest-x7b",
+            "mbpp126-rest-x7b-s12",
+            "mbpp126-rest-xds"
+          ],
+          "example": {
+            "args": "[1, 3, 2]",
+            "expected": "True",
+            "how": "returned",
+            "got": "False",
+            "run": "mbpp126-rest-x7b"
+          },
+          "reading": "open"
+        },
+        {
+          "problem": "Mbpp/472",
+          "program": "T0.2-4",
+          "runs": [
+            "mbpp126-rest-x14b",
+            "mbpp126-rest-x7b",
+            "mbpp126-rest-x7b-s12",
+            "mbpp126-rest-xds"
+          ],
+          "example": {
+            "args": "[1, 3, 2]",
+            "expected": "True",
+            "how": "returned",
+            "got": "False",
+            "run": "mbpp126-rest-x7b"
+          },
+          "reading": "open"
+        },
+        {
+          "problem": "Mbpp/472",
+          "program": "T0.8-0",
+          "runs": [
+            "mbpp126-rest-x14b",
+            "mbpp126-rest-x7b",
+            "mbpp126-rest-x7b-s12",
+            "mbpp126-rest-xds"
+          ],
+          "example": {
+            "args": "[1, 3, 2]",
+            "expected": "True",
+            "how": "returned",
+            "got": "False",
+            "run": "mbpp126-rest-x7b"
+          },
+          "reading": "open"
+        },
+        {
+          "problem": "Mbpp/472",
+          "program": "T0.8-2",
+          "runs": [
+            "mbpp126-rest-x14b",
+            "mbpp126-rest-x7b",
+            "mbpp126-rest-x7b-s12",
+            "mbpp126-rest-xds"
+          ],
+          "example": {
+            "args": "[1, 3, 2]",
+            "expected": "True",
+            "how": "returned",
+            "got": "False",
+            "run": "mbpp126-rest-x7b"
+          },
+          "reading": "open"
+        },
+        {
+          "problem": "Mbpp/472",
+          "program": "T0.8-4",
+          "runs": [
+            "mbpp126-rest-x14b",
+            "mbpp126-rest-x7b",
+            "mbpp126-rest-x7b-s12",
+            "mbpp126-rest-xds"
+          ],
+          "example": {
+            "args": "[1, 3, 2]",
+            "expected": "True",
+            "how": "returned",
+            "got": "False",
+            "run": "mbpp126-rest-x7b"
+          },
+          "reading": "open"
+        },
+        {
+          "problem": "Mbpp/58",
+          "program": "T0.2-0",
+          "runs": [
+            "mbpp126-rest-x14b",
+            "mbpp126-rest-x7b",
+            "mbpp126-rest-x7b-s12",
+            "mbpp126-rest-xds"
+          ],
+          "example": {
+            "args": "0, 1",
+            "expected": "False",
+            "how": "returned",
+            "got": "True",
+            "run": "mbpp126-rest-x7b"
+          },
+          "reading": "open"
+        },
+        {
+          "problem": "Mbpp/58",
+          "program": "T0.2-1",
+          "runs": [
+            "mbpp126-rest-x14b",
+            "mbpp126-rest-x7b",
+            "mbpp126-rest-x7b-s12",
+            "mbpp126-rest-xds"
+          ],
+          "example": {
+            "args": "-1, 0",
+            "expected": "True",
+            "how": "returned",
+            "got": "False",
+            "run": "mbpp126-rest-x7b"
+          },
+          "reading": "open"
+        },
+        {
+          "problem": "Mbpp/58",
+          "program": "T0.2-2",
+          "runs": [
+            "mbpp126-rest-x14b",
+            "mbpp126-rest-x7b",
+            "mbpp126-rest-x7b-s12",
+            "mbpp126-rest-xds"
+          ],
+          "example": {
+            "args": "-1, 0",
+            "expected": "True",
+            "how": "returned",
+            "got": "False",
+            "run": "mbpp126-rest-x7b"
+          },
+          "reading": "open"
+        },
+        {
+          "problem": "Mbpp/58",
+          "program": "T0.2-3",
+          "runs": [
+            "mbpp126-rest-x14b",
+            "mbpp126-rest-x7b",
+            "mbpp126-rest-x7b-s12",
+            "mbpp126-rest-xds"
+          ],
+          "example": {
+            "args": "-1, 0",
+            "expected": "True",
+            "how": "returned",
+            "got": "False",
+            "run": "mbpp126-rest-x7b"
+          },
+          "reading": "open"
+        },
+        {
+          "problem": "Mbpp/58",
+          "program": "T0.2-4",
+          "runs": [
+            "mbpp126-rest-x14b",
+            "mbpp126-rest-x7b",
+            "mbpp126-rest-x7b-s12",
+            "mbpp126-rest-xds"
+          ],
+          "example": {
+            "args": "-1, 0",
+            "expected": "True",
+            "how": "returned",
+            "got": "False",
+            "run": "mbpp126-rest-x7b"
+          },
+          "reading": "open"
+        },
+        {
+          "problem": "Mbpp/58",
+          "program": "T0.8-0",
+          "runs": [
+            "mbpp126-rest-x14b",
+            "mbpp126-rest-x7b",
+            "mbpp126-rest-x7b-s12",
+            "mbpp126-rest-xds"
+          ],
+          "example": {
+            "args": "-1, 0",
+            "expected": "True",
+            "how": "returned",
+            "got": "False",
+            "run": "mbpp126-rest-x7b"
+          },
+          "reading": "open"
+        },
+        {
+          "problem": "Mbpp/58",
+          "program": "T0.8-2",
+          "runs": [
+            "mbpp126-rest-x14b",
+            "mbpp126-rest-x7b",
+            "mbpp126-rest-x7b-s12",
+            "mbpp126-rest-xds"
+          ],
+          "example": {
+            "args": "-1, 0",
+            "expected": "True",
+            "how": "returned",
+            "got": "False",
+            "run": "mbpp126-rest-x7b"
+          },
+          "reading": "open"
+        },
+        {
+          "problem": "Mbpp/58",
+          "program": "T0.8-3",
+          "runs": [
+            "mbpp126-rest-x14b",
+            "mbpp126-rest-x7b",
+            "mbpp126-rest-x7b-s12",
+            "mbpp126-rest-xds"
+          ],
+          "example": {
+            "args": "-1, 0",
+            "expected": "True",
+            "how": "returned",
+            "got": "False",
+            "run": "mbpp126-rest-x7b"
+          },
+          "reading": "open"
+        },
+        {
+          "problem": "Mbpp/58",
+          "program": "T0.8-4",
+          "runs": [
+            "mbpp126-rest-x14b",
+            "mbpp126-rest-x7b",
+            "mbpp126-rest-x7b-s12",
+            "mbpp126-rest-xds"
+          ],
+          "example": {
+            "args": "-1, 0",
+            "expected": "True",
+            "how": "returned",
+            "got": "False",
+            "run": "mbpp126-rest-x7b"
+          },
+          "reading": "open"
+        },
+        {
+          "problem": "Mbpp/591",
+          "program": "T0.2-0",
+          "runs": [
+            "mbpp126-rest-x14b",
+            "mbpp126-rest-x7b",
+            "mbpp126-rest-x7b-s12",
+            "mbpp126-rest-xds"
+          ],
+          "example": {
+            "args": "[1]",
+            "expected": "[1, 1]",
+            "how": "returned",
+            "got": "[1]",
+            "run": "mbpp126-rest-x7b"
+          },
+          "reading": "official"
+        },
+        {
+          "problem": "Mbpp/591",
+          "program": "T0.2-1",
+          "runs": [
+            "mbpp126-rest-x14b",
+            "mbpp126-rest-x7b",
+            "mbpp126-rest-x7b-s12",
+            "mbpp126-rest-xds"
+          ],
+          "example": {
+            "args": "[1]",
+            "expected": "[1, 1]",
+            "how": "returned",
+            "got": "[1]",
+            "run": "mbpp126-rest-x7b"
+          },
+          "reading": "official"
+        },
+        {
+          "problem": "Mbpp/591",
+          "program": "T0.2-2",
+          "runs": [
+            "mbpp126-rest-x14b",
+            "mbpp126-rest-x7b",
+            "mbpp126-rest-x7b-s12",
+            "mbpp126-rest-xds"
+          ],
+          "example": {
+            "args": "[1]",
+            "expected": "[1, 1]",
+            "how": "returned",
+            "got": "[1]",
+            "run": "mbpp126-rest-x7b"
+          },
+          "reading": "official"
+        },
+        {
+          "problem": "Mbpp/591",
+          "program": "T0.2-3",
+          "runs": [
+            "mbpp126-rest-x14b",
+            "mbpp126-rest-x7b",
+            "mbpp126-rest-x7b-s12",
+            "mbpp126-rest-xds"
+          ],
+          "example": {
+            "args": "[1]",
+            "expected": "[1, 1]",
+            "how": "returned",
+            "got": "[1]",
+            "run": "mbpp126-rest-x7b"
+          },
+          "reading": "official"
+        },
+        {
+          "problem": "Mbpp/591",
+          "program": "T0.2-4",
+          "runs": [
+            "mbpp126-rest-x14b",
+            "mbpp126-rest-x7b",
+            "mbpp126-rest-x7b-s12",
+            "mbpp126-rest-xds"
+          ],
+          "example": {
+            "args": "[1]",
+            "expected": "[1, 1]",
+            "how": "returned",
+            "got": "[1]",
+            "run": "mbpp126-rest-x7b"
+          },
+          "reading": "official"
+        },
+        {
+          "problem": "Mbpp/591",
+          "program": "T0.8-1",
+          "runs": [
+            "mbpp126-rest-x14b",
+            "mbpp126-rest-x7b",
+            "mbpp126-rest-x7b-s12",
+            "mbpp126-rest-xds"
+          ],
+          "example": {
+            "args": "[1]",
+            "expected": "[1, 1]",
+            "how": "returned",
+            "got": "[1]",
+            "run": "mbpp126-rest-x7b"
+          },
+          "reading": "official"
+        },
+        {
+          "problem": "Mbpp/591",
+          "program": "T0.8-2",
+          "runs": [
+            "mbpp126-rest-x14b",
+            "mbpp126-rest-x7b",
+            "mbpp126-rest-x7b-s12",
+            "mbpp126-rest-xds"
+          ],
+          "example": {
+            "args": "[1]",
+            "expected": "[1, 1]",
+            "how": "returned",
+            "got": "[1]",
+            "run": "mbpp126-rest-x7b"
+          },
+          "reading": "official"
+        },
+        {
+          "problem": "Mbpp/591",
+          "program": "T0.8-3",
+          "runs": [
+            "mbpp126-rest-x14b",
+            "mbpp126-rest-x7b",
+            "mbpp126-rest-x7b-s12",
+            "mbpp126-rest-xds"
+          ],
+          "example": {
+            "args": "[1]",
+            "expected": "[1, 1]",
+            "how": "returned",
+            "got": "[1]",
+            "run": "mbpp126-rest-x7b"
+          },
+          "reading": "official"
+        },
+        {
+          "problem": "Mbpp/591",
+          "program": "T0.8-4",
+          "runs": [
+            "mbpp126-rest-x14b",
+            "mbpp126-rest-x7b",
+            "mbpp126-rest-x7b-s12",
+            "mbpp126-rest-xds"
+          ],
+          "example": {
+            "args": "[1]",
+            "expected": "[1, 1]",
+            "how": "returned",
+            "got": "[1]",
+            "run": "mbpp126-rest-x7b"
+          },
+          "reading": "official"
+        },
+        {
+          "problem": "Mbpp/607",
+          "program": "T0.2-0",
+          "runs": [
+            "mbpp126-rest-x7b-s12"
+          ],
+          "example": {
+            "args": "'The quick brown fox jumps over the lazy dog.', 'z.'",
+            "expected": "('z.', 37, 39)",
+            "how": "returned",
+            "got": "('zy', 37, 39)",
+            "run": "mbpp126-rest-x7b-s12"
+          },
+          "reading": "official"
+        },
+        {
+          "problem": "Mbpp/607",
+          "program": "T0.2-4",
+          "runs": [
+            "mbpp126-rest-x7b-s12"
+          ],
+          "example": {
+            "args": "'The quick brown fox jumps over the lazy dog.', 'z.'",
+            "expected": "('z.', 37, 39)",
+            "how": "returned",
+            "got": "('zy', 37, 39)",
+            "run": "mbpp126-rest-x7b-s12"
+          },
+          "reading": "official"
+        },
+        {
+          "problem": "Mbpp/607",
+          "program": "T0.8-0",
+          "runs": [
+            "mbpp126-rest-x7b-s12"
+          ],
+          "example": {
+            "args": "'The quick brown fox jumps over the lazy dog.', 'z.'",
+            "expected": "('z.', 37, 39)",
+            "how": "returned",
+            "got": "('zy', 37, 39)",
+            "run": "mbpp126-rest-x7b-s12"
+          },
+          "reading": "official"
+        },
+        {
+          "problem": "Mbpp/607",
+          "program": "T0.8-1",
+          "runs": [
+            "mbpp126-rest-x7b-s12"
+          ],
+          "example": {
+            "args": "'The quick brown fox jumps over the lazy dog.', 'z.'",
+            "expected": "('z.', 37, 39)",
+            "how": "returned",
+            "got": "('zy', 37, 39)",
+            "run": "mbpp126-rest-x7b-s12"
+          },
+          "reading": "official"
+        },
+        {
+          "problem": "Mbpp/607",
+          "program": "T0.8-2",
+          "runs": [
+            "mbpp126-rest-x7b-s12"
+          ],
+          "example": {
+            "args": "'The quick brown fox jumps over the lazy dog.', 'z.'",
+            "expected": "('z.', 37, 39)",
+            "how": "returned",
+            "got": "('zy', 37, 39)",
+            "run": "mbpp126-rest-x7b-s12"
+          },
+          "reading": "official"
+        },
+        {
+          "problem": "Mbpp/607",
+          "program": "T0.8-3",
+          "runs": [
+            "mbpp126-rest-x7b-s12"
+          ],
+          "example": {
+            "args": "'The quick brown fox jumps over the lazy dog.', 'z.'",
+            "expected": "('z.', 37, 39)",
+            "how": "returned",
+            "got": "('zy', 37, 39)",
+            "run": "mbpp126-rest-x7b-s12"
+          },
+          "reading": "official"
+        },
+        {
+          "problem": "Mbpp/607",
+          "program": "T0.8-4",
+          "runs": [
+            "mbpp126-rest-x7b-s12"
+          ],
+          "example": {
+            "args": "'The quick brown fox jumps over the lazy dog.', 'z.'",
+            "expected": "('z.', 37, 39)",
+            "how": "returned",
+            "got": "('zy', 37, 39)",
+            "run": "mbpp126-rest-x7b-s12"
+          },
+          "reading": "official"
+        },
+        {
+          "problem": "Mbpp/70",
+          "program": "T0.2-0",
+          "runs": [
+            "mbpp126-rest-x14b",
+            "mbpp126-rest-x7b",
+            "mbpp126-rest-x7b-s12"
+          ],
+          "example": {
+            "args": "[]",
+            "expected": "False",
+            "how": "returned",
+            "got": "True",
+            "run": "mbpp126-rest-x7b"
+          },
+          "reading": "open"
+        },
+        {
+          "problem": "Mbpp/70",
+          "program": "T0.2-1",
+          "runs": [
+            "mbpp126-rest-x14b",
+            "mbpp126-rest-x7b",
+            "mbpp126-rest-x7b-s12"
+          ],
+          "example": {
+            "args": "[]",
+            "expected": "False",
+            "how": "returned",
+            "got": "True",
+            "run": "mbpp126-rest-x7b"
+          },
+          "reading": "open"
+        },
+        {
+          "problem": "Mbpp/70",
+          "program": "T0.2-2",
+          "runs": [
+            "mbpp126-rest-x14b",
+            "mbpp126-rest-x7b",
+            "mbpp126-rest-x7b-s12"
+          ],
+          "example": {
+            "args": "[]",
+            "expected": "False",
+            "how": "returned",
+            "got": "True",
+            "run": "mbpp126-rest-x7b"
+          },
+          "reading": "open"
+        },
+        {
+          "problem": "Mbpp/70",
+          "program": "T0.2-3",
+          "runs": [
+            "mbpp126-rest-x14b",
+            "mbpp126-rest-x7b",
+            "mbpp126-rest-x7b-s12"
+          ],
+          "example": {
+            "args": "[]",
+            "expected": "False",
+            "how": "returned",
+            "got": "True",
+            "run": "mbpp126-rest-x7b"
+          },
+          "reading": "open"
+        },
+        {
+          "problem": "Mbpp/70",
+          "program": "T0.2-4",
+          "runs": [
+            "mbpp126-rest-x14b",
+            "mbpp126-rest-x7b",
+            "mbpp126-rest-x7b-s12"
+          ],
+          "example": {
+            "args": "[]",
+            "expected": "False",
+            "how": "returned",
+            "got": "True",
+            "run": "mbpp126-rest-x7b"
+          },
+          "reading": "open"
+        },
+        {
+          "problem": "Mbpp/70",
+          "program": "T0.8-0",
+          "runs": [
+            "mbpp126-rest-x14b",
+            "mbpp126-rest-x7b",
+            "mbpp126-rest-x7b-s12"
+          ],
+          "example": {
+            "args": "[]",
+            "expected": "False",
+            "how": "raised",
+            "got": "IndexError",
+            "run": "mbpp126-rest-x7b"
+          },
+          "reading": "wrong"
+        },
+        {
+          "problem": "Mbpp/70",
+          "program": "T0.8-1",
+          "runs": [
+            "mbpp126-rest-x14b",
+            "mbpp126-rest-x7b",
+            "mbpp126-rest-x7b-s12"
+          ],
+          "example": {
+            "args": "[]",
+            "expected": "False",
+            "how": "returned",
+            "got": "True",
+            "run": "mbpp126-rest-x7b"
+          },
+          "reading": "open"
+        },
+        {
+          "problem": "Mbpp/70",
+          "program": "T0.8-2",
+          "runs": [
+            "mbpp126-rest-x14b",
+            "mbpp126-rest-x7b",
+            "mbpp126-rest-x7b-s12"
+          ],
+          "example": {
+            "args": "[]",
+            "expected": "False",
+            "how": "returned",
+            "got": "True",
+            "run": "mbpp126-rest-x7b"
+          },
+          "reading": "open"
+        },
+        {
+          "problem": "Mbpp/70",
+          "program": "T0.8-3",
+          "runs": [
+            "mbpp126-rest-x14b",
+            "mbpp126-rest-x7b",
+            "mbpp126-rest-x7b-s12"
+          ],
+          "example": {
+            "args": "[]",
+            "expected": "False",
+            "how": "returned",
+            "got": "True",
+            "run": "mbpp126-rest-x7b"
+          },
+          "reading": "open"
+        },
+        {
+          "problem": "Mbpp/70",
+          "program": "T0.8-4",
+          "runs": [
+            "mbpp126-rest-x14b",
+            "mbpp126-rest-x7b",
+            "mbpp126-rest-x7b-s12"
+          ],
+          "example": {
+            "args": "[]",
+            "expected": "False",
+            "how": "returned",
+            "got": "True",
+            "run": "mbpp126-rest-x7b"
+          },
+          "reading": "open"
+        },
+        {
+          "problem": "Mbpp/71",
+          "program": "T0.2-1",
+          "runs": [
+            "mbpp126-rest-x14b",
+            "mbpp126-rest-x7b",
+            "mbpp126-rest-x7b-s12",
+            "mbpp126-rest-xds"
+          ],
+          "example": {
+            "args": "[3, 2, 1]",
+            "expected": "[1, 2, 3]",
+            "how": "returned",
+            "got": "[2, 1, 3]",
+            "run": "mbpp126-rest-x7b"
+          },
+          "reading": "wrong"
+        },
+        {
+          "problem": "Mbpp/71",
+          "program": "T0.2-3",
+          "runs": [
+            "mbpp126-rest-x14b",
+            "mbpp126-rest-x7b",
+            "mbpp126-rest-x7b-s12",
+            "mbpp126-rest-xds"
+          ],
+          "example": {
+            "args": "[3, 2, 1]",
+            "expected": "[1, 2, 3]",
+            "how": "returned",
+            "got": "[2, 1, 3]",
+            "run": "mbpp126-rest-x7b"
+          },
+          "reading": "wrong"
+        },
+        {
+          "problem": "Mbpp/71",
+          "program": "T0.8-2",
+          "runs": [
+            "mbpp126-rest-xds"
+          ],
+          "example": {
+            "args": "[86, 34, 44, 100, 64, 30, 98, 43, 65, 12, 98, 12, 88, 16, 16, 51, 36, 70, 40, 86, 45, 33, 75, 1, 89, 2, 80, 11, 74, 73, 78, 50, 5, 97, 62, 90, 29, 41, 36, 65, 75, 30]",
+            "expected": "[1, 2, 5, 11, 12, 12, 16, 16, 29, 30, 30, 33, 34, 36, 36, 40, 41, 43, 44, 45, 50, 51, 62, 64, 65, 65, 70, 73, 74, 75, 75, 78, 80, 86, 86, 88, 89, 90, 97, 98, 98, 100]",
+            "how": "returned",
+            "got": "[1, 2, 5, 11, 12, 12, 16, 16, 29, 30, 30, 33, 34, 36, 36, 40, 41, 43, 44, 45, 50, 51, 62, 64, 65, 65, 70, 73, 74, 75, 75, 78, 80, 86, 88, 86, 89, 90, 97, 98, 98, 100]",
+            "run": "mbpp126-rest-xds"
+          },
+          "reading": "wrong"
+        },
+        {
+          "problem": "Mbpp/787",
+          "program": "T0.8-3",
+          "runs": [
+            "mbpp126-rest-x14b",
+            "mbpp126-rest-x7b",
+            "mbpp126-rest-x7b-s12",
+            "mbpp126-rest-xds"
+          ],
+          "example": {
+            "args": "'abb'",
+            "expected": "None",
+            "how": "returned",
+            "got": "True",
+            "run": "mbpp126-rest-x7b"
+          },
+          "reading": "wrong"
+        }
+      ],
+      "only too slow": [],
+      "inputs": {
+        "mbpp126-rest-x7b": {
+          "inputs": 2479,
+          "valid": 2183
+        },
+        "mbpp126-rest-x7b-s12": {
+          "inputs": 4995,
+          "valid": 4312
+        },
+        "mbpp126-rest-x14b": {
+          "inputs": 2480,
+          "valid": 2377
+        },
+        "mbpp126-rest-xds": {
+          "inputs": 3288,
+          "valid": 2922
+        }
+      },
+      "official solutions that differ from themselves": []
+    },
+    "Code by Claude Haiku, held-out": {
+      "labelled correct": 1147,
+      "differ": [
+        {
+          "problem": "HumanEval/76",
+          "program": "T1-1",
+          "runs": [
+            "heldout-haiku-gen-xopus"
+          ],
+          "example": {
+            "args": "-8, -2",
+            "expected": "True",
+            "how": "returned",
+            "got": "False",
+            "run": "heldout-haiku-gen-xopus"
+          },
+          "reading": "wrong"
+        }
+      ],
+      "only too slow": [
+        [
+          "HumanEval/106",
+          "T1-0"
+        ],
+        [
+          "HumanEval/106",
+          "T1-1"
+        ],
+        [
+          "HumanEval/106",
+          "T1-3"
+        ],
+        [
+          "HumanEval/106",
+          "T1-4"
+        ],
+        [
+          "HumanEval/106",
+          "T1-6"
+        ],
+        [
+          "HumanEval/106",
+          "T1-9"
+        ]
+      ],
+      "inputs": {
+        "heldout-haiku-gen-x7b": {
+          "inputs": 7672,
+          "valid": 7307
+        },
+        "heldout-haiku-gen-xopus": {
+          "inputs": 11061,
+          "valid": 11012
+        }
+      },
+      "official solutions that differ from themselves": []
+    }
+  },
+  "groups": {
+    "HumanEval+": {
+      "labelled correct": 1009,
+      "differ": 13,
+      "problems": 4,
+      "wrong": [
+        7,
+        2
+      ],
+      "official": [
+        0,
+        0
+      ],
+      "open": [
+        5,
+        1
+      ],
+      "outside": [
+        1,
+        1
+      ],
+      "unread": [
+        0,
+        0
+      ],
+      "left out": [],
+      "wrong by either check": [
+        7,
+        2
+      ]
+    },
+    "MBPP+": {
+      "labelled correct": 2201,
+      "differ": 92,
+      "problems": 22,
+      "wrong": [
+        33,
+        14
+      ],
+      "official": [
+        18,
+        3
+      ],
+      "open": [
+        41,
+        7
+      ],
+      "outside": [
+        0,
+        0
+      ],
+      "unread": [
+        0,
+        0
+      ],
+      "left out": [],
+      "wrong by either check": [
+        34,
+        15
+      ]
+    },
+    "Code by Claude Haiku": {
+      "labelled correct": 1147,
+      "differ": 1,
+      "problems": 1,
+      "wrong": [
+        1,
+        1
+      ],
+      "official": [
+        0,
+        0
+      ],
+      "open": [
+        0,
+        0
+      ],
+      "outside": [
+        0,
+        0
+      ],
+      "unread": [
+        0,
+        0
+      ],
+      "left out": [],
+      "wrong by either check": [
+        1,
+        1
+      ]
+    }
+  },
+  "false rejects": {
+    "7B, reading": {
+      "false rejects": 53,
+      "labelled correct": 1009,
+      "on programs that differ": 5,
+      "on programs read as wrong": 4
+    },
+    "7B, reference": {
+      "false rejects": 83,
+      "labelled correct": 1009,
+      "on programs that differ": 4,
+      "on programs read as wrong": 4
+    },
+    "14B, reading": {
+      "false rejects": 122,
+      "labelled correct": 739,
+      "on programs that differ": 13,
+      "on programs read as wrong": 7
+    },
+    "14B, reference": {
+      "false rejects": 76,
+      "labelled correct": 739,
+      "on programs that differ": 5,
+      "on programs read as wrong": 4
+    },
+    "Claude Haiku, reading": {
+      "false rejects": 42,
+      "labelled correct": 739,
+      "on programs that differ": 4,
+      "on programs read as wrong": 4
+    },
+    "Claude Haiku, reference": {
+      "false rejects": 47,
+      "labelled correct": 739,
+      "on programs that differ": 4,
+      "on programs read as wrong": 4
+    },
+    "Claude Sonnet, reading": {
+      "false rejects": 13,
+      "labelled correct": 739,
+      "on programs that differ": 4,
+      "on programs read as wrong": 4
+    },
+    "Claude Sonnet, reference": {
+      "false rejects": 15,
+      "labelled correct": 739,
+      "on programs that differ": 4,
+      "on programs read as wrong": 4
+    },
+    "Claude Opus, reading": {
+      "false rejects": 11,
+      "labelled correct": 739,
+      "on programs that differ": 4,
+      "on programs read as wrong": 4
+    },
+    "Claude Opus, reference": {
+      "false rejects": 7,
+      "labelled correct": 739,
+      "on programs that differ": 4,
+      "on programs read as wrong": 4
+    },
+    "Claude Opus, MBPP+, reading": {
+      "false rejects": 32,
+      "labelled correct": 575,
+      "on programs that differ": 14,
+      "on programs read as wrong": 3
+    },
+    "Claude Opus, MBPP+, reference": {
+      "false rejects": 20,
+      "labelled correct": 575,
+      "on programs that differ": 4,
+      "on programs read as wrong": 3
+    },
+    "7B, unused MBPP+, reading": {
+      "false rejects": 176,
+      "labelled correct": 1626,
+      "on programs that differ": 17,
+      "on programs read as wrong": 12
+    },
+    "7B, unused MBPP+, reference": {
+      "false rejects": 297,
+      "labelled correct": 1626,
+      "on programs that differ": 48,
+      "on programs read as wrong": 15
+    }
+  }
+}

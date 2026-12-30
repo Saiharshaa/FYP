@@ -1,6 +1,6 @@
 import json
 
-from verifier.analysis.label_audit import RUNS, audit, reading_of
+from verifier.analysis.label_audit import RUNS, audit, by_original_tests, reading_of
 
 
 def rec(p, c, seed=0, status="ok", valid=5, mism=0, slow=0, ex=None, crash=0):
@@ -31,3 +31,9 @@ def test_a_programs_own_reading_comes_first():
 
 def test_every_corpus_has_runs():
     assert len(RUNS) == 20 and len(set(RUNS.values())) == 6
+
+
+def test_only_the_file_format_counts_from_the_original_tests(tmp_path):
+    f = tmp_path / "original_tests.json"; assert by_original_tests(f) == {}
+    f.write_text(json.dumps({"corpora": {"part": {"labelled_correct_but_fails": [["M/1", "a", {"fail": 3}, "file format"], ["M/2", "a", {"fail": 3}, "EvalPlus ignores the order"]]}}}))
+    assert by_original_tests(f) == {"part": {("M/1", "a")}}

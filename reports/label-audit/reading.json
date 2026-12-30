@@ -1,0 +1,123 @@
+{
+ "rater": "Claude Opus 5.6, which helped to run the study. Not blind: it saw the statement, the official solution, the program, the input and both answers",
+ "recorded": "2026-12-30T12:18:00-05:00",
+ "rule": "wrong: by the problem statement the program's answer (or crash) on this input cannot be right. official: the program's answer is right and the official solution's is not. open: the statement does not settle the answer. outside: the statement rules the input out, although the benchmark's rule lets it through. A reading holds for every listed program of the problem unless a program has its own",
+ "readings": {
+  "HumanEval/6": [
+   "outside",
+   "the groups between the spaces are not balanced"
+  ],
+  "HumanEval/27": [
+   "open",
+   "a letter that is neither lower nor upper case"
+  ],
+  "HumanEval/76 T1-1": [
+   "wrong",
+   "(-2) to the power 3 is -8, and negative numbers are not excluded"
+  ],
+  "HumanEval/95": [
+   "wrong",
+   "crashes on a number as a key, which the problem's own example has"
+  ],
+  "HumanEval/106": [
+   "wrong",
+   "crashes from about n = 1000, because the recursion is too deep; no limit is stated"
+  ],
+  "Mbpp/9": [
+   "wrong",
+   "answers 0 for one letter, although the statement asks for more than 0"
+  ],
+  "Mbpp/58": [
+   "open",
+   "zero has no sign"
+  ],
+  "Mbpp/70": [
+   "open",
+   "whether the tuples of an empty list have equal length"
+  ],
+  "Mbpp/70 T0.8-0": [
+   "wrong",
+   "crashes on an empty list"
+  ],
+  "Mbpp/71": [
+   "wrong",
+   "the result is not sorted"
+  ],
+  "Mbpp/87": [
+   "open",
+   "which of two equal keys wins"
+  ],
+  "Mbpp/94": [
+   "wrong",
+   "turns the number into text"
+  ],
+  "Mbpp/100": [
+   "wrong",
+   "stops searching at a million and returns nothing"
+  ],
+  "Mbpp/140": [
+   "wrong",
+   "crashes on tuples, which the problem's own example has"
+  ],
+  "Mbpp/145": [
+   "wrong",
+   "crashes on a tuple, which the problem's own example has"
+  ],
+  "Mbpp/160": [
+   "wrong",
+   "divides by zero for a = 0, although a solution exists"
+  ],
+  "Mbpp/253": [
+   "open",
+   "whether True and False are integers"
+  ],
+  "Mbpp/285": [
+   "wrong",
+   "accepts a single b"
+  ],
+  "Mbpp/404": [
+   "open",
+   "the smaller of a number and nan"
+  ],
+  "Mbpp/472": [
+   "open",
+   "whether consecutive numbers must be in order"
+  ],
+  "Mbpp/478": [
+   "wrong",
+   "also removes digits"
+  ],
+  "Mbpp/591": [
+   "official",
+   "the official solution doubles a list of one element"
+  ],
+  "Mbpp/607": [
+   "official",
+   "the official solution returns the pattern and not the text that matched"
+  ],
+  "Mbpp/643": [
+   "open",
+   "whether 'the word' is the whole text"
+  ],
+  "Mbpp/736": [
+   "wrong",
+   "returns any position of the value and not the leftmost"
+  ],
+  "Mbpp/787": [
+   "wrong",
+   "accepts two b's"
+  ],
+  "Mbpp/793": [
+   "wrong",
+   "returns -1 for the only element"
+  ],
+  "Mbpp/799": [
+   "official",
+   "a rotation by 32 changes nothing, but the official result has 33 bits"
+  ],
+  "Mbpp/799 T0.8-4": [
+   "wrong",
+   "the bits that leave on the left do not come back on the right"
+  ]
+ }
+}

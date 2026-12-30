@@ -2508,3 +2508,48 @@ Register: 40 of 45 directional predictions decided, 28 confirmed. Holm keeps 19;
 3. Total error is then at most 0.15 for every open model, and for Claude at most 0.06 below its own reading.
 
 **What it says.** If 1 holds, the explanation in the report is measured and stays. If it does not, the sentence goes. The result is a ceiling for the strategy (a perfect reference with valid inputs). It is not a new score for any verifier.
+
+## 2026-12-30 (12:15): RESULT (exploratory): the "correct" labels, checked on the verifiers' inputs
+
+All 20 runs finished (CI runs 52794696305 to 52794846532). `reports/label-audit`, `verifier.analysis.label_audit`.
+
+| Programs | Labelled correct | Differ from the official solution on a valid input | The program is wrong | The official solution is wrong | Not settled, or input ruled out by the statement |
+|---|---|---|---|---|---|
+| 1.5B's code, HumanEval+ | 1,009 | 13 (1.3%), 4 problems | 7, 2 problems | 0 | 6, 2 problems |
+| 1.5B's code, MBPP+ | 2,201 | 92 (4.2%), 22 problems | 33, 14 problems | 18, 3 problems | 41, 7 problems |
+| Claude Haiku's code, held-out | 1,147 | 1 (0.1%) | 1 | 0 | 0 |
+
+The split into the last three columns is my reading of each program's shortest input against the problem statement (`reading.json`: rater, rule and reason for each). It is one reading by the AI that helped to run the study, and it was not blind.
+
+**Expected against found.** (1) Fewer than half of the 308 earlier differences remain: 105 do, the four for HumanEval/95 among them. Held. (2) At most 2% on the held-out problems, more on MBPP+: 13 of 739 (1.8%), and 4.2%. Held. (3) A larger share of Opus's false rejects than of the 7B's falls on such programs: 4 of 11 by reading and 4 of 7 with a reference on the held-out problems, against 5 of 53 and 4 of 83 for the 7B on HumanEval+. Held.
+
+**What it means.**
+- Counting the original tests too (Mbpp/104), **7 of the 1,009 programs labelled correct on HumanEval+ (0.7%) and 34 of 2,201 on MBPP+ (1.5%) are wrong.** This is a lower bound: the inputs are only those that the verifiers wrote (about 42,000 valid ones on the held-out problems). Examples: a sort that turns [3, 2, 1] into [2, 1, 3] (Mbpp/71), a pattern check that accepts 'ab' where two or three b's are asked for (Mbpp/285), a recursion that crashes from about n = 1,000 (HumanEval/106).
+- Three official MBPP+ solutions are wrong on inputs that the benchmark does not try (Mbpp/591, /607, /799).
+- More than half of Opus's few false rejects with a reference were right (4 of 7), and 4 of 11 by reading. The labels on this side are good enough for every comparison in the report, but not for telling frontier verifiers apart.
+- The labels stay as registered in every table.
+
+**How many inputs are outside the problem, by the benchmark's rule?** On the held-out problems 4.8% of the 7B's, 4.6% of DeepSeek's, 1.4% of the 14B's and 0.4 to 1.3% of Claude's. On MBPP+ 12 to 17% of the 7B's, 11% of DeepSeek's, 4 to 8% of the 14B's and 2.2% of Opus's.
+
+## 2026-12-30 (12:15): RESULT (exploratory): why official solutions reject correct code
+
+`reports/error-model/official_check_valid.json`. Same official solutions, same inputs, only the valid ones.
+
+| Verifier whose inputs are used | Correct code rejected on inputs of a failed reference: all inputs | valid inputs only | Total error of the official solution: all inputs | valid only | its own reading |
+|---|---|---|---|---|---|
+| Qwen 7B, held-out | 33% | 7% | 0.12 | 0.10 | 0.54 |
+| Qwen 7B, MBPP+ | 34% | 9% | 0.15 | 0.15 | 0.54 |
+| Qwen 14B, pilot | 35% | 0% | 0.14 | 0.09 | 0.43 |
+| DeepSeek, held-out | 20% | 0% | 0.13 | 0.10 | 0.68 |
+| Claude Haiku, held-out | 31% | 0% | 0.10 | 0.07 | 0.10 |
+| Claude Sonnet, held-out | 53% | 15% | 0.07 | 0.05 | 0.08 |
+| Claude Opus, held-out | 0% | 0% | 0.07 | 0.07 | 0.08 |
+| Claude Opus, MBPP+ | 29% | 0% | 0.14 | 0.14 | 0.21 |
+| Qwen 7B, MBPP+ unused | 37% | 18% | 0.19 | 0.16 | 0.55 |
+| Qwen 14B, MBPP+ unused | 38% | 18% | 0.18 | 0.15 | 0.48 |
+| DeepSeek, MBPP+ unused | 28% | 11% | 0.20 | 0.16 | 0.89 |
+| Qwen 14B, held-out | 14% | 0% | 0.09 | 0.08 | 0.30 |
+
+**Expected against found.** (1) The share falls by at least half in each of the eleven runs: **held**, from 14-53% to 0-18%. The two smallest falls are the 7B's and the 14B's on the unused MBPP+ problems (by 52 and 54%). (2) At most 2 points more incorrect code accepted: **failed** for the 7B on both MBPP+ sets (+4.7 and +2.4 points). A few problems explain it: some bugs had been "caught" only on invalid inputs (Mbpp/743, /267, /137, /785), and for some problems == had rejected everything (Mbpp/7, /794, /787). (3) Total error at most 0.15 for the open models: **failed** on MBPP+ for the 7B (0.15 and 0.16) and DeepSeek (0.16), held for the other five. For Claude at most 0.06 below its own reading: held on the held-out problems (0.01 to 0.03), **failed** on MBPP+ (0.07 [-0.01, 0.15]).
+
+**What it means.** The sentence in the report is now measured: the official solutions reject correct code there mostly because the inputs are not valid. For the total error this matters less than I had thought. Going from the verifier's own reference to a right one cuts the 7B's total error on the held-out problems from 0.25 to 0.12, and dropping invalid inputs only to 0.10. What then remains is almost all bugs that no input exposes (FAR 9%).
