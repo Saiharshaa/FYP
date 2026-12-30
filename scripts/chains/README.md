@@ -31,6 +31,7 @@ Candidate code never runs on the Mac (the sandbox refuses on macOS).
 | `nemoir_chain.sh`, `wait_final.sh` | NemoIR pilot (`reports/pilot-mac-x7b/compare_nemoir_vs_harness.json`) |
 | `openclaw_chain.sh`, `openclaw_skill_chain.sh`, `openclaw_skill_finish.sh` | OpenClaw pilot with the 7B, skill with Claude Haiku O1–O2 (`reports/heldout-claude-haiku`) |
 | `openclaw_local_skill_chain.sh` | the OpenClaw skill with the 7B through `openclaw/tool_adapter.py`, O3–O4 (`reports/openclaw-skill`) |
+| `openclaw_skill_v2_chain.sh` | its second version, in which the call that loads the skill is not sampled (`openclaw/likeliest_call.py`), O5–O6 |
 | `claude_chain.sh`, `claude_more.sh` | Claude as verifier F1–F3, S1–S3, R1–R2 (`reports/heldout-claude*`, `reports/mbpp100-claude`, `reports/lcb50-claude`) |
 | `gen_haiku_chain.sh`, `loop_chain.sh` | code by Claude Haiku G1–G3, repair loop L1–L4 (`reports/haiku-generator`, `reports/repair-loop`) |
 | `agree_chain.sh` | output agreement A1 (`reports/agreement`) |

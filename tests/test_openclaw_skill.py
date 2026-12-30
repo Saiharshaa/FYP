@@ -40,7 +40,32 @@ def test_turns_and_outcomes(results):
     t = d["turns"]
     assert (t["turns"], t["loaded"], t["usable"], t["right"], t["loaded_and_usable"]) == (12, 10, 9, 6, 7)
     assert d["O3"] == "not confirmed" and d["skill_vs_asked"]["mcc"]["diff"] > 0.5 and d["skill_vs_harness_reference"]["mcc"]["diff"] == 0
-    assert "| skill, against" in oc.markdown(d)
+    assert "| skill, against" in oc.markdown(d) and "second version" not in d
+    assert [d["by_seed"][k]["turns"]["loaded"] for k in oc.S3] == [0, 0, 0]  # by the stricter rule: these turns only used `read`
+
+
+def test_the_share_is_reported_while_the_run_without_the_skill_is_not_finished(results):
+    whole, path = oc.build(str(results)), results / oc.RUN / "log.jsonl"
+    rows = [json.loads(x) for x in path.read_text().splitlines()]
+    write(path, [r for r in rows if r["strategy"] == oc.SKILL] + [r for r in rows if r["strategy"] == oc.ASKED][:3])
+    d = oc.build(str(results))
+    assert d["O3"] == whole["O3"] and d["turns"] == whole["turns"] and d["O4"] == "open" and "skill_vs_asked" not in d and whole["O4"] != "open"
+    assert d["skill_vs_harness_reading"] == whole["skill_vs_harness_reading"] and "not finished" in oc.markdown(d) and "| open | open |" in oc.markdown(d)
+
+
+def test_the_second_version_has_its_own_run_and_a_stricter_rule(results):
+    import shutil
+    move = lambda x: {**x, "seed": x["seed"] + 3}
+    for a, b in ((oc.GEN, oc.GEN2), (oc.RUN, oc.RUN2)):
+        for f in (results / a).glob("*.jsonl"):
+            write(results / b / f.name, [move(json.loads(x)) for x in f.read_text().splitlines()])
+    shutil.copy(results / oc.RUN / "verify_meta.json", results / oc.RUN2)
+    path = results / oc.GEN2 / "turns.jsonl"
+    write(path, [{**x, "tools": {"calls": 2, "tools": ["read"] if x["seed"] == 4 else ["read", "skills_read"], "failures": 1}} for x in map(json.loads, path.read_text().splitlines())])
+    d = oc.build(str(results)); two = d["second version"]
+    assert two["turns"]["turns"] == 12 and two["turns"]["loaded"] == 8 and two["turns"]["loaded_and_usable"] == 6 and two["O5"] == "not confirmed"
+    assert [two["by_seed"][k]["turns"]["loaded"] for k in oc.NEW3] == [4, 0, 4] and two["skill_vs_asked"]["mcc"]["diff"] == d["skill_vs_asked"]["mcc"]["diff"]
+    assert "Second version" in oc.markdown(d) and "| 4 | 0 of 4 |" in oc.markdown(d)
 
 
 def test_the_runner_asks_each_problem_or_each_candidate_once_per_seed():

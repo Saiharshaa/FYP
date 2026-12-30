@@ -2942,3 +2942,38 @@ With seed 1 the 7B completed the given start `{"name": "` with `read` instead of
 **What I should have done.** Every pilot check of this setup used seed 0 (40 of 40 first replies and 12 of 12 turns). With a few more seeds the fault would have shown before the test.
 
 **Next.** A second version in which the start also names the tool, checked on the pilot problems with many seeds, and with predictions of its own. They will be written here before any reference of the first version is scored.
+
+## 2026-12-30 (17:49): PRE-REGISTRATION: the OpenClaw skill with the 7B, second version (O5, O6)
+
+**State when this is written.** The 369 references of the first version went to the sandbox at 17:31. I have not opened the outcome: neither how many can be used nor any verdict is known. Of the agent without the skill 4 of 1,230 turns are saved. No turn of the second version on a held-out problem exists.
+
+**Why one seed failed.** After the given start `{"name": "` the likeliest next word is `skills` on all 123 held-out problems. As the server samples (its own filters, then temperature 0.7) it has a probability of 97% on average, between 90% and 100%. `read` has the rest. With independent random numbers about 97 of 100 turns would therefore load the skill. But a seed gives every request the same numbers, and the first number of seed 1 falls into the 3% on 121 of 123 problems. So O3 will fail because of a rare choice that one seed repeated. That is worth knowing: the setup is not safe, and three seeds cannot measure how safe it is.
+
+**A first idea that did not work.** I first let the start name the tool as well (`{"name": "skills_read"`). On 10 pilot problems with 20 seeds this was worse than the first version: 28 of 200 replies ended right after the name, without the name of the skill. It was dropped before any test run.
+
+**What is changed instead.** One thing: the reply that loads the skill is no longer sampled. The adapter asks for it at temperature 0, so the model gives its likeliest words (`openclaw/likeliest_call.py`). The start is the same as before, and the model still chooses the tool and the skill. Every later reply is sampled at 0.7 as before, so the seeds still give different references. The skill, `AGENTS.md`, OpenClaw's settings, the message and the limits are the same files.
+
+**Check on pilot problems** (first replies only):
+
+| first reply | loads the skill | seeds with a miss |
+|---|---|---|
+| sampled (first version), 10 problems, seeds 0 to 19 | 190 of 200 | seed 1: 1 of 10; seed 6: 9 of 10 |
+| start names the tool, sampled, the same problems and seeds | 172 of 200 | seed 4: 2 of 10; seed 6: 0 of 10; seed 14: 0 of 10 |
+| not sampled (second version), all 40 pilot problems, seed 0 | 40 of 40 | - |
+| not sampled, 10 problems, seeds 1, 4, 6 | 30 of 30 | the same text as with seed 0 |
+
+Then 12 complete turns of the second version (4 pilot problems, seeds 3 to 5): 12 loaded the skill, and 11 returned a reference with inputs.
+
+**Design** (`scripts/chains/openclaw_skill_v2_chain.sh`). The same 123 held-out problems with the new seeds 3, 4 and 5: 369 turns. The other side is the agent without the skill that O4 uses (seed 0, 1,230 turns). An error counts as a failure and is not repeated.
+
+**Predictions** (`verifier.analysis.openclaw_skill`, second version).
+- **O5:** at least 80% of the 369 turns load the skill and return a usable reference. A turn has loaded the skill if `skills_read` is among its calls and a call did not fail. This is stricter than the rule of O3, which also counted three turns that only read `AGENTS.md`.
+- **O6:** MCC with the skill (seeds 3 to 5) minus MCC without it (seed 0) is above zero with its whole 95% interval (bootstrap over problems).
+
+**What I expect.** Both hold. In the harness 98% of the 7B's references on these problems could be used, and in the text-only OpenClaw pilot 87.5%. The harness's reading has an MCC of 0.53 and its reference 0.76.
+
+**What will be said.** O3 and O4 are reported first and in full, whatever comes out here. If O5 and O6 hold: inside OpenClaw the skill helps a small model that needs it, once the call that loads it is not left to chance, and the first version failed its test. If O5 fails: too many turns fail for other reasons. If O6 fails: no gain inside OpenClaw is shown.
+
+**Weak points.** The change was made after the first version's turn log had been seen, on the same problems. No score had been seen. The likeliest first word on the held-out problems was looked at too (above), so that the skill gets loaded is close to certain. O5 therefore mostly tests whether the model can work with the skill. The comparison side is shared with O4.
+
+**Order of the runs from now on:** reciting (7B), this run, the agent without the skill, the 14B's cut-off, reasoning with INCORRECT first, DeepSeek's seeds, reciting (14B, DeepSeek).

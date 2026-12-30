@@ -1,6 +1,7 @@
 """The adapter turns a tool call written as text into a real one, and leaves everything else alone."""
 import importlib.util
 import json
+import sys
 import threading
 import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -94,3 +95,29 @@ def test_the_first_reply_to_a_named_skill_is_started_for_the_model():
 def test_every_other_reply_is_left_to_the_model(front):
     seen, _ = ask(**dict(front))
     assert seen["messages"] == front["messages"]
+
+
+def second_version(monkeypatch):
+    """likeliest_call.py changes the adapter that it imports. Here that is this module, and the change is undone after the test."""
+    monkeypatch.setitem(sys.modules, "tool_adapter", ad)
+    monkeypatch.setattr(ad, "skill_due", ad.skill_due)
+    spec = importlib.util.spec_from_file_location("likeliest_call", Path(__file__).parents[1] / "openclaw" / "likeliest_call.py")
+    spec.loader.exec_module(importlib.util.module_from_spec(spec))
+
+
+def test_the_second_version_does_not_sample_the_call_that_loads_the_skill(monkeypatch):
+    first, _ = ask(messages=[NAMED], temperature=0.7)
+    second_version(monkeypatch)
+    seen, events = ask(messages=[NAMED], temperature=0.7)
+    assert first["temperature"] == 0.7 and seen == {**first, "temperature": 0} and seen["messages"][-1] == {"role": "assistant", "content": ad.START}
+    assert events[0]["choices"][0]["delta"]["tool_calls"][0]["function"]["name"] == "read"  # the model still chooses the tool
+
+
+@pytest.mark.parametrize("messages", [[NAMED, {"role": "assistant", "content": None}, {"role": "tool", "content": "the skill"}], [{"role": "user", "content": "Reply with exactly one line: VERDICT: CORRECT"}]])
+def test_the_second_version_samples_every_other_reply(monkeypatch, messages):
+    second_version(monkeypatch)
+    assert ask(messages=messages, temperature=0.7)[0]["temperature"] == 0.7
+
+
+def test_the_registered_start_is_unchanged():
+    assert ad.START == '{"name": "'

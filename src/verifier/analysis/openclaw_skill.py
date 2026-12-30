@@ -8,6 +8,9 @@ A turn has loaded the skill if one of its tool calls was made without a failure.
 the skill and a short AGENTS.md. The first tool call is started for the model (openclaw/tool_adapter.py), so O3 is mainly a test of the references.
 A reference can be used if it gives a verdict on the benchmark's official solution.
 
+O5 and O6 are the same two questions for the second version, in which the call that loads the skill is not sampled (openclaw/likeliest_call.py), with the new
+seeds 3-5. There a turn has loaded the skill only if `skills_read` is among its calls and one call was made without a failure.
+
     python -m verifier.analysis.openclaw_skill --out reports/openclaw-skill
 """
 from __future__ import annotations
@@ -21,53 +24,93 @@ from verifier.analysis.late_checks import slim
 
 GEN, RUN, HARNESS = "gen-heldout-mac-x7b-openclaw-skill", "verify-heldout-mac-x7b-openclaw", "verify-heldout-mac-x7b"
 SKILL, ASKED, S3 = "diffref-openclaw-skill", "direct-openclaw", [0, 1, 2]
+GEN2, RUN2, NEW3 = "gen-heldout-mac-x7b-openclaw-skill2", "verify-heldout-mac-x7b-openclaw2", [3, 4, 5]
 
 
 def lines(path: Path) -> list[dict]:
     return [json.loads(x) for x in path.read_text().splitlines() if x.strip()]
 
 
-def states(results: str) -> dict[tuple[str, int], tuple[bool, bool | None]]:
-    """(problem, seed) -> whether the turn loaded the skill, and whether its reference was right (None: it could not be used)."""
-    d = Path(results) / GEN
-    loaded = {(t["problem_id"], t["seed"]): bool(t["tools"]) and t["tools"]["calls"] > t["tools"]["failures"] for t in lines(d / "turns.jsonl")}
+def states(results: str, gen: str = GEN, strict: bool = False) -> dict[tuple[str, int], tuple[bool, bool | None]]:
+    """(problem, seed) -> whether the turn loaded the skill, and whether its reference was right (None: it could not be used). The registered rule of O3
+    takes any tool call that did not fail; `strict` also asks for a call of `skills_read`."""
+    d = Path(results) / gen
+    loaded = {(t["problem_id"], t["seed"]): bool(t["tools"]) and t["tools"]["calls"] > t["tools"]["failures"] and (not strict or "skills_read" in t["tools"]["tools"]) for t in lines(d / "turns.jsonl")}
     state = {(c["problem_id"], c["seed"]): c["canonical_accepted"] for c in lines(d / "artefact_checks.jsonl")}
     return {k: (loaded.get(k, False), state.get(k)) for k in ((r["problem_id"], r["seed"]) for r in lines(d / "log.jsonl"))}
 
 
-def turn_states(results: str) -> list[tuple[str, bool]]:
-    """For O3: the problem of each turn, and whether the skill was loaded and the reference could be used."""
-    return [(p, loaded and right is not None) for (p, _), (loaded, right) in states(results).items()]
+def turn_states(results: str, gen: str = GEN, strict: bool = False) -> list[tuple[str, bool]]:
+    """For O3 and O5: the problem of each turn, and whether the skill was loaded and the reference could be used."""
+    return [(p, loaded and right is not None) for (p, _), (loaded, right) in states(results, gen, strict).items()]
 
 
-def turns(results: str) -> dict:
-    """How many turns loaded the skill, how many references could be used, and how many turns did both."""
-    x = list(states(results).values())
+def turns(results: str, gen: str = GEN, strict: bool = False, seed: int | None = None) -> dict:
+    """How many turns loaded the skill, how many references could be used, and how many turns did both (all seeds, or one)."""
+    x = [v for (_, k), v in states(results, gen, strict).items() if seed is None or k == seed]
     out = {"turns": len(x), "loaded": sum(a for a, _ in x), "usable": sum(b is not None for _, b in x), "right": sum(b is True for _, b in x), "loaded_and_usable": sum(a and b is not None for a, b in x)}
     out["share"] = out["loaded_and_usable"] / out["turns"]
     return out
 
 
+def without_skill(results: str) -> list | None:
+    """The verdicts of the agent without the skill, or None while its run is not finished. The share of O3 and O5 does not need them."""
+    try:
+        return load_items(results, RUN, ASKED, 0)
+    except (FileNotFoundError, ValueError):
+        return None
+
+
+def one_version(results: str, gen: str, run: str, seeds: list[int], strict: bool) -> dict:
+    get = lambda r, s, k: load_items(results, r, s, k)
+    skill, asked = get(run, SKILL, seeds), without_skill(results)
+    against = lambda items: {"skill_vs_asked": slim(paired(items, asked))} if asked else {}
+    by_seed = {k: {"turns": turns(results, gen, True, k), **against(get(run, SKILL, k))} for k in seeds}  # descriptive: a seed is one draw for the choice of the tool
+    return {"turns": turns(results, gen, strict), **against(skill), "skill_vs_harness_reading": slim(paired(skill, get(HARNESS, "direct-swapped", S3))),
+            "skill_vs_harness_reference": slim(paired(skill, get(HARNESS, "diffref-v2", S3))), "by_seed": by_seed}
+
+
 def build(results: str = "results") -> dict:
-    get = lambda run, s, seeds: load_items(results, run, s, seeds)
-    skill = get(RUN, SKILL, S3)
-    out = {"turns": turns(results), "skill_vs_asked": slim(paired(skill, get(RUN, ASKED, 0))), "skill_vs_harness_reading": slim(paired(skill, get(HARNESS, "direct-swapped", S3))),
-           "skill_vs_harness_reference": slim(paired(skill, get(HARNESS, "diffref-v2", S3))), "asked_vs_harness_reading": slim(paired(get(RUN, ASKED, 0), get(HARNESS, "direct-swapped", 0)))}
-    out["O3"] = "confirmed" if out["turns"]["share"] >= 0.8 else "not confirmed"
-    out["O4"] = "confirmed" if out["skill_vs_asked"]["mcc"]["ci"][0] > 0 else "not confirmed"
+    out = one_version(results, GEN, RUN, S3, strict=False)
+    if asked := without_skill(results):
+        out["asked_vs_harness_reading"] = slim(paired(asked, load_items(results, HARNESS, "direct-swapped", 0)))
+    out["O3"], out["O4"] = verdicts(out)
+    if (Path(results) / RUN2 / "log.jsonl").exists():
+        out["second version"] = two = one_version(results, GEN2, RUN2, NEW3, strict=True)
+        two["O5"], two["O6"] = verdicts(two)
     return out
 
 
+def verdicts(d: dict) -> tuple[str, str]:
+    say = lambda ok: "confirmed" if ok else "not confirmed"
+    return say(d["turns"]["share"] >= 0.8), say(d["skill_vs_asked"]["mcc"]["ci"][0] > 0) if "skill_vs_asked" in d else "open"
+
+
 def markdown(d: dict) -> str:
-    t, L = d["turns"], ["# The OpenClaw skill with the 7B, 123 held-out problems", ""]
-    L += [f"- O3 ({d['O3']}): {t['loaded_and_usable']} of {t['turns']} turns ({t['share']:.1%}) loaded the skill and returned a usable reference; {t['loaded']} loaded it, {t['usable']} were usable, {t['right']} were right.",
-          f"- O4 ({d['O4']}): MCC with the skill minus MCC without it, inside OpenClaw: {d['skill_vs_asked']['mcc']['diff']:+.3f} [{d['skill_vs_asked']['mcc']['ci'][0]:.3f}, {d['skill_vs_asked']['mcc']['ci'][1]:.3f}].", "",
+    L = ["# The OpenClaw skill with the 7B, 123 held-out problems", "", "## First version: the first tool call is sampled at temperature 0.7", ""] + section(d, "O3", "O4")
+    if "second version" in d:
+        L += ["", "## Second version: the call that loads the skill is the model's likeliest one (new seeds)", ""] + section(d["second version"], "O5", "O6")
+    return "\n".join(L) + "\n"
+
+
+def section(d: dict, share: str, gain: str) -> list[str]:
+    t, L = d["turns"], []
+    L += [f"- {share} ({d[share]}): {t['loaded_and_usable']} of {t['turns']} turns ({t['share']:.1%}) loaded the skill and returned a usable reference; {t['loaded']} loaded it, {t['usable']} were usable, {t['right']} were right.",
+          f"- {gain} ({d[gain]}): MCC with the skill minus MCC without it, inside OpenClaw: " + (
+              f"{d['skill_vs_asked']['mcc']['diff']:+.3f} [{d['skill_vs_asked']['mcc']['ci'][0]:.3f}, {d['skill_vs_asked']['mcc']['ci'][1]:.3f}]." if "skill_vs_asked" in d else "the run without the skill is not finished."), "",
           "| comparison (first minus second) | MCC | FAR | FRR | MCC difference [95% CI] |", "|---|---|---|---|---|"]
     for key, name in (("skill_vs_asked", "skill, against the same agent asked for a verdict"), ("skill_vs_harness_reading", "skill, against reading in the harness"), ("skill_vs_harness_reference", "skill, against the harness's reference"),
                       ("asked_vs_harness_reading", "asked in OpenClaw, against reading in the harness")):
+        if key not in d:
+            continue
         c = d[key]
         L.append(f"| {name} | " + " | ".join(f"{c[m]['reference']:.3f} / {c[m]['reading']:.3f}" for m in ("mcc", "far", "frr")) + f" | {c['mcc']['diff']:+.3f} [{c['mcc']['ci'][0]:.3f}, {c['mcc']['ci'][1]:.3f}] |")
-    return "\n".join(L) + "\n"
+    L += ["", "| seed | skill loaded | usable | right | MCC, skill / asked | difference [95% CI] |", "|---|---|---|---|---|---|"]
+    for k, v in d["by_seed"].items():
+        c = v.get("skill_vs_asked", {}).get("mcc")
+        L.append(f"| {k} | {v['turns']['loaded']} of {v['turns']['turns']} | {v['turns']['usable']} | {v['turns']['right']} | "
+                 + (f"{c['reference']:.3f} / {c['reading']:.3f} | {c['diff']:+.3f} [{c['ci'][0]:.3f}, {c['ci'][1]:.3f}] |" if c else "open | open |"))
+    return L
 
 
 def main(argv=None) -> None:

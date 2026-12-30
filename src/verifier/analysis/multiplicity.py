@@ -1,9 +1,9 @@
 """How many of the confirmed predictions survive a correction for the number of tests? (exploratory; logged runs only)
 
-The register holds 45 predictions with a direction. Each was decided by its own 95% interval, without a correction. This script gives every
+The register holds 47 predictions with a direction. Each was decided by its own 95% interval, without a correction. This script gives every
 one a two-sided bootstrap p-value over problems (100,000 resamples, twice the smaller tail) and applies Holm's method to all of them at 5%.
-P2 was a limit on a point estimate and not a test, so it counts as p = 1. O1 and O3 ask for a share of at least 90% and 80%, and the share itself
-decides. Estimates must match the registered ones. The seventeen predictions of 28 and 29 December are left out, and named, until their runs exist.
+P2 was a limit on a point estimate and not a test, so it counts as p = 1. O1, O3 and O5 ask for a share of at least 90%, 80% and 80%, and the share
+itself decides. Estimates must match the registered ones. The nineteen predictions of 28 to 30 December are left out, and named, until their runs exist.
 
     python -m verifier.analysis.multiplicity --out reports/multiplicity
 """
@@ -33,8 +33,8 @@ Q7 = ["verify-pilot-mac-x7b", "verify-heldout-mac-x7b", "verify-mbpp100-mac-x7b"
 UNSEEN = {n: [f"verify-mbpp150-unseen-{n}", f"verify-mbpp126-rest-{n}"] for n in ("x7b", "x14b", "xds")}
 V14 = "verify-heldout-mac-x14b"
 LABELS = ("reports/mbpp150-unseen/labels.json", "reports/mbpp126-rest/labels.json")
-DIRECTIONAL, MAY_BE_OPEN = 45, {"X3", "X4", "X5", "X6", "X7", "M3", "M4", "K1", "K2", "N1", "N2", "N3", "O3", "O4", "L5", "L6", "L7"}
-AT_LEAST = {"share": 0.9, "share 80": 0.8}  # O1, O3
+DIRECTIONAL, MAY_BE_OPEN = 47, {"X3", "X4", "X5", "X6", "X7", "M3", "M4", "K1", "K2", "N1", "N2", "N3", "O3", "O4", "O5", "O6", "L5", "L6", "L7"}
+AT_LEAST = {"share": 0.9, "share 80": 0.8}  # O1; O3 and O5
 
 
 def table(pairs: dict, width: int) -> tuple[list, np.ndarray]:
@@ -174,9 +174,9 @@ def tests(results: str) -> dict[str, tuple[int, str, np.ndarray]]:
         x = {k: confusion(v) for k, v in fallback_rules(*load_fallback(results, FALLBACK_RUNS[FALLBACK_SET])).items()}
         return 1, "mcc", both(x[a], x[b])
 
-    def skill_turns():
+    def skill_turns(*version):
         per = defaultdict(lambda: [0, 0])
-        for p, ok in openclaw_skill.turn_states(results):
+        for p, ok in openclaw_skill.turn_states(results, *version):
             per[p][0] += ok
             per[p][1] += 1
         return 1, "share 80", table(per, 2)[1]
@@ -189,6 +189,7 @@ def tests(results: str) -> dict[str, tuple[int, str, np.ndarray]]:
             "M3": lambda: (1, "mcc", pair(V14, [0])), "M4": lambda: (-1, "far", pair(V14, [0])), "K1": lambda: solved("DeepSeek, MBPP+ unused"), "K2": lambda: solved("Qwen 14B, held-out"),
             "N1": lambda: fallback("one", "reference"), "N2": lambda: fallback("three", "vote"), "N3": lambda: fallback("three", "reading"),
             "O3": skill_turns, "O4": lambda: (1, "mcc", both(L(openclaw_skill.RUN, openclaw_skill.SKILL, S3), L(openclaw_skill.RUN, openclaw_skill.ASKED, [0]))),
+            "O5": lambda: skill_turns(openclaw_skill.GEN2, True), "O6": lambda: (1, "mcc", both(L(openclaw_skill.RUN2, openclaw_skill.SKILL, openclaw_skill.NEW3), L(openclaw_skill.RUN, openclaw_skill.ASKED, [0]))),
             "L5": lambda: pipeline("L5"), "L6": lambda: pipeline("L6"), "L7": lambda: pipeline("L7")}
     for k, make in late.items():
         try:
