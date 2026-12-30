@@ -113,8 +113,11 @@ def analyse(results: str = "results") -> dict:
         if all((*k, PLAIN) in cells for k in RUNS):
             plain = table(PLAIN)
             out["mean_of_six_correct_first"] = mean_gain(plain)
-            out["mean_of_six_better_prompt"] = mean_gain({k: better_prompt(swapped[k], plain[k]) for k in RUNS})
+            best = {k: better_prompt(swapped[k], plain[k]) for k in RUNS}
+            out["mean_of_six_better_prompt"] = mean_gain(best)
             # exploratory: added after X4 and X6 had failed, decides nothing
+            out["better_prompt_by_verifier"] = {name: mean_gain({k: x for k, x in best.items() if k[0] in vs})
+                                                for name, vs in (("7B", ("7B",)), ("14B", ("14B",)), ("DeepSeek", ("DeepSeek",)), ("14B and DeepSeek", ("14B", "DeepSeek")))}
             out["total_error"] = {f"{v}, {b}, {first(s)} first": error_gain(t[v, b]) for s, t in ((SWAPPED, swapped), (PLAIN, plain)) for v, b in RUNS}
     return out
 
@@ -124,12 +127,14 @@ def to_markdown(rep: dict) -> str:
     means = [(rep[k], text) for k, text in (("mean_of_six", "INCORRECT first"), ("mean_of_six_correct_first", "CORRECT first"), ("mean_of_six_better_prompt", "the better prompt for each pair, chosen on the same problems")) if k in rep]
     rows = lambda ds: [f"| {n} | {d['problems']} | {f(d['mcc'])} | {f(d['far'], 100, '+.1f')} | {f(d['frr'], 100, '+.1f')} |" for n, d in ds.items()]
     head = ["| Verifier, benchmark, order in the reading prompt | problems | MCC reading | reference | difference | FAR reading | reference | difference | FRR reading | reference | difference |", "|" + "---|" * 11]
+    by = ["## The mean against the better prompt, by verifier (exploratory: added after X4 and X6 had failed, decides nothing)", "", "| Verifier | pairs | mean MCC difference |", "|---|---|---|",
+          *[f"| {n} | {m['pairs']} | {m['mean']:+.3f} [{m['ci'][0]:+.3f}, {m['ci'][1]:+.3f}] |" for n, m in rep["better_prompt_by_verifier"].items()], ""] if "better_prompt_by_verifier" in rep else []
     errors = ["## Total error, false accepts plus false rejects (exploratory: added after X4 and X6 had failed, decides nothing)", "", "| Verifier, benchmark, order in the reading prompt | reading | reference | difference |", "|---|---|---|---|",
               *[f"| {n} | {f(d)} |" for n, d in rep["total_error"].items()], ""] if "total_error" in rep else []
     return "\n".join(["# A reference against reading: three open verifiers, two older benchmarks (seed 0)", "", "Registered 2026-12-28 and 29: "
                       + ", ".join(f"{k} {'confirmed' if v else 'not confirmed'}" for k, v in rep["decisions"].items()) + ".", "", *head, *rows(rep["pairs"]), "",
                       *[x for m, text in means for x in (f"Mean MCC difference over the {m['pairs']} pairs with {text}: {m['mean']:+.3f} [{m['ci'][0]:+.3f}, {m['ci'][1]:+.3f}] (descriptive).", "")],
-                      *errors, "## MBPP+ without contested candidates (first rater)", "", *head, *rows(rep["without_contested"]), "",
+                      *by, *errors, "## MBPP+ without contested candidates (first rater)", "", *head, *rows(rep["without_contested"]), "",
                       "No verdict with a reference: " + ", ".join(f"{k} {v:.1%}" for k, v in rep["no_verdict_with_reference"].items()) + "."]) + "\n"
 
 

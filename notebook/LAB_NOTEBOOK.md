@@ -2577,3 +2577,16 @@ The run finished at 13:45: 2,760 answers with CORRECT listed first (seed 0), non
 **A correction to an earlier statement: verifier size on MBPP+** (exploratory). The entry of 24 December and the report say that size made no clear difference there. That holds for reading with INCORRECT first (+0.05 [-0.02, 0.11], 14B minus 7B). With CORRECT first the 14B reads much better than the 7B, on MBPP+ (+0.26 [0.21, 0.30]) as on the held-out problems (+0.22 [0.14, 0.30]), while its references are no better on either (+0.01 and -0.02). Over this prompt a reference therefore adds 0.24 less for the 14B on both benchmarks ([-0.33, -0.16] and [-0.37, -0.11]). The better a model reads, the less a reference adds.
 
 Register: 41 of 45 directional predictions decided: 28 confirmed, 12 not, P2 met on its estimate only. Holm keeps 18; lost: F2, R1, L2, B2, B2g, M1, K2, X7, N1, L5 (K2 newly, because one more test counts). Open: N2, N3, O3, O4. The independent recompute agrees (+0.06 [-0.01, 0.14]).
+
+## 2026-12-30 (14:20): how much of the average is the 7B (exploratory)
+
+The mean over the six pairs against the better prompt, +0.104 [0.049, 0.160], could be the 7B's gain alone. The report quotes that mean, so this had to be asked. It was decided to report the answer whatever it was; the point estimates were known, the intervals were not.
+
+| Mean against the better prompt of each pair | pairs | MCC difference |
+|---|---|---|
+| 7B | 2 | +0.184 [0.113, 0.255] |
+| 14B | 2 | +0.061 [-0.012, 0.135] |
+| DeepSeek | 2 | +0.067 [-0.025, 0.159] |
+| 14B and DeepSeek together | 4 | +0.064 [0.000, 0.128] |
+
+**Most of the average is the 7B's.** For the other two together the interval ends almost exactly at zero (0.0002 with these random numbers, 0.0002 to 0.0006 with three others and a second script). A small gain for them is possible but not established, and the report, the paper and the viva page now say so next to the average.

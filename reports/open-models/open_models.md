@@ -23,6 +23,15 @@ Mean MCC difference over the 6 pairs with CORRECT first: +0.164 [+0.111, +0.217]
 
 Mean MCC difference over the 6 pairs with the better prompt for each pair, chosen on the same problems: +0.104 [+0.049, +0.160] (descriptive).
 
+## The mean against the better prompt, by verifier (exploratory: added after X4 and X6 had failed, decides nothing)
+
+| Verifier | pairs | mean MCC difference |
+|---|---|---|
+| 7B | 2 | +0.184 [+0.113, +0.255] |
+| 14B | 2 | +0.061 [-0.012, +0.135] |
+| DeepSeek | 2 | +0.067 [-0.025, +0.159] |
+| 14B and DeepSeek | 4 | +0.064 [+0.000, +0.128] |
+
 ## Total error, false accepts plus false rejects (exploratory: added after X4 and X6 had failed, decides nothing)
 
 | Verifier, benchmark, order in the reading prompt | reading | reference | difference |
