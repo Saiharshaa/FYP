@@ -2420,3 +2420,5 @@ The run finished at 10:39: 2,760 verdicts by reading with CORRECT listed first, 
 - **For the 7B the order used in the registered tests was the stronger one on both benchmarks** (MCC 0.53 against 0.40 on HumanEval+, 0.48 against 0.31 on MBPP+). Its gains therefore do not come from a weak reading prompt.
 
 Holm's method over the 39 decided predictions keeps 19 of 27 confirmed ones; lost: F2, R1, L2, B2, B2g, M1, N1, L5. Still open: X6, X7, N2, N3, O3, O4.
+
+**Choosing one of ten candidates with CORRECT listed first** (descriptive, added after X5; the report's table had shown a dash for these two runs): on the 276 unused problems the 7B captured 0.12 of the possible gain [0.06, 0.17] and DeepSeek 0.28 [0.19, 0.38]. With INCORRECT first it was 0.31 and 0.07, with their references 0.49 and 0.40. `verifier.analysis.late_checks` now gives this column for every run that has it. No earlier number changed.

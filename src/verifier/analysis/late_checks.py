@@ -48,7 +48,7 @@ from verifier.harness.runlog import RunLog
 from verifier.harness.verify import load_corpus
 from verifier.strategies import parse_verdict
 
-READ, REF, S3 = "direct-swapped", "diffref-v2", [0, 1, 2]
+READ, REF, PLAIN, S3 = "direct-swapped", "diffref-v2", "direct", [0, 1, 2]
 FIRST = ["verify-pilot-mac-x7b", "verify-heldout-mac-x7b", "verify-mbpp100-mac-x7b"]
 UNSEEN = ["verify-mbpp150-unseen-x7b", "verify-mbpp126-rest-x7b"]
 UNUSED = {f"{n}, MBPP+ unused": [(f"verify-{p}-{v}", f"gen-{p}-{v}", f"{p}-q15b") for v in vs for p in ("mbpp150-unseen", "mbpp126-rest")]
@@ -144,13 +144,14 @@ def captured_gain(results: str, corpora: tuple[str, ...], verifiers: dict[str, l
     for name, parts in verifiers.items():
         if not finished(results, parts):
             continue
-        sets = {s: defaultdict(dict) for s in (READ, REF)}
+        sets = {s: defaultdict(dict) for s in (READ, REF, PLAIN)}
         for verify, _, _ in parts:
             for x in RunLog(verify, results).records():
                 if x.strategy in sets:
                     sets[x.strategy][x.seed][x.problem_id, x.candidate_id] = parse_verdict(x.response)
+        sets[PLAIN] = {k: x for k, x in sets[PLAIN].items() if len(x) == len(rows)}  # the other reading prompt: later runs, and one may still be under way
         d = {}
-        for label, s in (("reading", READ), ("reference", REF)):
+        for label, s in (("reading", READ), ("reference", REF), *([("reading_correct_first", PLAIN)] if sets[PLAIN] else [])):
             v = [sets[s][k] for k in sorted(sets[s])]
             if any(len(x) != len(rows) for x in v):
                 raise ValueError(f"{name}, {label}: a seed does not cover every candidate")
@@ -439,6 +440,8 @@ def to_markdown(r: dict) -> str:
          "## Choosing one of ten candidates, 276 unused MBPP+ problems", "", "Share of the possible gain captured (0 is random choice, 1 a perfect oracle).", "",
          "| Verifier | seeds | reading | reference | reference minus reading |", "|---|---|---|---|---|",
          *[f"| {k} | {d['reference']['seeds']} | {iv(d['reading'], 'gain_captured', f='.2f')} | {iv(d['reference'], 'gain_captured', f='.2f')} | {iv(d['difference'])} |" for k, d in r["selection_unused"].items()], "",
+         *(["Reading with CORRECT listed first (seed 0): " + "; ".join(f"{k} {iv(d['reading_correct_first'], 'gain_captured', f='.2f')}" for k, d in r["selection_unused"].items() if "reading_correct_first" in d) + ".", ""]
+           if any("reading_correct_first" in d for d in r["selection_unused"].values()) else []),
          "A majority vote over the 7B's three seeds: " + "; ".join(f"{k}, MCC {v['single']['mcc']:.2f} single and {v['vote']['mcc']:.2f} by vote" for k in ("reading", "reference") for v in [r["selection_unused"]["7B"][k]["votes"]]) + ".",
          "", "The same on the 123 held-out HumanEval+ problems:", "", "| Verifier | seeds, reading / reference | reading | reference | reference minus reading |", "|---|---|---|---|---|",
          *[f"| {k} | {d['reading']['seeds']} / {d['reference']['seeds']} | {iv(d['reading'], 'gain_captured', f='.2f')} | {iv(d['reference'], 'gain_captured', f='.2f')} | {iv(d['difference'])} |" for k, d in r["selection_heldout"].items()],

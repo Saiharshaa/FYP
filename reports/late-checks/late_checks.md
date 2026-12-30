@@ -100,6 +100,8 @@ Share of the possible gain captured (0 is random choice, 1 a perfect oracle).
 | 14B | 1 | 0.45 [0.33, 0.57] | 0.55 [0.43, 0.68] | +0.10 [-0.04, +0.26] |
 | DeepSeek | 1 | 0.07 [-0.00, 0.15] | 0.40 [0.27, 0.53] | +0.33 [+0.18, +0.48] |
 
+Reading with CORRECT listed first (seed 0): 7B 0.12 [0.06, 0.17]; DeepSeek 0.28 [0.19, 0.38].
+
 A majority vote over the 7B's three seeds: reading, MCC 0.50 single and 0.50 by vote; reference, MCC 0.59 single and 0.62 by vote.
 
 The same on the 123 held-out HumanEval+ problems:

@@ -4,7 +4,7 @@ from collections import Counter
 
 import pytest
 
-from verifier.analysis.late_checks import crash_rates, gain_difference, lcb_margin, needed, reject_everything, shared_mistakes, three_seed_runs
+from verifier.analysis.late_checks import captured_gain, crash_rates, gain_difference, lcb_margin, needed, reject_everything, shared_mistakes, three_seed_runs
 from verifier.analysis.metrics import Item
 from verifier.analysis.multiplicity import holm
 
@@ -75,3 +75,19 @@ def test_gain_difference():
     r = gain_difference(perfect, perfect, perfect, accepts_all)  # the larger model gains 0, the smaller one 1
     assert r["diff"] == pytest.approx(-1) and r["ci"] == pytest.approx([-1, -1])
     assert gain_difference(perfect, reversed_, perfect, accepts_all)["diff"] == pytest.approx(2 - 1)
+
+
+@pytest.mark.parametrize("answers, listed", [(4, True), (3, False)])
+def test_the_other_reading_prompt_counts_only_when_its_run_is_complete(tmp_path, answers, listed):
+    # two problems with one right (a) and one wrong (b) candidate; the reference is perfect, INCORRECT first accepts all, CORRECT first is perfect too
+    keys = [(p, c) for p in ("P0", "P1") for c in ("a", "b")]
+    (tmp_path / "corpus").mkdir(); (tmp_path / "gen").mkdir(); (tmp_path / "verify").mkdir()
+    (tmp_path / "corpus" / "corpus.jsonl").write_text("".join(json.dumps({"problem_id": p, "candidate_id": c, "correct": c == "a"}) + "\n" for p, c in keys))
+    (tmp_path / "gen" / "artefact_checks.jsonl").write_text("")
+    say = lambda s, p, c, ok: json.dumps({"run_id": "verify", "problem_id": p, "candidate_id": c, "strategy": s, "seed": 0, "prompt": "", "response": f"VERDICT: {'CORRECT' if ok else 'INCORRECT'}",
+                                          "verdict": ok, "input_tokens": 1, "output_tokens": 1, "latency_s": 1.0, "timestamp": "", "model": "m", "temperature": 0.7, "max_tokens": 16, "finish_reason": "stop"}) + "\n"
+    (tmp_path / "verify" / "log.jsonl").write_text("".join([say("diffref-v2", p, c, c == "a") for p, c in keys] + [say("direct-swapped", p, c, True) for p, c in keys]
+                                                           + [say("direct", p, c, c == "a") for p, c in keys[:answers]]))
+    d = captured_gain(str(tmp_path), ("corpus",), {"X": [("verify", "gen", "corpus")]})["X"]
+    assert d["reference"]["gain_captured"] == pytest.approx(1) and d["reading"]["gain_captured"] == pytest.approx(0)
+    assert ("reading_correct_first" in d) == listed and (not listed or d["reading_correct_first"]["gain_captured"] == pytest.approx(1))
