@@ -1,0 +1,14 @@
+{
+  "run_id": "gen-orig-mbpp100-mac-q15b",
+  "corpus_run": "mbpp100-mac-q15b",
+  "generator_models": [],
+  "verifier_model": "benchmark-original-tests",
+  "strategies": {
+    "selftest-v2": {
+      "seeds": [
+        0
+      ],
+      "note": "the benchmark's original tests"
+    }
+  }
+}
