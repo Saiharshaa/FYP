@@ -102,3 +102,10 @@ Differences in MCC [95% CI]. Main question in the last column.
 # All 163 HumanEval+ problems (added later)
 
 Examples alone: 30% / 2% / 0.73 [0.66, 0.81]
+
+# Are the examples among the benchmark's own tests, and do the labels hang on that? (added later)
+
+| problems | examples | also an original test | also an extended test | incorrect programs that fail an example | of these, also fail an extended test that is no example | not known |
+|---|---|---|---|---|---|---|
+| HumanEval+ held-out | 329 | 240 | 19 | 356 | 345 | 11 |
+| MBPP+ unused | 276 | 274 | 0 | 771 | 763 | 0 |

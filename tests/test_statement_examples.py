@@ -74,3 +74,16 @@ def test_versus_is_zero_against_itself_and_counts_problems():
     assert same["diff"] == 0 and same["ci"] == [0, 0]
     worse = [Item(i.problem_id, i.candidate_id, i.correct, True) for i in items]
     assert se.versus(items, worse)["diff"] > 0.5
+
+
+def test_which_examples_are_also_tests():
+    p = {"entry_point": "f", "base_input": [[[1, 2]], ["a", 3]], "plus_input": [[[1, 2]], [{"1": (5,)}]]}
+    assert se._in_tests(p, ["f((1, 2)) == 3", "f('a', 3) == 1", "f({1: [5]}) == 0", "math.isclose(f(9), 1.0)"]) == (4, 2, 1)
+    assert se._in_tests(p, []) == (0, 0, 0)
+
+
+def test_labels_that_do_not_hang_on_an_example():
+    row = lambda p, c, correct, plus: {"problem_id": p, "candidate_id": c, "correct": correct, "plus_status": plus}
+    rows = [row("P/1", "a", False, "fail"), row("P/1", "b", False, "pass"), row("P/1", "c", False, "fail"), row("P/1", "d", True, "pass"), row("P/2", "a", False, "timeout"), row("P/3", "a", False, "fail")]
+    ok = {"P/1": {"a": False, "b": False, "c": True, "d": False}, "P/2": {"a": False}}  # P/3 prints no example
+    assert se._also_fail(rows, ok, {"P/2"}) == {"incorrect that fail an example": 3, "also fail another test": 1, "not known": 1}

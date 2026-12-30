@@ -2856,3 +2856,14 @@ answers "VERDICT: CORRECT" and "VERDICT: INCORRECT" are 13 and 14 tokens long. M
 
 *Also today:* the table of the examples for all 163 HumanEval+ problems, the shares of the selection gain and two more comparisons of the checked reference were added to the reports of
 `statement_examples` and `checked_reference` (commit 4de5c91). They describe the same saved verdicts and change no earlier number.
+
+## 2026-12-30 (17:15): CHECK (exploratory): are the printed examples part of the hidden tests, and does that flatter them as a baseline?
+
+An examiner could object that the examples in a statement are taken from the benchmark's own tests, so that a program which fails one is wrong by definition. No plan was written before this check.
+It uses the saved labels only, no program was run (`verifier.analysis.statement_examples score`, last table of `reports/statement-examples/statement_examples.md`).
+
+- They mostly are. 274 of the 276 examples on the unused MBPP+ problems stand among the original tests. On the held-out problems it is 240 of 329 among the original and 19 more among the extended tests. Inputs were compared as text, so these are lower bounds.
+- The labels do not hang on it. EvalPlus runs the original and the extended tests apart. Of the 1,127 incorrect programs that fail an example, 1,108 also fail an extended test, on problems where no example is an extended test. For 11 of the other 19 this cannot be told, because an example is an extended test there. The last 8 (MBPP+) pass all extended tests.
+- So the baseline is not strong because its tests decide the label. What stays true is that real requirements often come without any example, and that people chose these examples to be telling.
+
+The demo page now shows for each case what the printed examples say, and has the examples baseline in its results tab. The live page is not updated.

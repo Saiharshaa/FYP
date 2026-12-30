@@ -261,6 +261,37 @@ def on_all_humaneval(results: str = "results", only_right: bool = False) -> dict
     return {"problems": len(t), **rates(items), "mcc_ci95": [float(q) for q in np.percentile(mcc(w), [2.5, 97.5])]}
 
 
+def _in_tests(problem: dict, tests: list[str]) -> tuple[int, int, int]:
+    """How many examples there are, and how many of their inputs also stand in the benchmark's original and only in its extended tests (a list counts as a tuple)."""
+    norm = lambda x: [norm(v) for v in x] if isinstance(x, (list, tuple)) else {str(k): norm(v) for k, v in x.items()} if isinstance(x, dict) else sorted(map(repr, x)) if isinstance(x, set) else x
+    key = lambda args: json.dumps(norm(args), sort_keys=True, default=repr)
+    base, plus = ({key(i) for i in problem[k]} for k in ("base_input", "plus_input"))
+    calls = [n for t in tests for n in ast.walk(ast.parse(t)) if isinstance(n, ast.Call) and getattr(n.func, "id", None) == problem["entry_point"]]
+    args = [key([ast.literal_eval(a) for a in n.args]) for n in calls]
+    return len(args), sum(a in base for a in args), sum(a not in base and a in plus for a in args)
+
+
+def _also_fail(rows: list[dict], ok: dict[str, dict[str, bool]], in_plus: set[str]) -> dict:
+    """Of the incorrect programs that fail an example: how many also fail an extended test, although no example of their problem is one?"""
+    bad = [r for r in rows if not r["correct"] and not ok.get(r["problem_id"], {}).get(r["candidate_id"], True)]
+    return {"incorrect that fail an example": len(bad), "also fail another test": sum(r["plus_status"] != "pass" and r["problem_id"] not in in_plus for r in bad),
+            "not known": sum(r["problem_id"] in in_plus for r in bad)}
+
+
+def own_tests(results: str = "results") -> dict:
+    """Are the printed examples also among the benchmark's own tests, and do the labels hang on that? (added later) EvalPlus runs the original and the extended tests
+    apart and stops each at the first failure. So a program that fails an example would be called incorrect without that example too, if it also fails an extended test."""
+    from evalplus.data import get_human_eval_plus, get_mbpp_plus
+
+    P, out = {**get_human_eval_plus(), **get_mbpp_plus()}, {}
+    for b, corpora in ((HE, ("heldout-mac-q15b",)), (MB, ("mbpp150-unseen-q15b", "mbpp126-rest-q15b"))):
+        rows = [r for c in corpora for r in load_corpus(results, c)[0]]
+        shown = {p: _in_tests(P[p], examples(p, P[p])) for p in {r["problem_id"] for r in rows}}
+        n, base, plus = (sum(x) for x in zip(*shown.values()))
+        out[b] = {"examples": n, "in the original tests": base, "in the extended tests": plus, **_also_fail(rows, passed(results, corpora), {p for p, x in shown.items() if x[2]})}
+    return out
+
+
 def to_markdown(r: dict) -> str:
     c = lambda x: f"{x['diff']:+.2f} [{x['ci'][0]:+.2f}, {x['ci'][1]:+.2f}]"
     q = lambda x: f"{x['far']:.0%} / {x['frr']:.0%} / {x['mcc']:.2f}"
@@ -300,7 +331,10 @@ def main(argv=None):
         + "".join(f"| {k} | {x['correct']} | {x['incorrect']} | {x['incorrect that pass']} | {x['far']:.0%} / {x['frr']:.0%} / {x['mcc']:.2f} |\n" for k, x in lcb.items())
     he = on_all_humaneval(a.results)
     text += f"\n# All {he['problems']} HumanEval+ problems (added later)\n\nExamples alone: {he['far']:.0%} / {he['frr']:.0%} / {he['mcc']:.2f} [{he['mcc_ci95'][0]:.2f}, {he['mcc_ci95'][1]:.2f}]\n"
-    (out / "statement_examples.json").write_text(json.dumps({**rep, "without wrong examples": right, "LiveCodeBench": lcb, "all HumanEval+": he}, indent=2))
+    own = own_tests(a.results)
+    text += "\n# Are the examples among the benchmark's own tests, and do the labels hang on that? (added later)\n\n| problems | examples | also an original test | also an extended test | incorrect programs that fail an example | of these, also fail an extended test that is no example | not known |\n|---|---|---|---|---|---|---|\n" \
+        + "".join(f"| {b} | " + " | ".join(str(v) for v in x.values()) + " |\n" for b, x in own.items())
+    (out / "statement_examples.json").write_text(json.dumps({**rep, "without wrong examples": right, "LiveCodeBench": lcb, "all HumanEval+": he, "own tests": own}, indent=2))
     (out / "statement_examples.md").write_text(text)
     print(text)
 

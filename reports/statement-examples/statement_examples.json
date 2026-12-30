@@ -1866,5 +1866,23 @@
       0.6592074819780128,
       0.8066047881079679
     ]
+  },
+  "own tests": {
+    "HumanEval+ held-out": {
+      "examples": 329,
+      "in the original tests": 240,
+      "in the extended tests": 19,
+      "incorrect that fail an example": 356,
+      "also fail another test": 345,
+      "not known": 11
+    },
+    "MBPP+ unused": {
+      "examples": 276,
+      "in the original tests": 274,
+      "in the extended tests": 0,
+      "incorrect that fail an example": 771,
+      "also fail another test": 763,
+      "not known": 0
+    }
   }
 }
