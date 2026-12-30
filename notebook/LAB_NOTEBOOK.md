@@ -2427,7 +2427,7 @@ Holm's method over the 39 decided predictions keeps 19 of 27 confirmed ones; los
 
 The report and the paper said that "two other Claude models" checked the disputed labels. That was wrong. The first rater was Claude Opus 5.6, and one of the two second raters was a fresh instance of the same model (the entry of 22 December names both correctly). No label and no number changes. What changes is the weight: 92% agreement (kappa 0.84) is a model agreeing with itself without seeing its first answers, and only the 88% (0.75) with Sonnet 5.6 comes from another model. Both texts now say so. The labels still need people.
 
-## 2026-12-30 (11:35): PLAN (exploratory, outside the register): are the "correct" labels right?
+## 2026-12-30 (11:27): PLAN (exploratory, outside the register): are the "correct" labels right?
 
 **Why.** While checking the eleven case studies against the data I found that case 5 is described wrongly. The candidate for HumanEval/95 is labelled correct and the reference rejected it, so the text says that a wrong reference rejected correct code. But the candidate crashes on one of the examples in the problem statement, a dictionary that has the number 8 as a key. The benchmark's original test has such an input too. EvalPlus stores its inputs in JSON files, where a key can only be text, so the stored test has the key '5' instead of 5, and the candidate passes. By the problem statement the label is wrong. The reference was wrong on the same input in a different way (it ignored the number and returned True), so the rejection was right for the wrong reason.
 

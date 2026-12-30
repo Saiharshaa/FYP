@@ -67,13 +67,14 @@ def prepare(results: str, corpora=CORPORA) -> dict:
         d = Path(results) / run; d.mkdir(exist_ok=True)
         with open(d / "log.jsonl", "w") as f:
             for p in pids:
-                f.write(json.dumps(asdict(LogRecord(run_id=run, problem_id=p, candidate_id=ARTEFACT, strategy="selftest-v2", seed=0,
+                f.write(json.dumps(asdict(LogRecord(run_id=run, problem_id=p, candidate_id=ARTEFACT, strategy="selftest", seed=0,
                                                     prompt="[the benchmark's original tests]", response=f"```python\n{original_tests(P[p])}```",
                                                     verdict=None, input_tokens=0, output_tokens=0, latency_s=0.0, timestamp=_now(),
                                                     model="benchmark-original-tests", temperature=0.0, max_tokens=0, finish_reason="stop"))) + "\n")
         (d / "verify_meta.json").write_text(json.dumps({"run_id": run, "corpus_run": corpus, "generator_models": meta.get("generator_models", []),
                                                         "verifier_model": "benchmark-original-tests",
-                                                        "strategies": {"selftest-v2": {"seeds": [0], "note": "the benchmark's original tests"}}}, indent=2))
+                                                        "strategies": {"selftest": {"seeds": [0], "note": "the benchmark's original tests"}}}, indent=2))
+        (d / "exec_args.txt").write_text("--strategies selftest-v2\n")  # self-tests are stored as "selftest" and run by the second harness
         (d / "verifier_config.txt").write_text((MBPP_CONFIG if ds == "mbpp" else "configs/pilot_local.toml") + "\n")
         made[run] = len(pids)
     return made

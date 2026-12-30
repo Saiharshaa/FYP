@@ -37,3 +37,16 @@ def test_contradictions_are_listed():
     x = compare_labels(rows, {("p", "good"): rec(True, ["pass"]), ("p", "bad"): rec(False, ["pass", "error"]), ("p", "subtle"): rec(True, ["pass"]), ("p", "plain"): rec(False, ["fail"])})
     assert x["labelled_correct_but_fails"] == [["p", "bad", {"pass": 1, "error": 1}]] and len(x["base_result_differs"]) == 1
     assert x["counts"] == {"candidates": 4, "labelled correct": 2, "labelled incorrect": 2}
+
+
+def test_prepared_files_are_what_the_sandbox_job_looks_for(tmp_path, monkeypatch):
+    import json
+
+    from verifier.analysis import original_tests as o
+    from verifier.corpus import labelling
+    from verifier.strategies.exec_based import EXEC_STRATEGIES
+    monkeypatch.setattr(o, "load_corpus", lambda results, corpus: ([{"problem_id": "HumanEval/1", "candidate_id": "a"}], {}))
+    monkeypatch.setattr(labelling, "load_problems", lambda ex, ds=None: {"HumanEval/1": HE})
+    assert o.prepare(str(tmp_path), ["c"]) == {"gen-orig-c": 1}
+    d = tmp_path / "gen-orig-c"; rec = json.loads((d / "log.jsonl").read_text()); args = (d / "exec_args.txt").read_text().split()
+    assert args[0] == "--strategies" and EXEC_STRATEGIES[args[1]].artefact_strategy == rec["strategy"]
