@@ -96,7 +96,7 @@ tr.diff td{color:var(--red)}
       <h2>The better a model reads, the less a reference adds.</h2>
       <p class="note">MCC: 1 is perfect, 0 is no better than chance. Grey is reading the code (INCORRECT listed first unless noted); solid is the brute-force reference.</p>
       <div class="bars" id="bars"></div>
-      <p class="note">Every pair is a comparison registered before its result was known. The gain is confirmed for the 7B on both benchmarks and for the 14B on MBPP+. For the 14B on HumanEval+ it is not (95% interval −0.07 to 0.18). For DeepSeek, a verifier from another model family, it is confirmed only on MBPP+, against the weaker of its two reading prompts. For the three Claude models every interval includes zero.</p>
+      <p class="note">Every pair is a comparison registered before its result was known. The order of the two answers in the reading prompt changes how strict a model is, so the open models were asked both ways. The 7B's gain holds for both orders on both benchmarks. For the 14B and for DeepSeek, a verifier from another model family, it is confirmed only against the order that reads worse. For the three Claude models every interval includes zero.</p>
       <p class="note">A reference helps only if it is right often enough. On newer LeetCode problems just a third of the 7B's references were right, and no advantage was left once a stronger model's code was added.</p>
     </div>
   </section>
@@ -118,7 +118,8 @@ tr.diff td{color:var(--red)}
 
   // results bars: MCC of reading and of the reference (tests/test_demo.py checks them against the reports)
   const SETTINGS = [
-    ['Qwen 7B, HumanEval+', 0.53, 0.76], ['Qwen 7B, MBPP+', 0.48, 0.62], ['Qwen 14B, HumanEval+', 0.69, 0.74], ['Qwen 14B, MBPP+', 0.53, 0.63],
+    ['Qwen 7B, HumanEval+', 0.53, 0.76], ['Qwen 7B, MBPP+', 0.48, 0.62], ['Qwen 7B, MBPP+, CORRECT first', 0.31, 0.62],
+    ['Qwen 14B, HumanEval+', 0.69, 0.74], ['Qwen 14B, HumanEval+, CORRECT first', 0.63, 0.74], ['Qwen 14B, MBPP+', 0.53, 0.63], ['Qwen 14B, MBPP+, CORRECT first', 0.56, 0.63],
     ['DeepSeek, HumanEval+', 0.37, 0.47], ['DeepSeek, MBPP+', 0.18, 0.50], ['DeepSeek, MBPP+, CORRECT first', 0.45, 0.50],
     ['Claude Haiku, HumanEval+', 0.89, 0.86], ['Claude Sonnet, HumanEval+', 0.92, 0.93], ['Claude Opus, HumanEval+', 0.93, 0.93]];
   const bars = document.getElementById('bars');

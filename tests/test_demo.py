@@ -20,8 +20,10 @@ def test_results_tab_matches_the_reports():
     m = json.loads((ROOT / "reports/mbpp276-unseen-x14b/mbpp_confirm.json").read_text(encoding="utf-8"))["registered"]["difference"]["mcc"]
     want["Qwen 14B, MBPP+"] = (round(m["reading"], 2), round(m["reference"], 2))
     pairs = json.loads((ROOT / "reports/open-models/open_models.json").read_text(encoding="utf-8"))["pairs"]
-    for name, first in (("DeepSeek, MBPP+", "INCORRECT"), ("DeepSeek, MBPP+, CORRECT first", "CORRECT")):
-        m = pairs[f"DeepSeek, MBPP+ unused, {first} first"]["mcc"]
+    for name, pair in (("DeepSeek, MBPP+", "DeepSeek, MBPP+ unused, INCORRECT first"), ("DeepSeek, MBPP+, CORRECT first", "DeepSeek, MBPP+ unused, CORRECT first"),
+                       ("Qwen 7B, MBPP+, CORRECT first", "7B, MBPP+ unused, CORRECT first"), ("Qwen 14B, MBPP+, CORRECT first", "14B, MBPP+ unused, CORRECT first"),
+                       ("Qwen 14B, HumanEval+, CORRECT first", "14B, HumanEval+ held-out, CORRECT first")):
+        m = pairs[pair]["mcc"]
         want[name] = (round(m["reading"], 2), round(m["reference"], 2))
     assert shown == want
     far = json.loads((ROOT / "reports/heldout-mac-x7b/compare_H1H2.json").read_text(encoding="utf-8"))["far"]

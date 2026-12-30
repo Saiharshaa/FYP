@@ -13,24 +13,23 @@ Seven verifiers are measured, from 1.5B open models to frontier Claude models, w
 
 A verifier can **read** the code and give a verdict. Or it can write its own simple **reference** solution and test inputs from the problem text, run both programs and compare the outputs.
 
-| Verifier | Problems | Reading | Reference | Difference [95% CI] |
-|---|---|---|---|---|
-| Qwen2.5-Coder 7B | HumanEval+, 123 held out | 0.53 | 0.76 | **+0.23 [0.11, 0.35]** |
-| Qwen2.5-Coder 7B | MBPP+, 276 unused | 0.48 | 0.62 | **+0.13 [0.05, 0.22]** |
-| Qwen2.5-Coder 14B | HumanEval+, 123 held out | 0.69 | 0.74 | +0.06 [-0.07, 0.18] |
-| Qwen2.5-Coder 14B | MBPP+, 276 unused | 0.53 | 0.63 | **+0.10 [0.02, 0.18]** |
-| DeepSeek-Coder-V2-Lite | MBPP+, 276 unused | 0.18 | 0.50 | **+0.32 [0.21, 0.42]** |
-| the same, better reading prompt | MBPP+, 276 unused | 0.45 | 0.50 | +0.06 [-0.03, 0.16] |
-| DeepSeek-Coder-V2-Lite | HumanEval+, 123 held out | 0.37 | 0.47 | +0.11 [-0.05, 0.25] |
-| Claude Haiku 5.5 | HumanEval+, 123 held out | 0.89 | 0.86 | -0.03 [-0.10, 0.04] |
-| Claude Sonnet 5.5 | HumanEval+, 123 held out | 0.92 | 0.93 | 0.00 [-0.05, 0.05] |
-| Claude Opus 5.5 | HumanEval+, 123 held out | 0.93 | 0.93 | 0.00 [-0.05, 0.04] |
+| Verifier | Problems | Reference | Reading, INCORRECT listed first | Gain | Reading, CORRECT listed first | Gain |
+|---|---|---|---|---|---|---|
+| Qwen2.5-Coder 7B | HumanEval+, 123 held out | 0.76 | 0.53 | **+0.23 [0.11, 0.35]** | 0.40 | **+0.36 [0.25, 0.46]** † |
+| Qwen2.5-Coder 7B | MBPP+, 276 unused | 0.62 | 0.48 | **+0.13 [0.05, 0.22]** | 0.31 | **+0.31 [0.22, 0.40]** |
+| Qwen2.5-Coder 14B | HumanEval+, 123 held out | 0.74 | 0.69 | +0.06 [-0.07, 0.18] | 0.63 | **+0.12 [0.004, 0.22]** |
+| Qwen2.5-Coder 14B | MBPP+, 276 unused | 0.63 | 0.53 | **+0.10 [0.02, 0.18]** | 0.56 | +0.06 [-0.01, 0.14] |
+| DeepSeek-Coder-V2-Lite | HumanEval+, 123 held out | 0.47 | 0.37 | +0.11 [-0.05, 0.25] | 0.40 | +0.07 [-0.09, 0.23] † |
+| DeepSeek-Coder-V2-Lite | MBPP+, 276 unused | 0.50 | 0.18 | **+0.32 [0.21, 0.42]** | 0.45 | +0.06 [-0.03, 0.16] |
+| Claude Haiku 5.5 | HumanEval+, 123 held out | 0.86 | 0.89 | -0.03 [-0.10, 0.04] | not run | |
+| Claude Sonnet 5.5 | HumanEval+, 123 held out | 0.93 | 0.92 | 0.00 [-0.05, 0.05] | not run | |
+| Claude Opus 5.5 | HumanEval+, 123 held out | 0.93 | 0.93 | 0.00 [-0.05, 0.04] | not run | |
 
-*Matthews correlation with the true labels: 1 is perfect, 0 is no better than chance. Registered seed; every row is a pre-registered comparison. Over three seeds the
-7B's MBPP+ gain is smaller, +0.09 [0.02, 0.17]. DeepSeek reads much better on MBPP+ when the prompt lists the answers in the other order, so it was tested against both orders. For the Qwen models the order used here was the better one wherever both were run. Against the other order the 7B's gain is larger on both benchmarks (+0.31 [0.22, 0.40] on MBPP+, also registered).*
+*Matthews correlation with the true labels: 1 is perfect, 0 is no better than chance. Gains with 95% intervals, bold if the interval excludes zero. Registered seed. Every gain is a pre-registered comparison except the two marked †.
+The reading prompt asks for one word, and the answer that it lists first changes how strict a model is, so every open model was asked both ways. Over three seeds the 7B's gain on MBPP+ is smaller, +0.09 [0.02, 0.17].*
 
-- **A small model should not just read.** Reading, the 7B accepted 47% of the incorrect held-out programs, and with a reference 16%.
-- **The better a model reads, the less a reference adds.** The 14B's reference helped on MBPP+, where false accepts fell from 31% to 19%. On HumanEval+ it was not clearly better: there the 14B reads much better than the 7B, but its references are no better.
+- **A small model should not just read.** Reading, the 7B accepted 47% of the incorrect held-out programs, and with a reference 16%. It is the only model whose reference beat both reading prompts on both benchmarks.
+- **The better a model reads, the less a reference adds.** The 14B reads much better than the 7B, but its references are no better. On each benchmark its reference clearly beat only the weaker of the two reading prompts.
 - **Reading is not just set too leniently, at least for the 7B.** With the best order of the answers and the best cut-off on its own probabilities, chosen on the very problems it is tested on, its reading still trails its reference by 0.17 [0.04, 0.26] on HumanEval+.
   On MBPP+ the lead is no longer certain (+0.08 [-0.01, 0.13]; [results](reports/best-cutoff/best_cutoff.md), exploratory).
 - **It is not shown for another model family.** DeepSeek's reference clearly beat only the weaker of its two reading prompts, and a better cut-off did as well.
@@ -60,8 +59,8 @@ Every prompt, reply and setting is logged, and verdicts are always worked out fr
 
 ## Predictions made in advance
 
-55 predictions, with their tests and settings, were committed here before the results that decide them. 45 predicted a direction, and 39 of these have been decided: 27 were confirmed, 11 were not,
-and one was met only on its point estimate. The other 6 wait for runs that are under way. Nineteen of the 27 survive a correction for the number of tests ([details](reports/multiplicity/multiplicity.md)). The [lab notebook](notebook/LAB_NOTEBOOK.md) has every plan, result and correction with its date, including two faults found in the harness and what they changed.
+55 predictions, with their tests and settings, were committed here before the results that decide them. 45 predicted a direction, and 41 of these have been decided: 28 were confirmed, 12 were not,
+and one was met only on its point estimate. The other 4 wait for runs that are under way. Eighteen of the 28 survive a correction for the number of tests ([details](reports/multiplicity/multiplicity.md)). The [lab notebook](notebook/LAB_NOTEBOOK.md) has every plan, result and correction with its date, including two faults found in the harness and what they changed.
 
 ## Repository
 
