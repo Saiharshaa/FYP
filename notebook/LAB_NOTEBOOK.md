@@ -2617,7 +2617,7 @@ The mean over the six pairs against the better prompt, +0.104 [0.049, 0.160], co
 
 Checked with a second script from the raw records: the costs are identical, and the ranges from 3,000 other resamples agree within a step of k. In the report this takes the place of the paragraph on FAR + FRR.
 
-## 2026-12-30 (15:15): LiveCodeBench problem texts removed from the public repository
+## 2026-12-30 (15:09): LiveCodeBench problem texts removed from the public repository
 
 The logs on twelve data and execution branches held the prompts of the 50 LiveCodeBench problems, so the problem texts were public, although
 `docs/HANDOVER.md` said that they are never committed. The branches were deleted today, after a private copy had been made, compared commit by
@@ -2627,7 +2627,7 @@ branches, tags and pull requests that stay, with their whole history (1,333 file
 No result changes. The LiveCodeBench runs can still be repeated from the dataset itself, but their candidates, tests and references are no longer
 public. The report says so (Section 4.6 and Appendix E), and the handover file is corrected.
 
-## 2026-12-30 (15:35): two checks after a second strict review of the report. Plan, before any of their numbers
+## 2026-12-30 (15:21): two checks after a second strict review of the report. Plan, before any of their numbers
 
 Claude Fable 5.2 read the whole report as a second examiner (read only; mark 82). It found no wrong number, but two missing controls. Both use
 runs that exist, so both are exploratory. The rules below were written before anything was computed.
