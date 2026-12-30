@@ -29,9 +29,9 @@ def results(tmp_path):
     for run in (oc.RUN, oc.HARNESS):
         (tmp_path / run / "verify_meta.json").write_text(json.dumps({"corpus_run": "heldout"}))
     turns = [(p, k) for k in oc.S3 for p in range(4)]
-    write(tmp_path / oc.GEN / "log.jsonl", [{"problem_id": f"HumanEval/{p}", "seed": k} for p, k in turns])
+    write(tmp_path / oc.GEN / "log.jsonl", [{"problem_id": f"HumanEval/{p}", "strategy": oc.SKILL, "seed": k, "response": ""} for p, k in turns])
     write(tmp_path / oc.GEN / "turns.jsonl", [{"problem_id": f"HumanEval/{p}", "seed": k, "tools": None if (p, k) == (0, 0) else {"calls": 1, "tools": ["read"], "failures": int((p, k) == (1, 0))}} for p, k in turns])
-    write(tmp_path / oc.GEN / "artefact_checks.jsonl", [{"problem_id": f"HumanEval/{p}", "seed": k, "canonical_accepted": None if p == 3 else p != 2} for p, k in turns])
+    write(tmp_path / oc.GEN / "artefact_checks.jsonl", [{"problem_id": f"HumanEval/{p}", "strategy": oc.SKILL, "seed": k, "canonical_accepted": None if p == 3 else p != 2} for p, k in turns])
     return tmp_path
 
 
@@ -66,6 +66,28 @@ def test_the_second_version_has_its_own_run_and_a_stricter_rule(results):
     assert two["turns"]["turns"] == 12 and two["turns"]["loaded"] == 8 and two["turns"]["loaded_and_usable"] == 6 and two["O5"] == "not confirmed"
     assert [two["by_seed"][k]["turns"]["loaded"] for k in oc.NEW3] == [4, 0, 4] and two["skill_vs_asked"]["mcc"]["diff"] == d["skill_vs_asked"]["mcc"]["diff"]
     assert "Second version" in oc.markdown(d) and "| 4 | 0 of 4 |" in oc.markdown(d)
+
+
+def later(results, gen, run, shift, change=lambda x: x):
+    """Another version: the first one's files with later seeds and one change per line."""
+    import shutil
+    for a, b in ((oc.GEN, gen), (oc.RUN, run)):
+        for f in (results / a).glob("*.jsonl"):
+            write(results / b / f.name, [change({**x, "seed": x["seed"] + shift}) for x in map(json.loads, f.read_text().splitlines())])
+    shutil.copy(results / oc.RUN / "verify_meta.json", results / run)
+
+
+def test_the_agent_of_its_own_has_nothing_to_load_and_is_compared_with_the_second_version(results):
+    def agent(x):  # no tools, its own strategy, and a right reference in every turn
+        x = {**x, "strategy": oc.AGENT} if x.get("strategy") == oc.SKILL else x
+        return {**x, **({"tools": None} if "tools" in x else {}), **({"canonical_accepted": True} if "canonical_accepted" in x else {})}
+    later(results, oc.GEN3, oc.RUN3, 6, agent)
+    d = oc.build(str(results)); own = d["agent of its own"]
+    assert own["O7"] == "open" and "the second version is not finished" in oc.markdown(d) and own["turns"]["loaded"] == own["turns"]["turns"] == 12 and "O5" not in own
+    assert own["O8"] == d["O4"] and own["skill_vs_asked"] == d["skill_vs_asked"] and list(own["by_seed"]) == oc.LAST3
+    later(results, oc.GEN2, oc.RUN2, 3)
+    d = oc.build(str(results)); x = d["agent of its own"]["right references per turn"]
+    assert (x["a"], x["b"], x["diff"], x["turns"]) == (1, 0.5, 0.5, [12, 12]) and d["agent of its own"]["O7"] == ("confirmed" if x["ci"][0] > 0 else "not confirmed") and "O7 (" in oc.markdown(d)
 
 
 def test_the_runner_asks_each_problem_or_each_candidate_once_per_seed():

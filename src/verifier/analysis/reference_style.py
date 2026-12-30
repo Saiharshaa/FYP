@@ -59,11 +59,18 @@ def rows(results: str, run: str, strategy: str, checks: str = "artefact_checks.j
     return [r for r in out if every or r["statements"]]
 
 
+def right_share(x: list[dict]) -> dict[str, float]:
+    """Per problem, the share of turns with a right reference (`rows` with `every`)."""
+    per: dict[str, list[bool]] = {}
+    for r in x:
+        per.setdefault(r["problem"], []).append(r["right"] is True)
+    return {p: mean(v) for p, v in per.items()}
+
+
 def difference(a: list[dict], b: list[dict], n: int = 10_000, seed: int = 0) -> dict:
     """How much more often a turn gives a right reference in run a than in run b. Every turn counts, so an unusable reply is not right. The interval
     resamples problems, which both runs must share; their seeds may differ."""
-    share_of = lambda x: {p: mean(r["right"] is True for r in x if r["problem"] == p) for p in {r["problem"] for r in x}}
-    x, y = share_of(a), share_of(b)
+    x, y = right_share(a), right_share(b)
     if x.keys() != y.keys():
         raise ValueError("the runs cover different problems")
     d = np.array([x[p] - y[p] for p in sorted(x)])
