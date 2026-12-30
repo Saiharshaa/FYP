@@ -25,6 +25,10 @@ def test_results_tab_matches_the_reports():
                        ("Qwen 14B, HumanEval+, CORRECT first", "14B, HumanEval+ held-out, CORRECT first")):
         m = pairs[pair]["mcc"]
         want[name] = (round(m["reading"], 2), round(m["reference"], 2))
+    alone = json.loads((ROOT / "reports/statement-examples/statement_examples.json").read_text(encoding="utf-8"))["examples alone"]
+    checked = json.loads((ROOT / "reports/checked-reference/checked_reference.json").read_text(encoding="utf-8"))["as stated"]
+    for name, b in (("HumanEval+", "HumanEval+ held-out"), ("MBPP+", "MBPP+ unused")):
+        want[f"No model, {name}"] = (round(alone[b]["mcc"], 2), round(checked[f"7B, {b}"]["checked"]["mcc"], 2))
     assert shown == want
     far = json.loads((ROOT / "reports/heldout-mac-x7b/compare_H1H2.json").read_text(encoding="utf-8"))["far"]
     assert f"{100 * far['b']:.0f}% → {100 * far['a']:.0f}%" in html
@@ -42,3 +46,20 @@ def test_only_the_wrong_label_has_a_note():
     cases = json.loads((ROOT / "web/data.json").read_text(encoding="utf-8"))
     assert [i for i, c in enumerate(cases, 1) if "label_note" in c] == [5]
     c = cases[4]; assert c["correct"] and "8:" in c["prompt"] and "isinstance" not in c["candidate"]  # labelled correct, a number as key in the example, no check of the type
+
+
+def test_every_case_shows_what_the_printed_examples_say():
+    cases = json.loads((ROOT / "web/data.json").read_text(encoding="utf-8"))
+    assert all(list(c["verdicts"]) == ["examples", "direct", "direct-swapped", "selftest-v2", "diffref-v2"] and isinstance(c["verdicts"]["examples"], bool) for c in cases)
+    assert [i for i, c in enumerate(cases, 1) if not c["verdicts"]["examples"]] == [1, 5]  # case 5 is the wrong label: the program crashes on an example
+
+
+def test_the_text_on_the_examples_matches_the_reports():
+    html = (ROOT / "web/template.html").read_text(encoding="utf-8")
+    p = lambda x: f"{100 * x:.0f}%"
+    r = json.loads((ROOT / "reports/checked-reference/older_problems.json").read_text(encoding="utf-8"))["as stated"]["7B, all 539 problems"]["rates"]
+    assert f"from {p(r['examples']['far'])} to {p(r['checked']['far'])}. The price: {p(r['checked']['frr'])} instead of {p(r['examples']['frr'])}" in html
+    c = json.loads((ROOT / "reports/checked-reference/checked_reference.json").read_text(encoding="utf-8"))["as stated"]
+    assert f"only {p(1 - c[chr(55) + 'B, Haiku' + chr(39) + 's code, held-out']['examples']['far'])} of Claude Haiku's" in html
+    b = c["7B, HumanEval+ held-out"]
+    assert f'id="kpi-examples">{b["examples"]["mcc"]:.2f}<' in html and f"as good as the 7B's reference ({b['reference']['mcc']:.2f})" in html

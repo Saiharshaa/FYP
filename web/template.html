@@ -36,7 +36,8 @@ button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:va
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:clamp(14px,2.5vw,24px)}
 .truth{display:inline-block;font-weight:600;padding:3px 10px;border-radius:8px;border:1.5px solid var(--ink)}
 .truth.bad{border-color:var(--red);color:var(--red)}
-.calls{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}
+.calls{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:12px}
+@media(max-width:1000px){.calls{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:600px){.calls{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .call{border:1px solid var(--line);border-radius:10px;padding:8px 10px}
 .call b{display:block;font-size:13px;color:var(--mute);font-weight:500}
@@ -73,7 +74,7 @@ tr.diff td{color:var(--red)}
 <body>
 <div class="wrap">
   <h1>Can an LLM tell whether code is correct?</h1>
-  <p class="lede">Real cases from an NTU final-year project on LLM code verifiers. Each candidate solution was written by a small model, labelled correct or incorrect by EvalPlus's extended hidden tests, then judged by a 7B verifier using four strategies. Pick a case to see who got it right and why, and re-run the verifier's own brute-force reference in your browser. The code, the reports and the lab notebook are <a href="https://github.com/Saiharshaa/FYP">on GitHub</a>.</p>
+  <p class="lede">Real cases from an NTU final-year project on LLM code verifiers. Each candidate solution was written by a small model, labelled correct or incorrect by EvalPlus's extended hidden tests, then judged by the examples that the problem prints and by a 7B verifier using four strategies. Pick a case to see who got it right and why, and re-run the verifier's own brute-force reference in your browser. The code, the reports and the lab notebook are <a href="https://github.com/Saiharshaa/FYP">on GitHub</a>.</p>
   <div class="tabs" role="tablist">
     <button role="tab" id="t-cases" aria-selected="true">Cases</button>
     <button role="tab" id="t-results" aria-selected="false">Results</button>
@@ -90,7 +91,7 @@ tr.diff td{color:var(--red)}
     <div class="kpis">
       <div class="kpi"><div class="n">47% → 16%</div><div class="l">of incorrect code accepted by a 7B verifier on 123 unseen problems: by reading, then with its own reference (registered in advance)</div></div>
       <div class="kpi"><div class="n">0.93 → 0.93</div><div class="l">MCC of Claude Opus on the same problems: a reference adds nothing for a verifier that already reads well</div></div>
-      <div class="kpi"><div class="n">46%</div><div class="l">of too-slow solutions still accepted by the 7B's reference: the blind spot of every strategy</div></div>
+      <div class="kpi"><div class="n" id="kpi-examples">0.75</div><div class="l">MCC of just running the examples that these problems print, with no model at all: as good as the 7B's reference (0.76)</div></div>
     </div>
     <div class="card">
       <h2>The better a model reads, the less a reference adds.</h2>
@@ -99,13 +100,19 @@ tr.diff td{color:var(--red)}
       <p class="note">Every pair is a comparison registered before its result was known. The order of the two answers in the reading prompt changes how strict a model is, so the open models were asked both ways. The 7B's gain holds for both orders on both benchmarks. For the 14B and for DeepSeek, a verifier from another model family, it is confirmed only against the order that reads worse. For the three Claude models every interval includes zero.</p>
       <p class="note">A reference helps only if it is right often enough. On newer LeetCode problems just a third of the 7B's references were right, and no advantage was left once a stronger model's code was added.</p>
     </div>
+    <div class="card" style="margin-top:14px">
+      <h2>Run the printed examples first. They cost nothing.</h2>
+      <p class="note">Nearly every problem prints an example with its result. Rejecting code that fails one needs no model, and did at least as well as each of the three small verifiers above. Grey is the examples alone; solid adds the 7B's reference.</p>
+      <div class="bars" id="bars-examples"></div>
+      <p class="note">The examples can also show that the 7B's reference is wrong. A reference that fails one is ignored. Checked in this way, over all 539 problems of the two benchmarks, it cuts the wrong programs let through from 31% to 16%. The price: 7% instead of 1% of the right programs are rejected. A stronger author's mistakes mostly pass the examples: they caught only 12% of Claude Haiku's. These results were not registered in advance.</p>
+    </div>
   </section>
 </div>
 <script type="application/json" id="data">__DATA__</script>
 <script>
 {
   const cases = JSON.parse(document.getElementById('data').textContent);
-  const NAMES = {direct: 'Reading', 'direct-swapped': 'Reading (INCORRECT first)', 'selftest-v2': 'Self-written tests', 'diffref-v2': 'Brute-force reference'};
+  const NAMES = {examples: 'Printed examples, no model', direct: 'Reading (CORRECT first)', 'direct-swapped': 'Reading (INCORRECT first)', 'selftest-v2': 'Self-written tests', 'diffref-v2': 'Brute-force reference'};
   const BUCKETS = {'reading-fooled': 'Reading fooled, reference caught it', 'tests-too-strict': 'Self-tests reject correct code', 'reference-wrong': 'The reference itself was wrong', 'slow-slips-through': 'Too-slow code slips through', 'everyone-fooled': 'Every strategy fooled', 'all-agree-correct': 'Correct, and everyone agrees'};
   const el = (tag, props = {}, kids = []) => { const e = document.createElement(tag); Object.assign(e, props); for (const k of [].concat(kids)) e.append(k); return e; };
   const verdictText = v => v === true ? 'CORRECT' : v === false ? 'INCORRECT' : 'no verdict';
@@ -122,12 +129,15 @@ tr.diff td{color:var(--red)}
     ['Qwen 14B, HumanEval+', 0.69, 0.74], ['Qwen 14B, HumanEval+, CORRECT first', 0.63, 0.74], ['Qwen 14B, MBPP+', 0.53, 0.63], ['Qwen 14B, MBPP+, CORRECT first', 0.56, 0.63],
     ['DeepSeek, HumanEval+', 0.37, 0.47], ['DeepSeek, MBPP+', 0.18, 0.50], ['DeepSeek, MBPP+, CORRECT first', 0.45, 0.50],
     ['Claude Haiku, HumanEval+', 0.89, 0.86], ['Claude Sonnet, HumanEval+', 0.92, 0.93], ['Claude Opus, HumanEval+', 0.93, 0.93]];
-  const bars = document.getElementById('bars');
-  for (const [label, swapped, diffref] of SETTINGS) {
-    for (const [name, val, best] of [['direct-swapped', swapped, false], ['diffref-v2', diffref, true]]) {
-      const fill = el('div', {className: 'fill' + (best ? ' best' : '')}); fill.style.width = Math.max(0, val) * 100 + '%';
-      const tr = el('div', {className: 'track'}, fill), value = el('span', {textContent: val.toFixed(2)});
-      bars.append(el('div', {className: 'bar'}, [best ? el('div', {className: 'note', textContent: 'with a reference'}) : el('div', {textContent: label}), tr, value]));
+  // the examples alone, and with the 7B's reference after them
+  const EXAMPLES = [['No model, HumanEval+', 0.75, 0.84], ['No model, MBPP+', 0.74, 0.75]];
+  for (const [id, rows, second] of [['bars', SETTINGS, 'with a reference'], ['bars-examples', EXAMPLES, 'with the 7B’s reference']]) {
+    for (const [label, first, then] of rows) {
+      for (const [val, best] of [[first, false], [then, true]]) {
+        const fill = el('div', {className: 'fill' + (best ? ' best' : '')}); fill.style.width = Math.max(0, val) * 100 + '%';
+        const tr = el('div', {className: 'track'}, fill), value = el('span', {textContent: val.toFixed(2)});
+        document.getElementById(id).append(el('div', {className: 'bar'}, [best ? el('div', {className: 'note', textContent: second}) : el('div', {textContent: label}), tr, value]));
+      }
     }
   }
 

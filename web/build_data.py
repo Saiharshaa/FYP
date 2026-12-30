@@ -2,8 +2,9 @@
 
 Picks a small set of real candidates that illustrate each failure mode, and exports
 for each: the problem, the candidate, its EvalPlus label, every strategy's seed-0
-verdict, the selftest-v2 tests and the diffref-v2 reference the verifier wrote, and
-the sandbox execution summary. HumanEval+ only (MIT-licensed problems).
+verdict, whether it passes the examples printed in the problem (no model), the
+selftest-v2 tests and the diffref-v2 reference the verifier wrote, and the sandbox
+execution summary. HumanEval+ only (MIT-licensed problems).
 
     .venv/bin/python web/build_data.py        -> web/data.json and web/index.html (template.html with the data in it)
 """
@@ -15,6 +16,7 @@ import sys
 from collections import defaultdict
 from pathlib import Path
 
+from verifier.analysis.statement_examples import passed
 from verifier.corpus.labelling import load_problems
 from verifier.strategies import parse_verdict
 from verifier.strategies.exec_based import extract_code
@@ -57,6 +59,7 @@ def main() -> None:
         if rec["seed"] == 0 and rec["strategy"] in ("selftest", "diffref-v2"):
             art[(rec["problem_id"], rec["strategy"])] = extract_code(rec["response"])
     probs = load_problems(["HumanEval/32"], "humaneval")
+    examples = passed("results", [CORPUS])
 
     def v(k, s):
         return verdict[k].get(s)
@@ -87,7 +90,7 @@ def main() -> None:
                 "bucket": name, "problem_id": k[0], "candidate_id": k[1], "entry_point": p["entry_point"],
                 "prompt": p["prompt"].strip("\n"), "candidate": r["solution"].strip("\n"),
                 "correct": r["correct"], "failure_category": r["failure_category"],
-                "verdicts": {s: v(k, s) for s in STRATS},
+                "verdicts": {"examples": examples[k[0]][k[1]], **{s: v(k, s) for s in STRATS}},
                 "selftest_code": art.get((k[0], "selftest"), ""), "reference_code": art.get((k[0], "diffref-v2"), ""),
                 "selftest_result": detail[k].get("selftest-v2"), "diffref_result": detail[k].get("diffref-v2"),
                 **({"label_note": LABEL_NOTES[f"{k[0].split('/')[1]} {k[1]}"]} if f"{k[0].split('/')[1]} {k[1]}" in LABEL_NOTES else {}),
