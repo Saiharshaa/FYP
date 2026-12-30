@@ -339,6 +339,40 @@
       },
       "outcome": "held",
       "simpler_forecast": 0.4698079182616828
+    },
+    "Qwen 14B, held-out": {
+      "id": "E2",
+      "share_right": 0.8048780487804879,
+      "reading": 0.30358082838866857,
+      "observed": 0.255591168778197,
+      "predicted": 0.25146341463414623,
+      "k_used": 0.93,
+      "minus_predicted": 0.004127754144050755,
+      "minus_predicted_ci": [
+        -0.08123356202317517,
+        0.08879646961845433
+      ],
+      "s_plus_d": 1.0984820436875231,
+      "s_plus_d_ci": [
+        0.8275570583262891,
+        1.3687943262411348
+      ],
+      "better": {
+        "by_rule": "reference",
+        "observed": "reference"
+      },
+      "from_a_sample": {
+        "25": {
+          "rule": 0.08222248160473038,
+          "direct": 0.12972206404914427
+        },
+        "50": {
+          "rule": 0.07295714438864229,
+          "direct": 0.10403432630986696
+        }
+      },
+      "outcome": "held",
+      "simpler_forecast": 0.3660197713088242
     }
   }
 }

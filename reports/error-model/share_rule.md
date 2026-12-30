@@ -36,6 +36,7 @@ Root mean square difference between the total error on the problems outside the 
 | Qwen 7B, MBPP+ unused | 0.086 | 0.123 | 0.066 | 0.093 |
 | Qwen 14B, MBPP+ unused | 0.095 | 0.138 | 0.076 | 0.104 |
 | DeepSeek, MBPP+ unused | 0.098 | 0.152 | 0.075 | 0.114 |
+| Qwen 14B, held-out | 0.082 | 0.130 | 0.073 | 0.104 |
 
 m = 25, over the 9 finished runs that are large enough: rule 0.072, direct 0.112.
 m = 50, over the 9 finished runs that are large enough: rule 0.065, direct 0.092.
@@ -45,5 +46,7 @@ m = 50, over the 9 finished runs that are large enough: rule 0.065, direct 0.092
 | Verifier, problems | references right | s + d | total error, reading | total error, reference | predicted | observed - predicted |
 |---|---|---|---|---|---|---|
 | DeepSeek, MBPP+ unused (E1) | 58% | 1.02 [0.84, 1.19] | 0.888 | 0.488 | 0.461 | +0.027 [-0.047, +0.102] |
+| Qwen 14B, held-out (E2) | 80% | 1.10 [0.83, 1.37] | 0.304 | 0.256 | 0.251 | +0.004 [-0.081, +0.089] |
 
 E1: held. Simpler forecast, the same verifier's total error on its earlier problems: 0.470. Lower total error: reference by the rule, reference as observed.
+E2: held. Simpler forecast, the same verifier's total error on its earlier problems: 0.366. Lower total error: reference by the rule, reference as observed.

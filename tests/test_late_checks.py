@@ -4,7 +4,8 @@ from collections import Counter
 
 import pytest
 
-from verifier.analysis.late_checks import crash_rates, lcb_margin, needed, reject_everything, shared_mistakes, three_seed_runs
+from verifier.analysis.late_checks import crash_rates, gain_difference, lcb_margin, needed, reject_everything, shared_mistakes, three_seed_runs
+from verifier.analysis.metrics import Item
 from verifier.analysis.multiplicity import holm
 
 
@@ -65,3 +66,12 @@ def test_runs_that_hold_three_seeds():
     ds, q7 = three_seed_runs("xds"), three_seed_runs("x7b")
     assert ds["HumanEval+ held-out"] == ["verify-heldout-mac-xds", "verify-heldout-mac-xds-s12"] and q7["HumanEval+ held-out"] == ["verify-heldout-mac-x7b"]
     assert all(len(r["MBPP+ unused"]) == 4 and sum(x.endswith("-s12") for x in r["MBPP+ unused"]) == 2 for r in (ds, q7))
+
+
+def test_gain_difference():
+    # every problem has one right and one wrong candidate. Perfect verdicts have MCC 1; accepting both, or only the wrong one, 0 and -1
+    items = lambda right, wrong: [Item(f"P{i}", c, c == "right", v) for i in range(4) for c, v in (("right", right), ("wrong", wrong))]
+    perfect, accepts_all, reversed_ = items(True, False), items(True, True), items(False, True)
+    r = gain_difference(perfect, perfect, perfect, accepts_all)  # the larger model gains 0, the smaller one 1
+    assert r["diff"] == pytest.approx(-1) and r["ci"] == pytest.approx([-1, -1])
+    assert gain_difference(perfect, reversed_, perfect, accepts_all)["diff"] == pytest.approx(2 - 1)

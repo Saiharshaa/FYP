@@ -1,0 +1,72 @@
+{
+  "verify_run": "verify-heldout-mac-x14b",
+  "corpus_run": "heldout-mac-q15b",
+  "verifier_model": "qwen2.5-coder-14b-instruct-q4km",
+  "parser": "v1",
+  "strategies": {
+    "diffref-v2": {
+      "seeds": [
+        0
+      ],
+      "single_call": {
+        "random": 0.6008130081300813,
+        "verifier": 0.7443992773261067,
+        "oracle": 0.8130081300813008,
+        "lift": 0.14358626919602535,
+        "gain_captured": 0.6766709237973609,
+        "fallback_rate": 0.16260162601626016,
+        "mean_accepted": 6.0,
+        "ci95": {
+          "verifier": [
+            0.6689024390243903,
+            0.8190605239385726
+          ],
+          "lift": [
+            0.09017615176151761,
+            0.19945799457994573
+          ],
+          "gain_captured": [
+            0.48765432098765477,
+            0.8349469801751961
+          ]
+        },
+        "n_problems": 123,
+        "n_runs": 1
+      }
+    },
+    "direct-swapped": {
+      "seeds": [
+        0
+      ],
+      "single_call": {
+        "random": 0.6008130081300813,
+        "verifier": 0.6786488579171506,
+        "oracle": 0.8130081300813008,
+        "lift": 0.07783584978706926,
+        "gain_captured": 0.36681262543331494,
+        "fallback_rate": 0.2601626016260163,
+        "mean_accepted": 5.569105691056911,
+        "ci95": {
+          "verifier": [
+            0.602632597754549,
+            0.7506775067750677
+          ],
+          "lift": [
+            0.04481868628210095,
+            0.11508581752484193
+          ],
+          "gain_captured": [
+            0.22074866863140485,
+            0.5196942974720746
+          ]
+        },
+        "n_problems": 123,
+        "n_runs": 1
+      }
+    }
+  },
+  "baselines": {
+    "random": 0.6008130081300813,
+    "oracle": 0.8130081300813008
+  }
+}

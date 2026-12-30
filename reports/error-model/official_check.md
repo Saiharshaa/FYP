@@ -15,6 +15,7 @@ Total error is FAR + FRR. The plan and the predictions were committed before the
 | Qwen 7B, MBPP+ unused | 0.546 | 0.405 | 0.235 | 0.186 | -0.049 [-0.114, +0.016] | -0.359 [-0.432, -0.283] | -0.218 [-0.283, -0.157] | 18.6% / 1.8% / 9.1% | 2.9% / 37.3% / 28.6% | 679 of 8280 |
 | Qwen 14B, MBPP+ unused | 0.478 | 0.366 | 0.189 | 0.177 | -0.012 [-0.056, +0.033] | -0.301 [-0.382, -0.222] | -0.189 [-0.255, -0.125] | 15.8% / 1.3% / - | 3.2% / 38.5% / - | 90 of 2760 |
 | DeepSeek, MBPP+ unused | 0.888 | 0.488 | 0.258 | 0.196 | -0.061 [-0.130, +0.003] | -0.692 [-0.771, -0.617] | -0.292 [-0.374, -0.215] | 20.2% / 2.8% / 0.0% | 3.4% / 29.0% / 0.0% | 500 of 2760 |
+| Qwen 14B, held-out | 0.304 | 0.256 | 0.106 | 0.093 | -0.013 [-0.051, +0.026] | -0.210 [-0.327, -0.105] | -0.162 [-0.265, -0.075] | 9.8% / 1.4% / - | 0.8% / 13.5% / - | 20 of 1230 |
 
 Qwen 7B, MBPP+: the official solution of Mbpp/737 does not equal its own second answer, so it rejects all correct code there. Without it: predicted 0.185, observed 0.133, observed - predicted -0.052 [-0.124, +0.011], observed - reading -0.405 [-0.514, -0.301].
 
@@ -43,3 +44,4 @@ Where the verifier's reference is right, the official solution repeats its verdi
 | Qwen 7B, MBPP+ unused | 2571 of 8280 | 2.0% | 36.9% | 0.390 | 0.235 | +0.155 [-0.004, +0.303] |
 | Qwen 14B, MBPP+ unused | 670 of 2760 | 1.3% | 38.5% | 0.398 | 0.189 | +0.209 [+0.015, +0.407] |
 | DeepSeek, MBPP+ unused | 660 of 2760 | 2.8% | 27.9% | 0.307 | 0.258 | +0.049 [-0.133, +0.236] |
+| Qwen 14B, held-out | 220 of 1230 | 1.4% | 13.5% | 0.149 | 0.106 | +0.043 [-0.155, +0.328] |

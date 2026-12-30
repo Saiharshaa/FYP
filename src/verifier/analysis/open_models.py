@@ -11,7 +11,8 @@ so that all six pairs are tested against both reading prompts.
 Seed 0, benchmark labels, no verdict = reject, 95% bootstrap over problems, with the code that decided the earlier tests: `mbpp_confirm`
 for MBPP+ (C1, M1) and `compare` for HumanEval+ (H1, X1). The other pairs are repeated from the logs, so that the table of all six is complete.
 Descriptive: everything else, and the mean MCC difference over the six pairs, each weighted equally (problems resampled within a benchmark,
-the same ones for all three verifiers).
+the same ones for all three verifiers). Fixed on 2026-12-30, before X5-X7 were run: the same mean with CORRECT first, and with the better of
+the two prompts for each pair. The better one is the one with the higher MCC on these same problems, which favours reading.
 Pairs whose run does not exist yet, or is not finished, are left out, and the mean is given only for all six.
 """
 from __future__ import annotations
@@ -60,6 +61,13 @@ def mean_gain(tables: dict[tuple[str, str], np.ndarray], n: int = 100_000, seed:
             "ci": [float(q) for q in np.percentile(total / len(tables), [2.5, 97.5])]}
 
 
+def better_prompt(a: np.ndarray, b: np.ndarray) -> np.ndarray:
+    """Of two tables for mean_gain, which share the reference and differ in the reading prompt, the one whose reading has the higher MCC."""
+    if not np.array_equal(a[:, :4], b[:, :4]):
+        raise ValueError("the two tables do not hold the same reference verdicts")
+    return a if mcc(a[:, 4:].sum(axis=0)) >= mcc(b[:, 4:].sum(axis=0)) else b
+
+
 def decide(cells: dict) -> dict:
     """The registered decisions for which the runs exist. cells: (verifier, benchmark, prompt) -> cell."""
     more = lambda c: c["mcc"]["ci"][0] > 0
@@ -87,18 +95,24 @@ def analyse(results: str = "results") -> dict:
     out = {"decisions": decide(cells), "pairs": {f"{v}, {b}, {first(s)} first": d for (v, b, s), d in cells.items()},
            "without_contested": {f"{v}, {first(s)} first": cell(results, MB, RUNS[v, MB], s, labels) for v, b, s in cells if b == MB}, "no_verdict_with_reference": unusable}
     if len(runs) == len(RUNS):
-        out["mean_of_six"] = mean_gain({k: both(*(confusion(load_items(results, r, s, [0])) for s in (REF, SWAPPED))) for k, r in runs.items()})
+        table = lambda s: {k: both(*(confusion(load_items(results, r, x, [0])) for x in (REF, s))) for k, r in runs.items()}
+        swapped = table(SWAPPED)
+        out["mean_of_six"] = mean_gain(swapped)
+        if all((*k, PLAIN) in cells for k in RUNS):
+            plain = table(PLAIN)
+            out["mean_of_six_correct_first"] = mean_gain(plain)
+            out["mean_of_six_better_prompt"] = mean_gain({k: better_prompt(swapped[k], plain[k]) for k in RUNS})
     return out
 
 
 def to_markdown(rep: dict) -> str:
     f = lambda d, k=1, s="+.2f": f"{d['reading'] * k:{s[1:]}} | {d['reference'] * k:{s[1:]}} | {d['diff'] * k:{s}} [{d['ci'][0] * k:{s}}, {d['ci'][1] * k:{s}}]"
-    m = rep.get("mean_of_six")
+    means = [(rep[k], text) for k, text in (("mean_of_six", "INCORRECT first"), ("mean_of_six_correct_first", "CORRECT first"), ("mean_of_six_better_prompt", "the better prompt for each pair, chosen on the same problems")) if k in rep]
     rows = lambda ds: [f"| {n} | {d['problems']} | {f(d['mcc'])} | {f(d['far'], 100, '+.1f')} | {f(d['frr'], 100, '+.1f')} |" for n, d in ds.items()]
     head = ["| Verifier, benchmark, order in the reading prompt | problems | MCC reading | reference | difference | FAR reading | reference | difference | FRR reading | reference | difference |", "|" + "---|" * 11]
     return "\n".join(["# A reference against reading: three open verifiers, two older benchmarks (seed 0)", "", "Registered 2026-12-28 and 29: "
                       + ", ".join(f"{k} {'confirmed' if v else 'not confirmed'}" for k, v in rep["decisions"].items()) + ".", "", *head, *rows(rep["pairs"]), "",
-                      *([f"Mean MCC difference over the {m['pairs']} pairs with INCORRECT first: {m['mean']:+.3f} [{m['ci'][0]:+.3f}, {m['ci'][1]:+.3f}] (descriptive).", ""] if m else []),
+                      *[x for m, text in means for x in (f"Mean MCC difference over the {m['pairs']} pairs with {text}: {m['mean']:+.3f} [{m['ci'][0]:+.3f}, {m['ci'][1]:+.3f}] (descriptive).", "")],
                       "## MBPP+ without contested candidates (first rater)", "", *head, *rows(rep["without_contested"]), "",
                       "No verdict with a reference: " + ", ".join(f"{k} {v:.1%}" for k, v in rep["no_verdict_with_reference"].items()) + "."]) + "\n"
 

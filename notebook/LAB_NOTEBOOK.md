@@ -2366,3 +2366,41 @@ The two counts of unchanged programs and the three rows that compare "asked afre
 The 14B's references for the 123 held-out problems are executed and merged (CI run 52772039002): 99 are right on their own inputs (80%), 22 wrong and 2 unusable. g = 0.098 and e = 0.008, so with official solutions in place of the references the error model gives a total error of **g + e = 0.106**.
 As fixed on 29 December (00:09), the deciding figure is the total error on the inputs that came with a wrong or unusable reference, against the same 0.106. In ten of the eleven finished runs that figure was higher than g + e. **Expected here: the same, a total error above 0.106 on those inputs, and at least a fifth of the correct code rejected.**
 Already known when this was written: the results of M3, M4, E2 and K2 (next entry). They do not enter the prediction.
+
+## 2026-12-30 (10:01): RESULT: the 14B on the 123 held-out HumanEval+ problems (M3 and M4 not confirmed, K2 confirmed, E2 held; plans 85a253c, ad1db58, 3d1e878)
+
+The run finished at 09:50: 1,230 verdicts by reading and 123 references, seed 0, with two pauses for the battery. The references were executed in CI (run 52772039002): 99 right on their own inputs, 22 wrong, 2 unusable (80% right). The second program gives the same two differences.
+
+| 14B, held-out | MCC | incorrect code accepted | correct code rejected |
+|---|---|---|---|
+| reading, INCORRECT first (registered) | 0.69 | 13.8% | 16.5% |
+| reference | 0.74 | 15.3% | 10.3% |
+
+- **M3 NOT confirmed.** MCC +0.06 [-0.07, 0.18]. The plan said that this test could confirm only a gain of about 0.12 or more, so a smaller gain is not ruled out.
+- **M4 NOT confirmed.** The reference accepted 1.4 points more incorrect code [-7.5, 10.3]. It rejected 6.2 points less correct code [-2.7, 14.2].
+- **K2 confirmed.** On the 99 problems that the 14B had solved the total error was 0.11 with its reference and 0.31 by reading (-0.20 [-0.34, -0.07]). On the other 24 it was 1.11 against 0.24 (+0.86 [0.56, 1.13]). It survives Holm's correction, narrowly (0.0475).
+- **E2 held.** Predicted total error 0.251, observed 0.256 (+0.004 [-0.081, 0.089]). The simpler forecast, the 14B's error on the unused MBPP+ problems (0.366), was off by 0.11. From 25 solved problems the rule forecasts the rest with an error of 0.082, against 0.130 for measuring directly; from 50 problems 0.073 against 0.104, as expected.
+
+**The report will say**, as fixed in the plan: the 14B's advantage is confirmed on MBPP+ only.
+
+**Why M3 failed, by the error model** (descriptive; worked out after the result). The 14B read so well here that 80% of its references would have had to be right just to match it [67, 92], and 80% were. For the 7B on the same problems it was 53% needed and 81% right. The larger model reads better but does not write better references:
+
+| same 123 problems, seed 0 | 14B minus 7B, MCC |
+|---|---|
+| by reading | +0.16 [0.06, 0.25] |
+| with a reference | -0.02 [-0.12, 0.08] |
+| what the reference adds to reading | -0.18 [-0.31, -0.04] |
+
+On the 276 unused MBPP+ problems the last number is -0.04 [-0.12, 0.06]. These two were added to `verifier.analysis.late_checks` after the result of M3 (exploratory).
+
+**Choosing one of ten candidates** (planned as descriptive): the 14B captured 0.68 of the possible gain with its reference [0.49, 0.84] and 0.37 by reading [0.22, 0.52]. The paired difference, +0.31 [0.04, 0.55], was added after the result. So for choosing its reference still helped, although the MCC does not show it.
+
+**Official solutions on the 14B's inputs** (prediction above, 1d7e41e; CI run 52774603520): total error 0.093 observed, 0.106 predicted (-0.013 [-0.051, 0.026]). On the inputs that came with a failed reference it was 0.149 (+0.043 [-0.155, 0.328]), higher than g + e as expected. **The second expectation was wrong:** I expected at least a fifth of the correct code to be rejected on those inputs, and it was 13.5%.
+
+**The 14B's own programs** (exploratory, CI run 52774610522): 81.3% correct, as many as a perfect choice among the ten candidates would give, against 74.4% for the candidate picked with its reference (+6.9 points [0.1, 13.7]).
+
+**Mean over all six pairs** of open verifier and older benchmark (planned as descriptive, INCORRECT first): +0.158 in MCC [0.106, 0.211]. Every one of the six estimates is positive, but DeepSeek's large gain on MBPP+ came from its weaker prompt.
+
+Holm's method over the 38 decided predictions keeps 18 of 26 confirmed ones; lost: F2, R1, L2, B2, B2g, M1, N1, L5.
+
+**Fixed now, before X5, X6 and X7 are run (descriptive, no entry of the register):** when all six pairs have both reading prompts, the same mean will also be given with CORRECT first, and with the better of the two prompts for each pair. The better one is the one with the higher MCC on these same problems, which favours reading. For the 7B on MBPP+ the outcome is known from the replay (entry of 03:30). For the 14B nothing is known on either benchmark beyond the pilot.

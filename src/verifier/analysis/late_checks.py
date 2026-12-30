@@ -16,9 +16,11 @@
 5. deepseek: the comparison of X1 with all three reference runs.
 6. special_tasks: the MBPP+ problems on which the benchmark compares outputs more leniently than the harness.
 7. size: the 14B against the 7B on the 276 unused MBPP+ problems, by reading and with a reference, seed 0 (added on 2026-12-24), and on the
-   123 held-out HumanEval+ problems (added on 2026-12-28 with the registered runs X3, X4, M3 and M4).
+   123 held-out HumanEval+ problems (added on 2026-12-28 with the registered runs X3, X4, M3 and M4). gain is what a reference adds to
+   the 14B's MCC minus what it adds to the 7B's (added on 2026-12-30, after the result of M3).
 8. selection_unused: the share of the selection gain captured on the same 276 problems, and a majority vote over the 7B's three seeds
-   (added on 2026-12-24; the report had given the held-out problems only).
+   (added on 2026-12-24; the report had given the held-out problems only). selection_heldout: the same for the 123 held-out problems
+   (added on 2026-12-30, after the result of M3).
 9. crashes: whether a verifier catches crashes more often than wrong outputs, on each set of problems, split by whether the
    benchmark's original tests already catch the bug (added on 2026-12-24).
 
@@ -96,12 +98,24 @@ def special_tasks(results: str) -> dict:
     return out
 
 
+def gain_difference(a_large, b_large, a_small, b_small) -> dict:
+    """What a reference (a) adds to the MCC of reading (b) for the larger model, minus the same for the smaller one. All four judged the same candidates."""
+    per = defaultdict(lambda: ([], [], [], []))
+    for k, items in enumerate((a_large, b_large, a_small, b_small)):
+        for i in items:
+            per[i.problem_id][k].append(i)
+    mcc = lambda ps, k: score([i for p in ps for i in per[p][k]])["mcc"]
+    f = lambda ps: mcc(ps, 0) - mcc(ps, 1) - mcc(ps, 2) + mcc(ps, 3)
+    return {"diff": f(list(per)), "ci": list(_ci({p: [p] for p in per}, f))}
+
+
 def size(results: str, runs: dict | None = None) -> dict:
     runs = runs or {v: [part[0] for part in UNUSED[f"Qwen {v}, MBPP+ unused"]][:2] for v in ("14B", "7B")}
     out = {}
     for name, s in (("reading", READ), ("reference", REF)):
         r = paired(*(load_items(results, runs[v], s, [0]) for v in ("14B", "7B")))
         out[name] = {m: {"14B": r[m]["a"], "7B": r[m]["b"], "diff": r[m]["diff"], "ci": list(r[m]["diff_ci95"])} for m in ("mcc", "far", "frr")}
+    out["gain"] = gain_difference(*(load_items(results, runs[v], s, [0]) for v in ("14B", "7B") for s in (REF, READ)))
     return out
 
 
@@ -112,18 +126,26 @@ def size_heldout(results: str) -> dict | None:
 
 
 def selection_unused(results: str) -> dict:
-    rows = [r for corpus in ("mbpp150-unseen-q15b", "mbpp126-rest-q15b") for r in load_corpus(results, corpus)[0]]
+    return captured_gain(results, ("mbpp150-unseen-q15b", "mbpp126-rest-q15b"), {n: UNUSED[f"{full}, MBPP+ unused"] for n, full in (("7B", "Qwen 7B"), ("14B", "Qwen 14B"), ("DeepSeek", "DeepSeek"))})
+
+
+def selection_heldout(results: str) -> dict:
+    return captured_gain(results, ("heldout-mac-q15b",), {"7B": [RUNS["Qwen 7B, held-out"]], "14B": LATER["Qwen 14B, held-out"], "DeepSeek": [RUNS["DeepSeek, held-out"]]})
+
+
+def captured_gain(results: str, corpora: tuple[str, ...], verifiers: dict[str, list[tuple[str, str, str]]]) -> dict:
+    rows = [r for corpus in corpora for r in load_corpus(results, corpus)[0]]
     by, key = defaultdict(list), lambda r: (r["problem_id"], r["candidate_id"])
     for r in rows:
         by[r["problem_id"]].append(r)
     outcomes = lambda sets: {p: [problem_outcome([bool(c["correct"]) for c in cs], [s[key(c)] is True for c in cs]) for s in sets] for p, cs in by.items()}
     captured = lambda o, ps: summarise([x for p in ps for x in o[p]])["gain_captured"]
     out = {}
-    for name, full in (("7B", "Qwen 7B"), ("14B", "Qwen 14B"), ("DeepSeek", "DeepSeek")):
-        if not finished(results, UNUSED[f"{full}, MBPP+ unused"]):
+    for name, parts in verifiers.items():
+        if not finished(results, parts):
             continue
         sets = {s: defaultdict(dict) for s in (READ, REF)}
-        for verify, _, _ in UNUSED[f"{full}, MBPP+ unused"]:
+        for verify, _, _ in parts:
             for x in RunLog(verify, results).records():
                 if x.strategy in sets:
                     sets[x.strategy][x.seed][x.problem_id, x.candidate_id] = parse_verdict(x.response)
@@ -407,15 +429,19 @@ def to_markdown(r: dict) -> str:
          "| Problems | special | false rejects of the 7B's reference | on special problems | MCC gain | MCC gain without them |", "|---|---|---|---|---|---|",
          *[f"| {k} | {d['special_problems']} | {d['false_rejects']} | {d['on_special']} | {iv(d['mcc_gain'])} | {iv(d['mcc_gain_without_them'])} |" for k, d in sp.items() if k != "special_problems"], "",
          "## The 14B against the 7B on the 276 unused MBPP+ problems (seed 0)", "", "| | MCC, 14B | MCC, 7B | MCC difference | false accepts | false rejects |", "|---|---|---|---|---|---|",
-         *[f"| {k} | {d['mcc']['14B']:.2f} | {d['mcc']['7B']:.2f} | {iv(d['mcc'])} | {iv(d['far'])} | {iv(d['frr'])} |" for k, d in r["size"].items()], "",
+         *[f"| {k} | {d['mcc']['14B']:.2f} | {d['mcc']['7B']:.2f} | {iv(d['mcc'])} | {iv(d['far'])} | {iv(d['frr'])} |" for k, d in r["size"].items() if k != "gain"], "",
+         f"What the reference adds to the MCC, 14B minus 7B: {iv(r['size']['gain'])}.", "",
          *(["## The 14B against the 7B on the 123 held-out HumanEval+ problems (seed 0)", "", "| | MCC, 14B | MCC, 7B | MCC difference | false accepts | false rejects |", "|---|---|---|---|---|---|",
-            *[f"| {k} | {d['mcc']['14B']:.2f} | {d['mcc']['7B']:.2f} | {iv(d['mcc'])} | {iv(d['far'])} | {iv(d['frr'])} |" for k, d in r["size_heldout"].items()], ""] if r["size_heldout"] else []),
+            *[f"| {k} | {d['mcc']['14B']:.2f} | {d['mcc']['7B']:.2f} | {iv(d['mcc'])} | {iv(d['far'])} | {iv(d['frr'])} |" for k, d in r["size_heldout"].items() if k != "gain"], "",
+            f"What the reference adds to the MCC, 14B minus 7B: {iv(r['size_heldout']['gain'])}.", ""] if r["size_heldout"] else []),
          *(["## Seeds 0-2 of both strategies", "", "| Verifier, problems | n | MCC | false accepts | false rejects |", "|---|---|---|---|---|",
             *[row(k, {**d, **{m: {"diff": d[m]["diff"], "ci": d[m]["ci"]} for m in ("mcc", "far", "frr")}}) for k, d in r["open_three_seeds"].items()], ""] if r["open_three_seeds"] else []),
          "## Choosing one of ten candidates, 276 unused MBPP+ problems", "", "Share of the possible gain captured (0 is random choice, 1 a perfect oracle).", "",
          "| Verifier | seeds | reading | reference | reference minus reading |", "|---|---|---|---|---|",
          *[f"| {k} | {d['reference']['seeds']} | {iv(d['reading'], 'gain_captured', f='.2f')} | {iv(d['reference'], 'gain_captured', f='.2f')} | {iv(d['difference'])} |" for k, d in r["selection_unused"].items()], "",
          "A majority vote over the 7B's three seeds: " + "; ".join(f"{k}, MCC {v['single']['mcc']:.2f} single and {v['vote']['mcc']:.2f} by vote" for k in ("reading", "reference") for v in [r["selection_unused"]["7B"][k]["votes"]]) + ".",
+         "", "The same on the 123 held-out HumanEval+ problems:", "", "| Verifier | seeds, reading / reference | reading | reference | reference minus reading |", "|---|---|---|---|---|",
+         *[f"| {k} | {d['reading']['seeds']} / {d['reference']['seeds']} | {iv(d['reading'], 'gain_captured', f='.2f')} | {iv(d['reference'], 'gain_captured', f='.2f')} | {iv(d['difference'])} |" for k, d in r["selection_heldout"].items()],
          "", "## Crashes against wrong outputs", "", "Share of incorrect code accepted. Obvious bugs fail the benchmark's original tests, subtle ones only the stricter tests.", "",
          "| Verifier, problems | Strategy | crashes | wrong outputs | crashes minus wrong outputs, points | obvious: crash / wrong | subtle: crash / wrong | crashes that are subtle |", "|---|---|---|---|---|---|---|---|",
          *[f"| {n} | {s} | {q['all']['crash']['far']:.0%} | {q['all']['wrong_output']['far']:.0%} | {100 * q['gap']:+.0f} [{100 * q['gap_ci'][0]:+.0f}, {100 * q['gap_ci'][1]:+.0f}] | "
@@ -430,7 +456,8 @@ def main(argv=None):
     ap.add_argument("--out", default="reports/late-checks")
     a = ap.parse_args(argv)
     parts = {"all_problems": all_problems, "livecodebench": livecodebench, "break_even": break_even, "reject_everything": reject_everything,
-             "deepseek_three_reference_seeds": deepseek, "special_tasks": special_tasks, "size": size, "size_heldout": size_heldout, "selection_unused": selection_unused, "crashes": crashes, "open_three_seeds": open_three_seeds}
+             "deepseek_three_reference_seeds": deepseek, "special_tasks": special_tasks, "size": size, "size_heldout": size_heldout, "selection_unused": selection_unused, "selection_heldout": selection_heldout,
+             "crashes": crashes, "open_three_seeds": open_three_seeds}
     with ProcessPoolExecutor(max_workers=4) as pool:  # the parts do not depend on each other, except that break_even needs livecodebench
         jobs = {k: pool.submit(f, a.results) for k, f in parts.items() if k != "break_even"}
         jobs["break_even"] = pool.submit(break_even, a.results, jobs["livecodebench"].result())

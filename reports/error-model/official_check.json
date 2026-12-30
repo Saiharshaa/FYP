@@ -646,5 +646,56 @@
         -0.6178727844683165
       ]
     }
+  },
+  "Qwen 14B, held-out": {
+    "far": 0.07261410788381743,
+    "frr": 0.020604395604395604,
+    "observed": 0.09321850348821303,
+    "predicted": 0.10585954565312364,
+    "reading": 0.30358082838866857,
+    "own_reference": 0.255591168778197,
+    "judgements_without_inputs": 20,
+    "judgements": 1230,
+    "incorrect_accepted_by_state": {
+      "right": 0.09821428571428571,
+      "wrong": 0.0136986301369863,
+      "unusable": null
+    },
+    "correct_rejected_by_state": {
+      "right": 0.00764525993883792,
+      "wrong": 0.13513513513513514,
+      "unusable": null
+    },
+    "wrong_minus_right": -0.08451565557729941,
+    "wrong_minus_right_ci": [
+      -0.17508489531805663,
+      -0.013440860215053765
+    ],
+    "failed_references": {
+      "judgements": 220,
+      "far": 0.0136986301369863,
+      "frr": 0.13513513513513514,
+      "observed": 0.14883376527212144,
+      "minus_predicted": 0.042974219618997805,
+      "minus_predicted_ci": [
+        -0.1547667020027063,
+        0.32805047092558526
+      ]
+    },
+    "minus_predicted": -0.012641042164910604,
+    "minus_predicted_ci": [
+      -0.05141363095831558,
+      0.025823949637554994
+    ],
+    "minus_reading": -0.21036232490045553,
+    "minus_reading_ci": [
+      -0.32721626199887066,
+      -0.10513694023936387
+    ],
+    "minus_own_reference": -0.16237266528998395,
+    "minus_own_reference_ci": [
+      -0.26488084095068976,
+      -0.07531506849315067
+    ]
   }
 }

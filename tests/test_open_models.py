@@ -2,7 +2,7 @@
 import numpy as np
 import pytest
 
-from verifier.analysis.open_models import HE, MB, PLAIN, SWAPPED, decide, mean_gain
+from verifier.analysis.open_models import HE, MB, PLAIN, SWAPPED, better_prompt, decide, mean_gain
 
 
 def cell(mcc_ci, far_ci=(-0.1, 0.1)):
@@ -23,3 +23,12 @@ def test_mean_gain_weights_every_pair_equally():
     assert r["pairs"] == 4 and r["mean"] == pytest.approx(0.5) and r["ci"] == pytest.approx([0.5, 0.5])
     with pytest.raises(ValueError):
         mean_gain({("A", "x"): better, ("B", "x"): same[:3]}, n=10)
+
+
+def test_better_prompt_is_the_one_that_reads_better():
+    reference, good, bad = [5, 0, 0, 5], [5, 0, 0, 5], [5, 0, 5, 0]  # MCC 1, 1 and 0
+    a, b = np.array([reference + good] * 3), np.array([reference + bad] * 3)
+    assert better_prompt(a, b) is a and better_prompt(b, a) is a
+    assert mean_gain({("A", "x"): better_prompt(a, b)}, n=50)["mean"] == pytest.approx(0)  # the reference gains 1 over the worse prompt, 0 over the better
+    with pytest.raises(ValueError):
+        better_prompt(a, np.array([bad + bad] * 3))  # another reference

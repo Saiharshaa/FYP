@@ -17,6 +17,7 @@ A verifier can **read** the code and give a verdict. Or it can write its own sim
 |---|---|---|---|---|
 | Qwen2.5-Coder 7B | HumanEval+, 123 held out | 0.53 | 0.76 | **+0.23 [0.11, 0.35]** |
 | Qwen2.5-Coder 7B | MBPP+, 276 unused | 0.48 | 0.62 | **+0.13 [0.05, 0.22]** |
+| Qwen2.5-Coder 14B | HumanEval+, 123 held out | 0.69 | 0.74 | +0.06 [-0.07, 0.18] |
 | Qwen2.5-Coder 14B | MBPP+, 276 unused | 0.53 | 0.63 | **+0.10 [0.02, 0.18]** |
 | DeepSeek-Coder-V2-Lite | MBPP+, 276 unused | 0.18 | 0.50 | **+0.32 [0.21, 0.42]** |
 | the same, better reading prompt | MBPP+, 276 unused | 0.45 | 0.50 | +0.06 [-0.03, 0.16] |
@@ -28,15 +29,16 @@ A verifier can **read** the code and give a verdict. Or it can write its own sim
 *Matthews correlation with the true labels: 1 is perfect, 0 is no better than chance. Registered seed; every row is a pre-registered comparison. Over three seeds the
 7B's MBPP+ gain is smaller, +0.09 [0.02, 0.17]. DeepSeek reads much better on MBPP+ when the prompt lists the answers in the other order, so it was tested against both orders. For the Qwen models the order used here was the better one wherever both were run.*
 
-- **The 7B and 14B should not just read.** Reading, the 7B accepted 47% of the incorrect held-out programs, and with a reference 16%. On MBPP+ the 14B went from 31% to 19%.
+- **A small model should not just read.** Reading, the 7B accepted 47% of the incorrect held-out programs, and with a reference 16%.
+- **The better a model reads, the less a reference adds.** The 14B's reference helped on MBPP+, where false accepts fell from 31% to 19%. On HumanEval+ it was not clearly better: there the 14B reads much better than the 7B, but its references are no better.
 - **Reading is not just set too leniently, at least for the 7B.** With the best order of the answers and the best cut-off on its own probabilities, chosen on the very problems it is tested on, its reading still trails its reference by 0.17 [0.04, 0.26] on HumanEval+.
   On MBPP+ the lead is no longer certain (+0.08 [-0.01, 0.13]; [results](reports/best-cutoff/best_cutoff.md), exploratory).
 - **It is not shown for another model family.** DeepSeek's reference clearly beat only the weaker of its two reading prompts, and a better cut-off did as well.
 - **But only on problems they can solve.** On newer LeetCode problems just a third of the 7B's references were right. Once a stronger model's code was added, no advantage was left (+0.02 [-0.14, 0.18], exploratory).
 - **The three Claude models gain nothing from a reference**, because they already read this code well. They still missed most errors when another Claude model wrote the code: 65% for Opus by reading.
-- **Why:** a reference wins on the problems that the verifier solved and loses on the others ([results](reports/error-model/solved_split.md)). It has to be right in roughly half to two thirds of cases for the open models and nearly always for Claude.
+- **Why:** a reference wins on the problems that the verifier solved and loses on the others ([results](reports/error-model/solved_split.md)). On the same HumanEval+ problems it had to be right in about 53% of cases for the 7B, 80% for the 14B and nearly always for Claude. It was right in 81%, 80% and 91-97%.
   Even the benchmark's official solutions, used as references, reject correct code when the test inputs lie outside the problem ([results](reports/error-model/official_check.md)).
-- **A stronger model is better used to write the program.** A reference is a program too. Keeping it as the answer did as well as using it to pick one of ten candidates, or better, in ten of eleven runs, and one point worse in the other ([results](reports/own-program/own_program.md)).
+- **A stronger model is better used to write the program.** A reference is a program too. Keeping it as the answer did as well as using it to pick one of ten candidates, or better, in eleven of twelve runs, and one point worse in the other ([results](reports/own-program/own_program.md)).
 - **A weak coder can hardly use a rejection.** When the 1.5B's rejected answers went back to it, 58% of the wrong ones came back as the same program. The pipeline solved 57.2% of 399 problems without a verifier, 58.5% with the 7B's reading and 59.6% with its reference.
   Throwing a rejected answer away and asking the task again would have solved 66.2% with the same reference ([results](reports/repair-pipeline/repair_pipeline.md)).
 - **Some of what strong verifiers "miss" is doubtful in the benchmark itself.** How much depends on who judges the labels, so the results are given under several rules.
@@ -58,8 +60,8 @@ Every prompt, reply and setting is logged, and verdicts are always worked out fr
 
 ## Predictions made in advance
 
-55 predictions, with their tests and settings, were committed here before the results that decide them. 45 predicted a direction, and 35 of these have been decided: 25 were confirmed, 9 were not,
-and one was met only on its point estimate. The other 10 wait for runs that are under way. Seventeen of the 25 survive a correction for the number of tests ([details](reports/multiplicity/multiplicity.md)). The [lab notebook](notebook/LAB_NOTEBOOK.md) has every plan, result and correction with its date, including two faults found in the harness and what they changed.
+55 predictions, with their tests and settings, were committed here before the results that decide them. 45 predicted a direction, and 38 of these have been decided: 26 were confirmed, 11 were not,
+and one was met only on its point estimate. The other 7 wait for runs that are under way. Eighteen of the 26 survive a correction for the number of tests ([details](reports/multiplicity/multiplicity.md)). The [lab notebook](notebook/LAB_NOTEBOOK.md) has every plan, result and correction with its date, including two faults found in the harness and what they changed.
 
 ## Repository
 
