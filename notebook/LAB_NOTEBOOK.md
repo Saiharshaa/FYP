@@ -3014,3 +3014,31 @@ So OpenClaw's runtime alone does not do it: with the prompt in the message the 7
 | H | A with one more sentence in the skill: "Write it in plain steps with loops and named variables, not as a single expression." |
 
 If one change to the skill's text brings the share close to F, a third version of the skill gets it, with predictions of its own and new seeds, after a check on the pilot that the references are also right more often. A change to the skill is preferred to one in the adapter, because it works in any OpenClaw.
+
+## 2026-12-30 (18:31): RESULT (exploratory): the place of the instructions matters, not OpenClaw's prompt; and the rule for a third version
+
+**Result of the plan of 17:57** (40 pilot problems, seed 0, the same problems in every line; the reply is cut off after `reference` and nothing is run).
+
+| | what the 7B gets | only one statement | minus A, points |
+|---|---|---|---|
+| A | as OpenClaw sends it | 48% [32, 62] |  |
+| B | A without the skill's last line | 42% [28, 57] | -5 [-12, 0] |
+| C | A with the request repeated after the skill | 32% [18, 48] | -15 [-30, -2] |
+| D | A without OpenClaw's system prompt | 45% [30, 60] | -2 [-12, 5] |
+| E | the harness's prompt in the message, with OpenClaw's system prompt and tools | 26% [13, 41] | -23 [-36, -10] |
+| F | the harness's prompt alone | 18% [8, 30] | -30 [-45, -15] |
+| G | F with the skill's last line | 20% [8, 32] | -28 [-42, -15] |
+| H | A with a sentence in the skill that asks for plain steps | 8% [0, 18] | -40 [-55, -25] |
+
+- OpenClaw's long system prompt is not the cause (D), and the skill's last line is not either (B, G).
+- The same instructions in the user's message instead of a loaded skill bring the share close to the harness's (E against A, F). Repeating the request after the skill helps by about half as much (C).
+- One sentence in the skill removes nearly all one-statement references (H). Whether they are then right more often is not known yet: with more than one statement, too, the skill's references were right less often than the harness's (65% against 80%).
+
+**Four more versions were added after A to D had been seen,** to separate what is left: I, the skill's text as a second message of the user instead of a tool's answer; J, the problem and the skill's text in one message without anything of OpenClaw; K, an OpenClaw agent of its own without tools, whose `AGENTS.md` holds the skill's words; L, the same agent with these words in the message, as OpenClaw writes a command. K is the natural form for a verifier in a team of agents: OpenClaw puts `AGENTS.md` into every request, so nothing has to be loaded, no adapter is needed, and the agent can do nothing but answer.
+
+**Rule for a third version, written before K to L were looked at and before any of these references was executed.**
+
+1. Two ways are checked on the pilot with whole replies (seeds 0-2, 120 turns each) and scored in the sandbox: H, the skill with the added sentence, and K, the agent of its own, end to end in OpenClaw. The loaded skill as it is (A) is run beside them.
+2. Measure: right references out of all 120 turns, an unusable reply counted as not right. A way goes on only if its share is higher than A's with a 95% interval above zero (paired by problem).
+3. If both pass, the one with the higher share is taken. Within 5 points the agent of its own is taken, because it needs neither an adapter nor a tool call. If none passes, there is no third version.
+4. There is one third version only, on the held-out problems with new seeds 6-8 and with two predictions of its own (O7, O8), registered after the pilot check and before its run. The second version (O5, O6) is run and reported as registered.

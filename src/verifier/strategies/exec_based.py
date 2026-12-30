@@ -177,6 +177,9 @@ DIFFREF_OPENCLAW = ExecStrategy("diffref-openclaw", "OpenClaw agent turn with th
 # itself (message = /diffref-oracle + spec only; config openclaw/openclaw-claude.json5). Same harness 2 as diffref-v2.
 DIFFREF_OPENCLAW_SKILL = ExecStrategy("diffref-openclaw-skill", "OpenClaw skill diffref-oracle (openclaw/run_diffref_pilot.py --mode skill)",
                                       max_tokens=1536, kind="diffref", harness=2)
+# diffref-openclaw-agent (2026-12-30): the same instructions as the AGENTS.md of an OpenClaw agent without tools (openclaw/run_agent.py). Same harness 2.
+DIFFREF_OPENCLAW_AGENT = ExecStrategy("diffref-openclaw-agent", "OpenClaw agent with the skill's text in AGENTS.md (openclaw/run_agent.py)",
+                                      max_tokens=1536, kind="diffref", harness=2)
 # agree-v2 (pre-registered 2026-12-22, A1): reference-free baseline in the style of MBR-exec. Runs every candidate on
 # diffref-v2's own gen_inputs and records a digest of each output; it never judges a candidate (verdict None).
 # Selection by largest group of identical outputs is computed in verifier.analysis.agreement.
@@ -194,7 +197,7 @@ DIFFREF_V2_EXAMPLE = ExecStrategy("diffref-v2-example", DIFFREF_V2_TEMPLATE, max
 # only inputs that the benchmark's contract calls valid; a program labelled correct that differs there is wrong by the benchmark's own standard.
 DIFFREF_V2_CONTRACT = ExecStrategy("diffref-v2-contract", DIFFREF_V2_TEMPLATE, max_tokens=1536, kind="diffref", harness=7, source="diffref-v2")
 EXEC_STRATEGIES = {s.name: s for s in (SELFTEST, DIFFREF, SELFTEST_V2, DIFFREF_V2, DIFFREF_PERF, DIFFREF_V2_LONG, DIFFREF_NEMOIR,
-                                       DIFFREF_OPENCLAW, DIFFREF_OPENCLAW_SKILL, AGREE_V2, DIFFREF_V2_STRICT, DIFFREF_V2_OFFICIAL,
+                                       DIFFREF_OPENCLAW, DIFFREF_OPENCLAW_SKILL, DIFFREF_OPENCLAW_AGENT, AGREE_V2, DIFFREF_V2_STRICT, DIFFREF_V2_OFFICIAL,
                                        DIFFREF_V2_OFFICIAL_STRICT, DIFFREF_V2_EXAMPLE, DIFFREF_V2_CONTRACT)}
 
 

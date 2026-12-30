@@ -87,3 +87,26 @@ def test_the_7b_gets_the_same_skill_as_claude_and_the_words_that_the_adapter_loo
     here = Path(r.HERE)
     assert (here / "workspace-local/skills/diffref-oracle/SKILL.md").read_bytes() == (here / "workspace/skills/diffref-oracle/SKILL.md").read_bytes()
     assert r.NAMED_SKILL.startswith(tool_adapter.NAMED) and "WORKSPACE_DIR" in r.CONFIG.read_text()
+
+
+def test_the_agent_of_its_own_gets_the_skills_words_in_its_file_and_only_the_problem_in_a_message(monkeypatch):
+    """run_agent.py changes the runner that it imports. The changes are undone after the test."""
+    import importlib.util
+    import run_local_skill as runner
+    for name in ("CONFIG", "LOCAL_WORKSPACE", "STRATEGY", "NAMED_SKILL", "skill_message"):
+        monkeypatch.setattr(runner, name, getattr(runner, name))
+    monkeypatch.setattr(runner.server_up, "__defaults__", runner.server_up.__defaults__)
+    folder = Path(runner.__file__).parent
+    spec = importlib.util.spec_from_file_location("run_agent", folder / "run_agent.py")
+    spec.loader.exec_module(importlib.util.module_from_spec(spec))
+    rows, problems = [{"problem_id": "HumanEval/0", "candidate_id": "c"}], {"HumanEval/0": {"entry_point": "f", "prompt": "def f(x):\n    \"\"\"Double x.\"\"\"\n"}}
+    ((seed, problem, candidate, message),) = runner.turns("skill", rows, problems, [6])
+    assert (seed, problem, candidate) == (6, "HumanEval/0", "*") and message.startswith("Function name: f\n") and "Double x." in message and "/" not in message.splitlines()[0]
+    r = runner.record("skill", "g", 6, problem, candidate, message, {"ok": True, "final": "x"}, "", 1.0)
+    from verifier.strategies.exec_based import EXEC_STRATEGIES
+    assert r.strategy == "diffref-openclaw-agent" and EXEC_STRATEGIES[r.strategy].kind == "diffref" and EXEC_STRATEGIES[r.strategy].harness == EXEC_STRATEGIES["diffref-v2"].harness
+    skill, agents = (folder / "workspace-local/skills/diffref-oracle/SKILL.md").read_text().split("---\n", 2)[2].strip(), (runner.LOCAL_WORKSPACE / "AGENTS.md").read_text()
+    note = (folder / "workspace-local/AGENTS.md").read_text().split("\n\n", 1)[1]
+    assert agents == f"# Verifier agent\n\n{skill}\n\n{note}" and not (runner.LOCAL_WORKSPACE / "skills").exists()
+    config = runner.CONFIG.read_text()
+    assert "supportsTools: false" in config and 'deny: ["*"' in config and "127.0.0.1:8080" in config

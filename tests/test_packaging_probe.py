@@ -27,11 +27,14 @@ def test_as_openclaw_sends_it_only_the_problem_and_the_seed_change():
 
 def test_each_condition_changes_one_thing():
     a = pp.request(base(), "A", PROBLEM, 0)["messages"]
-    got = {c: pp.request(base(), c, PROBLEM, 0) for c in pp.WHAT}
+    got = {c: pp.request(base(), c, PROBLEM, 0) for c in pp.WHAT if c not in pp.BASE}
     assert got["B"]["messages"][:4] == a[:4] and got["B"]["messages"][4]["content"] == SKILL.replace("Reply with the code block only. Do not run any code.\n", "")
     assert got["C"]["messages"][:5] == a and got["C"]["messages"][5]["role"] == "user" and got["C"]["messages"][5]["content"].startswith("Function name: f\n")
     assert got["D"]["messages"] == a[1:] and "tools" in got["D"]
     assert got["H"]["messages"][:4] == a[:4] and got["H"]["messages"][4]["content"] == SKILL.replace("Do not repeat the docstring.", "Do not repeat the docstring." + pp.PLAIN_STEPS)
+    assert got["I"]["messages"] == a[:3] + [{"role": "user", "content": SKILL}] and "tools" in got["I"]
+    j = got["J"]["messages"]
+    assert len(j) == 1 and "tools" not in got["J"] and j[0]["content"].startswith("Function name: f\n") and j[0]["content"].endswith(SKILL)
     e = got["E"]["messages"]
     assert [m["role"] for m in e] == ["system", "user", "user"] and "You are building a test oracle" in e[1]["content"] and "tools" in got["E"]
     f, g = got["F"]["messages"], got["G"]["messages"]
@@ -47,3 +50,16 @@ def test_a_skill_without_the_expected_words_is_an_error():
 def test_summary():
     rows = [{"condition": "A", "problem": p, "seed": 0, "statements": n} for p, n in (("p", 1), ("q", 1), ("r", 4), ("s", None))]
     assert "| A | as OpenClaw sends it | 0 | 3 of 4 | 67%" in pp.summary(rows)
+    more = rows + [{"condition": "F", "problem": p, "seed": 0, "statements": n} for p, n in (("p", 5), ("q", 1), ("r", 6), ("s", 3))]
+    d = pp.table(more)["F"]["minus A"]
+    assert d["pairs"] == 3 and abs(d["diff"] + 1 / 3) < 1e-9 and pp.table(more)["A"]["minus A"] is None and "| -33 [" in pp.summary(more)
+
+
+def test_an_agent_without_tools_gets_the_instructions_from_its_file_or_in_the_message():
+    b = base(); b["messages"] = b["messages"][:3]; del b["tools"], b["tool_choice"]
+    k, m = (pp.request(b, c, PROBLEM, 5) for c in "KL")
+    assert [x["role"] for x in k["messages"]] == ["system", "user", "user"] and k["seed"] == m["seed"] == 5 and k["messages"][0] == b["messages"][0]
+    assert k["messages"][1]["content"].startswith("[Wed 17:32] Function name: f\n") and k["messages"][1]["content"].endswith("\n\nRuntime: agent=main | x") and "test oracle" not in k["messages"][1]["content"]
+    assert m["messages"][1]["content"].startswith("[Wed 17:32] You are building a test oracle") and "\n\nUser input:\nFunction name: f\n" in m["messages"][1]["content"]
+    agents = (Path(pp.__file__).parent / "workspace-agent/AGENTS.md").read_text()
+    assert pp.SKILL_TEXT in agents and "OpenClaw runtime context" in agents

@@ -4,7 +4,7 @@ The same model with the same instructions wrote one-line references far more oft
 the body of `reference` (docstring left out, inner statements included) and sets them beside what the sandbox found: a reference is right if the benchmark's
 official solution agrees with it on all its inputs. Logs only, nothing is run.
 
-    python -m verifier.analysis.reference_style --out reports/openclaw-skill
+    PYTHONPATH=src python -m verifier.analysis.reference_style --out reports/openclaw-skill
 """
 from __future__ import annotations
 
@@ -25,10 +25,15 @@ RUNS = {  # name: (run with the references, strategy, and the file with the chec
     "Haiku, OpenClaw skill, held-out": ("gen-heldout-haiku-openclaw-skill", "diffref-openclaw-skill"),
     "7B, harness, pilot": ("gen-pilot-mac-x7b", "diffref-v2", "artefact_checks.v2.jsonl"),
     "7B, OpenClaw with the prompt in the message, pilot": ("gen-pilot-mac-x7b-openclaw", "diffref-openclaw"),
+    "7B, OpenClaw after the skill is loaded, pilot": ("gen-pilot-mac-x7b-openclaw-loaded", "diffref-openclaw-skill"),
+    "7B, OpenClaw after the skill is loaded, plain steps asked for, pilot": ("gen-pilot-mac-x7b-openclaw-steps", "diffref-openclaw-skill"),
+    "7B, OpenClaw agent with AGENTS.md, pilot": ("gen-pilot-mac-x7b-openclaw-agent", "diffref-openclaw-agent"),
+    "7B, OpenClaw agent with AGENTS.md, held-out": ("gen-heldout-mac-x7b-openclaw-agent", "diffref-openclaw-agent"),
 }
-
-
 PAIR = ("7B, harness, held-out", "7B, OpenClaw skill, held-out")
+COMPARE = [("7B, OpenClaw agent with AGENTS.md, pilot", "7B, OpenClaw after the skill is loaded, pilot"), ("7B, OpenClaw agent with AGENTS.md, pilot", "7B, harness, pilot"),
+           ("7B, OpenClaw after the skill is loaded, plain steps asked for, pilot", "7B, OpenClaw after the skill is loaded, pilot"), ("7B, OpenClaw after the skill is loaded, pilot", "7B, harness, pilot"),
+           ("7B, OpenClaw agent with AGENTS.md, held-out", "7B, OpenClaw skill, second version, held-out"), ("7B, OpenClaw agent with AGENTS.md, held-out", "7B, harness, held-out")]
 
 
 def statements(response: str) -> int | None:
@@ -44,14 +49,26 @@ def statements(response: str) -> int | None:
     return None
 
 
-def rows(results: str, run: str, strategy: str, checks: str = "artefact_checks.jsonl") -> list[dict]:
-    """One row per reference that could be read: problem, seed, statements, and whether it was right (None: it could not be used). A reference without a
-    check is an error, not a wrong reference."""
+def rows(results: str, run: str, strategy: str, checks: str = "artefact_checks.jsonl", every: bool = False) -> list[dict]:
+    """One row per reference that could be read, or with `every` one per turn: problem, seed, statements, and whether it was right (None: it could not be
+    used). A reference without a check is an error, not a wrong reference."""
     d = Path(results) / run
     lines = lambda name: [r for r in map(json.loads, (d / name).read_text().splitlines()) if r["strategy"] == strategy]
     right = {(r["problem_id"], r["seed"]): r["canonical_accepted"] for r in lines(checks)}
     out = [{"problem": r["problem_id"], "seed": r["seed"], "statements": statements(r["response"]), "right": right[r["problem_id"], r["seed"]]} for r in lines("log.jsonl")]
-    return [r for r in out if r["statements"]]
+    return [r for r in out if every or r["statements"]]
+
+
+def difference(a: list[dict], b: list[dict], n: int = 10_000, seed: int = 0) -> dict:
+    """How much more often a turn gives a right reference in run a than in run b. Every turn counts, so an unusable reply is not right. The interval
+    resamples problems, which both runs must share; their seeds may differ."""
+    share_of = lambda x: {p: mean(r["right"] is True for r in x if r["problem"] == p) for p in {r["problem"] for r in x}}
+    x, y = share_of(a), share_of(b)
+    if x.keys() != y.keys():
+        raise ValueError("the runs cover different problems")
+    d = np.array([x[p] - y[p] for p in sorted(x)])
+    ci = np.percentile(d[np.random.default_rng(seed).integers(0, len(d), (n, len(d)))].mean(axis=1), [2.5, 97.5])
+    return {"a": mean(x.values()), "b": mean(y.values()), "diff": float(d.mean()), "ci": [float(v) for v in ci], "turns": [len(a), len(b)]}
 
 
 def pairs(a: list[dict], b: list[dict]) -> dict:
@@ -96,11 +113,13 @@ def build(results: str = "results") -> dict:
                      "right, one statement": share(x, lambda r: r["right"] is True, one), "right, more": share(x, lambda r: r["right"] is True, more), "right": share(x, lambda r: r["right"] is True)}
     if PAIR[0] in read and PAIR[1] in read:  # seed 1 of the first version hardly ever loaded the skill
         out["same problem and seed"] = pairs(read[PAIR[0]], [r for r in read[PAIR[1]] if r["seed"] != 1])
+    if ready := [(a, b) for a, b in COMPARE if a in read and b in read]:
+        out["right, of all turns"] = [{"first": a, "second": b, **difference(*(rows(results, *RUNS[k], every=True) for k in (a, b)))} for a, b in ready]
     return out
 
 
 def markdown(d: dict) -> str:
-    both, d = d.get("same problem and seed"), {k: v for k, v in d.items() if k != "same problem and seed"}
+    both, turns, d = d.get("same problem and seed"), d.get("right, of all turns"), {k: v for k, v in d.items() if k not in ("same problem and seed", "right, of all turns")}
     p = lambda s: "-" if s["share"] is None else f"{s['share']:.0%} [{100 * s['ci'][0]:.0f}, {100 * s['ci'][1]:.0f}] of {s['n']}"
     L = ["# How short are the references, and are the short ones right? (exploratory)", "", "Statements in the body of `reference`. Right: the official solution agrees with it on all its inputs. 95% bootstrap over problems.", "",
          "| run | references read | median statements | only one statement | right, if one statement | right, if more | right |", "|---|---|---|---|---|---|---|"]
@@ -108,6 +127,9 @@ def markdown(d: dict) -> str:
     if both:
         L += ["", f"The same problem and seed: {PAIR[0]}, then {PAIR[1]} (seeds 0 and 2).", "", "| statements | references | right in the first | right in the second | lost |", "|---|---|---|---|---|"]
         L += [f"| {k} | {v['references']} | {v['right in the first']} | {v['right in the second']} | {v['lost']} |" for k, v in both.items()]
+    if turns:
+        L += ["", "Right references out of all turns, an unusable reply counted as not right.", "", "| first | second | right in the first | right in the second | difference |", "|---|---|---|---|---|"]
+        L += [f"| {t['first']} | {t['second']} | {t['a']:.0%} | {t['b']:.0%} | {100 * t['diff']:+.0f} points [{100 * t['ci'][0]:.0f}, {100 * t['ci'][1]:.0f}] |" for t in turns]
     return "\n".join(L) + "\n"
 
 

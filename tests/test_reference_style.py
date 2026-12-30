@@ -42,3 +42,12 @@ def test_pairs_of_the_same_problem_and_seed():
     assert rs.pairs(a, b) == {"more, then more": {"references": 1, "right in the first": 1, "right in the second": 1, "lost": 0},
                               "more, then one": {"references": 1, "right in the first": 1, "right in the second": 0, "lost": 1},
                               "one, then one": {"references": 1, "right in the first": 0, "right in the second": 1, "lost": 0}}
+
+
+def test_right_of_all_turns_counts_unusable_replies_and_pairs_the_problems():
+    r = lambda p, seed, right: {"problem": p, "seed": seed, "statements": 1, "right": right}
+    a, b = [r("p", 0, True), r("p", 1, None), r("q", 0, True), r("q", 1, True)], [r("p", 5, False), r("q", 5, True)]
+    d = rs.difference(a, b)
+    assert (d["a"], d["b"], d["diff"], d["turns"]) == (0.75, 0.5, 0.25, [4, 2]) and d["ci"][0] <= 0.25 <= d["ci"][1]
+    with pytest.raises(ValueError):
+        rs.difference(a, b[:1])
