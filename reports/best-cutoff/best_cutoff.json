@@ -2543,6 +2543,15 @@
         ],
         "replayed": 8270,
         "verdicts": 8280
+      },
+      "direct": {
+        "implied": 0.9013425631403366,
+        "saved": 0.8996376811594203,
+        "seeds": [
+          0
+        ],
+        "replayed": 2760,
+        "verdicts": 2760
       }
     },
     "reference_rates": {

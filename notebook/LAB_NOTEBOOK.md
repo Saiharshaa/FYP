@@ -2404,3 +2404,19 @@ On the 276 unused MBPP+ problems the last number is -0.04 [-0.12, 0.06]. These t
 Holm's method over the 38 decided predictions keeps 18 of 26 confirmed ones; lost: F2, R1, L2, B2, B2g, M1, N1, L5.
 
 **Fixed now, before X5, X6 and X7 are run (descriptive, no entry of the register):** when all six pairs have both reading prompts, the same mean will also be given with CORRECT first, and with the better of the two prompts for each pair. The better one is the one with the higher MCC on these same problems, which favours reading. For the 7B on MBPP+ the outcome is known from the replay (entry of 03:30). For the 14B nothing is known on either benchmark beyond the pilot.
+
+## 2026-12-30 (10:45): RESULT: X5 confirmed, the 7B against its other reading prompt on the unused MBPP+ problems (plan 3495c2e; outcome worked out in advance in 4bdfb7a)
+
+The run finished at 10:39: 2,760 verdicts by reading with CORRECT listed first, seed 0, on the 276 unused problems. The reference's verdicts are those of C1.
+
+| 7B, unused MBPP+ | MCC | incorrect code accepted | correct code rejected |
+|---|---|---|---|
+| reading, CORRECT first (new) | 0.31 | 78.8% | 2.3% |
+| reading, INCORRECT first (C1) | 0.48 | 44.6% | 10.8% |
+| reference | 0.62 | 19.5% | 18.3% |
+
+- **X5 confirmed.** MCC +0.31 [0.22, 0.40] in favour of the reference. It survives Holm's correction. The second program gives the same difference.
+- **The forecast of 03:10 was exact.** It said 2,483 of 2,760 accepted, FAR 78.8%, FRR 2.3%, MCC 0.31 and +0.31 [0.22, 0.40], and the run gave these numbers. Compared one by one, all 2,760 verdicts are the ones that follow from the saved probabilities and the shared random number of seed 0. So the test added no new information about the 7B. It does show that the replay behind the cut-off test is right on answers that did not exist when it was written.
+- **For the 7B the order used in the registered tests was the stronger one on both benchmarks** (MCC 0.53 against 0.40 on HumanEval+, 0.48 against 0.31 on MBPP+). Its gains therefore do not come from a weak reading prompt.
+
+Holm's method over the 39 decided predictions keeps 19 of 27 confirmed ones; lost: F2, R1, L2, B2, B2g, M1, N1, L5. Still open: X6, X7, N2, N3, O3, O4.

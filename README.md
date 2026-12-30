@@ -27,7 +27,7 @@ A verifier can **read** the code and give a verdict. Or it can write its own sim
 | Claude Opus 5.5 | HumanEval+, 123 held out | 0.93 | 0.93 | 0.00 [-0.05, 0.04] |
 
 *Matthews correlation with the true labels: 1 is perfect, 0 is no better than chance. Registered seed; every row is a pre-registered comparison. Over three seeds the
-7B's MBPP+ gain is smaller, +0.09 [0.02, 0.17]. DeepSeek reads much better on MBPP+ when the prompt lists the answers in the other order, so it was tested against both orders. For the Qwen models the order used here was the better one wherever both were run.*
+7B's MBPP+ gain is smaller, +0.09 [0.02, 0.17]. DeepSeek reads much better on MBPP+ when the prompt lists the answers in the other order, so it was tested against both orders. For the Qwen models the order used here was the better one wherever both were run. Against the other order the 7B's gain is larger on both benchmarks (+0.31 [0.22, 0.40] on MBPP+, also registered).*
 
 - **A small model should not just read.** Reading, the 7B accepted 47% of the incorrect held-out programs, and with a reference 16%.
 - **The better a model reads, the less a reference adds.** The 14B's reference helped on MBPP+, where false accepts fell from 31% to 19%. On HumanEval+ it was not clearly better: there the 14B reads much better than the 7B, but its references are no better.
@@ -60,8 +60,8 @@ Every prompt, reply and setting is logged, and verdicts are always worked out fr
 
 ## Predictions made in advance
 
-55 predictions, with their tests and settings, were committed here before the results that decide them. 45 predicted a direction, and 38 of these have been decided: 26 were confirmed, 11 were not,
-and one was met only on its point estimate. The other 7 wait for runs that are under way. Eighteen of the 26 survive a correction for the number of tests ([details](reports/multiplicity/multiplicity.md)). The [lab notebook](notebook/LAB_NOTEBOOK.md) has every plan, result and correction with its date, including two faults found in the harness and what they changed.
+55 predictions, with their tests and settings, were committed here before the results that decide them. 45 predicted a direction, and 39 of these have been decided: 27 were confirmed, 11 were not,
+and one was met only on its point estimate. The other 6 wait for runs that are under way. Nineteen of the 27 survive a correction for the number of tests ([details](reports/multiplicity/multiplicity.md)). The [lab notebook](notebook/LAB_NOTEBOOK.md) has every plan, result and correction with its date, including two faults found in the harness and what they changed.
 
 ## Repository
 

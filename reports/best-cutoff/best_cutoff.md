@@ -30,6 +30,6 @@ Check of the method: share of candidates accepted at temperature 0.7, as the pro
 | Verifier, problems | INCORRECT first | CORRECT first | replies without a verdict | saved verdicts that follow from the probabilities and the server's random numbers |
 |---|---|---|---|---|
 | 7B, HumanEval+ held-out | 71.1% / 76.4% | 88.9% / 89.4% | 0 | 7,380 of 7,380 (100.00%) |
-| 7B, MBPP+ unused | 66.3% / 71.5% | - | 0 | 8,270 of 8,280 (99.88%) |
+| 7B, MBPP+ unused | 66.3% / 71.5% | 90.1% / 90.0% | 0 | 11,030 of 11,040 (99.91%) |
 | DeepSeek, HumanEval+ held-out | 27.1% / 24.2% | 71.8% / 71.2% | 0 | 2,446 of 2,460 (99.43%) |
 | DeepSeek, MBPP+ unused | 14.1% / 9.9% | 72.3% / 72.5% | 0 | 5,470 of 5,520 (99.09%) |
