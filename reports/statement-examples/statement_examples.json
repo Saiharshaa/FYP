@@ -2359,6 +2359,34 @@
       "all labels": 0,
       "first rater": 69,
       "Claude's references": 38
+    },
+    "incorrect let through": {
+      "7B": {
+        "verifier": 195,
+        "examples": 132,
+        "both": 111,
+        "contested, first rater": {
+          "verifier": 65,
+          "examples": 69
+        },
+        "contested, Claude's references": {
+          "verifier": 35,
+          "examples": 38
+        }
+      },
+      "Claude Opus": {
+        "verifier": 64,
+        "examples": 132,
+        "both": 64,
+        "contested, first rater": {
+          "verifier": 37,
+          "examples": 69
+        },
+        "contested, Claude's references": {
+          "verifier": 32,
+          "examples": 38
+        }
+      }
     }
   }
 }

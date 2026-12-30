@@ -161,3 +161,5 @@ Examples alone: all labels: 31% / 0% / 0.75 (0 candidates left out); first rater
 | Claude Opus, reference, seed 2, all labels | 16% / 5% / 0.80 | +0.05 [-0.04, +0.13] |
 | Claude Opus, reference, seed 2, first rater | 8% / 5% / 0.86 | +0.01 [-0.08, +0.08] |
 | Claude Opus, reference, seed 2, Claude's references | 8% / 5% / 0.86 | +0.06 [-0.03, +0.15] |
+
+Incorrect candidates let through (reading, INCORRECT first, seed 0): 7B 195, the examples 132, both 111, contested, first rater 65 and 69, contested, Claude's references 35 and 38; Claude Opus 64, the examples 132, both 64, contested, first rater 37 and 69, contested, Claude's references 32 and 38.

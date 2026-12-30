@@ -305,7 +305,7 @@ def disputed(results: str = "results", corpus: str = "mbpp100-mac-q15b") -> dict
 def first_mbpp_sample(results: str = "results") -> dict:
     """The 100 MBPP+ problems of the first sample, the only MBPP+ problems that a frontier model judged (added last, see the notebook). With and without contested labels."""
     ok, drop = passed(results, ["mbpp100-mac-q15b"]), {"all labels": set(), **disputed(results)}
-    out = {"examples alone": {}, "minus the examples": {}, "left out": {k: len(v) for k, v in drop.items()}}
+    out = {"examples alone": {}, "minus the examples": {}, "left out": {k: len(v) for k, v in drop.items()}, "incorrect let through": {}}
     for v, run in (("7B", "verify-mbpp100-mac-x7b"), ("Claude Opus", "verify-mbpp100-claude")):
         for name, strategy in (("reading, INCORRECT first", SWAPPED), ("reading, CORRECT first", PLAIN), ("reference", REF)):
             for seed in (0, 1, 2):
@@ -317,6 +317,10 @@ def first_mbpp_sample(results: str = "results") -> dict:
                     x = [i for i in items if (i.problem_id.split(":", 1)[-1], i.candidate_id.split("#s")[0]) not in gone]
                     out["examples alone"].setdefault(rule, rates(alone(x, ok)))
                     out["minus the examples"][f"{v}, {name}, seed {seed}, {rule}"] = {**rates(x), **versus(x, alone(x, ok))}
+                if strategy == SWAPPED and seed == 0:  # do the two let through the same incorrect candidates?
+                    let = lambda t: {(i.problem_id.split(":", 1)[-1], i.candidate_id.split("#s")[0]) for i in t if i.verdict and not i.correct}
+                    a, b = let(items), let(alone(items, ok))
+                    out["incorrect let through"][v] = {"verifier": len(a), "examples": len(b), "both": len(a & b), **{f"contested, {k}": {"verifier": len(a & g), "examples": len(b & g)} for k, g in drop.items() if g}}
     return out
 
 
@@ -366,7 +370,8 @@ def main(argv=None):
     q = lambda x: f"{x['far']:.0%} / {x['frr']:.0%} / {x['mcc']:.2f}"
     text += "\n# The first MBPP+ sample, 100 problems, with Claude Opus (added last)\n\nExamples alone: " + "; ".join(f"{k}: {q(x)} ({first['left out'][k]} candidates left out)" for k, x in first["examples alone"].items()) \
         + ".\n\n| verifier, strategy, seed, labels | accepted / rejected / MCC | MCC minus the examples [95% CI] |\n|---|---|---|\n" \
-        + "".join(f"| {k} | {q(x)} | {x['diff']:+.2f} [{x['ci'][0]:+.2f}, {x['ci'][1]:+.2f}] |\n" for k, x in first["minus the examples"].items())
+        + "".join(f"| {k} | {q(x)} | {x['diff']:+.2f} [{x['ci'][0]:+.2f}, {x['ci'][1]:+.2f}] |\n" for k, x in first["minus the examples"].items()) \
+        + "\nIncorrect candidates let through (reading, INCORRECT first, seed 0): " + "; ".join(f"{k} {x['verifier']}, the examples {x['examples']}, both {x['both']}" + "".join(f", {r} {y['verifier']} and {y['examples']}" for r, y in x.items() if r.startswith("contested")) for k, x in first["incorrect let through"].items()) + ".\n"
     (out / "statement_examples.json").write_text(json.dumps({**rep, "without wrong examples": right, "LiveCodeBench": lcb, "all HumanEval+": he, "own tests": own, "first MBPP+ sample": first}, indent=2))
     (out / "statement_examples.md").write_text(text)
     print(text)

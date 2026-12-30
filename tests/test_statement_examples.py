@@ -106,3 +106,4 @@ def test_the_first_mbpp_sample_drops_the_same_candidates_on_both_sides(monkeypat
     assert (out["examples alone"]["all labels"]["far"], out["examples alone"]["rule"]["far"]) == (0.5, 0) and out["examples alone"]["rule"]["mcc"] == 1
     a, b = (out["minus the examples"][f"Claude Opus, reading, INCORRECT first, seed 0, {k}"] for k in ("all labels", "rule"))
     assert (a["far"], a["frr"]) == (0.5, 0.5) and (b["far"], b["frr"]) == (0, 0.5) and b["diff"] == pytest.approx(b["mcc"] - 1)
+    assert out["incorrect let through"]["Claude Opus"] == {"verifier": 1, "examples": 1, "both": 1, "contested, rule": {"verifier": 1, "examples": 1}}

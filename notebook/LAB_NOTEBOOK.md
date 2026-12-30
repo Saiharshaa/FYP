@@ -2917,7 +2917,7 @@ Plan: the entry before this one, committed as `be369f0` before any of these numb
 | Opus, reference | 13% / 3% / 0.84 | 6% / 3% / 0.91 | 6% / 3% / 0.90 |
 | minus the examples | +0.10 [0.02, 0.18] | +0.05 [-0.02, 0.11] | +0.10 [0.02, 0.18] |
 
-Seeds 1 and 2 give +0.04 and +0.05 for reading and +0.07 and +0.05 for the reference, none of them clear. Disputed labels do not explain it: the examples let through many of the same candidates.
+Seeds 1 and 2 give +0.04 and +0.05 for reading and +0.07 and +0.05 for the reference, none of them clear. Disputed labels do not explain it: every incorrect candidate that Opus let through by reading also passes the example (64 of 64, seed 0), and so do all 69 that the first rater contested, of which Opus let through 37.
 
 **What stays true.** Opus lets through half as much incorrect code there as the examples do. If a missed bug costs twice as much as a needless rejection, its reading is cheaper than the examples by 10.5 per 100 candidates [3.4, 18.3]. The 7B's checked reference reaches 0.79 on the same problems, level with Opus (Opus minus checked +0.02 [-0.08, 0.10]).
 
