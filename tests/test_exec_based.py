@@ -145,6 +145,19 @@ def test_official_strict_harness_makes_both_changes():
             assert decide("diffref", parse_result(p.stdout, "@@n@@")) is want, (sol, harness)
 
 
+def test_contract_harness_only_counts_valid_inputs():
+    from verifier.strategies.exec_based import with_contract
+    he = {"entry_point": "half", "prompt": 'def half(n):\n    """Half of an even number."""\n', "contract": '\n    assert n % 2 == 0, "invalid inputs"\n', "canonical_solution": "    return n // 2\n"}
+    mb = {"entry_point": "half", "prompt": '"""Half of an even number."""\n', "contract": '\n  assert n % 2 == 0, "invalid inputs"\n', "canonical_solution": "\ndef half(n):\n  return n // 2\n"}
+    art = "def reference(n):\n    return 'wrong'\n\ndef gen_inputs():\n    return [(3,), (100,), (4,)]\n"
+    odd_differs, even_differs = "def half(n):\n    return n / 2\n", "def half(n):\n    return n // 2 if n < 10 else 0\n"
+    for prob in (he, mb):
+        for sol, want, example in ((odd_differs, True, None), (even_differs, False, {"args": "100", "expected": "50", "how": "returned", "got": "0"})):
+            script = build_script("diffref", sol, art, "half", "@@n@@", harness=7, official=with_contract(prob))
+            r = parse_result(subprocess.run([sys.executable, "-c", script], capture_output=True, text=True, timeout=60).stdout, "@@n@@")
+            assert decide("diffref", r) is want and r["example"] == example and (r["n_inputs"], r["n_valid"]) == (3, 2), (sol, r)
+
+
 def test_other_harnesses_ignore_the_official_solution():
     for kind, h in (("diffref", 1), ("diffref", 2), ("diffref", 3), ("selftest", 2), ("diffperf", 2), ("agree", 2)):
         assert build_script(kind, "s", "a", "f", "n", harness=h, official="secret") == build_script(kind, "s", "a", "f", "n", harness=h)

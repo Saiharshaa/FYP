@@ -190,9 +190,12 @@ DIFFREF_V2_OFFICIAL_STRICT = ExecStrategy("diffref-v2-official-strict", DIFFREF_
 # diffref-v2-example (2026-12-29): the verdicts of diffref-v2, and with a rejection the failing call that has the shortest arguments, so that it can
 # be shown to the coder (verifier.harness.repair_chain).
 DIFFREF_V2_EXAMPLE = ExecStrategy("diffref-v2-example", DIFFREF_V2_TEMPLATE, max_tokens=1536, kind="diffref", harness=6, source="diffref-v2")
+# diffref-v2-contract (2026-12-30): a check of the labels and not a strategy. The verifier's own inputs, the official solution as the reference, and
+# only inputs that the benchmark's contract calls valid; a program labelled correct that differs there is wrong by the benchmark's own standard.
+DIFFREF_V2_CONTRACT = ExecStrategy("diffref-v2-contract", DIFFREF_V2_TEMPLATE, max_tokens=1536, kind="diffref", harness=7, source="diffref-v2")
 EXEC_STRATEGIES = {s.name: s for s in (SELFTEST, DIFFREF, SELFTEST_V2, DIFFREF_V2, DIFFREF_PERF, DIFFREF_V2_LONG, DIFFREF_NEMOIR,
                                        DIFFREF_OPENCLAW, DIFFREF_OPENCLAW_SKILL, AGREE_V2, DIFFREF_V2_STRICT, DIFFREF_V2_OFFICIAL,
-                                       DIFFREF_V2_OFFICIAL_STRICT, DIFFREF_V2_EXAMPLE)}
+                                       DIFFREF_V2_OFFICIAL_STRICT, DIFFREF_V2_EXAMPLE, DIFFREF_V2_CONTRACT)}
 
 
 def problem_imports(prompt: str) -> str:
@@ -482,7 +485,8 @@ assert _OFFICIAL_STRICT_BODY != _OFFICIAL_BODY and _STRICT_LINE in _STRICT_BODY
 _LOOP_START, _LATE, _CRASH, _WRONG = ("_valid = _mismatch = _cerr = _ctime = 0\n", "        _ctime += 1; _mismatch += 1; continue\n",
                                       "    except BaseException:\n        _cerr += 1; _mismatch += 1; continue\n", "    if not _eq(_got, _exp):\n        _mismatch += 1\n")
 assert all(_DIFFREF_BODY_V2.count(x) == 1 for x in (_LOOP_START, _LATE, _CRASH, _WRONG))
-_EXAMPLE_BODY = _DIFFREF_BODY_V2.replace(_LOOP_START, r'''_example = None
+def _with_example(body: str) -> str:
+    return body.replace(_LOOP_START, r'''_example = None
 def _note(args, exp, how, got=""):
     global _example
     try:
@@ -497,19 +501,34 @@ def _note(args, exp, how, got=""):
     _CRASH, _CRASH.replace("BaseException:", "BaseException as e:").replace("continue", '_note(_args, _exp, "raised", _err(e)); continue')).replace(
     _WRONG, _WRONG.replace("_mismatch += 1", '_mismatch += 1; _note(_args, _exp, "returned", _got)')).replace(
     _FINAL_EMIT, _FINAL_EMIT.replace('"candidate_timeouts": _ctime}', '"candidate_timeouts": _ctime, "example": _example}'))
-assert _EXAMPLE_BODY.count("_note(") == 4 and '"example": _example' in _EXAMPLE_BODY
 
-_BODIES = {("diffref", 6): _EXAMPLE_BODY, ("diffref", 5): _OFFICIAL_STRICT_BODY, ("diffref", 4): _OFFICIAL_BODY, ("diffref", 3): _STRICT_BODY, ("agree", 2): _AGREE_BODY, ("selftest", 1): _SELFTEST_BODY, ("diffref", 1): _DIFFREF_BODY,
+
+_EXAMPLE_BODY = _with_example(_DIFFREF_BODY_V2)
+assert _EXAMPLE_BODY.count("_note(") == 4 and '"example": _example' in _EXAMPLE_BODY
+_CONTRACT_BODY = _with_example(_OFFICIAL_BODY)  # harness 7: harness 4 with an example; the official solution comes with its contract (with_contract)
+assert _CONTRACT_BODY.count("_note(") == 4 and "__OFFICIAL__" in _CONTRACT_BODY
+
+_BODIES = {("diffref", 7): _CONTRACT_BODY, ("diffref", 6): _EXAMPLE_BODY, ("diffref", 5): _OFFICIAL_STRICT_BODY, ("diffref", 4): _OFFICIAL_BODY, ("diffref", 3): _STRICT_BODY, ("agree", 2): _AGREE_BODY, ("selftest", 1): _SELFTEST_BODY, ("diffref", 1): _DIFFREF_BODY,
            ("selftest", 2): _SELFTEST_BODY_V2, ("diffref", 2): _DIFFREF_BODY_V2,
            ("diffperf", 2): _DIFFPERF_BODY}
+
+
+def with_contract(problem: dict) -> str:
+    """The official solution with the benchmark's validity rule as the first lines of the function: an invalid input raises an exception, and the
+    harness skips every input that the reference cannot evaluate."""
+    if "def " + problem["entry_point"] not in problem["canonical_solution"]:  # HumanEval: the solution is only the body
+        return problem["prompt"] + problem["contract"] + problem["canonical_solution"]
+    lines = problem["canonical_solution"].split("\n")
+    i = next(i for i, x in enumerate(lines) if re.match(rf"def {re.escape(problem['entry_point'])}\b", x))
+    return "\n".join(lines[:i + 1] + [problem["contract"].strip("\n")] + lines[i + 1:])
 
 
 def build_script(kind: str, solution: str, artefact: str, entry_point: str, nonce: str,
                  harness: int = 1, imports: str = "", official: str | None = None) -> str:
     body = _BODIES[(kind, harness)]
-    if harness in (4, 5):
+    if harness in (4, 5, 7):
         if not official:
-            raise ValueError("harnesses 4 and 5 need the official solution")
+            raise ValueError("harnesses 4, 5 and 7 need the official solution")
         body = body.replace("__OFFICIAL__", ascii(official))
     values = {"NONCE": nonce, "SOL": solution, "ART": artefact, "ENTRY": entry_point,
               "IMPORTS": imports if harness >= 2 else ""}

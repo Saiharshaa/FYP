@@ -2444,3 +2444,33 @@ The label review of 22 to 24 December only covered code labelled *incorrect*. Th
 
 **What will be reported either way:** the labels stay as registered in every table. The number of wrong "correct" labels and the comparisons with corrected labels are given beside them, and case 5 is rewritten.
 
+### First run (11:33): the second expectation did not hold as written, for reasons that are not label errors
+
+6,620 programs, CI runs 52792079779 to 52792122415 (an earlier start at 11:28 ran nothing, because the tests were stored under a name that the job does not look for). All official solutions pass except that of Mbpp/120. **68 of the 4,357 programs labelled correct failed an original test**, on eleven problems, where I had expected a handful on six. I read one program of each group:
+
+| Problems | Programs | Why | Label wrong? |
+|---|---|---|---|
+| HumanEval/38, /50 | 34 | the tests call a helper function from the problem statement, which this check did not supply | no, a fault of this check |
+| Mbpp/293, /120 | 6 | the tests use `math` and rely on the program having imported it | no, a fault of this check |
+| Mbpp/87 | 10 | EvalPlus removed an ambiguous case from the inputs (which of two equal keys wins) | no, a repair by EvalPlus |
+| Mbpp/2, /579 | 11 | EvalPlus ignores the order of the result, the original test does not | no, a repair by EvalPlus |
+| HumanEval/95 | 4 | number as key became text in the file | yes, as expected |
+| Mbpp/104, /140, /145 | 3 | tuples became lists in the file; the programs sort in place or add lists | yes, as expected |
+
+So expectations 2 and 3 hold for the label errors, but the check itself had two gaps. **Changed before the second run:** helper functions of the problem statement and `import math` are supplied, and the cause of each contradiction is now decided by a fixed rule in the code (input values differ: changed by EvalPlus; result compared as a set: order ignored; only types differ: file format). The first results are kept outside the repository.
+
+## 2026-12-30 (11:38): PLAN (exploratory, outside the register): a wider check of the "correct" labels
+
+**Question.** The original tests hold few inputs. How many programs labelled correct are wrong on *other* valid inputs, which the benchmark never tried? The verifiers have already written such inputs: every reference comes with 20 to 50 of them.
+
+**Method.** The benchmark's official solution, with the benchmark's own rule for valid inputs (EvalPlus calls it the contract; every problem has one), is run on all inputs that came with the 20 sets of references for the older benchmarks and Claude Haiku's HumanEval+ code. A program labelled correct that crashes or answers differently on a valid input is wrong by the benchmark's own standard. Differences in time only are not counted. No rater is needed (`verifier.analysis.label_audit`, harness 7, `scripts/chains/contract_chain.sh`; CI only, no model calls). Before the run the rules were tried on the benchmarks' own inputs with official solutions only: they accept 32,188 of 32,249 and never change an answer. The exceptions are HumanEval/116, Mbpp/267 and, for almost all of its inputs, Mbpp/734.
+
+**Known already.** Without the rule for valid inputs, 308 of the 3,210 programs labelled correct (1.5B's code) disagree with the official solution on at least one such input (15 pilot, 52 held-out, 47 + 102 + 92 MBPP+). Many of these inputs lie outside the problem.
+
+**Expected.**
+1. With valid inputs only, fewer than half of the 308 remain, and the four of HumanEval/95 are among them.
+2. At most 2% of the held-out programs labelled correct are affected. More on MBPP+, whose problem statements are shorter.
+3. More of Opus's false rejects than of the 7B's fall on such programs, as a share.
+
+**What will be reported.** The share of such labels, the shortest input for each problem, the share of each verifier's inputs that are not valid, and how many of the verifiers' false rejects fall on these programs. **It will not be used to re-score the comparison of the strategies:** the inputs come from the verifiers under test, so the reference strategy would profit from its own inputs. An official solution can be wrong too, so I will read every listed input, and say that this reading is mine.
+

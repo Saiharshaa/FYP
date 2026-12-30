@@ -39,14 +39,16 @@ def original_tests(problem: dict) -> str:
     """The benchmark's own tests as top-level asserts on the entry point (HumanEval: the body of `check`; MBPP: the assertions)."""
     entry = problem["entry_point"]
     if "test" not in problem:
-        return problem["assertion"].strip() + "\n"
+        code = problem["assertion"].strip() + "\n"
+        return code if "math." not in code or "import math" in code else "import math\n" + code  # some tests rely on the program's own import
 
     class Rename(ast.NodeTransformer):
         def visit_Name(self, node):
             return ast.copy_location(ast.Name(entry, node.ctx), node) if node.id == "candidate" else node
 
     check = next(n for n in ast.parse(problem["test"]).body if isinstance(n, ast.FunctionDef) and n.name == "check")
-    out = []
+    # helper functions of the problem statement, which some tests call (38: encode_cyclic, 50: encode_shift)
+    out = [ast.unparse(n) for n in ast.parse(problem.get("prompt", "")).body if isinstance(n, ast.FunctionDef) and n.name != entry]
     for i, n in enumerate(check.body):
         n = ast.fix_missing_locations(Rename().visit(n))
         if isinstance(n, ast.For):  # a loop of asserts is one test; as a plain statement its failures would be ignored
@@ -86,6 +88,40 @@ def outcome(record: dict) -> dict:
     return {"passed": record["verdict"], "outcomes": (det.get("result") or {}).get("outcomes", []), "status": (det.get("result") or {}).get("status")}
 
 
+def plain(x):
+    """A value without what JSON changes: tuples as lists, keys as text."""
+    if isinstance(x, dict):
+        return {str(k): plain(v) for k, v in x.items()}
+    if isinstance(x, (list, tuple)):
+        return [plain(v) for v in x]
+    return sorted(map(str, x)) if isinstance(x, (set, frozenset)) else x
+
+
+def original_inputs(problem: dict) -> list:
+    """The arguments of the original tests, as far as they are plain values."""
+    names, out = {"candidate", problem["entry_point"]}, []
+    for c in ast.walk(ast.parse(problem.get("test") or problem.get("assertion") or "")):
+        if isinstance(c, ast.Call) and getattr(c.func, "id", None) in names:
+            try:
+                out.append([ast.literal_eval(a) for a in c.args])
+            except (ValueError, TypeError, SyntaxError):
+                pass
+    return out
+
+
+def cause(problem: dict, outcomes) -> str:
+    """Why can a program pass the stored tests and fail the original ones? A fixed rule, no judgement of single programs."""
+    from evalplus.eval._special_oracle import MBPP_OUTPUT_SET_EQ_TASKS
+    orig, stored = original_inputs(problem), [list(a) for a in problem["base_input"]]
+    if any(plain(a) not in [plain(b) for b in stored] for a in orig):
+        return "EvalPlus changed the input"
+    if problem["entry_point"] in MBPP_OUTPUT_SET_EQ_TASKS and "error" not in outcomes:
+        return "EvalPlus ignores the order"
+    if any(repr(a) not in [repr(b) for b in stored] for a in orig):
+        return "file format"
+    return "other"
+
+
 def compare_labels(rows: list[dict], got: dict) -> dict:
     """rows: corpus rows; got: {(problem, candidate): outcome}. Counts, and every candidate whose two results contradict each other."""
     n, wrong_correct, base_differs = Counter(), [], []
@@ -102,15 +138,20 @@ def compare_labels(rows: list[dict], got: dict) -> dict:
 
 
 def score(results: str) -> dict:
+    from verifier.corpus.labelling import load_problems  # dataset only
+
     out, bad = {"corpora": {}, "comparisons": {}}, defaultdict(set)
+    P = {**load_problems([], "humaneval"), **load_problems([], "mbpp")}
     for corpus, name in CORPORA.items():
         rows, _ = load_corpus(results, corpus); d = Path(results) / f"gen-orig-{corpus}"
         got = {(r["problem_id"], r["candidate_id"]): outcome(r) for r in map(json.loads, (d / "exec_records.jsonl").open())}
         off = [json.loads(l) for l in (d / "artefact_checks.jsonl").open()]
         x = compare_labels(rows, got); x["official solutions that fail"] = [r["problem_id"] for r in off if r["canonical_accepted"] is not True]
         x["official solutions"] = len(off); out["corpora"][name] = x
-        for p, c, _ in x["labelled_correct_but_fails"]:
-            bad[f"{corpus}:{p}"].add(c)
+        for row in x["labelled_correct_but_fails"]:
+            row.append(cause(P[row[0]], row[2]))
+            if row[3] == "file format":  # the other causes are deliberate repairs by EvalPlus
+                bad[f"{corpus}:{row[0]}"].add(row[1])
     for name, (runs, a, b, seeds) in CHECKS.items():
         A, B = load_items(results, runs, a, seeds), load_items(results, runs, b, seeds)
         flip = lambda items: [replace(i, correct=False) if i.candidate_id.rsplit("#s", 1)[0] in bad[i.problem_id] else i for i in items]
@@ -128,11 +169,15 @@ def render(o: dict) -> str:
         c = x["counts"]; L.append(f"| {name} | {c['candidates']} | {c.get('labelled correct', 0)} | {len(x['labelled_correct_but_fails'])} | {len(x['base_result_differs'])} | {len(x['official solutions that fail'])} of {x['official solutions']} |")
     L += ["", "## Labelled correct, but fails an original test", ""]
     for name, x in o["corpora"].items():
-        L += [f"- {name}: {p} {c}, {r}" for p, c, r in x["labelled_correct_but_fails"]]
+        g = defaultdict(list)
+        for p, c, r, why in x["labelled_correct_but_fails"]:
+            g[(why, p)].append(c)
+        L += [f"- {name}: {p} ({why}): {len(cs)} programs, {', '.join(cs)}" for (why, p), cs in sorted(g.items())]
     L += ["", "## Base result differs in any direction", ""]
     for name, x in o["corpora"].items():
         L += [f"- {name}: {p} {c}, stored tests {b} ({f}), original tests {r}" for p, c, b, f, r in x["base_result_differs"]]
-    L += ["", "## Comparisons with these labels corrected", "", "| Comparison | Labels | MCC | Difference | FAR | FRR |", "|---|---|---|---|---|---|"]
+    n = sum(r[3] == "file format" for x in o["corpora"].values() for r in x["labelled_correct_but_fails"])
+    L += ["", f"## Comparisons with the {n} labels corrected that are wrong because of the file format", "", "| Comparison | Labels | MCC | Difference | FAR | FRR |", "|---|---|---|---|---|---|"]
     for name, row in o["comparisons"].items():
         for k, d in row.items():
             m = d["mcc"]; L.append(f"| {name} | {k} | {m['a']:.3f} against {m['b']:.3f} | {m['diff']:+.3f} [{m['ci'][0]:.3f}, {m['ci'][1]:.3f}] | {100*d['far']['a']:.1f}% against {100*d['far']['b']:.1f}% | {100*d['frr']['a']:.1f}% against {100*d['frr']['b']:.1f}% |")

@@ -50,3 +50,19 @@ def test_prepared_files_are_what_the_sandbox_job_looks_for(tmp_path, monkeypatch
     assert o.prepare(str(tmp_path), ["c"]) == {"gen-orig-c": 1}
     d = tmp_path / "gen-orig-c"; rec = json.loads((d / "log.jsonl").read_text()); args = (d / "exec_args.txt").read_text().split()
     assert args[0] == "--strategies" and EXEC_STRATEGIES[args[1]].artefact_strategy == rec["strategy"]
+
+
+def test_helpers_and_math_are_supplied():
+    he = {"entry_point": "decode", "prompt": "def encode(s):\n    return s[::-1]\n\n\ndef decode(s):\n    \"\"\"Undo encode.\"\"\"\n", "test": "def check(candidate):\n    for i in range(2):\n        assert candidate(encode('ab')) == 'ab'\n"}
+    ns = {"decode": lambda s: s[::-1]}; exec(original_tests(he), ns); ns["test_loop_0"]()
+    assert original_tests({"entry_point": "h", "assertion": "assert math.isclose(h(3), 3)"}).startswith("import math\n")
+
+
+def test_cause_of_a_contradiction():
+    from verifier.analysis.original_tests import cause
+    p = lambda f, a, b: {"entry_point": f, "assertion": a, "base_input": b}
+    assert cause(p("f", "assert f({'a': 1, 5: 2}) == 1", [[{"a": 1, "5": 2}]]), {"error": 1}) == "file format"
+    assert cause(p("f", "assert f((2, 1)) == 1", [[[2, 1]]]), {"error": 1}) == "file format"
+    assert cause(p("f", "assert f({'B': 1}, {'B': 2}) == 1", [[{}, {"B": 2}]]), {"fail": 1}) == "EvalPlus changed the input"
+    assert cause(p("similar_elements", "assert similar_elements((1, 2)) == (1,)", [[(1, 2)]]), {"fail": 1}) == "EvalPlus ignores the order"
+    assert cause(p("f", "assert f(1) == 1", [[1]]), {"fail": 1}) == "other"

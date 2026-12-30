@@ -42,6 +42,7 @@ Candidate code never runs on the Mac (the sandbox refuses on macOS).
 | `registered_runs.sh` | the runs of 28 and 29 December in one job, the most informative first |
 | `official_chain.sh` | official solutions in place of the references (`reports/error-model/official_check.md`) |
 | `original_chain.sh` | the benchmarks' original tests on every candidate, as a check of the labels (`reports/original-tests`) |
+| `contract_chain.sh` | official solutions with the benchmark's validity rules on the verifiers' inputs, as a check of the "correct" labels (`reports/label-audit`) |
 | `own_chain.sh` | labels for the verifiers' own programs (`reports/own-program`) |
 | `emoji_fix.py` | the 35 replies that were run again after the emoji fault (`reports/emoji-fix`) |
 | `build_failure_types.py` | page for sorting 40 bugs by kind (`reports/failure-types`) |
