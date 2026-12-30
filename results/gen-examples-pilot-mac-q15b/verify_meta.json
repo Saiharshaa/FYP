@@ -1,0 +1,14 @@
+{
+  "run_id": "gen-examples-pilot-mac-q15b",
+  "corpus_run": "pilot-mac-q15b",
+  "generator_models": [],
+  "verifier_model": "statement-examples",
+  "strategies": {
+    "selftest": {
+      "seeds": [
+        0
+      ],
+      "note": "the examples in the problem statement"
+    }
+  }
+}
