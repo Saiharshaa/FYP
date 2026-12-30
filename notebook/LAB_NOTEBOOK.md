@@ -2867,3 +2867,19 @@ It uses the saved labels only, no program was run (`verifier.analysis.statement_
 - So the baseline is not strong because its tests decide the label. What stays true is that real requirements often come without any example, and that people chose these examples to be telling.
 
 The demo page now shows for each case what the printed examples say, and has the examples baseline in its results tab. The live page is not updated.
+
+## 2026-12-30 (17:05): PLAN (exploratory, outside the register): the printed examples as the check in the pipeline
+
+**Question.** The pipelines of L5 to L7 did not run the printed examples, because that baseline came later. Sending a rejected answer back turned out to be worse than throwing it away and asking again. So the pipeline that all results together suggest has never been scored: run the examples, throw a failing answer away, ask again. What does it solve, and does the 7B's checked reference add anything to it?
+
+**Method.** The same calculation from saved answers as the rows "asked afresh" of `reports/repair-pipeline/`: the 1.5B's three starts at temperature 0.8 for each of the 399 problems, at most two more of its answers to the same problem, averaged over every order, and the last answer counts. No model is called and no program is run. Three more judges:
+
+- *examples*: accept an answer that passes every printed example, also when the statement prints none.
+- *checked reference*: the examples first, and then the 7B's seed-0 reference as well, if that is usable and passes the examples itself.
+- *perfect*: accept only correct answers. This is the limit for any check with three tries.
+
+**Main number:** checked reference minus examples, share of problems solved, in points, with the 95% bootstrap interval over the 399 problems. Next to it: examples minus the plain reference, minus reading, and minus no check.
+
+**Expected** (written before any of these numbers was computed): the examples solve 66 to 68%, so about as many as the plain reference (66.2%) and more than reading (62.4%). The checked reference adds 1 to 2 points. The perfect check reaches 71 to 73%.
+
+**What it can show.** A gain would say that a small verifier is worth its calls inside a pipeline too, not only when its verdicts are counted. No gain would say that the examples are enough there. The answers are saved ones, so this shows what a pipeline would have done, not a run of one.
