@@ -101,3 +101,14 @@ def test_asking_afresh_averages_over_every_order_of_the_other_answers():
     # the reference rejects s0; then s1 (right, accepted), s3 (wrong, accepted) or s2 (rejected) followed by s1 or s3: 2 + 2 orders of 2 calls, 2 of 3 calls
     x = rp.ask_afresh(pool, "s0", "reference")
     assert x["solved"] == pytest.approx(3 / 6) and x["calls"] == pytest.approx((4 * 2 + 2 * 3) / 6)
+
+
+def test_an_answer_that_comes_back_unchanged_is_recognised():
+    a = "import math\ndef f(x):\n    \"\"\"Double x.\"\"\"\n    return 2 * x  # twice\n"
+    assert rp.program(a) == rp.program("import math\n\n\ndef f(x):\n    # no docstring\n    return (2 * x)\n") != rp.program("import math\ndef f(x):\n    return x + x\n")
+    assert rp.program("def f(:") == rp.program("def  f(:\n") and rp.program("def f():\n    'only text'\n") == rp.program("def f():\n    'other text'\n")
+    case = lambda same, ok: {"start": "s0", "ok": {"first": False, "again1": ok, "told1": False}, "same": {"again1": same, "told1": True}}
+    pool = {s: {"ok": False} for s in ("s0", "s1")}
+    r = rp.repairs({("he", "P"): [case(True, False), case(False, True)], ("he", "Q"): [case(False, False)]}, {("he", "P"): pool, ("he", "Q"): pool})
+    assert r["wrong answers that come back as the same program"]["share"] == pytest.approx(1 / 3) and r["changed programs that are right"]["share"] == 0.5
+    assert r["changed programs that are right"]["of"] == 2 and r["with a failing call told, the same program"]["share"] == 1

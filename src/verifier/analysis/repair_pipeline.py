@@ -13,6 +13,7 @@ Decided by the 95% bootstrap interval over the 399 problems (each start counts a
 from __future__ import annotations
 
 import argparse
+import ast
 import json
 from collections import defaultdict
 from itertools import permutations
@@ -38,7 +39,21 @@ PIPES = {  # name: (which answers follow, whether the answer of a step is accept
 REGISTERED = {"L5": ("7B, reference", "7B, reading"), "L6": ("7B, reference", "every answer rejected"), "L7": ("7B, reference, failing call told", "7B, reference")}
 AFRESH = {"7B, reading, asked afresh": "reading", "7B, reference, asked afresh": "reference"}  # no repair: see ask_afresh
 OTHERS = [("7B, reading", "no verifier"), ("7B, reference", "no verifier"), ("every answer rejected", "no verifier"), ("7B, reading", "every answer rejected"), ("perfect verifier", "7B, reference"),
-          ("7B, reference or else reading", "7B, reference"), ("7B, reference", "7B, reference, asked afresh"), ("7B, reference, failing call told", "7B, reference, asked afresh"), ("7B, reading", "7B, reading, asked afresh")]
+          ("7B, reference or else reading", "7B, reference"), ("7B, reference", "7B, reference, asked afresh"), ("7B, reference, failing call told", "7B, reference, asked afresh"), ("7B, reading", "7B, reading, asked afresh"),
+          ("7B, reference, asked afresh", "7B, reading, asked afresh"), ("7B, reading, asked afresh", "no verifier"), ("7B, reference, asked afresh", "no verifier")]
+
+
+def program(source: str) -> str:
+    """The program without its comments, layout and docstrings, so that two answers can be compared."""
+    try:
+        tree = ast.parse(source)
+    except (SyntaxError, ValueError):
+        return "".join(source.split())
+    for node in ast.walk(tree):
+        body = getattr(node, "body", None)
+        if isinstance(node, (ast.Module, ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)) and body and isinstance(body[0], ast.Expr) and isinstance(body[0].value, ast.Constant) and isinstance(body[0].value.value, str):
+            node.body = body[1:]
+    return ast.dump(tree)
 
 
 def follow(case: dict, pipe: str) -> dict:
@@ -57,7 +72,9 @@ def load(results: str = "results") -> dict[tuple[str, str], list[dict]]:
     """(key, problem) -> its three starts, each with labels and verdicts by step."""
     root, out = Path(results), defaultdict(list)
     for key, k in KEYS.items():
-        ok = {s: {(r["problem_id"], r["candidate_id"]): bool(r["correct"]) for r in jsonl(root / run_name(s, key) / "corpus.jsonl")} for s in {*AGAIN, *TOLD}}
+        rows = {s: {(r["problem_id"], r["candidate_id"]): r for r in jsonl(root / run_name(s, key) / "corpus.jsonl")} for s in {*AGAIN, *TOLD}}
+        ok = {s: {c: bool(r["correct"]) for c, r in v.items()} for s, v in rows.items()}
+        same = {s: {c: program(r.get("solution", "")) == program(rows["first"][c].get("solution", "")) for c, r in rows[s].items()} for s in ("again1", "told1")}
         ref = {s: {c: v for c, (v, _) in executed(root, s, key).items()} for s in ("first", "again1", "told1")}
         read = {"first": {}, "again1": {}}
         for run in k["reading"]:
@@ -72,7 +89,7 @@ def load(results: str = "results") -> dict[tuple[str, str], list[dict]]:
                 missing += [s for s in ("told1",) if c not in ok[s] or c not in ref[s]] + (["told2"] if ref["told1"].get(c) is not True and c not in ok["told2"] else [])
             if missing:
                 raise ValueError(f"{key} {c}: not finished: {missing}")
-            out[key, c[0]].append({"start": c[1], "ok": {s: v[c] for s, v in ok.items() if c in v}, "reference": {s: v[c] for s, v in ref.items() if c in v}, "reading": {s: v[c] for s, v in read.items()}})
+            out[key, c[0]].append({"start": c[1], "ok": {s: v[c] for s, v in ok.items() if c in v}, "reference": {s: v[c] for s, v in ref.items() if c in v}, "reading": {s: v[c] for s, v in read.items()}, "same": {s: v[c] for s, v in same.items() if c in v}})
     return dict(out)
 
 
@@ -87,19 +104,23 @@ def shares(x: np.ndarray, n: int = 2000, seed: int = 2026) -> tuple[float, list[
 def repairs(cases: dict, fresh: dict) -> dict:
     """What happens to an answer that is sent back once, and whether a repair is better than one more fresh answer to the same problem."""
     rows = {k: [] for k in ("wrong answers that the repair fixes", "the coder's other answers to these problems that are right", "repair minus fresh answer", "right answers that stay right",
-                            "fixed with a failing call told", "fixed with the plain sentence, same answers", "told minus plain")}
+                            "fixed with a failing call told", "fixed with the plain sentence, same answers", "told minus plain", "wrong answers that come back as the same program", "changed programs that are right",
+                            "with a failing call told, the same program")}
     for p, xs in cases.items():
         s = defaultdict(float)
         for c in xs:
             if c["ok"]["first"]:
                 s["right"] += 1; s["kept"] += c["ok"]["again1"]
             else:
+                same = c.get("same", {})
+                s["back"] += same.get("again1", False); s["changed"] += not same.get("again1", False); s["told back"] += same.get("told1", False)
                 s["wrong"] += 1; s["fixed"] += c["ok"]["again1"]; s["fresh"] += np.mean([x["ok"] for a, x in fresh[p].items() if a != c["start"]])
                 if "told1" in c["ok"]:
                     s["sent"] += 1; s["told"] += c["ok"]["told1"]; s["plain"] += c["ok"]["again1"]
-        for name, a, b in zip(rows, (s["fixed"], s["fresh"], s["fixed"] - s["fresh"], s["kept"], s["told"], s["plain"], s["told"] - s["plain"]), (s["wrong"],) * 3 + (s["right"],) + (s["sent"],) * 3):
+        for name, a, b in zip(rows, (s["fixed"], s["fresh"], s["fixed"] - s["fresh"], s["kept"], s["told"], s["plain"], s["told"] - s["plain"], s["back"], s["fixed"], s["told back"]),
+                              (s["wrong"],) * 3 + (s["right"],) + (s["sent"],) * 3 + (s["wrong"], s["changed"], s["sent"])):
             rows[name].append([a, b])
-    return {k: dict(zip(("share", "ci"), shares(np.array(v))), of=int(np.array(v)[:, 1].sum())) for k, v in rows.items()}
+    return {k: dict(zip(("share", "ci"), shares(np.array(v))), of=int(np.array(v)[:, 1].sum())) for k, v in rows.items() if any(n for _, n in v)}  # a row without a single case is left out
 
 
 def fresh_answers(results: str) -> dict[tuple[str, str], dict[str, dict]]:

@@ -37,6 +37,8 @@ A verifier can **read** the code and give a verdict. Or it can write its own sim
 - **Why:** a reference wins on the problems that the verifier solved and loses on the others ([results](reports/error-model/solved_split.md)). It has to be right in roughly half to two thirds of cases for the open models and nearly always for Claude.
   Even the benchmark's official solutions, used as references, reject correct code when the test inputs lie outside the problem ([results](reports/error-model/official_check.md)).
 - **A stronger model is better used to write the program.** A reference is a program too. Keeping it as the answer did as well as using it to pick one of ten candidates, or better, in ten of eleven runs, and one point worse in the other ([results](reports/own-program/own_program.md)).
+- **A weak coder can hardly use a rejection.** When the 1.5B's rejected answers went back to it, 58% of the wrong ones came back as the same program. The pipeline solved 57.2% of 399 problems without a verifier, 58.5% with the 7B's reading and 59.6% with its reference.
+  Throwing a rejected answer away and asking the task again would have solved 66.2% with the same reference ([results](reports/repair-pipeline/repair_pipeline.md)).
 - **Some of what strong verifiers "miss" is doubtful in the benchmark itself.** How much depends on who judges the labels, so the results are given under several rules.
 
 ## How it works
@@ -56,8 +58,8 @@ Every prompt, reply and setting is logged, and verdicts are always worked out fr
 
 ## Predictions made in advance
 
-55 predictions, with their tests and settings, were committed here before the results that decide them. 45 predicted a direction, and 32 of these have been decided: 23 were confirmed, 8 were not,
-and one was met only on its point estimate. The other 13 wait for runs that are under way. Sixteen of the 23 survive a correction for the number of tests ([details](reports/multiplicity/multiplicity.md)). The [lab notebook](notebook/LAB_NOTEBOOK.md) has every plan, result and correction with its date, including two faults found in the harness and what they changed.
+55 predictions, with their tests and settings, were committed here before the results that decide them. 45 predicted a direction, and 35 of these have been decided: 25 were confirmed, 9 were not,
+and one was met only on its point estimate. The other 10 wait for runs that are under way. Seventeen of the 25 survive a correction for the number of tests ([details](reports/multiplicity/multiplicity.md)). The [lab notebook](notebook/LAB_NOTEBOOK.md) has every plan, result and correction with its date, including two faults found in the harness and what they changed.
 
 ## Repository
 

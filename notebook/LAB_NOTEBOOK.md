@@ -2326,8 +2326,37 @@ MCC of the reference (every seed that exists) minus MCC of reading, 95% bootstra
 
 **X5 is now known before it is run.** X5 (registered on 29 December, 02:22) compares the 7B's reference with reading, CORRECT first, on the 276 unused problems with seed 0. Its verdicts by reading follow from the probabilities saved tonight. Replayed, they accept 2,483 of the 2,760 candidates (FAR 78.8%, FRR 2.3%, MCC 0.31), and the reference is ahead by +0.31 [0.22, 0.40]. The registered run is still made and decides X5. It is also a test of the replay on verdicts that did not exist when this was written. In the same way the verdicts by reading of DeepSeek's seeds 1 and 2 are the most likely words.
 
-## 2026-12-30 (03:35): CHANGE: the seed check is now part of the project, and the text-free copy keeps every probability
+## 2026-12-30 (03:22): CHANGE: the seed check is now part of the project, and the text-free copy keeps every probability
 
 - `verifier.analysis.seed_draws` works out what the entry of 29 December (22:57) had from a script of its own. Reading: seeds 1 and 2 differ on at most 0.3% of candidates in every set, seed 0 differs from them on 6 to 10%. References: the pilot of the 7B is now included, which the first script had left out because its version 2 is in a second file. Over all six sets the variance between seeds is 0.84 times that of independent draws (chance gives 0.37 to 1.94; it was 0.96 with five sets). The conclusion is the same.
 - `scripts/export_verdicts.py` dropped the probabilities of tokens that begin no verdict. The replay needs them, because such a token can be drawn too. They are now kept, and only the token itself is replaced by a dash.
 - `reports/late-checks/threshold_free.md` gave reading an area of 0.75 on the held-out problems. That is too low, because it treats three seeds as three verdicts and two of them are the same. With the model's own probabilities it is 0.86. The file now says so. The report, README and handover page use the new number.
+
+## 2026-12-30 (05:59): RESULT: the repair pipeline with a weak coder (L5 and L6 confirmed, L7 not)
+
+The run finished at 05:54: 1,197 + 1,197 repairs with the plain sentence, 531 + 495 with a failing call told. Every reply contains code and none was cut off; 14 of the 3,420 have more than one code block, and the program is taken from them as everywhere else. Labels and references were run in CI. Results: `reports/repair-pipeline/`. The second program (`scripts/independent_check.py`) gives the same three differences.
+
+Share of the 399 problems solved by the last answer, three starts each:
+
+| Pipeline | solved | coder calls per problem | repairs that fixed / broke |
+|---|---|---|---|
+| no verifier | 57.2% [53.1, 61.3] | 1.00 | - |
+| every answer sent back twice | 54.4% [50.2, 58.5] | 3.00 | 60 / 94 |
+| 7B, reading | 58.5% [54.3, 62.7] | 1.53 | 26 / 11 |
+| 7B, reference | 59.6% [55.5, 63.7] | 1.86 | 43 / 15 |
+| 7B, reference, a failing call told | 59.1% [55.1, 63.3] | 1.86 | 40 / 17 |
+| perfect verifier | 61.4% [57.3, 65.4] | 1.83 | 50 / 0 |
+| 7B, reading, asked afresh (no repair, known before the run) | 62.4% [58.2, 66.4] | 1.46 | - |
+| 7B, reference, asked afresh (no repair, known before the run) | 66.2% [61.8, 70.3] | 1.79 | - |
+
+- **L5: confirmed**, +1.1 points [0.1, 2.2]. It is a small effect: of 1,197 starts, 23 ended right only with the reference and 10 only with reading. It comes from the held-out problems (+2.4 [0.5, 4.9]; unused MBPP+ +0.5 [-0.6, 1.6]) and does not survive Holm's correction (p = 0.36 after it).
+- **L6: confirmed**, +5.2 points [3.5, 6.9]. It survives the correction. Sending everything back does harm: it is 2.8 points below no verifier at all [-4.8, -0.8].
+- **L7: not confirmed**, -0.4 points [-1.5, 0.8].
+
+**What I expected.** The plan said that L5 and L6 were likely "unless the small coder repairs worse than it writes". It does. A repair fixed 6.1% of the wrong answers [3.8, 8.7], while the coder's other answers to the same problems are right in 23.4% [19.8, 27.5]. So the difference between the two verifiers shrinks to less than a third of what a fresh answer would give: +1.1 points instead of +3.9 [2.2, 5.6].
+
+**Why (looked at after the result, exploratory).** The coder mostly hands back what it was given. Without comments, layout and docstrings, 58% of the wrong answers came back as the same program [53, 63], and with a failing call told 61% of those sent back. Of the programs that did change, 15% became right [9, 20]. A perfect verifier would not change this: it reaches 61.4%.
+
+**What will be said (rule of the plan).** L5 holds, so with a weak coder the more reliable way of checking also gives the better pipeline, but the gain is small and hangs on this coder's repairs. The practical lesson is the comparison that was planned as descriptive: after a rejection, asking the weak coder the plain task again solved 6.7 points more than showing it the rejected answer [4.7, 8.7].
+
+The two counts of unchanged programs and the three rows that compare "asked afresh" with each other and with no verifier were added to `verifier.analysis.repair_pipeline` after the result. No earlier number changed.
