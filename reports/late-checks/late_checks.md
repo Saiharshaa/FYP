@@ -31,8 +31,13 @@ On LiveCodeBench 51 of 147 references were right (35%), 85 wrong and 11 unusable
 | Qwen 14B, held-out | 80% [67%, 92%] | 80% | +0.00 [-0.14, +0.15] |
 | Qwen 7B, LiveCodeBench | 41% [29%, 52%] | 35% | -0.06 [-0.20, +0.08] |
 
+Qwen 7B, held-out, with CORRECT first in the reading prompt (descriptive): total error of reading 0.74, needed 32% [-3%, 49%], margin +0.49 [+0.31, +0.85].
+Qwen 7B, MBPP+, with CORRECT first in the reading prompt (descriptive): total error of reading 0.73, needed 32% [-19%, 52%], margin +0.34 [+0.12, +0.88].
+Qwen 14B, pilot, with CORRECT first in the reading prompt (descriptive): total error of reading 0.75, needed 25% [-36%, 68%], margin +0.61 [+0.21, +1.25].
 DeepSeek, held-out, with CORRECT first in the reading prompt (descriptive): total error of reading 0.63, needed 48% [31%, 62%], margin +0.08 [-0.06, +0.26].
+Qwen 14B, MBPP+ unused, with CORRECT first in the reading prompt (descriptive): total error of reading 0.51, needed 64% [56%, 72%], margin +0.08 [-0.01, +0.19].
 DeepSeek, MBPP+ unused, with CORRECT first in the reading prompt (descriptive): total error of reading 0.60, needed 56% [39%, 68%], margin +0.02 [-0.11, +0.19].
+Qwen 14B, held-out, with CORRECT first in the reading prompt (descriptive): total error of reading 0.44, needed 67% [53%, 76%], margin +0.14 [+0.02, +0.28].
 
 ## Whose mistake is a false accept?
 
@@ -100,7 +105,7 @@ Share of the possible gain captured (0 is random choice, 1 a perfect oracle).
 | 14B | 1 | 0.45 [0.33, 0.57] | 0.55 [0.43, 0.68] | +0.10 [-0.04, +0.26] |
 | DeepSeek | 1 | 0.07 [-0.00, 0.15] | 0.40 [0.27, 0.53] | +0.33 [+0.18, +0.48] |
 
-Reading with CORRECT listed first (seed 0): 7B 0.12 [0.06, 0.17]; DeepSeek 0.28 [0.19, 0.38].
+Reading with CORRECT listed first (seed 0): 7B 0.12 [0.06, 0.17]; 14B 0.39 [0.29, 0.49]; DeepSeek 0.28 [0.19, 0.38].
 
 A majority vote over the 7B's three seeds: reading, MCC 0.50 single and 0.50 by vote; reference, MCC 0.59 single and 0.62 by vote.
 

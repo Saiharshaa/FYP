@@ -2553,3 +2553,25 @@ The split into the last three columns is my reading of each program's shortest i
 **Expected against found.** (1) The share falls by at least half in each of the eleven runs: **held**, from 14-53% to 0-18%. The two smallest falls are the 7B's and the 14B's on the unused MBPP+ problems (by 52 and 54%). (2) At most 2 points more incorrect code accepted: **failed** for the 7B on both MBPP+ sets (+4.7 and +2.4 points). A few problems explain it: some bugs had been "caught" only on invalid inputs (Mbpp/743, /267, /137, /785), and for some problems == had rejected everything (Mbpp/7, /794, /787). (3) Total error at most 0.15 for the open models: **failed** on MBPP+ for the 7B (0.154 and 0.164) and DeepSeek (0.159), held for the other five. For Claude at most 0.06 below its own reading: held on the held-out problems (0.01 to 0.03), **failed** on MBPP+ (0.07 [-0.01, 0.15]).
 
 **What it means.** The sentence in the report is now measured: the official solutions reject correct code there mostly because the inputs are not valid. For the total error this matters less than I had thought. Going from the verifier's own reference to a right one cuts the 7B's total error on the held-out problems from 0.25 to 0.12, and dropping invalid inputs only to 0.10. What then remains is almost all bugs that no input exposes (FAR 9%).
+
+## 2026-12-30 (14:05): X6 not confirmed: the 14B against its other reading prompt on the unused MBPP+ problems
+
+The run finished at 13:45: 2,760 answers with CORRECT listed first (seed 0), none without a verdict.
+
+| 14B, 276 unused MBPP+ problems, seed 0 | MCC | FAR | FRR | FAR + FRR |
+|---|---|---|---|---|
+| Reading, CORRECT first | 0.56 | 47.7% | 3.6% | 0.51 |
+| Reading, INCORRECT first (M1) | 0.53 | 31.4% | 16.4% | 0.48 |
+| Reference | 0.63 | 19.1% | 17.5% | 0.37 |
+
+**X6: +0.06 in MCC [-0.01, 0.14]: not confirmed** (p = 0.096). **I had expected the opposite**: a larger gain than over INCORRECT first, because CORRECT first was the weaker prompt in every earlier run of the two Qwen models. On these problems it is the 14B's better one by MCC, though not clearly (+0.035 [-0.013, 0.084]). On the held-out problems INCORRECT first is the better one, also not clearly (+0.060 [-0.023, 0.144]).
+
+**What will be said** (rule fixed at the registration): on each of the two benchmarks the 14B's reference beats one of its two reading prompts and not the other (M1 but not X6 on MBPP+, X7 but not M3 on HumanEval+). Every statement of its gain has to say so. **The 7B is the only verifier whose reference beats both prompts on both benchmarks** (H1, C1 and X5; on the held-out problems against CORRECT first +0.36 [0.25, 0.46], known before and not registered). The same pattern as for DeepSeek on MBPP+ (X3 but not X4).
+
+**Mean over the six pairs** (rule of 29 December, descriptive): +0.158 [0.106, 0.211] with INCORRECT first, +0.164 [0.111, 0.217] with CORRECT first, +0.104 [0.049, 0.160] against the better prompt of each pair. Choosing that prompt on the same problems favours reading, so an advantage over the six pairs together remains.
+
+**The measure matters here (exploratory, looked at only after X4 and X6 had failed; it decides nothing).** With FAR + FRR, which unlike MCC does not change with the share of correct code, the reference errs less than both prompts on MBPP+, for the 14B (-0.11 [-0.19, -0.03] and -0.15 [-0.22, -0.07]) and for DeepSeek (-0.40 and -0.11 [-0.20, -0.01]). On the held-out problems it still beats only one of the two for either model. MCC is the registered measure, so the verdicts above stand. The figures show what is traded: against CORRECT first the 14B's reference accepts 29 points less incorrect code and rejects 14 points more correct code.
+
+**Error model with CORRECT first** (descriptive): the 14B needed 64% right references on MBPP+ [56, 72] and had 73%, a margin of 8 points [-1, 19]; on the held-out problems it needed 67% and had 80%. Choosing one of ten with CORRECT first it captured 0.39 of the possible gain on MBPP+ (0.45 with INCORRECT first, 0.55 with its reference).
+
+Register: 41 of 45 directional predictions decided: 28 confirmed, 12 not, P2 met on its estimate only. Holm keeps 18; lost: F2, R1, L2, B2, B2g, M1, K2, X7, N1, L5 (K2 newly, because one more test counts). Open: N2, N3, O3, O4. The independent recompute agrees (+0.06 [-0.01, 0.14]).

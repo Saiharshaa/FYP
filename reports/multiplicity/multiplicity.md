@@ -1,6 +1,6 @@
-# The 40 predictions with a direction, corrected for their number (exploratory)
+# The 41 predictions with a direction, corrected for their number (exploratory)
 
-Two-sided bootstrap p-values over problems; Holm's method over all 40 at 5%. P2 was a limit on a point estimate and counts as p = 1. Still open and left out: N2, N3, O3, O4, X6.
+Two-sided bootstrap p-values over problems; Holm's method over all 41 at 5%. P2 was a limit on a point estimate and counts as p = 1. Still open and left out: N2, N3, O3, O4.
 
 | ID | estimate [95% CI] | p | p, Holm | confirmed as registered | survives |
 |---|---|---|---|---|---|
@@ -18,21 +18,22 @@ Two-sided bootstrap p-values over problems; Holm's method over all 40 at 5%. P2 
 | L6 | +0.052 [+0.035, +0.069] | 0.00002 | 0.0008 | yes | yes |
 | B4 | +0.540 [+0.313, +0.733] | 0.00006 | 0.0017 | yes | yes |
 | B3 | -0.385 [-0.598, -0.180] | 0.00006 | 0.0017 | yes | yes |
-| H1 | +0.233 [+0.117, +0.351] | 0.00018 | 0.0047 | yes | yes |
-| B4g | +0.447 [+0.210, +0.637] | 0.00080 | 0.0200 | yes | yes |
-| C1 | +0.135 [+0.053, +0.217] | 0.00128 | 0.0307 | yes | yes |
-| B1g | +0.379 [+0.164, +0.543] | 0.00140 | 0.0322 | yes | yes |
-| K2 | -0.202 [-0.337, -0.074] | 0.00226 | 0.0497 | yes | yes |
-| X2 | +0.130 [+0.043, +0.223] | 0.00230 | 0.0497 | no | no |
-| B2 | +0.357 [+0.089, +0.618] | 0.00774 | 0.1548 | yes | no |
-| F2 | -0.093 [-0.158, -0.026] | 0.00790 | 0.1548 | yes | no |
-| M1 | +0.099 [+0.020, +0.179] | 0.01404 | 0.2527 | yes | no |
-| R1 | -0.052 [-0.100, -0.007] | 0.02174 | 0.3696 | yes | no |
-| B2g | +0.337 [+0.047, +0.565] | 0.02222 | 0.3696 | yes | no |
-| L5 | +0.011 [+0.001, +0.022] | 0.03010 | 0.4515 | yes | no |
-| X7 | +0.118 [+0.010, +0.227] | 0.03210 | 0.4515 | yes | no |
-| L2 | +0.023 [+0.006, +0.046] | 0.03478 | 0.4521 | yes | no |
-| N1 | +0.025 [+0.001, +0.052] | 0.03998 | 0.4798 | yes | no |
+| H1 | +0.233 [+0.117, +0.351] | 0.00018 | 0.0049 | yes | yes |
+| B4g | +0.447 [+0.210, +0.637] | 0.00080 | 0.0208 | yes | yes |
+| C1 | +0.135 [+0.053, +0.217] | 0.00128 | 0.0320 | yes | yes |
+| B1g | +0.379 [+0.164, +0.543] | 0.00140 | 0.0336 | yes | yes |
+| K2 | -0.202 [-0.337, -0.074] | 0.00226 | 0.0520 | yes | no |
+| X2 | +0.130 [+0.043, +0.223] | 0.00230 | 0.0520 | no | no |
+| B2 | +0.357 [+0.089, +0.618] | 0.00774 | 0.1625 | yes | no |
+| F2 | -0.093 [-0.158, -0.026] | 0.00790 | 0.1625 | yes | no |
+| M1 | +0.099 [+0.020, +0.179] | 0.01404 | 0.2668 | yes | no |
+| R1 | -0.052 [-0.100, -0.007] | 0.02174 | 0.3913 | yes | no |
+| B2g | +0.337 [+0.047, +0.565] | 0.02222 | 0.3913 | yes | no |
+| L5 | +0.011 [+0.001, +0.022] | 0.03010 | 0.4816 | yes | no |
+| X7 | +0.118 [+0.010, +0.227] | 0.03210 | 0.4816 | yes | no |
+| L2 | +0.023 [+0.006, +0.046] | 0.03478 | 0.4869 | yes | no |
+| N1 | +0.025 [+0.001, +0.052] | 0.03998 | 0.5197 | yes | no |
+| X6 | +0.064 [-0.012, +0.140] | 0.09602 | 1.0000 | no | no |
 | X1 | +0.106 [-0.045, +0.253] | 0.16294 | 1.0000 | no | no |
 | X4 | +0.058 [-0.036, +0.152] | 0.22692 | 1.0000 | no | no |
 | L1 | +0.017 [-0.006, +0.046] | 0.24212 | 1.0000 | no | no |
@@ -45,4 +46,4 @@ Two-sided bootstrap p-values over problems; Holm's method over all 40 at 5%. P2 
 | F1 | +0.000 [-0.043, +0.040] | 0.95035 | 1.0000 | no | no |
 | P2 | - | 1.00000 | 1.0000 | no | no |
 
-28 confirmed, 19 of them survive.
+28 confirmed, 18 of them survive.

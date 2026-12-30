@@ -357,7 +357,7 @@ def break_even(results: str, lcb: dict) -> dict:
                      "recurring": {"share": recurring(add(counts))["share"], "ci": _ci(per, lambda x: (recurring(add(x)) or {}).get("share"))} if len(seeds) == 3 else None}
         if name in UNUSED or name in LATER:
             out[name]["accept_gap"] = {"diff": gap(counts), "ci": _ci(per, gap)}
-        if name.startswith("DeepSeek"):  # it reads better with CORRECT listed first than with the registered prompt (descriptive)
+        if name.split(",")[0] in ("DeepSeek", "Qwen 7B", "Qwen 14B"):  # the other order of the answers, which is the better prompt for DeepSeek and for the 14B on MBPP+ (descriptive)
             other = defaultdict(list)
             for part in parts:
                 for p, rs in load(results, *part, reading="direct").items():

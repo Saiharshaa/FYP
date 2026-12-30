@@ -2,7 +2,7 @@
 import numpy as np
 import pytest
 
-from verifier.analysis.open_models import HE, MB, PLAIN, SWAPPED, better_prompt, decide, mean_gain
+from verifier.analysis.open_models import HE, MB, PLAIN, SWAPPED, better_prompt, decide, error_gain, mean_gain, total_error
 
 
 def cell(mcc_ci, far_ci=(-0.1, 0.1)):
@@ -32,3 +32,10 @@ def test_better_prompt_is_the_one_that_reads_better():
     assert mean_gain({("A", "x"): better_prompt(a, b)}, n=50)["mean"] == pytest.approx(0)  # the reference gains 1 over the worse prompt, 0 over the better
     with pytest.raises(ValueError):
         better_prompt(a, np.array([bad + bad] * 3))  # another reference
+
+
+def test_total_error_ignores_the_share_of_correct_code():
+    few, many = np.array([8, 2, 3, 7]), np.array([80, 20, 3, 7])  # FRR 20% and FAR 30% in both, with ten times as much correct code in the second
+    assert total_error(few) == pytest.approx(0.5) and total_error(many) == pytest.approx(0.5)
+    r = error_gain(np.array([[5, 0, 0, 5, 4, 1, 2, 3]] * 6), n=50)  # the reference makes no mistake, reading 20% + 40%
+    assert r["reference"] == 0 and r["reading"] == pytest.approx(0.6) and r["diff"] == pytest.approx(-0.6) and r["ci"] == pytest.approx([-0.6, -0.6])
