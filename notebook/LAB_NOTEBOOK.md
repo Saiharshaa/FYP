@@ -2616,3 +2616,13 @@ The mean over the six pairs against the better prompt, +0.104 [0.049, 0.160], co
 4. **Where no check is worth having.** Accepting on a verifier's word pays only while k is below the odds that an accepted program is correct: at most 6 to 11 for the open models with their best check, 20 to 29 for Claude on the held-out problems, and only 8 to 10 for Opus on MBPP+. If a bug costs more than that, it is cheaper to treat every program as rejected.
 
 Checked with a second script from the raw records: the costs are identical, and the ranges from 3,000 other resamples agree within a step of k. In the report this takes the place of the paragraph on FAR + FRR.
+
+## 2026-12-30 (15:15): LiveCodeBench problem texts removed from the public repository
+
+The logs on twelve data and execution branches held the prompts of the 50 LiveCodeBench problems, so the problem texts were public, although
+`docs/HANDOVER.md` said that they are never committed. The branches were deleted today, after a private copy had been made, compared commit by
+commit and restored once as a test. A search for sentences from the 50 problems finds all 50 in the deleted branches and none in the 188
+branches, tags and pull requests that stay, with their whole history (1,333 files).
+
+No result changes. The LiveCodeBench runs can still be repeated from the dataset itself, but their candidates, tests and references are no longer
+public. The report says so (Section 4.6 and Appendix E), and the handover file is corrected.

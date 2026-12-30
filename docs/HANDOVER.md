@@ -84,8 +84,9 @@ run long jobs under `caffeinate`.
 NemoIR (optional): `bash scripts/get_nemo.sh` (compiler v0.1.10, SHA-checked); then make a separate venv
 `nemoir/.venv` with `nemoir-runtime[trace]==0.11.1`. See `nemoir/README.md`.
 
-LiveCodeBench problem text is **never committed**. It is rebuilt on each host from the pinned HF revision
-(`configs/lcb_local.toml`).
+LiveCodeBench problem text must stay **out of the public repository**. It is rebuilt on each host from the pinned HF revision
+(`configs/lcb_local.toml`). Twelve data and execution branches held it in their logs until 30 December 2026, when they were
+deleted. Do not push another LiveCodeBench run: the saved prompts and many candidates repeat the problem text.
 
 ## 3. How a result is produced (the pipeline)
 
