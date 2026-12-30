@@ -9,11 +9,12 @@ Verdict parsers: **v1** is the pre-registered run-time parser (`VERDICT: X`, els
 | Strategy | n | Accuracy | FAR (false accept) | FRR (false reject) | MCC | No verdict | Out tok | Latency |
 |---|---|---|---|---|---|---|---|---|
 | diffref-v2 [v1] single call, seeds [0] | 1230 | 87.7% [82.4%, 92.4%] | 15.3% [8.0%, 23.9%] | 10.3% [5.0%, 16.5%] | 0.744 [0.637, 0.837] | 1.6% | 37 | 4.6s |
+| direct [v1] single call, seeds [0] | 1230 | 81.8% [76.7%, 86.5%] | 39.9% [30.8%, 49.3%] | 3.8% [1.5%, 6.8%] | 0.626 [0.539, 0.707] | 0.0% | 7 | 3.4s |
 | direct-swapped [v1] single call, seeds [0] | 1230 | 84.6% [79.8%, 89.0%] | 13.8% [7.0%, 22.0%] | 16.5% [10.7%, 22.7%] | 0.687 [0.588, 0.773] | 0.0% | 7 | 3.1s |
 | baseline: always accept | 1230 | 60.1% | 100.0% | 0.0% | 0.000 | – | – | – |
 | baseline: always reject | 1230 | 39.9% | 0.0% | 100.0% | 0.000 | – | – | – |
 
-Parser check: 2460 logged calls; re-parsing with v1 reproduces the logged verdict for all but 0; v2 changes diffref-v2: 0, direct-swapped: 0 calls.
+Parser check: 3690 logged calls; re-parsing with v1 reproduces the logged verdict for all but 0; v2 changes diffref-v2: 0, direct: 0, direct-swapped: 0 calls.
 
 ## diffref-v2 [v1]
 
@@ -40,6 +41,32 @@ FAR by whether the model's own code block parsed (sanitize repairs syntax errors
 Across seeds (mean ± sd): accuracy 87.7% ± 0.0%; far 15.3% ± 0.0%; frr 10.3% ± 0.0%; mcc 0.744 ± 0.000
 With no-verdict calls excluded (20 dropped): accuracy 88.4%, FAR 15.6%, FRR 8.9%, MCC 0.758.
 Cost: 1230 calls, mean 37 in / 37 out tokens, 10 truncated at max_tokens.
+
+## direct [v1]
+
+False-accept rate by failure category (incorrect code only):
+
+| Category | n calls | Accepted | FAR |
+|---|---|---|---|
+| error | 66 | 19 | 28.8% |
+| timeout | 7 | 7 | 100.0% |
+| wrong_output | 418 | 170 | 40.7% |
+
+By sampling temperature of the candidate:
+
+| T | n | Accuracy | FAR | FRR | MCC |
+|---|---|---|---|---|---|
+| 0.2 | 615 | 82.1% | 41.9% | 3.6% | 0.617 |
+| 0.8 | 615 | 81.5% | 38.2% | 4.0% | 0.633 |
+
+FAR by whether the model's own code block parsed (sanitize repairs syntax errors):
+
+- parses=False: 0/8 accepted (0.0%)
+- parses=True: 196/483 accepted (40.6%)
+
+Across seeds (mean ± sd): accuracy 81.8% ± 0.0%; far 39.9% ± 0.0%; frr 3.8% ± 0.0%; mcc 0.626 ± 0.000
+With no-verdict calls excluded (0 dropped): accuracy 81.8%, FAR 39.9%, FRR 3.8%, MCC 0.626.
+Cost: 1230 calls, mean 435 in / 7 out tokens, 0 truncated at max_tokens.
 
 ## direct-swapped [v1]
 

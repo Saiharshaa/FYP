@@ -2479,3 +2479,19 @@ So expectations 2 and 3 hold for the label errors, but the check itself had two 
 **Original tests, repaired.** All 539 official solutions pass. 28 of the 4,357 programs labelled correct fail an original test, on seven problems. By the fixed rule, 21 of them are deliberate repairs by EvalPlus (Mbpp/87: input changed; Mbpp/2 and /579: order ignored) and **7 are label errors from the file format**: HumanEval/95 (4 programs), Mbpp/104, /140 and /145 (1 each). None is by Claude Haiku. With these 7 labels corrected, the 7B's gain on the held-out problems is +0.241 instead of +0.233, on all of HumanEval+ over three seeds +0.224 instead of +0.216, and the differences for Opus (0.000) and the 14B (+0.058) do not change. All three expectations therefore hold, the second one only after the repair of the check. Opus's share of rejected correct code falls from 1.5% to 1.0% by reading and from 0.9% to 0.4% with its reference. `reports/original-tests`.
 
 **Wider check.** The first start (11:37) compared results with ==, up to a small tolerance. I looked at the first two finished runs (the 14B's inputs, held-out and 150 unused MBPP+ problems) and saw false alarms: EvalPlus compares some problems more loosely (Mbpp/111 and /579 as sets, Mbpp/794 only by whether something was returned). There are thirteen such problems among the 542, and a tolerance for numbers. **Changed before the second start:** results are compared by EvalPlus's own rules (`_SAME` in `exec_based.py`, tested against EvalPlus's lists). The other runs of the first start were cancelled unread. What I saw in the two runs, besides the false alarms: 5 of 739 held-out programs differ (HumanEval/6: 1, HumanEval/95: 4), and on MBPP+ programs for Mbpp/253, /478, /793 and /799.
+
+## 2026-12-30 (11:50): X7 confirmed, narrowly: the 14B against its other reading prompt on the held-out problems
+
+The run finished at 11:48: 1,230 answers with CORRECT listed first (seed 0), none without a verdict.
+
+| 14B, 123 held-out problems, seed 0 | MCC | FAR | FRR |
+|---|---|---|---|
+| Reading, CORRECT first | 0.63 | 39.9% | 3.8% |
+| Reading, INCORRECT first (M3) | 0.69 | 13.8% | 16.5% |
+| Reference | 0.74 | 15.3% | 10.3% |
+
+**X7: +0.12 in MCC [0.004, 0.22]: confirmed, but only just** (the multiplicity script, with more resamples, gives [0.01, 0.23], p = 0.032). It does not survive Holm's correction. Against INCORRECT first the gain was +0.06 [-0.07, 0.18] (M3, not confirmed). INCORRECT first is therefore the better prompt for the 14B here, as for the 7B on both benchmarks, and **the advantage of the 14B's reference on HumanEval+ depends on which prompt it is compared with**. The rule fixed on 29 December applies: this is "a gain over one of two reading prompts". The claim for the 14B stays where it was, on MBPP+, until X6 is in.
+
+With CORRECT first the 14B captured 0.40 of the possible gain when choosing one of ten (0.37 with INCORRECT first, 0.68 with its reference; exploratory).
+
+Register: 40 of 45 directional predictions decided, 28 confirmed. Holm keeps 19; lost: F2, R1, L2, B2, B2g, M1, X7, N1, L5. Open: X6, N2, N3, O3, O4. The independent recompute agrees. The report texts wait for X6, which has started.

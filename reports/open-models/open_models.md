@@ -1,6 +1,6 @@
 # A reference against reading: three open verifiers, two older benchmarks (seed 0)
 
-Registered 2026-12-28 and 29: X3 confirmed, X4 not confirmed, M3 not confirmed, M4 not confirmed, X5 confirmed.
+Registered 2026-12-28 and 29: X3 confirmed, X4 not confirmed, M3 not confirmed, M4 not confirmed, X5 confirmed, X7 confirmed.
 
 | Verifier, benchmark, order in the reading prompt | problems | MCC reading | reference | difference | FAR reading | reference | difference | FRR reading | reference | difference |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -12,6 +12,7 @@ Registered 2026-12-28 and 29: X3 confirmed, X4 not confirmed, M3 not confirmed, 
 | DeepSeek, MBPP+ unused, INCORRECT first | 276 | 0.18 | 0.50 | +0.32 [+0.21, +0.42] | 3.4 | 18.7 | +15.3 [+9.9, +21.3] | 85.5 | 30.1 | -55.4 [-63.2, -47.2] |
 | 7B, HumanEval+ held-out, CORRECT first | 123 | 0.40 | 0.76 | +0.36 [+0.25, +0.46] | 73.9 | 16.5 | -57.4 [-66.2, -48.0] | 0.5 | 7.8 | +7.3 [+2.4, +13.3] |
 | 7B, MBPP+ unused, CORRECT first | 276 | 0.31 | 0.62 | +0.31 [+0.22, +0.40] | 78.8 | 19.5 | -59.3 [-65.4, -53.3] | 2.3 | 18.3 | +16.0 [+11.1, +21.1] |
+| 14B, HumanEval+ held-out, CORRECT first | 123 | 0.63 | 0.74 | +0.12 [+0.00, +0.22] | 39.9 | 15.3 | -24.6 [-32.8, -17.0] | 3.8 | 10.3 | +6.5 [+0.4, +13.5] |
 | DeepSeek, HumanEval+ held-out, CORRECT first | 123 | 0.40 | 0.47 | +0.07 [-0.09, +0.23] | 49.1 | 17.9 | -31.2 [-41.5, -22.0] | 14.1 | 33.8 | +19.8 [+8.0, +32.6] |
 | DeepSeek, MBPP+ unused, CORRECT first | 276 | 0.45 | 0.50 | +0.06 [-0.03, +0.16] | 48.7 | 18.7 | -30.0 [-37.0, -23.1] | 10.9 | 30.1 | +19.2 [+12.3, +26.2] |
 
