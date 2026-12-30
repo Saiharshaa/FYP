@@ -40,7 +40,7 @@ The reading prompt asks for one word, and the answer that it lists first changes
 - **A stronger model is better used to write the program.** A reference is a program too. Keeping it as the answer did as well as using it to pick one of ten candidates, or better, in eleven of twelve runs, and one point worse in the other ([results](reports/own-program/own_program.md)).
 - **A weak coder can hardly use a rejection.** When the 1.5B's rejected answers went back to it, 58% of the wrong ones came back as the same program. The pipeline solved 57.2% of 399 problems without a verifier, 58.5% with the 7B's reading and 59.6% with its reference.
   Throwing a rejected answer away and asking the task again would have solved 66.2% with the same reference ([results](reports/repair-pipeline/repair_pipeline.md)).
-- **Some of what strong verifiers "miss" is doubtful in the benchmark itself.** How much depends on who judges the labels, so the results are given under several rules. The labels of correct programs hold up better: read one by one, about 1% were wrong ([results](reports/label-audit/label_audit.md)).
+- **Some of what strong verifiers "miss" is doubtful in the benchmark itself.** How much depends on who judges the labels, so the results are given under several rules. The labels of correct programs hold up better: about 1% were found to be wrong ([results](reports/label-audit/label_audit.md)).
 
 ## How it works
 
