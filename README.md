@@ -29,7 +29,9 @@ A verifier can **read** the code and give a verdict. Or it can write its own sim
 7B's MBPP+ gain is smaller, +0.09 [0.02, 0.17]. DeepSeek reads much better on MBPP+ when the prompt lists the answers in the other order, so it was tested against both orders. For the Qwen models the order used here was the better one wherever both were run.*
 
 - **The 7B and 14B should not just read.** Reading, the 7B accepted 47% of the incorrect held-out programs, and with a reference 16%. On MBPP+ the 14B went from 31% to 19%.
-- **It is not shown for another model family.** DeepSeek's reference clearly beat only the weaker of its two reading prompts.
+- **Reading is not just set too leniently, at least for the 7B.** With the best order of the answers and the best cut-off on its own probabilities, chosen on the very problems it is tested on, its reading still trails its reference by 0.17 [0.04, 0.26] on HumanEval+.
+  On MBPP+ the lead is no longer certain (+0.08 [-0.01, 0.13]; [results](reports/best-cutoff/best_cutoff.md), exploratory).
+- **It is not shown for another model family.** DeepSeek's reference clearly beat only the weaker of its two reading prompts, and a better cut-off did as well.
 - **But only on problems they can solve.** On newer LeetCode problems just a third of the 7B's references were right. Once a stronger model's code was added, no advantage was left (+0.02 [-0.14, 0.18], exploratory).
 - **The three Claude models gain nothing from a reference**, because they already read this code well. They still missed most errors when another Claude model wrote the code: 65% for Opus by reading.
 - **Why:** a reference wins on the problems that the verifier solved and loses on the others ([results](reports/error-model/solved_split.md)). It has to be right in roughly half to two thirds of cases for the open models and nearly always for Claude.

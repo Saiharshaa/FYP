@@ -110,6 +110,7 @@ def tasks(o):
     add("solved_split", "--out", f"{o}/error-model")
     add("threshold_free", "--out", f"{o}/late-checks")
     add("best_cutoff", "--out", f"{o}/best-cutoff")
+    add("seed_draws", "--out", f"{o}/best-cutoff")
     add("own_program", "--out", f"{o}/own-program")
     add("fallback", "--out", f"{o}/fallback")
     add("openclaw_skill", "--out", f"{o}/openclaw-skill")

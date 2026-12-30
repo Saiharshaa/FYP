@@ -71,8 +71,8 @@ def pick(row: dict, fields) -> dict:
 def slim(name: str, row: dict) -> dict:
     if name.startswith("corpus"):
         return {**pick(row, CORPUS), "solution": ""}
-    if name.startswith("odds"):  # of the most likely tokens only those that begin a verdict, and the probability of the last one listed
-        top = [[t.strip(), lp] for t, lp in row["top"] if any(begins(t, w) for w in WORDS)] + ([["-", min(lp for _, lp in row["top"])]] if row["top"] else [])
+    if name.startswith("odds"):  # every listed probability, but only the tokens that begin a verdict; the others become a dash
+        top = [[t.strip() if any(begins(t, w) for w in WORDS) else "-", lp] for t, lp in row["top"]]
         return plain({**pick(row, ("problem_id", "candidate_id", "strategy", "at", "input_tokens", "latency_s")), "reply": answer(row["reply"]), "top": top})
     if name.startswith("artefact_checks"):
         return pick(without_call(row), CHECK)

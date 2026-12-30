@@ -7,6 +7,9 @@ scores higher than a random incorrect one (ties count half): 1 is perfect, 0.5 a
 Also reported: the smallest FAR that reading can reach, when every one of its verdicts must accept, and the total error when a majority or any
 one of the references may accept. 95% bootstrap over problems.
 
+The area for reading is too low here: two of its three seeds give almost the same verdicts (`seed_draws`), so its score has hardly more than two levels.
+`best_cutoff` replaces it with the model's own probabilities.
+
     python -m verifier.analysis.threshold_free --out reports/late-checks
 """
 from __future__ import annotations
@@ -101,7 +104,8 @@ def to_markdown(rep: dict) -> str:
     return "\n".join(["# Reference against reading over all strictness settings (exploratory)", "", "| Verifier, problems | verdicts per side | AUC reading | AUC reference | difference | incorrect code accepted if every reading must accept | total error, majority of references minus one | any reference minus one |",
                       "|---|---|---|---|---|---|---|---|",
                       *(f"| {n} | {d['verdicts']} | {d['auc_reading']:.2f} | {d['auc_reference']:.2f} | {iv(d['auc_difference'])} | {d['far_if_every_reading_accepts']:.0%} | "
-                        + " | ".join(iv(d[k]) if k in d else "-" for k in ("majority_minus_single_reference", "any_minus_single_reference")) + " |" for n, d in rep.items())]) + "\n"
+                        + " | ".join(iv(d[k]) if k in d else "-" for k in ("majority_minus_single_reference", "any_minus_single_reference")) + " |" for n, d in rep.items()), "",
+                      "The area for reading is too low here, because two of its three seeds give almost the same verdicts. `reports/best-cutoff/best_cutoff.md` works it out from the model's own probabilities."]) + "\n"
 
 
 def main(argv=None):
