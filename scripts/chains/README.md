@@ -39,6 +39,9 @@ Candidate code never runs on the Mac (the sandbox refuses on macOS).
 | `plain_prompt_chain.sh` | the 7B and the 14B asked with CORRECT first where that was missing, X5–X7 (`reports/open-models`) |
 | `verdict_odds_chain.sh` | the probabilities of the two verdicts, for reading at its best cut-off (`reports/best-cutoff`) |
 | `repair_chain.sh` | generate, verify, repair with the 1.5B as the coder, L5–L7 (`reports/repair-pipeline`) |
+| `examples_chain.sh` | the examples in the statements, on every candidate and on the saved references; sandbox only (`reports/statement-examples`, `reports/checked-reference`) |
+| `recite_chain.sh` | can the open models recite the problem statements? (`reports/recite`) |
+| `reason_swapped_chain.sh` | reasoning with INCORRECT listed first, 7B, held-out problems (`reports/reasoning-order`) |
 | `registered_runs.sh` | the runs of 28 and 29 December in one job, the most informative first |
 | `official_chain.sh` | official solutions in place of the references (`reports/error-model/official_check.md`) |
 | `original_chain.sh` | the benchmarks' original tests on every candidate, as a check of the labels (`reports/original-tests`) |
