@@ -1,0 +1,93 @@
+# The examples in the problem statement as a check without a model (exploratory, planned before any number)
+
+Reject a candidate that fails an example, accept all others. Seed 0. Cells: incorrect code accepted / correct code rejected / MCC.
+
+| problems | problems without an example | candidates that pass | wrong among those | examples alone |
+|---|---|---|---|---|
+| 123 HumanEval+ held-out | 4 | 860 | 135 | 27% / 2% / 0.75 |
+| 276 MBPP+ unused | 0 | 1985 | 363 | 32% / 0% / 0.74 |
+
+| verifier, problems | reading prompt | reading | reference | examples, then reading | examples, then reference |
+|---|---|---|---|---|---|
+| 7B, HumanEval+ held-out | INCORRECT first | 47% / 6% / 0.53 | 16% / 8% / 0.76 | 18% / 8% / 0.75 | 8% / 9% / 0.82 |
+| 7B, HumanEval+ held-out | CORRECT first | 74% / 1% / 0.40 | 16% / 8% / 0.76 | 25% / 2% / 0.77 | 8% / 9% / 0.82 |
+| 7B, MBPP+ unused | INCORRECT first | 45% / 11% / 0.48 | 19% / 18% / 0.62 | 21% / 11% / 0.68 | 13% / 18% / 0.68 |
+| 7B, MBPP+ unused | CORRECT first | 79% / 2% / 0.31 | 19% / 18% / 0.62 | 28% / 3% / 0.74 | 13% / 18% / 0.68 |
+| 14B, HumanEval+ held-out | INCORRECT first | 14% / 17% / 0.69 | 15% / 10% / 0.74 | 9% / 18% / 0.72 | 10% / 12% / 0.77 |
+| 14B, HumanEval+ held-out | CORRECT first | 40% / 4% / 0.63 | 15% / 10% / 0.74 | 17% / 6% / 0.79 | 10% / 12% / 0.77 |
+| 14B, MBPP+ unused | INCORRECT first | 31% / 16% / 0.53 | 19% / 17% / 0.63 | 19% / 17% / 0.64 | 15% / 18% / 0.67 |
+| 14B, MBPP+ unused | CORRECT first | 48% / 4% / 0.56 | 19% / 17% / 0.63 | 24% / 4% / 0.75 | 15% / 18% / 0.67 |
+| DeepSeek, HumanEval+ held-out | INCORRECT first | 5% / 63% / 0.37 | 18% / 34% / 0.47 | 3% / 64% / 0.39 | 7% / 35% / 0.58 |
+| DeepSeek, HumanEval+ held-out | CORRECT first | 49% / 14% / 0.40 | 18% / 34% / 0.47 | 15% / 15% / 0.69 | 7% / 35% / 0.58 |
+| DeepSeek, MBPP+ unused | INCORRECT first | 3% / 85% / 0.18 | 19% / 30% / 0.50 | 2% / 85% / 0.21 | 12% / 30% / 0.57 |
+| DeepSeek, MBPP+ unused | CORRECT first | 49% / 11% / 0.45 | 19% / 30% / 0.50 | 22% / 11% / 0.68 | 12% / 30% / 0.57 |
+| Claude Haiku, HumanEval+ held-out | INCORRECT first | 5% / 6% / 0.89 | 7% / 6% / 0.86 | 5% / 7% / 0.88 | 5% / 8% / 0.86 |
+| Claude Sonnet, HumanEval+ held-out | INCORRECT first | 7% / 2% / 0.92 | 6% / 2% / 0.93 | 7% / 3% / 0.90 | 4% / 3% / 0.92 |
+| Claude Opus, HumanEval+ held-out | INCORRECT first | 6% / 1% / 0.93 | 7% / 1% / 0.93 | 6% / 3% / 0.91 | 5% / 2% / 0.93 |
+
+Differences in MCC [95% CI]. Main question in the last column.
+
+| verifier, problems | reading prompt | reading minus examples | reference minus examples | examples + reading minus examples | examples + reference minus examples | reference minus reading, no examples | the same after the examples |
+|---|---|---|---|---|---|---|---|
+| 7B, HumanEval+ held-out | INCORRECT first | -0.22 [-0.34, -0.11] | +0.01 [-0.10, +0.12] | +0.00 [-0.06, +0.06] | +0.07 [-0.01, +0.15] | +0.23 [+0.11, +0.35] | +0.07 [-0.02, +0.16] |
+| 7B, HumanEval+ held-out | CORRECT first | -0.35 [-0.44, -0.25] | +0.01 [-0.10, +0.12] | +0.01 [-0.01, +0.03] | +0.07 [-0.01, +0.15] | +0.36 [+0.25, +0.47] | +0.06 [-0.03, +0.14] |
+| 7B, MBPP+ unused | INCORRECT first | -0.26 [-0.33, -0.19] | -0.12 [-0.21, -0.04] | -0.06 [-0.11, -0.01] | -0.06 [-0.13, +0.01] | +0.13 [+0.05, +0.22] | -0.00 [-0.07, +0.07] |
+| 7B, MBPP+ unused | CORRECT first | -0.43 [-0.50, -0.36] | -0.12 [-0.21, -0.04] | -0.00 [-0.03, +0.02] | -0.06 [-0.13, +0.01] | +0.31 [+0.22, +0.39] | -0.06 [-0.13, +0.01] |
+| 14B, HumanEval+ held-out | INCORRECT first | -0.07 [-0.17, +0.04] | -0.01 [-0.12, +0.10] | -0.03 [-0.11, +0.05] | +0.02 [-0.07, +0.10] | +0.06 [-0.07, +0.19] | +0.05 [-0.05, +0.16] |
+| 14B, HumanEval+ held-out | CORRECT first | -0.13 [-0.23, -0.03] | -0.01 [-0.12, +0.10] | +0.03 [-0.02, +0.08] | +0.02 [-0.07, +0.10] | +0.12 [+0.01, +0.22] | -0.01 [-0.10, +0.07] |
+| 14B, MBPP+ unused | INCORRECT first | -0.21 [-0.28, -0.14] | -0.11 [-0.19, -0.04] | -0.10 [-0.16, -0.05] | -0.07 [-0.14, -0.01] | +0.10 [+0.02, +0.18] | +0.03 [-0.04, +0.10] |
+| 14B, MBPP+ unused | CORRECT first | -0.18 [-0.24, -0.12] | -0.11 [-0.19, -0.04] | +0.01 [-0.02, +0.04] | -0.07 [-0.14, -0.01] | +0.06 [-0.01, +0.14] | -0.09 [-0.15, -0.02] |
+| DeepSeek, HumanEval+ held-out | INCORRECT first | -0.39 [-0.50, -0.27] | -0.28 [-0.43, -0.13] | -0.37 [-0.47, -0.26] | -0.18 [-0.28, -0.07] | +0.11 [-0.05, +0.25] | +0.19 [+0.07, +0.31] |
+| DeepSeek, HumanEval+ held-out | CORRECT first | -0.36 [-0.50, -0.21] | -0.28 [-0.43, -0.13] | -0.06 [-0.15, +0.01] | -0.18 [-0.28, -0.07] | +0.07 [-0.08, +0.23] | -0.11 [-0.24, +0.01] |
+| DeepSeek, MBPP+ unused | INCORRECT first | -0.56 [-0.63, -0.48] | -0.24 [-0.32, -0.15] | -0.53 [-0.60, -0.46] | -0.18 [-0.25, -0.10] | +0.32 [+0.22, +0.42] | +0.36 [+0.27, +0.45] |
+| DeepSeek, MBPP+ unused | CORRECT first | -0.30 [-0.37, -0.22] | -0.24 [-0.32, -0.15] | -0.06 [-0.11, -0.02] | -0.18 [-0.25, -0.10] | +0.06 [-0.04, +0.15] | -0.11 [-0.19, -0.04] |
+| Claude Haiku, HumanEval+ held-out | INCORRECT first | +0.14 [+0.05, +0.22] | +0.11 [+0.01, +0.20] | +0.12 [+0.05, +0.20] | +0.11 [+0.03, +0.19] | -0.03 [-0.10, +0.04] | -0.02 [-0.08, +0.04] |
+| Claude Sonnet, HumanEval+ held-out | INCORRECT first | +0.17 [+0.10, +0.24] | +0.17 [+0.09, +0.26] | +0.15 [+0.09, +0.21] | +0.17 [+0.11, +0.24] | +0.00 [-0.05, +0.05] | +0.02 [-0.02, +0.06] |
+| Claude Opus, HumanEval+ held-out | INCORRECT first | +0.18 [+0.11, +0.25] | +0.18 [+0.10, +0.26] | +0.16 [+0.10, +0.22] | +0.17 [+0.12, +0.24] | +0.00 [-0.04, +0.04] | +0.02 [-0.01, +0.05] |
+
+# Without the examples that the official solution fails (mistakes in the statements; added before any candidate was run)
+
+Reject a candidate that fails an example, accept all others. Seed 0. Cells: incorrect code accepted / correct code rejected / MCC.
+
+| problems | problems without an example | candidates that pass | wrong among those | examples alone |
+|---|---|---|---|---|
+| 123 HumanEval+ held-out | 4 | 871 | 136 | 28% / 1% / 0.77 |
+| 276 MBPP+ unused | 0 | 1985 | 363 | 32% / 0% / 0.74 |
+
+| verifier, problems | reading prompt | reading | reference | examples, then reading | examples, then reference |
+|---|---|---|---|---|---|
+| 7B, HumanEval+ held-out | INCORRECT first | 47% / 6% / 0.53 | 16% / 8% / 0.76 | 18% / 6% / 0.77 | 8% / 8% / 0.84 |
+| 7B, HumanEval+ held-out | CORRECT first | 74% / 1% / 0.40 | 16% / 8% / 0.76 | 25% / 1% / 0.78 | 8% / 8% / 0.84 |
+| 7B, MBPP+ unused | INCORRECT first | 45% / 11% / 0.48 | 19% / 18% / 0.62 | 21% / 11% / 0.68 | 13% / 18% / 0.68 |
+| 7B, MBPP+ unused | CORRECT first | 79% / 2% / 0.31 | 19% / 18% / 0.62 | 28% / 3% / 0.74 | 13% / 18% / 0.68 |
+| 14B, HumanEval+ held-out | INCORRECT first | 14% / 17% / 0.69 | 15% / 10% / 0.74 | 9% / 17% / 0.73 | 10% / 10% / 0.79 |
+| 14B, HumanEval+ held-out | CORRECT first | 40% / 4% / 0.63 | 15% / 10% / 0.74 | 17% / 4% / 0.80 | 10% / 10% / 0.79 |
+| 14B, MBPP+ unused | INCORRECT first | 31% / 16% / 0.53 | 19% / 17% / 0.63 | 19% / 17% / 0.64 | 15% / 18% / 0.67 |
+| 14B, MBPP+ unused | CORRECT first | 48% / 4% / 0.56 | 19% / 17% / 0.63 | 24% / 4% / 0.75 | 15% / 18% / 0.67 |
+| DeepSeek, HumanEval+ held-out | INCORRECT first | 5% / 63% / 0.37 | 18% / 34% / 0.47 | 3% / 63% / 0.40 | 7% / 34% / 0.59 |
+| DeepSeek, HumanEval+ held-out | CORRECT first | 49% / 14% / 0.40 | 18% / 34% / 0.47 | 15% / 14% / 0.70 | 7% / 34% / 0.59 |
+| DeepSeek, MBPP+ unused | INCORRECT first | 3% / 85% / 0.18 | 19% / 30% / 0.50 | 2% / 85% / 0.21 | 12% / 30% / 0.57 |
+| DeepSeek, MBPP+ unused | CORRECT first | 49% / 11% / 0.45 | 19% / 30% / 0.50 | 22% / 11% / 0.68 | 12% / 30% / 0.57 |
+| Claude Haiku, HumanEval+ held-out | INCORRECT first | 5% / 6% / 0.89 | 7% / 6% / 0.86 | 5% / 6% / 0.89 | 5% / 6% / 0.88 |
+| Claude Sonnet, HumanEval+ held-out | INCORRECT first | 7% / 2% / 0.92 | 6% / 2% / 0.93 | 7% / 2% / 0.92 | 4% / 2% / 0.94 |
+| Claude Opus, HumanEval+ held-out | INCORRECT first | 6% / 1% / 0.93 | 7% / 1% / 0.93 | 6% / 1% / 0.93 | 5% / 1% / 0.95 |
+
+Differences in MCC [95% CI]. Main question in the last column.
+
+| verifier, problems | reading prompt | reading minus examples | reference minus examples | examples + reading minus examples | examples + reference minus examples | reference minus reading, no examples | the same after the examples |
+|---|---|---|---|---|---|---|---|
+| 7B, HumanEval+ held-out | INCORRECT first | -0.24 [-0.35, -0.14] | -0.01 [-0.11, +0.09] | -0.00 [-0.06, +0.05] | +0.06 [-0.02, +0.14] | +0.23 [+0.11, +0.35] | +0.07 [-0.02, +0.16] |
+| 7B, HumanEval+ held-out | CORRECT first | -0.37 [-0.45, -0.28] | -0.01 [-0.11, +0.09] | +0.01 [-0.01, +0.03] | +0.06 [-0.02, +0.14] | +0.36 [+0.25, +0.47] | +0.05 [-0.03, +0.14] |
+| 7B, MBPP+ unused | INCORRECT first | -0.26 [-0.33, -0.19] | -0.12 [-0.21, -0.04] | -0.06 [-0.11, -0.01] | -0.06 [-0.13, +0.01] | +0.13 [+0.05, +0.22] | -0.00 [-0.07, +0.07] |
+| 7B, MBPP+ unused | CORRECT first | -0.43 [-0.50, -0.36] | -0.12 [-0.21, -0.04] | -0.00 [-0.03, +0.02] | -0.06 [-0.13, +0.01] | +0.31 [+0.22, +0.39] | -0.06 [-0.13, +0.01] |
+| 14B, HumanEval+ held-out | INCORRECT first | -0.09 [-0.18, +0.01] | -0.03 [-0.13, +0.07] | -0.04 [-0.12, +0.04] | +0.01 [-0.07, +0.10] | +0.06 [-0.07, +0.19] | +0.05 [-0.05, +0.16] |
+| 14B, HumanEval+ held-out | CORRECT first | -0.15 [-0.24, -0.06] | -0.03 [-0.13, +0.07] | +0.03 [-0.02, +0.07] | +0.01 [-0.07, +0.10] | +0.12 [+0.01, +0.22] | -0.02 [-0.10, +0.07] |
+| 14B, MBPP+ unused | INCORRECT first | -0.21 [-0.28, -0.14] | -0.11 [-0.19, -0.04] | -0.10 [-0.16, -0.05] | -0.07 [-0.14, -0.01] | +0.10 [+0.02, +0.18] | +0.03 [-0.04, +0.10] |
+| 14B, MBPP+ unused | CORRECT first | -0.18 [-0.24, -0.12] | -0.11 [-0.19, -0.04] | +0.01 [-0.02, +0.04] | -0.07 [-0.14, -0.01] | +0.06 [-0.01, +0.14] | -0.09 [-0.15, -0.02] |
+| DeepSeek, HumanEval+ held-out | INCORRECT first | -0.41 [-0.51, -0.30] | -0.30 [-0.44, -0.16] | -0.38 [-0.47, -0.28] | -0.19 [-0.29, -0.08] | +0.11 [-0.05, +0.25] | +0.19 [+0.07, +0.31] |
+| DeepSeek, HumanEval+ held-out | CORRECT first | -0.37 [-0.51, -0.24] | -0.30 [-0.44, -0.16] | -0.07 [-0.15, +0.01] | -0.19 [-0.29, -0.08] | +0.07 [-0.08, +0.23] | -0.12 [-0.24, +0.01] |
+| DeepSeek, MBPP+ unused | INCORRECT first | -0.56 [-0.63, -0.48] | -0.24 [-0.32, -0.15] | -0.53 [-0.60, -0.46] | -0.18 [-0.25, -0.10] | +0.32 [+0.22, +0.42] | +0.36 [+0.27, +0.45] |
+| DeepSeek, MBPP+ unused | CORRECT first | -0.30 [-0.37, -0.22] | -0.24 [-0.32, -0.15] | -0.06 [-0.11, -0.02] | -0.18 [-0.25, -0.10] | +0.06 [-0.04, +0.15] | -0.11 [-0.19, -0.04] |
+| Claude Haiku, HumanEval+ held-out | INCORRECT first | +0.12 [+0.04, +0.19] | +0.09 [+0.00, +0.17] | +0.12 [+0.04, +0.19] | +0.10 [+0.02, +0.18] | -0.03 [-0.10, +0.04] | -0.01 [-0.08, +0.05] |
+| Claude Sonnet, HumanEval+ held-out | INCORRECT first | +0.15 [+0.09, +0.21] | +0.15 [+0.08, +0.22] | +0.15 [+0.09, +0.21] | +0.17 [+0.11, +0.23] | +0.00 [-0.05, +0.05] | +0.02 [-0.02, +0.06] |
+| Claude Opus, HumanEval+ held-out | INCORRECT first | +0.16 [+0.10, +0.22] | +0.16 [+0.10, +0.22] | +0.16 [+0.10, +0.22] | +0.17 [+0.12, +0.23] | +0.00 [-0.04, +0.04] | +0.02 [-0.01, +0.05] |

@@ -2667,3 +2667,75 @@ Expected: a tenth to a third of the references are near-copies, mostly of very s
 Expected, knowing how many failures the original tests catch: the examples alone beat the 7B's reading on both benchmarks. The reference stays ahead of them on
 HumanEval+. On MBPP+ it may not.
 
+
+## 2026-12-30 (15:36): RESULT (exploratory): is the 7B's advantage recall?
+
+`python -m verifier.analysis.recall_similarity`, `reports/recall-similarity/`. Saved references only, no model calls. A second script, written separately, gives the
+same counts and the same MCC values.
+
+| 7B's reference minus its reading, MCC | all problems | without near-copies |
+|---|---|---|
+| 123 held-out, INCORRECT first (main number) | +0.23 [0.11, 0.35] | **+0.20 [0.08, 0.32]** on 99 |
+| the same over three seeds | +0.22 [0.11, 0.33] | +0.19 [0.08, 0.30] |
+| 123 held-out, CORRECT first | +0.36 [0.25, 0.47] | +0.34 [0.21, 0.46] |
+| 276 unused MBPP+, INCORRECT first | +0.13 [0.06, 0.22] | +0.10 [-0.002, 0.20] on 191 |
+| the same over three seeds | +0.09 [0.02, 0.17] | +0.04 [-0.04, 0.12] |
+| 276 unused MBPP+, CORRECT first | +0.31 [0.22, 0.39] | +0.26 [0.16, 0.36] |
+
+- **Near-copies:** 24 of 123 on HumanEval+ (20%) and 85 of 276 on MBPP+ (31%). Expected a tenth to a third: met. Their official solutions are short (median 38 and 18
+  tokens against 52 and 30).
+- **The gain on HumanEval+ does not rest on near-copies.** The interval excludes zero at every limit from 0.5 to 0.9.
+- **On MBPP+ this cannot be said.** Without near-copies the interval reaches zero with INCORRECT first. The expectation "the gain holds without them" is met on one
+  benchmark only.
+- On the near-copies alone the gain is about twice as large (+0.45 [0.06, 0.83] and +0.24 [0.05, 0.43]).
+- **How alike are independent programs?** The 7B's right references are as close to the official solution (0.56) as to Claude's right references (0.51; difference +0.05
+  [-0.01, 0.11]), and closer to the 1.5B's correct candidates (0.70; -0.13 [-0.19, -0.08]). By the rule in the plan, nothing here points to copying.
+- **Added after these numbers, and it points the other way:** 23% of the 7B's right references are near-copies, against 1%, 5% and 8% for Claude Haiku, Sonnet and Opus with
+  the same prompt (differences +23, +17 and +14 points, all intervals above zero). The 1.5B's correct candidates reach 23% too. Either the Qwen models remember some solutions,
+  or they write in the same short style. This analysis cannot tell which, so the report must not say that recall is ruled out.
+
+## 2026-12-30 (15:36): RESULT (exploratory): the examples in the problem statement, without any model
+
+`python -m verifier.analysis.statement_examples score`, `reports/statement-examples/`; sandbox runs on branches `exec-examples/…`. 329 examples on the 123 held-out problems
+(4 have none) and one on each of the 276 MBPP+ problems. The official solution fails examples of three HumanEval problems: 47 and 148 (held-out) and 116 (pilot). These are mistakes
+in the statements and were kept, as planned. A second script, written separately, gives the same numbers.
+
+| incorrect accepted / correct rejected / MCC | 123 held-out | 276 unused MBPP+ |
+|---|---|---|
+| **examples alone** | 27% / 2% / **0.75** | 32% / 0% / **0.74** |
+| 7B, reading (INCORRECT first) | 47% / 6% / 0.53 | 45% / 11% / 0.48 |
+| 7B, reference | 16% / 8% / 0.76 | 19% / 18% / 0.62 |
+| examples, then 7B reading | 18% / 8% / 0.75 | 21% / 11% / 0.68 |
+| examples, then 7B reference | 8% / 9% / 0.82 | 13% / 18% / 0.68 |
+
+- **The examples alone beat the 7B's reading on both** (by 0.22 [0.11, 0.34] and 0.26 [0.19, 0.33]). Expected.
+- **They are as good as the 7B's reference on HumanEval+** (+0.01 [-0.10, 0.12] for the reference) **and better on MBPP+** (-0.12 [-0.21, -0.04]). Expected was that the reference
+  stays ahead on HumanEval+: wrong.
+- **Main question: no.** After the examples, the reference is not clearly more reliable than reading: +0.07 [-0.02, 0.16] and -0.00 [-0.07, 0.07] (CORRECT first: +0.06 [-0.03, 0.14] and
+  -0.06 [-0.13, 0.01]).
+- **Second question: not shown.** "Examples, then the 7B's reference" minus the examples alone: +0.07 [-0.01, 0.15] and -0.06 [-0.13, 0.01]. The 14B and DeepSeek do not beat the
+  examples either, in any form.
+- **The three Claude models do:** +0.12 to +0.16 for "examples, then reading" and +0.11 to +0.17 for "examples, then reference", all intervals above zero.
+- Without the wrong examples: 0.77 instead of 0.75 on the held-out problems, and the same conclusions.
+
+This changes what the study recommends. The registered comparisons between a model's reference and its reading stay as they are. But for problems whose statement shows examples,
+a small verifier has to be judged against running them, and there it adds nothing that can be shown.
+
+## 2026-12-30 (15:36): PLAN (exploratory, outside the register): the examples check the reference too
+
+The reference loses to the examples on MBPP+ because it rejects 18% of the correct code, and it does so where the reference itself is wrong. The examples can find wrong references
+as well as wrong candidates. Only the numbers above were known when this was written, not how many references pass the examples.
+
+- **Rule ("checked reference"):** (1) Reject a candidate that fails an example. (2) Run the examples on the verifier's own reference. If it fails one, or gives no usable verdict, ignore it
+  and accept the candidate. (3) Otherwise the candidate must also agree with the reference. Without an example in the statement the reference is used as before.
+- **With new attempts:** take the first of the references of seeds 0, 1 and 2 that is usable and passes the examples. If none does, the examples decide alone.
+- **Main question:** does the 7B's checked reference (seed 0) beat the examples alone? MCC, 123 held-out and 276 unused MBPP+ problems, 95% bootstrap over problems. Yes on a benchmark if
+  the interval is above zero.
+- **Also:** against "examples, then reading" in both orders and against the unchecked reference; with new attempts; the 14B, DeepSeek and the three Claude models; all without the wrong
+  examples; and how many right and wrong references the examples let through.
+- **Code by Claude Haiku** (held-out problems, verifiers 7B and Opus): the same rules. Its errors are rarer and subtler, so the examples should catch fewer of them.
+- **Choosing one of ten candidates:** share of problems solved when one accepted candidate is picked at random, for each rule. If a rule accepts none, pick among those that pass the examples,
+  and if none passes, among all.
+
+Expected: the examples stop about two thirds of the wrong references and almost no right one. For the 7B the checked reference reaches an MCC of about 0.85 on HumanEval+ and 0.78 on MBPP+,
+clearly above the examples alone on HumanEval+ and perhaps not on MBPP+. On Haiku's code the examples alone accept more than 70% of the incorrect programs.

@@ -168,30 +168,39 @@ def prepare(results: str, corpora=CORPORA) -> dict:
     return {"corpora": made, "failed by the official solution": wrong}
 
 
-def passed(results: str, corpora, only_right: bool = False) -> dict[tuple[str, str], bool]:
-    """(problem, candidate) -> does it pass every example? A problem without examples has no record, so its candidates are missing here.
+def passed(results: str, corpora, only_right: bool = False) -> dict[str, dict[str, bool]]:
+    """problem -> candidate -> does it pass every example? Problems without an example are not in it.
     only_right=True leaves out the examples that the official solution fails, i.e. the mistakes in the statements."""
-    out = {}
+    out: dict[str, dict[str, bool]] = {}
     for c in corpora:
         run = Path(results) / f"gen-examples-{c}"
         right = {r["problem_id"]: [o == "pass" for o in r["result"]["outcomes"]] for r in map(json.loads, (run / "artefact_checks.jsonl").open())}
         for r in map(json.loads, (run / "exec_records.jsonl").open()):
-            k, keep = (r["problem_id"], r["candidate_id"]), right[r["problem_id"]]
+            keep = right[r["problem_id"]]
             if not only_right or all(keep):
-                out[k] = r["verdict"] is True
+                ok = r["verdict"] is True
             elif any(keep):
                 got = (json.loads(r["response"].split("\n", 1)[1]).get("result") or {}).get("outcomes") or ["fail"] * len(keep)
-                out[k] = all(o == "pass" for o, used in zip(got, keep) if used)
+                ok = all(o == "pass" for o, used in zip(got, keep, strict=True) if used)
+            else:
+                continue
+            out.setdefault(r["problem_id"], {})[r["candidate_id"]] = ok
     return out
+
+
+def _ok(i: Item, ok: dict[str, dict[str, bool]]) -> bool:
+    """`load_items` writes "corpus:problem" and "candidate#s0". A candidate that was not run is an error, not a pass."""
+    p, c = i.problem_id.split(":", 1)[-1], i.candidate_id.split("#s")[0]
+    return ok[p][c] if p in ok else True
 
 
 def after(items: list[Item], ok: dict) -> list[Item]:
     """The same verdicts, but a candidate that failed an example is rejected."""
-    return [i if ok.get((i.problem_id.split(":", 1)[-1], i.candidate_id), True) else Item(i.problem_id, i.candidate_id, i.correct, False) for i in items]
+    return [i if _ok(i, ok) else Item(i.problem_id, i.candidate_id, i.correct, False) for i in items]
 
 
 def alone(items: list[Item], ok: dict) -> list[Item]:
-    return [Item(i.problem_id, i.candidate_id, i.correct, ok.get((i.problem_id.split(":", 1)[-1], i.candidate_id), True)) for i in items]
+    return [Item(i.problem_id, i.candidate_id, i.correct, _ok(i, ok)) for i in items]
 
 
 def rates(items: list[Item]) -> dict:
@@ -215,7 +224,7 @@ def score(results: str = "results", only_right: bool = False) -> dict:
         ref = load_items(results, runs, REF, 0)
         E = alone(ref, ok)
         if b not in out["examples alone"]:
-            none = {i.problem_id for i in ref if (i.problem_id.split(":", 1)[-1], i.candidate_id) not in ok}
+            none = {p for p in {i.problem_id.split(":", 1)[-1] for i in ref} if p not in ok}
             out["examples alone"][b] = {**rates(E), "problems": len({i.problem_id for i in ref}), "problems without an example": len(none), "candidates that pass": sum(i.verdict for i in E),
                                         "wrong among those": sum(i.verdict and not i.correct for i in E)}
         d = {"reference": rates(ref), "examples, then reference": rates(after(ref, ok)), "reference minus examples": versus(ref, E), "examples, then reference, minus examples": versus(after(ref, ok), E),

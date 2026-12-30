@@ -95,5 +95,7 @@ def test_markdown_marks_the_main_number():
     d = {"problems": 123, "seeds": [0], "right": 99, "not parsed": 0, "near-copies": {str(t): 20 for t in rs.LIMITS}, "near-copies, names kept": {str(t): 5 for t in rs.LIMITS}, "near-copies that are right": 19,
          "median similarity": 0.5, "median tokens of the official solution": {"near-copies": 20.0, "others": 60.0}, "INCORRECT first": {"all": g, **lim}, "CORRECT first": {"all": g, **lim},
          "how alike": {"Claude's right references": {"official": 0.5, "other": 0.6, "official minus other": {"problems": 90, "mean": -0.1, "ci": [-0.2, 0.0]}}}}
-    md = rs.to_markdown({"limit": 0.8, "pairs": {f"7B, {rs.HE}": d}})
+    m = {"problems": 100, "mean": 0.23, "ci": [0.15, 0.31]}
+    md = rs.to_markdown({"limit": 0.8, "pairs": {f"7B, {rs.HE}": d}, "others": {rs.HE: {"7B": {"near-copies": m, "7B minus this": None}, "Claude Opus": {"near-copies": m, "7B minus this": m}}}})
+    assert "| Claude Opus | 100 | 23% [15, 31] | 23% [15, 31] (100) |" in md
     assert md.count("**+0.20 [+0.10, +0.30] (100)**") == 1 and "| without near-copies | 100 | 0.50 | 0.70 | +0.20 [+0.10, +0.30] |" in md and "20 (16%)" in md and "-0.100 [-0.200, +0.000]" in md

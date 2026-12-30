@@ -50,17 +50,22 @@ def write(d, records, official):
 def test_passed_with_and_without_the_wrong_examples(tmp_path):
     write(tmp_path / "gen-examples-c", [("P/1", "a", True, ["pass", "pass"]), ("P/1", "b", False, ["pass", "fail"]), ("P/2", "a", False, ["pass", "fail"]), ("P/2", "b", False, ["fail", "pass"]),
                                         ("P/2", "c", None, None), ("P/3", "a", False, ["fail"])], {"P/1": ["pass", "pass"], "P/2": ["pass", "fail"], "P/3": ["fail"]})
-    assert se.passed(tmp_path, ["c"]) == {("P/1", "a"): True, ("P/1", "b"): False, ("P/2", "a"): False, ("P/2", "b"): False, ("P/2", "c"): False, ("P/3", "a"): False}
-    assert se.passed(tmp_path, ["c"], only_right=True) == {("P/1", "a"): True, ("P/1", "b"): False, ("P/2", "a"): True, ("P/2", "b"): False, ("P/2", "c"): False}  # P/3 has no right example
+    assert se.passed(tmp_path, ["c"]) == {"P/1": {"a": True, "b": False}, "P/2": {"a": False, "b": False, "c": False}, "P/3": {"a": False}}
+    assert se.passed(tmp_path, ["c"], only_right=True) == {"P/1": {"a": True, "b": False}, "P/2": {"a": True, "b": False, "c": False}}  # P/3 has no right example
 
 
 def test_rule_accepts_without_an_example_and_rejects_after_a_failure():
-    items = [Item("c:P/1", "a", True, True), Item("c:P/1", "b", False, True), Item("c:P/2", "a", False, True), Item("c:P/1", "c", True, None)]
-    ok = {("P/1", "a"): True, ("P/1", "b"): False, ("P/1", "c"): True}
+    items = [Item("c:P/1", "T0.2-0#s0", True, True), Item("c:P/1", "T0.2-1#s0", False, True), Item("c:P/2", "T0.2-0#s0", False, True), Item("c:P/1", "T0.2-2#s0", True, None)]
+    ok = {"P/1": {"T0.2-0": True, "T0.2-1": False, "T0.2-2": True}}
     assert [i.verdict for i in se.after(items, ok)] == [True, False, True, None]
     assert [i.verdict for i in se.alone(items, ok)] == [True, False, True, True]
     r = se.rates(se.alone(items, ok))
     assert r["far"] == 0.5 and r["frr"] == 0.0
+
+
+def test_a_candidate_that_was_not_run_is_an_error():
+    with pytest.raises(KeyError):
+        se.alone([Item("c:P/1", "T0.2-9#s0", True, True)], {"P/1": {"T0.2-0": True}})
 
 
 def test_versus_is_zero_against_itself_and_counts_problems():

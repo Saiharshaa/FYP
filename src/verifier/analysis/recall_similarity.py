@@ -11,6 +11,8 @@ official solutions. Every saved reference is therefore compared with the officia
 Main number: MCC of the reference minus MCC of reading, without the problems whose reference is a near-copy. This favours reading, because every wrong or
 unusable reference stays in. With several seeds, a problem is left out for the seeds whose reference is a near-copy. 95% bootstrap over problems.
 
+"others" (added after the first numbers): how often are other models' right programs near-copies? Claude's references come from the same prompt.
+
 "how alike": for the right references of seed 0, the similarity with the official solution against that with the right references of the three Claude models
 (same prompt) and with the correct candidates of the 1.5B. If the official solution is no closer than those, nothing points to copying.
 
@@ -36,7 +38,7 @@ from verifier.strategies.exec_based import extract_code
 
 LIMIT, LIMITS, BOOT = 0.8, (0.5, 0.6, 0.7, 0.8, 0.9), 10_000
 CORPORA = {HE: ("heldout-mac-q15b",), MB: ("mbpp150-unseen-q15b", "mbpp126-rest-q15b")}
-CLAUDE = {HE: ("gen-heldout-claude-haiku", "gen-heldout-claude-sonnet", "gen-heldout-claude"), MB: ()}
+CLAUDE = {HE: {"Claude Haiku": "gen-heldout-claude-haiku", "Claude Sonnet": "gen-heldout-claude-sonnet", "Claude Opus": "gen-heldout-claude"}, MB: {}}
 SKIP = {tokenize.NEWLINE, tokenize.NL, tokenize.INDENT, tokenize.DEDENT, tokenize.COMMENT, tokenize.ENDMARKER}
 
 
@@ -209,16 +211,20 @@ def analyse(results: str = "results") -> dict:
     norm = {k: tokens(*v) for k, v in solution.items()}
     kept = {k: tokens(*v, rename=False) for k, v in solution.items()}
     good, claude = {b: defaultdict(list) for b in CORPORA}, {b: defaultdict(list) for b in CORPORA}
+    right = {b: defaultdict(lambda: defaultdict(list)) for b in CORPORA}  # model -> problem -> right programs of seed 0
     for b, names in CORPORA.items():
         for c in names:
             for r in _jl(Path(results) / c / "corpus.jsonl"):
                 if r["correct"]:
                     good[b][r["problem_id"]].append(tokens(r["solution"], solution[r["problem_id"]][1]))
-        for g in CLAUDE[b]:
-            for (p, _), r in references(results, [g]).items():
+        for m, g in CLAUDE[b].items():
+            for (p, s), r in references(results, [g]).items():
                 if r["right"]:
                     claude[b][p].append(tokens(r["code"], "reference"))
-    out = {"limit": LIMIT, "pairs": {}}
+                    if s == 0:
+                        right[b][m][p].append(claude[b][p][-1])
+        right[b]["1.5B's correct candidates"] = good[b]
+    out = {"limit": LIMIT, "pairs": {}, "others": {}}
     for (v, b), runs in RUNS.items():
         refs = references(results, [r.replace("verify-", "gen-") for r in runs])
         n = len({p for p, _ in refs})
@@ -246,6 +252,7 @@ def analyse(results: str = "results") -> dict:
             mine = tokens(r["code"], "reference")
             if s or not r["right"] or mine is None:
                 continue
+            right[b][v][p].append(mine)
             o = similarity(mine, norm[p])
             for name, others in (("Claude's right references", claude[b][p]), ("correct candidates of the 1.5B", good[b][p])):
                 xs = [similarity(mine, x) for x in others if x is not None]
@@ -253,6 +260,9 @@ def analyse(results: str = "results") -> dict:
                     alike[name].append((o, float(np.mean(xs))))
         d["how alike"] = {k: {"official": float(np.mean([o for o, _ in x])), "other": float(np.mean([y for _, y in x])), "official minus other": mean_ci([o - y for o, y in x])} for k, x in alike.items()}
         out["pairs"][f"{v}, {b}"] = d
+    for b, models in right.items():
+        near = {m: {p: float(np.mean([similarity(t, norm[p]) >= LIMIT for t in ts if t])) for p, ts in x.items() if any(ts)} for m, x in models.items()}
+        out["others"][b] = {m: {"near-copies": mean_ci(list(x.values())), "7B minus this": mean_ci([near["7B"][p] - x[p] for p in sorted(set(x) & set(near["7B"]))]) if m != "7B" else None} for m, x in near.items()}
     return out
 
 
@@ -284,6 +294,12 @@ def to_markdown(r: dict) -> str:
         for name, x in d["how alike"].items():
             m = x["official minus other"]
             md.append(f"| {k} | {name} | {m['problems']} | {x['official']:.2f} | {x['other']:.2f} | {m['mean']:+.3f} [{m['ci'][0]:+.3f}, {m['ci'][1]:+.3f}] |")
+    md += ["", "## How often are right programs near-copies? (added after the first numbers)", "", "Mean per problem over the right programs of seed 0; the last column uses the problems that both solved.", "",
+           "| problems | right programs of | problems | near-copies [95% CI] | 7B minus this model [95% CI] |", "|---|---|---|---|---|"]
+    pct = lambda x: f"{100 * x['mean']:.0f}% [{100 * x['ci'][0]:.0f}, {100 * x['ci'][1]:.0f}]"
+    for b, models in r["others"].items():
+        for m, x in models.items():
+            md.append(f"| {b} | {m} | {x['near-copies']['problems']} | {pct(x['near-copies'])} | {pct(x['7B minus this']) + ' (' + str(x['7B minus this']['problems']) + ')' if x['7B minus this'] else '-'} |")
     return "\n".join(md) + "\n"
 
 
