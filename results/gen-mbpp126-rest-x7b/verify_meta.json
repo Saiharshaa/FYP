@@ -1,0 +1,20 @@
+{
+  "run_id": "gen-mbpp126-rest-x7b",
+  "corpus_run": "mbpp126-rest-q15b",
+  "generator_models": [
+    "qwen2.5-coder-1.5b-instruct-q4km"
+  ],
+  "verifier_model": "qwen2.5-coder-7b-instruct-q4km",
+  "strategies": {
+    "diffref-v2": {
+      "seeds": [
+        0
+      ],
+      "temperature": 0.7,
+      "max_tokens": 1536,
+      "template_sha256": "7362b10019a605f4a07e46d7e775f7d8e702c2976a02ab0c5eea21c85f55bad0",
+      "updated": "2026-12-23T00:55:47+00:00"
+    }
+  },
+  "condition": "cross"
+}
