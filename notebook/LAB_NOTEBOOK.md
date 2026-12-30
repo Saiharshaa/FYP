@@ -2922,3 +2922,23 @@ Seeds 1 and 2 give +0.04 and +0.05 for reading and +0.07 and +0.05 for the refer
 **What stays true.** Opus lets through half as much incorrect code there as the examples do. If a missed bug costs twice as much as a needless rejection, its reading is cheaper than the examples by 10.5 per 100 candidates [3.4, 18.3]. The 7B's checked reference reaches 0.79 on the same problems, level with Opus (Opus minus checked +0.02 [-0.08, 0.10]).
 
 **Consequence.** Every text that said "frontier models beat the examples" now says where. It rests on one sample of 100 problems and one frontier model.
+
+## 2026-12-30 (17:32): OBSERVATION during the run: with one of the three seeds the 7B does not load the skill, so O3 cannot be met any more
+
+**State when this is written.** 365 of the 369 skill turns are saved. None of the references has been run or scored. I looked at the turn log because the run's output showed two dropped connections (both belong to turns that got no answer in time).
+
+| seed | turns so far | ended in an error (no answer in time) | loaded the skill (registered rule) | first tool call |
+|---|---|---|---|---|
+| 0 | 123 | 6 | 118 | `skills_read` |
+| 1 | 123 | 0 | **9** | `read` in 121 turns, `skills_read` in 2 |
+| 2 | 119 | 0 | 119 | `skills_read` |
+
+With seed 1 the 7B completed the given start `{"name": "` with `read` instead of `skills_read`, mostly for a file `SOUL.md` (116 of 121). OpenClaw's system prompt mentions this file, and the workspace does not have it. OpenClaw returned an error, and the model reported the missing file and stopped. In four of these turns it loaded the skill afterwards. Three more count as loaded only because the registered rule accepts any tool call that did not fail: they read `AGENTS.md`. So with seed 1 the skill itself was loaded in 6 of 123 turns.
+
+**Consequence.** At most 118 + 9 + 123 = 250 of the 369 turns (68%) can have loaded the skill. O3 asked for 80%, so **O3 will not be confirmed**, whatever the references are like. The rule and the turns stay as they are, and O4 will be decided as registered.
+
+**Why a whole seed at once.** A seed fixes the random numbers of a request, and the first one after the given start decides the tool. So nearly all turns of a seed go the same way, as with the one-word verdicts (2026-12-29). Three seeds are three draws for this choice, not 369.
+
+**What I should have done.** Every pilot check of this setup used seed 0 (40 of 40 first replies and 12 of 12 turns). With a few more seeds the fault would have shown before the test.
+
+**Next.** A second version in which the start also names the tool, checked on the pilot problems with many seeds, and with predictions of its own. They will be written here before any reference of the first version is scored.
