@@ -1,0 +1,33 @@
+{
+  "run_id": "gen-mbpp100-mac-x7b",
+  "corpus_run": "mbpp100-mac-q15b",
+  "generator_models": [
+    "qwen2.5-coder-1.5b-instruct-q4km"
+  ],
+  "verifier_model": "qwen2.5-coder-7b-instruct-q4km",
+  "strategies": {
+    "selftest": {
+      "seeds": [
+        0,
+        1,
+        2
+      ],
+      "temperature": 0.7,
+      "max_tokens": 768,
+      "template_sha256": "58d0cb9e3221367f014b872efaad1a7b1c3106d9bd10181223c93fd0c643bc97",
+      "updated": "2026-12-03T18:36:39+00:00"
+    },
+    "diffref-v2": {
+      "seeds": [
+        0,
+        1,
+        2
+      ],
+      "temperature": 0.7,
+      "max_tokens": 1536,
+      "template_sha256": "7362b10019a605f4a07e46d7e775f7d8e702c2976a02ab0c5eea21c85f55bad0",
+      "updated": "2026-12-03T20:16:55+00:00"
+    }
+  },
+  "condition": "cross"
+}
