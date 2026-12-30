@@ -15,3 +15,5 @@
 | 0 | 118 of 123 | 113 | 64 | open | open |
 | 1 | 6 of 123 | 6 | 5 | open | open |
 | 2 | 123 of 123 | 114 | 64 | open | open |
+
+Only seeds 0 and 2, which loaded the skill, against the harness's reference with the same seeds (exploratory): MCC 0.579 / 0.760, -0.181 [-0.301, -0.051], FAR 0.109 / 0.170, -0.061 [-0.151, 0.024], FRR 0.302 / 0.078, +0.224 [0.132, 0.312]. Why: `reference_style.md`.

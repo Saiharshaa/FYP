@@ -34,3 +34,11 @@ def test_a_reference_without_a_check_stops_the_count(tmp_path):
     (d / "artefact_checks.jsonl").write_text(json.dumps({"problem_id": "p", "seed": 1, "strategy": "s", "canonical_accepted": True}) + "\n")
     with pytest.raises(KeyError):
         rs.rows(str(tmp_path), "gen-a", "s")
+
+
+def test_pairs_of_the_same_problem_and_seed():
+    r = lambda p, n, right, seed=0: {"problem": p, "seed": seed, "statements": n, "right": right}
+    a, b = [r("p", 4, True), r("q", 3, True), r("s", 1, False)], [r("p", 1, False), r("q", 5, True), r("s", 1, True), r("p", 1, True, 9)]
+    assert rs.pairs(a, b) == {"more, then more": {"references": 1, "right in the first": 1, "right in the second": 1, "lost": 0},
+                              "more, then one": {"references": 1, "right in the first": 1, "right in the second": 0, "lost": 1},
+                              "one, then one": {"references": 1, "right in the first": 0, "right in the second": 1, "lost": 0}}

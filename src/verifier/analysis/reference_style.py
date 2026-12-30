@@ -28,6 +28,9 @@ RUNS = {  # name: (run with the references, strategy, and the file with the chec
 }
 
 
+PAIR = ("7B, harness, held-out", "7B, OpenClaw skill, held-out")
+
+
 def statements(response: str) -> int | None:
     """How many statements the body of `reference` has, or None if the reply holds no such function."""
     try:
@@ -51,6 +54,20 @@ def rows(results: str, run: str, strategy: str, checks: str = "artefact_checks.j
     return [r for r in out if r["statements"]]
 
 
+def pairs(a: list[dict], b: list[dict]) -> dict:
+    """The same problem and seed in two runs: by the length of each reference, how many there are and how many are right in the one and in the other."""
+    first, out = {(r["problem"], r["seed"]): r for r in a}, {}
+    size = lambda r: "one" if r["statements"] == 1 else "more"
+    for r in b:
+        if h := first.get((r["problem"], r["seed"])):
+            c = out.setdefault(f"{size(h)}, then {size(r)}", {"references": 0, "right in the first": 0, "right in the second": 0, "lost": 0})
+            c["references"] += 1
+            c["right in the first"] += h["right"] is True
+            c["right in the second"] += r["right"] is True
+            c["lost"] += h["right"] is True and r["right"] is not True
+    return dict(sorted(out.items()))
+
+
 def share(x: list[dict], what, of=lambda r: True, n: int = 10_000, seed: int = 0) -> dict:
     """The share of `what` among the rows that count (`of`), with a 95% bootstrap interval over problems."""
     per: dict[str, list[int]] = {}
@@ -69,22 +86,28 @@ def share(x: list[dict], what, of=lambda r: True, n: int = 10_000, seed: int = 0
 
 
 def build(results: str = "results") -> dict:
-    out = {}
+    out, read = {}, {}
     for name, where in RUNS.items():
         if not (Path(results) / where[0] / "artefact_checks.jsonl").exists():
             continue
-        x = rows(results, *where)
+        read[name] = x = rows(results, *where)
         one, more = (lambda r: r["statements"] == 1), (lambda r: r["statements"] > 1)
         out[name] = {"references": len(x), "median": median(r["statements"] for r in x), "mean": mean(r["statements"] for r in x), "one statement": share(x, one),
                      "right, one statement": share(x, lambda r: r["right"] is True, one), "right, more": share(x, lambda r: r["right"] is True, more), "right": share(x, lambda r: r["right"] is True)}
+    if PAIR[0] in read and PAIR[1] in read:  # seed 1 of the first version hardly ever loaded the skill
+        out["same problem and seed"] = pairs(read[PAIR[0]], [r for r in read[PAIR[1]] if r["seed"] != 1])
     return out
 
 
 def markdown(d: dict) -> str:
+    both, d = d.get("same problem and seed"), {k: v for k, v in d.items() if k != "same problem and seed"}
     p = lambda s: "-" if s["share"] is None else f"{s['share']:.0%} [{100 * s['ci'][0]:.0f}, {100 * s['ci'][1]:.0f}] of {s['n']}"
     L = ["# How short are the references, and are the short ones right? (exploratory)", "", "Statements in the body of `reference`. Right: the official solution agrees with it on all its inputs. 95% bootstrap over problems.", "",
          "| run | references read | median statements | only one statement | right, if one statement | right, if more | right |", "|---|---|---|---|---|---|---|"]
     L += [f"| {k} | {v['references']} | {v['median']:g} | {p(v['one statement'])} | {p(v['right, one statement'])} | {p(v['right, more'])} | {p(v['right'])} |" for k, v in d.items()]
+    if both:
+        L += ["", f"The same problem and seed: {PAIR[0]}, then {PAIR[1]} (seeds 0 and 2).", "", "| statements | references | right in the first | right in the second | lost |", "|---|---|---|---|---|"]
+        L += [f"| {k} | {v['references']} | {v['right in the first']} | {v['right in the second']} | {v['lost']} |" for k, v in both.items()]
     return "\n".join(L) + "\n"
 
 

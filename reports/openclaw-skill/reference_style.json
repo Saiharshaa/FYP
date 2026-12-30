@@ -183,5 +183,31 @@
    ],
    "n": 110
   }
+ },
+ "same problem and seed": {
+  "more, then more": {
+   "references": 95,
+   "right in the first": 72,
+   "right in the second": 60,
+   "lost": 18
+  },
+  "more, then one": {
+   "references": 80,
+   "right in the first": 68,
+   "right in the second": 22,
+   "lost": 47
+  },
+  "one, then more": {
+   "references": 2,
+   "right in the first": 2,
+   "right in the second": 2,
+   "lost": 0
+  },
+  "one, then one": {
+   "references": 55,
+   "right in the first": 49,
+   "right in the second": 41,
+   "lost": 10
+  }
  }
 }

@@ -25,6 +25,7 @@ from verifier.analysis.late_checks import slim
 GEN, RUN, HARNESS = "gen-heldout-mac-x7b-openclaw-skill", "verify-heldout-mac-x7b-openclaw", "verify-heldout-mac-x7b"
 SKILL, ASKED, S3 = "diffref-openclaw-skill", "direct-openclaw", [0, 1, 2]
 GEN2, RUN2, NEW3 = "gen-heldout-mac-x7b-openclaw-skill2", "verify-heldout-mac-x7b-openclaw2", [3, 4, 5]
+GEN3, RUN3, LAST3 = "gen-heldout-mac-x7b-openclaw-skill3", "verify-heldout-mac-x7b-openclaw3", [6, 7, 8]
 
 
 def lines(path: Path) -> list[dict]:
@@ -75,9 +76,20 @@ def build(results: str = "results") -> dict:
     if asked := without_skill(results):
         out["asked_vs_harness_reading"] = slim(paired(asked, load_items(results, HARNESS, "direct-swapped", 0)))
     out["O3"], out["O4"] = verdicts(out)
-    if (Path(results) / RUN2 / "log.jsonl").exists():
+    # exploratory, after O3 had failed: seed 1 hardly ever loaded the skill, so how good are the references of the other two seeds?
+    out["seeds 0 and 2, skill_vs_harness_reference"] = slim(paired(load_items(results, RUN, SKILL, [0, 2]), load_items(results, HARNESS, "diffref-v2", [0, 2])))
+    done = lambda run: (Path(results) / run / "log.jsonl").exists()
+    if done(RUN2):
         out["second version"] = two = one_version(results, GEN2, RUN2, NEW3, strict=True)
         two["O5"], two["O6"] = verdicts(two)
+    if done(RUN3):
+        out["third version"] = three = one_version(results, GEN3, RUN3, LAST3, strict=True)
+        three["share"], three["O8"] = verdicts(three)[0].replace("confirmed", "at least 80%"), verdicts(three)[1]
+        if done(RUN2):
+            three["skill_vs_second"] = x = slim(paired(load_items(results, RUN3, SKILL, LAST3), load_items(results, RUN2, SKILL, NEW3)))
+            three["O7"] = "confirmed" if x["mcc"]["ci"][0] > 0 else "not confirmed"
+        else:
+            three["O7"] = "open"
     return out
 
 
@@ -88,6 +100,9 @@ def verdicts(d: dict) -> tuple[str, str]:
 
 def markdown(d: dict) -> str:
     L = ["# The OpenClaw skill with the 7B, 123 held-out problems", "", "## First version: the first tool call is sampled at temperature 0.7", ""] + section(d, "O3", "O4")
+    c = d["seeds 0 and 2, skill_vs_harness_reference"]
+    L += ["", "Only seeds 0 and 2, which loaded the skill, against the harness's reference with the same seeds (exploratory): " + ", ".join(
+        f"{m.upper()} {c[m]['reference']:.3f} / {c[m]['reading']:.3f}, {c[m]['diff']:+.3f} [{c[m]['ci'][0]:.3f}, {c[m]['ci'][1]:.3f}]" for m in ("mcc", "far", "frr")) + ". Why: `reference_style.md`."]
     if "second version" in d:
         L += ["", "## Second version: the call that loads the skill is the model's likeliest one (new seeds)", ""] + section(d["second version"], "O5", "O6")
     return "\n".join(L) + "\n"
