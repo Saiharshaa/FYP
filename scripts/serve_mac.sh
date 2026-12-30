@@ -2,6 +2,8 @@
 # Native macOS (Apple Silicon, Metal) model server: Homebrew llama.cpp's
 # OpenAI-compatible llama-server. Same serving flags as serve_local_llm.sh
 # (--parallel 1, --jinja, -c 4096; client sends cache_prompt=false), no Docker.
+# One flag more since 2026-12-29: --cache-ram 0. Without it the server keeps up to
+# 8 GB of finished prompts, which these runs never need again. CACHE_RAM sets another size in MiB.
 #
 #   brew install llama.cpp
 #   scripts/serve_mac.sh download   # fetch GGUF, verify sha256 against HF
@@ -56,7 +58,7 @@ case "${1:-}" in
     mkdir -p "$LOGDIR"
     [ -f "$PIDFILE" ] && kill "$(cat "$PIDFILE")" 2>/dev/null || true
     nohup llama-server -m "$MODELS/$FILE" --alias "$ALIAS" \
-      --host 127.0.0.1 --port "$PORT" --parallel 1 --jinja -c "${CTX:-4096}" --n-gpu-layers 999 \
+      --host 127.0.0.1 --port "$PORT" --parallel 1 --jinja -c "${CTX:-4096}" --n-gpu-layers 999 --cache-ram "${CACHE_RAM:-0}" \
       >"$LOGDIR/llama-server-$PORT.log" 2>&1 &
     echo $! >"$PIDFILE"
     for _ in $(seq 90); do
@@ -94,6 +96,6 @@ EOF
     [ -f "$PIDFILE" ] && kill "$(cat "$PIDFILE")" 2>/dev/null && rm -f "$PIDFILE" && echo stopped || echo "not running"
     ;;
   *)
-    sed -n '2,15p' "$0"; exit 2
+    sed -n '2,17p' "$0"; exit 2
     ;;
 esac
