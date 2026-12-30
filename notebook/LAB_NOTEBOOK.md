@@ -2601,10 +2601,10 @@ The mean over the six pairs against the better prompt, +0.104 [0.049, 0.160], co
 |---|---|---|---|---|
 | 7B, held-out | 25% [18, 32] | 33% [26, 40] | 11% [5, 17] | 0.47 to 4.8 |
 | 7B, MBPP+ | 26% [21, 31] | 36% [31, 41] | 14% [10, 19] | 0.84 to 4.0 |
-| 14B, held-out | 10% [5, 16] | 22% [15, 28] | 10% [5, 16] | never |
+| 14B, held-out | 10% [5, 16] | 22% [16, 28] | 10% [5, 16] | never |
 | 14B, MBPP+ | 21% [16, 26] | 26% [21, 30] | 14% [10, 19] | 1.1 to 4.2 |
 | DeepSeek, held-out | 8% [4, 14] | 28% [20, 35] | 15% [8, 24] | never |
-| DeepSeek, MBPP+ | 14% [6, 23] | 28% [23, 33] | 16% [11, 21] | 1.5 to 3.4 |
+| DeepSeek, MBPP+ | 14% [7, 23] | 28% [23, 32] | 16% [11, 21] | 1.5 to 3.4 |
 | Claude, held-out (three models) | 3 to 4% | - | 4 to 5% | never |
 | Opus, first 100 MBPP+ | 11% [5, 18] | - | 9% [4, 16] | never |
 
@@ -2613,6 +2613,6 @@ The mean over the six pairs against the better prompt, +0.104 [0.049, 0.160], co
 1. **What an accept is worth.** About 60% of the candidates are correct. Of those that the 7B accepted on the held-out problems, a quarter was wrong by reading and a tenth with its reference.
 2. **On MBPP+ the reference is clearly the cheapest check for all three open models** if a false accept costs 1.5 to 3.4 times as much as a false reject. On the held-out problems that holds for the 7B only.
 3. **Against the best cut-off for each k** (chosen on the same problems) only the 7B's reference stays clearly ahead (0.63 to 2.1 and 1.1 to 2.1), and DeepSeek's never. The 14B's cut-offs wait for their run.
-4. **Where no check is worth having.** Accepting on a verifier's word pays only while k is below the odds that an accepted program is correct: at most 6 to 11 for the open models with their best check, 20 to 29 for Claude on the held-out problems, and only 9 to 10 for Opus on MBPP+. If a bug costs more than that, it is cheaper to treat every program as rejected.
+4. **Where no check is worth having.** Accepting on a verifier's word pays only while k is below the odds that an accepted program is correct: at most 6 to 11 for the open models with their best check, 20 to 29 for Claude on the held-out problems, and only 8 to 10 for Opus on MBPP+. If a bug costs more than that, it is cheaper to treat every program as rejected.
 
 Checked with a second script from the raw records: the costs are identical, and the ranges from 3,000 other resamples agree within a step of k. In the report this takes the place of the paragraph on FAR + FRR.
