@@ -118,6 +118,7 @@ def tasks(o):
     add("recite_split", "--out", f"{o}/recite")
     add("reasoning_order", "--out", f"{o}/reasoning-order")
     add("seed_draws", "--out", f"{o}/best-cutoff")
+    add("silent_verdicts", "--out", f"{o}/silent-verdicts")
     add("own_program", "--out", f"{o}/own-program")
     add("fallback", "--out", f"{o}/fallback")
     add("openclaw_skill", "--out", f"{o}/openclaw-skill")

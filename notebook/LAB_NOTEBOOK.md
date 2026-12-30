@@ -2834,3 +2834,25 @@ script gives the same numbers.
 - The examples stop 71 of the 160 wrong references and 5 of the 375 right ones.
 - The 14B on the 40 pilot problems: 10.0 less [-2.0, 23.5], not clear. All four of its wrong references pass the examples.
 - *Caution:* the reference prompt itself had been corrected after the pilot, so these 140 problems are new for the rule and for the cost, not for the reference.
+
+## 2026-12-30 (16:40): CORRECTION and RESULT (exploratory): Claude did not reason before every verdict
+
+The report and the paper said that the Claude models reason before every answer. A check of that sentence against the logs shows that this is wrong. The API counts hidden reasoning as output, and the visible
+answers "VERDICT: CORRECT" and "VERDICT: INCORRECT" are 13 and 14 tokens long. Many verdicts used exactly that many. This was not planned: the counts came first, the comparison with the 7B after them.
+
+`python -m verifier.analysis.silent_verdicts`, `reports/silent-verdicts/`; a second script that shares no code gives the same numbers. Reading, INCORRECT first, three calls for each program.
+
+| verifier, problems | verdicts without reasoning | MCC there | the 7B on the same programs | difference | MCC with reasoning |
+|---|---|---|---|---|---|
+| Opus, held-out | 64% | 0.95 | 0.69 | +0.25 [0.14, 0.39] | 0.87 |
+| Opus, first MBPP+ sample | 59% | 0.87 | 0.72 | +0.15 [0.09, 0.22] | 0.63 |
+| Haiku, held-out | 28% | 0.99 | 0.86 | +0.13 [0.02, 0.30] | 0.86 |
+| Sonnet, held-out | 15% | 1.00 | 0.84 | +0.16 [0.00, 0.40] | 0.92 |
+
+- **Reading well does not need the hidden reasoning, at least for Opus.** Most of its verdicts came without any, and they were the better ones.
+- *Caution:* a model reasons where it is unsure, so these are the easier programs. The 7B on the same programs is the control for that, but not a complete one, because Opus chose them.
+- If the 7B's verdicts take the place of everything that Opus reasoned about, the MCC is 0.65, against 0.53 for the 7B alone (+0.12 [0.06, 0.19]). So the part without reasoning explains a part of the gap for certain, and the rest stays open.
+- Programs that Opus judged both ways (84): right in 98.8% of the verdicts without and 98.2% of those with reasoning.
+
+*Also today:* the table of the examples for all 163 HumanEval+ problems, the shares of the selection gain and two more comparisons of the checked reference were added to the reports of
+`statement_examples` and `checked_reference` (commit 4de5c91). They describe the same saved verdicts and change no earlier number.
