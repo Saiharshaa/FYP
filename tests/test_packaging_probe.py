@@ -30,6 +30,7 @@ def test_each_condition_changes_one_thing():
     got = {c: pp.request(base(), c, PROBLEM, 0) for c in pp.WHAT if c not in pp.BASE}
     assert got["B"]["messages"][:4] == a[:4] and got["B"]["messages"][4]["content"] == SKILL.replace("Reply with the code block only. Do not run any code.\n", "")
     assert got["C"]["messages"][:5] == a and got["C"]["messages"][5]["role"] == "user" and got["C"]["messages"][5]["content"].startswith("Function name: f\n")
+    assert got["M"]["messages"][2:] == got["C"]["messages"][2:] and "Double x." not in got["M"]["messages"][1]["content"] and "/diffref-oracle\n\nRuntime" in got["M"]["messages"][1]["content"]
     assert got["D"]["messages"] == a[1:] and "tools" in got["D"]
     assert got["H"]["messages"][:4] == a[:4] and got["H"]["messages"][4]["content"] == SKILL.replace("Do not repeat the docstring.", "Do not repeat the docstring." + pp.PLAIN_STEPS)
     assert got["I"]["messages"] == a[:3] + [{"role": "user", "content": SKILL}] and "tools" in got["I"]

@@ -26,13 +26,15 @@ from verifier.harness.runlog import LogRecord, RunLog, _now
 from verifier.harness.verify import load_corpus
 
 FOLDER, REPORT = Path("results/openclaw-packaging"), Path("reports/openclaw-skill/packaging.json")
+COMMAND = "/diffref-oracle "
 LAST_LINE = "Reply with the code block only. Do not run any code."
 AFTER = "Do not repeat the docstring."
 PLAIN_STEPS = " Write it in plain steps with loops and named variables, not as a single expression."
 WHAT = {"A": "as OpenClaw sends it", "B": "A without the skill's last line", "C": "A with the request repeated after the skill", "D": "A without OpenClaw's system prompt",
         "E": "harness's prompt in the message, OpenClaw's system prompt and tools", "F": "harness's prompt alone", "G": "F with the skill's last line", "H": "A with a sentence that asks for plain steps",
         "I": "A with the skill's text as a message of the user, not as a tool's answer", "J": "the problem and the skill's text in one message, nothing else",
-        "K": "an agent without tools that has the skill's text in AGENTS.md", "L": "an agent without tools that gets the skill's text in the message, as OpenClaw writes a command"}  # I to L were added after A to D had been seen
+        "K": "an agent without tools that has the skill's text in AGENTS.md", "L": "an agent without tools that gets the skill's text in the message, as OpenClaw writes a command",  # I to L were added after A to D had been seen
+        "M": "the skill loaded first, then the problem in the next message"}  # added after A to I and K
 BASE = {"K": "request_agents.json", "L": "request_message.json"}  # recorded from openclaw.json5 with workspace-agent and with workspace-local; all others change request.json
 SKILL_TEXT = (Path(__file__).parent / "workspace-local/skills/diffref-oracle/SKILL.md").read_text().split("---\n", 2)[2].strip()
 
@@ -52,7 +54,7 @@ def request(base: dict, condition: str, problem: dict, seed: int) -> dict:
     """The recorded request with this problem and one change."""
     q = copy.deepcopy(base)
     q["seed"] = seed
-    user, plain = q["messages"][1], skill_message(problem).removeprefix("/diffref-oracle ")
+    user, plain = q["messages"][1], skill_message(problem).removeprefix(COMMAND)
     u = text(user)
     stamp, tail = u[:u.index("]") + 2], u[u.index("\n\nRuntime: agent="):]  # OpenClaw's time stamp before the message and its line about the run after it
     if condition in BASE:
@@ -66,6 +68,9 @@ def request(base: dict, condition: str, problem: dict, seed: int) -> dict:
     elif condition == "B":
         skill["content"] = once(LAST_LINE, "", s).rstrip() + "\n"
     elif condition == "C":
+        q["messages"].append({"role": "user", "content": plain})
+    elif condition == "M":
+        user["content"] = stamp + NAMED_SKILL + COMMAND.strip() + tail
         q["messages"].append({"role": "user", "content": plain})
     elif condition == "D":
         q["messages"] = [user, note, call, skill]

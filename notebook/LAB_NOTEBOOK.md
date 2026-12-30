@@ -3042,3 +3042,24 @@ If one change to the skill's text brings the share close to F, a third version o
 2. Measure: right references out of all 120 turns, an unusable reply counted as not right. A way goes on only if its share is higher than A's with a 95% interval above zero (paired by problem).
 3. If both pass, the one with the higher share is taken. Within 5 points the agent of its own is taken, because it needs neither an adapter nor a tool call. If none passes, there is no third version.
 4. There is one third version only, on the held-out problems with new seeds 6-8 and with two predictions of its own (O7, O8), registered after the pilot check and before its run. The second version (O5, O6) is run and reported as registered.
+
+## 2026-12-30 (18:51): RESULT (exploratory): a skill's text works less well because it comes in a message of its own after the problem
+
+**The versions that were added at 18:31, and M, which was added at 18:41 after I, K and the first nine problems of J had been seen.** Same 40 pilot problems, seed 0.
+
+| | what the 7B gets | only one statement | minus A, points |
+|---|---|---|---|
+| A | as OpenClaw sends it (from the last entry) | 48% [32, 62] |  |
+| I | A with the skill's text as a second message of the user instead of a tool's answer | 45% [30, 60] | -2 [-8, 0] |
+| J | the problem and the skill's text in one message, nothing of OpenClaw | 20% [8, 32] | -28 [-42, -15] |
+| K | an agent of its own without tools, the skill's text in its `AGENTS.md` | 18% [8, 30] | -30 [-45, -15] |
+| L | the same agent, the skill's text in the message | 20% [8, 32] | -28 [-42, -15] |
+| M | the skill loaded first, then the problem in the next message | 25% [12, 38] | -22 [-38, -10] |
+
+- It does not matter whether a tool or the user brings the skill's text (I is like A).
+- In one message with the problem, the same words give as few one-statement references as the harness does (J and L, against F with 18%), with and without OpenClaw around them.
+- Loading the skill before the problem (25%) or having it in the agent's standing instructions (K, 18%) helps too.
+- So the order "problem first, instructions later in a message of their own" is what costs accuracy. A skill that the model loads on demand always has this order. OpenClaw's own prompt and its tools are not the cause.
+- A related result on conversations: Laban et al. (arXiv:2505.06120) give models the same task in one message or in parts over several turns, and all 15 models do worse with the parts, by 39% on average. There the model also answers after every part, which it does not do here.
+
+**Limits.** One model, 40 problems, one seed, and the measure is only the length of the reference. Whether the references are also right more often is what the pilot check decides, by the rule in the last entry. That rule is unchanged, and M is not one of its two ways.
