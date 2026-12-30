@@ -13,6 +13,9 @@ Coder: Qwen2.5-Coder 1.5B. 399 problems, 3 starts each, at most two repairs, the
 | perfect verifier | 61.4% [57.3, 65.4] | 62.3% [55.3, 69.6] | 61.0% [55.9, 66.2] | 1.83 | 50 | 0 |
 | 7B, reading, asked afresh | 62.4% [58.2, 66.4] | 62.4% [55.2, 70.2] | 62.4% [57.0, 67.3] | 1.46 | - | - |
 | 7B, reference, asked afresh | 66.2% [61.8, 70.3] | 67.9% [60.4, 75.4] | 65.5% [60.1, 70.6] | 1.79 | - | - |
+| examples, asked afresh | 67.7% [63.6, 71.6] | 66.7% [59.6, 74.1] | 68.1% [62.9, 72.9] | 1.53 | - | - |
+| examples and 7B's checked reference, asked afresh | 68.3% [64.0, 72.3] | 68.4% [61.0, 75.8] | 68.3% [63.1, 73.2] | 1.74 | - | - |
+| perfect verifier, asked afresh | 71.7% [67.6, 75.6] | 72.5% [65.2, 79.6] | 71.3% [66.1, 76.2] | 1.76 | - | - |
 
 For comparison, the 7B's own program (its seed-0 reference) solves 74.4% (all), 82.9% (HumanEval+ held-out), 70.7% (MBPP+ unused).
 
@@ -38,6 +41,28 @@ For comparison, the 7B's own program (its seed-0 reference) solves 74.4% (all), 
 | 7B, reference, asked afresh minus 7B, reading, asked afresh | +3.9 [+2.2, +5.6] | +5.5 [+2.2, +8.7] | +3.2 [+1.4, +5.1] |
 | 7B, reading, asked afresh minus no verifier | +5.1 [+3.7, +6.7] | +6.3 [+3.7, +9.2] | +4.6 [+2.7, +6.5] |
 | 7B, reference, asked afresh minus no verifier | +9.0 [+7.1, +11.1] | +11.8 [+8.0, +15.9] | +7.8 [+5.6, +10.1] |
+
+## The printed examples as the check (exploratory, own plan of 2026-12-30; main number in the first row)
+
+| points | all | HumanEval+ held-out | MBPP+ unused |
+|---|---|---|---|
+| examples and 7B's checked reference, asked afresh minus examples, asked afresh | +0.6 [-0.5, +1.8] | +1.7 [-0.6, +4.2] | +0.2 [-1.1, +1.4] |
+| examples, asked afresh minus 7B, reference, asked afresh | +1.4 [+0.0, +3.0] | -1.2 [-3.9, +1.4] | +2.6 [+0.9, +4.5] |
+| examples, asked afresh minus 7B, reading, asked afresh | +5.3 [+3.9, +6.9] | +4.3 [+1.9, +6.8] | +5.8 [+3.9, +7.7] |
+| examples, asked afresh minus no verifier | +10.5 [+8.7, +12.2] | +10.6 [+7.3, +14.1] | +10.4 [+8.3, +12.6] |
+| examples and 7B's checked reference, asked afresh minus 7B, reference, asked afresh | +2.1 [+1.2, +3.1] | +0.5 [-0.5, +1.7] | +2.8 [+1.6, +4.1] |
+| perfect verifier, asked afresh minus examples and 7B's checked reference, asked afresh | +3.3 [+2.3, +4.6] | +4.1 [+1.9, +7.0] | +3.0 [+1.8, +4.3] |
+
+Runs that end with a wrong answer that the check had accepted (added after the numbers above):
+
+| | share of all runs |
+|---|---|
+| 7B, reading, asked afresh | 26.3% [22.6, 30.1] |
+| 7B, reference, asked afresh | 11.0% [8.3, 14.0] |
+| examples, asked afresh | 16.0% [13.0, 19.4] |
+| examples and 7B's checked reference, asked afresh | 8.9% [6.5, 11.5] |
+| perfect verifier, asked afresh | 0.0% [0.0, 0.0] |
+| examples and 7B's checked reference, asked afresh minus examples, asked afresh | -7.1 [-9.3, -5.1] points |
 
 ## What one repair does (descriptive)
 

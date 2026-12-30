@@ -2883,3 +2883,22 @@ The demo page now shows for each case what the printed examples say, and has the
 **Expected** (written before any of these numbers was computed): the examples solve 66 to 68%, so about as many as the plain reference (66.2%) and more than reading (62.4%). The checked reference adds 1 to 2 points. The perfect check reaches 71 to 73%.
 
 **What it can show.** A gain would say that a small verifier is worth its calls inside a pipeline too, not only when its verdicts are counted. No gain would say that the examples are enough there. The answers are saved ones, so this shows what a pipeline would have done, not a run of one.
+
+## 2026-12-30 (17:07): RESULT (exploratory): the printed examples as the check in the pipeline
+
+Plan: the entry before this one, committed as `be369f0` before any of these numbers was computed. Report: `reports/repair-pipeline/`, section "The printed examples as the check". 399 problems, three starts each, at most two more answers, the last one counts.
+
+| check, a rejected answer is thrown away | solved | expected |
+|---|---|---|
+| none | 57.2% | known before |
+| 7B, reading (INCORRECT first) | 62.4% | known before |
+| 7B, plain reference | 66.2% | known before |
+| **examples** | **67.7% [63.6, 71.6]** | 66 to 68%: held |
+| **examples and the 7B's checked reference** | **68.3% [64.0, 72.3]** | 1 to 2 points more than the examples: did not hold |
+| perfect check | 71.7% [67.6, 75.6] | 71 to 73%: held |
+
+**Main number:** checked reference minus examples **+0.6 points [-0.5, 1.8]**. No gain in solved problems is shown. The examples alone solve at least as many as the plain reference (+1.4 [0.0, 3.0]) and more than reading (+5.3 [3.9, 6.9]).
+
+**Added after I had seen these numbers** (so not planned): how often a run ends with a wrong answer that the check had accepted. Examples 16.0% [13.0, 19.4], checked reference 8.9% [6.5, 11.5], difference -7.1 points [-9.3, -5.1]; plain reference 11.0%, reading 26.3%. So the 7B's reference does not get more problems solved here, but nearly halves the wrong answers that are passed on as good. The rest of its unsolved runs end with an answer that is marked as rejected.
+
+**Checks.** A second program that reads only the raw files gives the same ten numbers. The registered results L5 to L7 and all older rows of the report are unchanged. One new test covers the two judges and the count of accepted wrong answers.

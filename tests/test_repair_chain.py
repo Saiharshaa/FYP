@@ -112,3 +112,20 @@ def test_an_answer_that_comes_back_unchanged_is_recognised():
     r = rp.repairs({("he", "P"): [case(True, False), case(False, True)], ("he", "Q"): [case(False, False)]}, {("he", "P"): pool, ("he", "Q"): pool})
     assert r["wrong answers that come back as the same program"]["share"] == pytest.approx(1 / 3) and r["changed programs that are right"]["share"] == 0.5
     assert r["changed programs that are right"]["of"] == 2 and r["with a failing call told, the same program"]["share"] == 1
+
+
+def test_the_printed_examples_and_the_checked_reference_as_judges():
+    answer = lambda ok, ref: {"ok": ok, "reading": True, "reference": ref}
+    fresh = {("he", "P/1"): {"s0": answer(False, True), "s1": answer(False, False), "s2": answer(True, None)}, ("he", "P/2"): {"s0": answer(True, False)}, ("mb", "P/3"): {"s0": answer(False, False)}}
+    rp.add_examples(fresh, {"P/1": {"T0.8-0": False, "T0.8-1": True, "T0.8-2": True}, "P/3": {"T0.8-0": True}}, {"P/1": True, "P/3": False})
+    judged = {(k[1], a): (x["examples"], x["checked"]) for k, pool in fresh.items() for a, x in pool.items()}
+    assert judged == {("P/1", "s0"): (False, False),  # fails an example, whatever the reference says
+                      ("P/1", "s1"): (True, False), ("P/1", "s2"): (True, True),  # the reference rejects; it is unusable, so the examples decide
+                      ("P/2", "s0"): (True, False),  # no example is printed, so the reference counts
+                      ("P/3", "s0"): (True, True)}  # the reference fails the example itself and is ignored
+    assert rp.ask_afresh(fresh["he", "P/1"], "s0", "examples") == {"solved": 0.5, "calls": 2, "fixed": 0, "broken": 0}
+    assert rp.ask_afresh(fresh["he", "P/1"], "s0", "checked") == {"solved": 1, "calls": 2.5, "fixed": 0, "broken": 0}
+    # from s0 (rejected) by the examples: s1 first (accepted, wrong) or s2 first (accepted, right); by the checked reference: s1 is rejected, so s2 always comes
+    assert rp.slip(fresh["he", "P/1"], "s0", "examples") == 0.5 and rp.slip(fresh["he", "P/1"], "s0", "checked") == 0 and rp.slip(fresh["he", "P/1"], "s0", "reading") == 1
+    with pytest.raises(KeyError):
+        rp.add_examples({("he", "P/1"): {"s7": answer(True, True)}}, {"P/1": {"T0.8-0": True}}, {"P/1": True})

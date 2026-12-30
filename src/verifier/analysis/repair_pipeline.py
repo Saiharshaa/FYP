@@ -8,6 +8,9 @@ L6: the 7B's reference solves more than a control that sends every answer back t
 L7: telling the coder a call on which its program and the reference differ solves more than the plain sentence.
 Decided by the 95% bootstrap interval over the 399 problems (each start counts a third). Everything else is descriptive.
 
+Added on 2026-12-30 (own plan in the notebook, exploratory): what the examples printed in the problem do as the check when a rejected answer is thrown away
+(`EXAMPLES`), alone and with the 7B's reference behind them, which counts only if it passes them itself.
+
     python -m verifier.analysis.repair_pipeline --out reports/repair-pipeline
 """
 from __future__ import annotations
@@ -38,6 +41,9 @@ PIPES = {  # name: (which answers follow, whether the answer of a step is accept
 }
 REGISTERED = {"L5": ("7B, reference", "7B, reading"), "L6": ("7B, reference", "every answer rejected"), "L7": ("7B, reference, failing call told", "7B, reference")}
 AFRESH = {"7B, reading, asked afresh": "reading", "7B, reference, asked afresh": "reference"}  # no repair: see ask_afresh
+EXAMPLES = {"examples, asked afresh": "examples", "examples and 7B's checked reference, asked afresh": "checked", "perfect verifier, asked afresh": "ok"}
+PLANNED = [("examples and 7B's checked reference, asked afresh", "examples, asked afresh"), ("examples, asked afresh", "7B, reference, asked afresh"), ("examples, asked afresh", "7B, reading, asked afresh"),
+           ("examples, asked afresh", "no verifier"), ("examples and 7B's checked reference, asked afresh", "7B, reference, asked afresh"), ("perfect verifier, asked afresh", "examples and 7B's checked reference, asked afresh")]
 OTHERS = [("7B, reading", "no verifier"), ("7B, reference", "no verifier"), ("every answer rejected", "no verifier"), ("7B, reading", "every answer rejected"), ("perfect verifier", "7B, reference"),
           ("7B, reference or else reading", "7B, reference"), ("7B, reference", "7B, reference, asked afresh"), ("7B, reference, failing call told", "7B, reference, asked afresh"), ("7B, reading", "7B, reading, asked afresh"),
           ("7B, reference, asked afresh", "7B, reading, asked afresh"), ("7B, reading, asked afresh", "no verifier"), ("7B, reference, asked afresh", "no verifier")]
@@ -137,6 +143,28 @@ def fresh_answers(results: str) -> dict[tuple[str, str], dict[str, dict]]:
     return dict(out)
 
 
+def add_examples(fresh: dict, passes: dict[str, dict[str, bool]], good: dict[str, bool]) -> None:
+    """Two more verdicts for every answer. passes: problem -> candidate -> does it pass every printed example (absent: the statement prints none)?
+    good: problem -> does the 7B's reference pass them (absent: none)? An answer that was not run on its examples is an error, not a pass."""
+    for (_, p), pool in fresh.items():
+        for a, x in pool.items():
+            x["examples"] = passes[p]["T0.8-" + a[1:]] if p in passes else True
+            x["checked"] = x["examples"] and (x["reference"] is True or x["reference"] is None or not good.get(p, True))
+
+
+def printed_examples(results: str) -> tuple[dict, dict]:
+    """The inputs of `add_examples`, from the runs of statement_examples and checked_reference."""
+    from verifier.analysis.checked_reference import SETS, WHERE
+    from verifier.analysis.statement_examples import passed
+    passes = passed(results, [c for k in KEYS.values() for c in k["corpora"]])
+    refs = passed(results, [n for b in ("HumanEval+ held-out", "MBPP+ unused") for n in WHERE[b]])
+    tags = {f"{r}-s0" for n in SETS for r in SETS[n][1] if r in ("gen-heldout-mac-x7b", "gen-mbpp150-unseen-x7b", "gen-mbpp126-rest-x7b")}
+    good = {p: next(v for c, v in m.items() if c in tags) for p, m in refs.items()}
+    if missing := set(passes) ^ set(good):
+        raise ValueError(f"examples for the answers or for the reference only: {sorted(missing)[:5]}")
+    return passes, good
+
+
 def ask_afresh(pool: dict, start: str, judge: str) -> dict:
     """The same pipeline without a repair: a rejected answer is thrown away and the task is asked again. Average over every order of the coder's other answers."""
     out = []
@@ -150,9 +178,19 @@ def ask_afresh(pool: dict, start: str, judge: str) -> dict:
     return {"solved": sum(o for o, _ in out) / len(out), "calls": sum(n for _, n in out) / len(out), "fixed": 0, "broken": 0}
 
 
+def slip(pool: dict, start: str, judge: str) -> float:
+    """How often such a run ends with a wrong answer that the check had accepted (the last of three answers may also be a rejected one)."""
+    ends = []
+    for a, b in permutations([s for s in pool if s != start], 2):
+        last = next((x for x in (start, a, b) if pool[x][judge] is True), None)
+        ends.append(last is not None and not pool[last]["ok"])
+    return sum(ends) / len(ends)
+
+
 def analyse(cases: dict, fresh: dict, own: dict) -> dict:
     done = {pipe: {p: [follow(c, pipe) for c in xs] for p, xs in cases.items()} for pipe in PIPES}
-    done |= {name: {p: [ask_afresh(fresh[p], c["start"], judge) for c in xs] for p, xs in cases.items()} for name, judge in AFRESH.items()}
+    extra = EXAMPLES if all("examples" in x for pool in fresh.values() for x in pool.values()) else {}
+    done |= {name: {p: [ask_afresh(fresh[p], c["start"], judge) for c in xs] for p, xs in cases.items()} for name, judge in {**AFRESH, **extra}.items()}
     total = lambda pipe, what, keys: np.array([sum(o[what] for o in done[pipe][p]) / len(done[pipe][p]) for p in keys])
     out = {"problems": len(cases), "starts": STARTS, "pipelines": {}, "registered": {}, "differences": {}, "repairs": repairs(cases, fresh)}
     groups = {"all": sorted(cases), **{BENCHMARK[k]: sorted(p for p in cases if p[0] == k) for k in KEYS if any(p[0] == k for p in cases)}}
@@ -165,6 +203,14 @@ def analyse(cases: dict, fresh: dict, own: dict) -> dict:
         d = difference(a, b)
         out["registered"][k] = {"first": a, "second": b, **d["all"], "outcome": "confirmed" if d["all"]["ci"][0] > 0 else "not confirmed", "by_benchmark": {g: v for g, v in d.items() if g != "all"}}
     out["differences"] = {f"{a} minus {b}": difference(a, b) for a, b in OTHERS}
+    if extra:
+        out["examples"] = {f"{a} minus {b}": difference(a, b) for a, b in PLANNED}
+        judges = {**AFRESH, **extra}
+        slips = {n: np.array([np.mean([slip(fresh[p], c["start"], j) for c in cases[p]]) for p in groups["all"]]) for n, j in judges.items()}
+        one = np.ones(len(groups["all"]))
+        out["accepted although wrong"] = {n: dict(zip(("share", "ci"), shares(np.stack([v, one], axis=1)))) for n, v in slips.items()}
+        a, b = PLANNED[0]
+        out["accepted although wrong"][f"{a} minus {b}"] = dict(zip(("diff", "ci"), shares(np.stack([slips[a] - slips[b], one], axis=1))))
     out["own_program"] = {g: float(np.mean([own[p] for p in ps])) for g, ps in groups.items()}
     return out
 
@@ -175,10 +221,15 @@ def markdown(d: dict) -> str:
     groups = list(d["pipelines"]["no verifier"]["solved"])
     L = ["# Generate, verify, repair with a small coder", "", f"Coder: Qwen2.5-Coder 1.5B. {d['problems']} problems, {d['starts']} starts each, at most two repairs, the last answer counts.", "",
          "| Pipeline | solved, " + " | solved, ".join(groups) + " | coder calls per problem | repairs that fixed | that broke |", "|" + "---|" * (len(groups) + 4)]
-    L += [f"| {n} | " + " | ".join(pc(x["solved"][g]) for g in groups) + f" | {x['calls']:.2f} | " + ("- | - |" if n in AFRESH else f"{x['fixed']} | {x['broken']} |") for n, x in d["pipelines"].items()]
+    L += [f"| {n} | " + " | ".join(pc(x["solved"][g]) for g in groups) + f" | {x['calls']:.2f} | " + ("- | - |" if n in AFRESH or n in EXAMPLES else f"{x['fixed']} | {x['broken']} |") for n, x in d["pipelines"].items()]
     L += ["", "For comparison, the 7B's own program (its seed-0 reference) solves " + ", ".join(f"{100 * v:.1f}% ({g})" for g, v in d["own_program"].items()) + ".", "", "## Registered", ""]
     L += [f"- {k} ({x['outcome']}): {x['first']} minus {x['second']}: {pt(x)} points; " + "; ".join(f"{g} {pt(v)}" for g, v in x["by_benchmark"].items()) + "." for k, x in d["registered"].items()]
     L += ["", "## Other differences (descriptive)", "", "| | " + " | ".join(groups) + " |", "|" + "---|" * (len(groups) + 1)] + [f"| {k} | " + " | ".join(pt(v[g]) for g in groups) + " |" for k, v in d["differences"].items()]
+    if "examples" in d:
+        L += ["", "## The printed examples as the check (exploratory, own plan of 2026-12-30; main number in the first row)", "", "| points | " + " | ".join(groups) + " |", "|" + "---|" * (len(groups) + 1)]
+        L += [f"| {k} | " + " | ".join(pt(v[g]) for g in groups) + " |" for k, v in d["examples"].items()]
+        L += ["", "Runs that end with a wrong answer that the check had accepted (added after the numbers above):", "", "| | share of all runs |", "|---|---|"]
+        L += [f"| {k} | {pc(v) if 'share' in v else pt(v) + ' points'} |" for k, v in d["accepted although wrong"].items()]
     L += ["", "## What one repair does (descriptive)", "", "| | share [95% CI] | of |", "|---|---|---|"] + [f"| {k} | {pc(v)} | {v['of']} |" for k, v in d["repairs"].items()]
     return "\n".join(L) + "\n"
 
@@ -192,7 +243,9 @@ def main(argv=None) -> None:
     ap.add_argument("--results", default="results")
     ap.add_argument("--out", default="reports/repair-pipeline")
     a = ap.parse_args(argv)
-    d, o = analyse(load(a.results), fresh_answers(a.results), own_programs(a.results)), Path(a.out)
+    fresh = fresh_answers(a.results)
+    add_examples(fresh, *printed_examples(a.results))
+    d, o = analyse(load(a.results), fresh, own_programs(a.results)), Path(a.out)
     o.mkdir(parents=True, exist_ok=True)
     (o / "repair_pipeline.json").write_text(json.dumps(d, indent=1))
     (o / "repair_pipeline.md").write_text(markdown(d))
