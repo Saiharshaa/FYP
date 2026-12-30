@@ -1,0 +1,14 @@
+{
+  "run_id": "gen-examples-mbpp126-rest-q15b",
+  "corpus_run": "mbpp126-rest-q15b",
+  "generator_models": [],
+  "verifier_model": "statement-examples",
+  "strategies": {
+    "selftest": {
+      "seeds": [
+        0
+      ],
+      "note": "the examples in the problem statement"
+    }
+  }
+}
