@@ -2574,4 +2574,6 @@ The run finished at 13:45: 2,760 answers with CORRECT listed first (seed 0), non
 
 **Error model with CORRECT first** (descriptive): the 14B needed 64% right references on MBPP+ [56, 72] and had 73%, a margin of 8 points [-1, 19]; on the held-out problems it needed 67% and had 80%. Choosing one of ten with CORRECT first it captured 0.39 of the possible gain on MBPP+ (0.45 with INCORRECT first, 0.55 with its reference).
 
+**A correction to an earlier statement: verifier size on MBPP+** (exploratory). The entry of 24 December and the report say that size made no clear difference there. That holds for reading with INCORRECT first (+0.05 [-0.02, 0.11], 14B minus 7B). With CORRECT first the 14B reads much better than the 7B, on MBPP+ (+0.26 [0.21, 0.30]) as on the held-out problems (+0.22 [0.14, 0.30]), while its references are no better on either (+0.01 and -0.02). Over this prompt a reference therefore adds 0.24 less for the 14B on both benchmarks ([-0.33, -0.16] and [-0.37, -0.11]). The better a model reads, the less a reference adds.
+
 Register: 41 of 45 directional predictions decided: 28 confirmed, 12 not, P2 met on its estimate only. Holm keeps 18; lost: F2, R1, L2, B2, B2g, M1, K2, X7, N1, L5 (K2 newly, because one more test counts). Open: N2, N3, O3, O4. The independent recompute agrees (+0.06 [-0.01, 0.14]).

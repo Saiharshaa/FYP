@@ -91,3 +91,16 @@ def test_the_other_reading_prompt_counts_only_when_its_run_is_complete(tmp_path,
     d = captured_gain(str(tmp_path), ("corpus",), {"X": [("verify", "gen", "corpus")]})["X"]
     assert d["reference"]["gain_captured"] == pytest.approx(1) and d["reading"]["gain_captured"] == pytest.approx(0)
     assert ("reading_correct_first" in d) == listed and (not listed or d["reading_correct_first"]["gain_captured"] == pytest.approx(1))
+
+
+def test_size_reports_the_other_prompt_only_when_both_models_have_it(monkeypatch):
+    from verifier.analysis import late_checks
+    good, bad = lambda c: c, lambda c: True  # a perfect verdict, and one that accepts everything
+    items = lambda f: [Item(p, f"{p}{c}", c, f(c)) for p in "abc" for c in (True, False)]
+    verdicts = {("14B", "direct-swapped"): bad, ("7B", "direct-swapped"): bad, ("14B", "diffref-v2"): good, ("7B", "diffref-v2"): good, ("14B", "direct"): good}
+    monkeypatch.setattr(late_checks, "load_items", lambda results, runs, s, seeds: items(verdicts[runs[0], s]) if (runs[0], s) in verdicts else [])
+    r = late_checks.size("results", {"14B": ["14B"], "7B": ["7B"]})
+    assert set(r) == {"reading", "reference", "gain"} and r["gain"]["diff"] == pytest.approx(0)
+    verdicts["7B", "direct"] = bad
+    r = late_checks.size("results", {"14B": ["14B"], "7B": ["7B"]})
+    assert r["reading, CORRECT first"]["mcc"]["diff"] == pytest.approx(1) and r["gain, CORRECT first"]["diff"] == pytest.approx(-1)  # the 14B gains nothing over it, the 7B everything

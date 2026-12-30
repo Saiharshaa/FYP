@@ -83,8 +83,9 @@ EvalPlus accepts any order of items, or any result other than None, on 10 proble
 |---|---|---|---|---|---|
 | reading | 0.53 | 0.48 | +0.05 [-0.02, +0.11] | -0.13 [-0.18, -0.08] | +0.06 [+0.02, +0.09] |
 | reference | 0.63 | 0.62 | +0.01 [-0.06, +0.09] | -0.00 [-0.05, +0.04] | -0.01 [-0.07, +0.05] |
+| reading, CORRECT first | 0.56 | 0.31 | +0.26 [+0.21, +0.30] | -0.31 [-0.36, -0.26] | +0.01 [+0.00, +0.02] |
 
-What the reference adds to the MCC, 14B minus 7B: -0.04 [-0.12, +0.06].
+What the reference adds to the MCC, 14B minus 7B: -0.04 [-0.12, +0.06], or -0.24 [-0.33, -0.16] over reading with CORRECT listed first.
 
 ## The 14B against the 7B on the 123 held-out HumanEval+ problems (seed 0)
 
@@ -92,8 +93,9 @@ What the reference adds to the MCC, 14B minus 7B: -0.04 [-0.12, +0.06].
 |---|---|---|---|---|---|
 | reading | 0.69 | 0.53 | +0.16 [+0.06, +0.25] | -0.34 [-0.42, -0.25] | +0.11 [+0.05, +0.16] |
 | reference | 0.74 | 0.76 | -0.02 [-0.12, +0.08] | -0.01 [-0.08, +0.05] | +0.02 [-0.04, +0.09] |
+| reading, CORRECT first | 0.63 | 0.40 | +0.22 [+0.14, +0.30] | -0.34 [-0.42, -0.26] | +0.03 [+0.01, +0.06] |
 
-What the reference adds to the MCC, 14B minus 7B: -0.18 [-0.31, -0.04].
+What the reference adds to the MCC, 14B minus 7B: -0.18 [-0.31, -0.04], or -0.24 [-0.37, -0.11] over reading with CORRECT listed first.
 
 ## Choosing one of ten candidates, 276 unused MBPP+ problems
 

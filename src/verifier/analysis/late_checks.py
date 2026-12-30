@@ -112,10 +112,15 @@ def gain_difference(a_large, b_large, a_small, b_small) -> dict:
 def size(results: str, runs: dict | None = None) -> dict:
     runs = runs or {v: [part[0] for part in UNUSED[f"Qwen {v}, MBPP+ unused"]][:2] for v in ("14B", "7B")}
     out = {}
-    for name, s in (("reading", READ), ("reference", REF)):
-        r = paired(*(load_items(results, runs[v], s, [0]) for v in ("14B", "7B")))
+    for name, s in (("reading", READ), ("reference", REF), ("reading, CORRECT first", PLAIN)):
+        sides = [load_items(results, runs[v], s, [0]) for v in ("14B", "7B")]
+        if s == PLAIN and not all(sides):  # the other order of the answers was run later (X5 to X7)
+            continue
+        r = paired(*sides)
         out[name] = {m: {"14B": r[m]["a"], "7B": r[m]["b"], "diff": r[m]["diff"], "ci": list(r[m]["diff_ci95"])} for m in ("mcc", "far", "frr")}
-    out["gain"] = gain_difference(*(load_items(results, runs[v], s, [0]) for v in ("14B", "7B") for s in (REF, READ)))
+    for name, s in (("gain", READ), ("gain, CORRECT first", PLAIN)):
+        if name == "gain" or "reading, CORRECT first" in out:
+            out[name] = gain_difference(*(load_items(results, runs[v], x, [0]) for v in ("14B", "7B") for x in (REF, s)))
     return out
 
 
@@ -430,11 +435,11 @@ def to_markdown(r: dict) -> str:
          "| Problems | special | false rejects of the 7B's reference | on special problems | MCC gain | MCC gain without them |", "|---|---|---|---|---|---|",
          *[f"| {k} | {d['special_problems']} | {d['false_rejects']} | {d['on_special']} | {iv(d['mcc_gain'])} | {iv(d['mcc_gain_without_them'])} |" for k, d in sp.items() if k != "special_problems"], "",
          "## The 14B against the 7B on the 276 unused MBPP+ problems (seed 0)", "", "| | MCC, 14B | MCC, 7B | MCC difference | false accepts | false rejects |", "|---|---|---|---|---|---|",
-         *[f"| {k} | {d['mcc']['14B']:.2f} | {d['mcc']['7B']:.2f} | {iv(d['mcc'])} | {iv(d['far'])} | {iv(d['frr'])} |" for k, d in r["size"].items() if k != "gain"], "",
-         f"What the reference adds to the MCC, 14B minus 7B: {iv(r['size']['gain'])}.", "",
+         *[f"| {k} | {d['mcc']['14B']:.2f} | {d['mcc']['7B']:.2f} | {iv(d['mcc'])} | {iv(d['far'])} | {iv(d['frr'])} |" for k, d in r["size"].items() if "mcc" in d], "",
+         f"What the reference adds to the MCC, 14B minus 7B: {iv(r['size']['gain'])}" + (f", or {iv(d)} over reading with CORRECT listed first" if (d := r['size'].get('gain, CORRECT first')) else "") + ".", "",
          *(["## The 14B against the 7B on the 123 held-out HumanEval+ problems (seed 0)", "", "| | MCC, 14B | MCC, 7B | MCC difference | false accepts | false rejects |", "|---|---|---|---|---|---|",
-            *[f"| {k} | {d['mcc']['14B']:.2f} | {d['mcc']['7B']:.2f} | {iv(d['mcc'])} | {iv(d['far'])} | {iv(d['frr'])} |" for k, d in r["size_heldout"].items() if k != "gain"], "",
-            f"What the reference adds to the MCC, 14B minus 7B: {iv(r['size_heldout']['gain'])}.", ""] if r["size_heldout"] else []),
+            *[f"| {k} | {d['mcc']['14B']:.2f} | {d['mcc']['7B']:.2f} | {iv(d['mcc'])} | {iv(d['far'])} | {iv(d['frr'])} |" for k, d in r["size_heldout"].items() if "mcc" in d], "",
+            f"What the reference adds to the MCC, 14B minus 7B: {iv(r['size_heldout']['gain'])}" + (f", or {iv(d)} over reading with CORRECT listed first" if (d := r['size_heldout'].get('gain, CORRECT first')) else "") + ".", ""] if r["size_heldout"] else []),
          *(["## Seeds 0-2 of both strategies", "", "| Verifier, problems | n | MCC | false accepts | false rejects |", "|---|---|---|---|---|",
             *[row(k, {**d, **{m: {"diff": d[m]["diff"], "ci": d[m]["ci"]} for m in ("mcc", "far", "frr")}}) for k, d in r["open_three_seeds"].items()], ""] if r["open_three_seeds"] else []),
          "## Choosing one of ten candidates, 276 unused MBPP+ problems", "", "Share of the possible gain captured (0 is random choice, 1 a perfect oracle).", "",
