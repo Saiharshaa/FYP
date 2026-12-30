@@ -98,3 +98,7 @@ Differences in MCC [95% CI]. Main question in the last column.
 |---|---|---|---|---|
 | 1.5B's code | 38 | 462 | 23 | 5% / 0% / 0.77 |
 | Claude Haiku's code | 470 | 30 | 19 | 63% / 0% / 0.59 |
+
+# All 163 HumanEval+ problems (added later)
+
+Examples alone: 30% / 2% / 0.73 [0.66, 0.81]

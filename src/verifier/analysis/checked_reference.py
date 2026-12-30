@@ -19,6 +19,7 @@ from __future__ import annotations
 import argparse
 import json
 from collections import defaultdict
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 import numpy as np
@@ -117,11 +118,14 @@ def solved(levels: list[list[Item]]) -> dict[str, float]:
     return out
 
 
-def shares(x: dict[str, float], base: dict[str, float]) -> dict:
+def shares(x: dict[str, float], base: dict[str, float], chance: dict[str, float], best: dict[str, float]) -> dict:
+    """Share of problems solved, the difference from the examples, and the share of the possible gain that is captured (0: chance, 1: an oracle), each with its 95% interval."""
     p = sorted(x)
-    a, b = np.array([x[k] for k in p]), np.array([base[k] for k in p])
-    d = (a - b)[np.random.default_rng(2026).integers(0, len(p), (BOOT, len(p)))].mean(1)
-    return {"solved": float(a.mean()), "minus examples": float((a - b).mean()), "ci": [float(q) for q in np.percentile(d, [2.5, 97.5])]}
+    a, b, lo, hi = (np.array([y[k] for k in p]) for y in (x, base, chance, best))
+    i = np.random.default_rng(2026).integers(0, len(p), (BOOT, len(p)))
+    q = lambda v: [float(z) for z in np.percentile(v, [2.5, 97.5])]
+    return {"solved": float(a.mean()), "minus examples": float((a - b).mean()), "ci": q((a - b)[i].mean(1)),
+            "captured": float((a - lo).mean() / (hi - lo).mean()), "captured ci": q((a - lo)[i].mean(1) / (hi - lo)[i].mean(1))}
 
 
 def costs(rule: list[Item], rivals: dict[str, list[Item]]) -> dict:
@@ -237,7 +241,8 @@ def score(results: str = "results", only_right: bool = False) -> dict:
                 read = load_items(results, runs, s, 0)
             except (FileNotFoundError, ValueError):
                 continue
-            d[name] = {"reading": rates(read), "examples, then reading": rates(after(read, ok)), "checked minus examples, then reading": versus(C, after(read, ok))}
+            d[name] = {"reading": rates(read), "reference minus reading": versus(ref, read), "examples, then reading": rates(after(read, ok)), "examples, then reading, minus examples": versus(after(read, ok), E),
+                       "checked minus examples, then reading": versus(C, after(read, ok))}
             rivals[f"examples, then reading, {name}"] = after(read, ok)
             picks |= {f"reading, {name}": [read], f"examples, then reading, {name}": [after(read, ok), E]}
         d["costs"] = costs(C, rivals)
@@ -247,10 +252,9 @@ def score(results: str = "results", only_right: bool = False) -> dict:
             base = [Item(i.problem_id, i.candidate_id.split("#s")[0], i.correct, i.verdict) for i in E]
             d["new attempts"] = {**rates(T), "minus examples": versus(T, base), "references per problem": float(np.mean(list(n.values()))), "problems with a reference": sum(found.values())}
             picks["checked, new attempts"] = [T, base]
-        base = solved([E])
-        d["picking"] = {"random": float(np.mean(list(solved([[Item(i.problem_id, i.candidate_id, i.correct, True) for i in ref]]).values()))),
-                        "best possible": float(np.mean(list(solved([[Item(i.problem_id, i.candidate_id, i.correct, i.correct) for i in ref]]).values()))),
-                        "examples": shares(base, base), **{k: shares(solved(x), base) for k, x in picks.items()}}
+        base, chance, best = solved([E]), solved([[Item(i.problem_id, i.candidate_id, i.correct, True) for i in ref]]), solved([[Item(i.problem_id, i.candidate_id, i.correct, i.correct) for i in ref]])
+        d["picking"] = {"random": float(np.mean(list(chance.values()))), "best possible": float(np.mean(list(best.values()))),
+                        "examples": shares(base, base, chance, best), **{k: shares(solved(x), base, chance, best) for k, x in picks.items()}}
         out[f"{v}, {b}"] = d
     return out
 
@@ -278,12 +282,12 @@ def to_markdown(r: dict) -> str:
         e = x["against"]["examples"]
         md.append(f"| {k} | {e['wrong among accepted']:.1%} | {x['wrong among accepted']:.1%} | {span(e['cheaper'])} | {span(e['clearly'])} | {span(x['cheapest of all'])} | {span(x['clearly'])} |")
     md += ["", "## Choosing one of ten candidates", "", "Share of problems solved when one accepted candidate is picked at random, in %. In brackets: minus the examples alone, in points [95% CI].", "",
-           "| verifier, problems | random | best possible | rule | solved |", "|---|---|---|---|---|"]
+           "| verifier, problems | random | best possible | rule | solved | share of the possible gain [95% CI] |", "|---|---|---|---|---|---|"]
     for k, d in r.items():
         x = d["picking"]
         for name, y in x.items():
             if isinstance(y, dict):
-                md.append(f"| {k} | {100 * x['random']:.1f} | {100 * x['best possible']:.1f} | {name} | {100 * y['solved']:.1f}" + ("" if name == "examples" else f" ({100 * y['minus examples']:+.1f} [{100 * y['ci'][0]:+.1f}, {100 * y['ci'][1]:+.1f}])") + " |")
+                md.append(f"| {k} | {100 * x['random']:.1f} | {100 * x['best possible']:.1f} | {name} | {100 * y['solved']:.1f}" + ("" if name == "examples" else f" ({100 * y['minus examples']:+.1f} [{100 * y['ci'][0]:+.1f}, {100 * y['ci'][1]:+.1f}])") + f" | {y['captured']:.2f} [{y['captured ci'][0]:.2f}, {y['captured ci'][1]:.2f}] |")
     return "\n".join(md) + "\n"
 
 
@@ -305,7 +309,9 @@ def main(argv=None):
         (Path(a.out) / "older_problems.md").write_text(text)
         print(text)
         return
-    rep, right, out = score(a.results), score(a.results, True), Path(a.out)
+    with ProcessPoolExecutor(2) as both:  # the two halves do not depend on each other
+        rep, right = both.map(score, [a.results] * 2, [False, True])
+    out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     text = to_markdown(rep) + "\n# Without the examples that the official solution fails\n\n" + to_markdown(right).split("\n", 2)[2]
     (out / "checked_reference.json").write_text(json.dumps({"as stated": rep, "without wrong examples": right}, indent=2))

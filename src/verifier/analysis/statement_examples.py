@@ -250,6 +250,17 @@ def livecodebench(results: str = "results") -> dict:
     return out
 
 
+def on_all_humaneval(results: str = "results", only_right: bool = False) -> dict:
+    """The examples alone on the 40 pilot and the 123 held-out problems, for the table of strategies (added later)."""
+    corpora = ("pilot-mac-q15b", "heldout-mac-q15b")
+    ok, items = passed(results, corpora, only_right), []
+    for c in corpora:
+        items += alone([Item(f"{c}:{r['problem_id']}", r["candidate_id"], bool(r["correct"]), None) for r in load_corpus(results, c)[0]], ok)
+    t = np.array(list(confusion(items).values()), float)
+    w = np.random.default_rng(2026).multinomial(len(t), np.full(len(t), 1 / len(t)), size=BOOT) @ t
+    return {"problems": len(t), **rates(items), "mcc_ci95": [float(q) for q in np.percentile(mcc(w), [2.5, 97.5])]}
+
+
 def to_markdown(r: dict) -> str:
     c = lambda x: f"{x['diff']:+.2f} [{x['ci'][0]:+.2f}, {x['ci'][1]:+.2f}]"
     q = lambda x: f"{x['far']:.0%} / {x['frr']:.0%} / {x['mcc']:.2f}"
@@ -287,7 +298,9 @@ def main(argv=None):
     lcb = livecodebench(a.results)
     text += "\n# LiveCodeBench, 50 problems (from the labels, added later)\n\n| code by | correct | incorrect | incorrect that pass the examples | accepted / rejected / MCC |\n|---|---|---|---|---|\n" \
         + "".join(f"| {k} | {x['correct']} | {x['incorrect']} | {x['incorrect that pass']} | {x['far']:.0%} / {x['frr']:.0%} / {x['mcc']:.2f} |\n" for k, x in lcb.items())
-    (out / "statement_examples.json").write_text(json.dumps({**rep, "without wrong examples": right, "LiveCodeBench": lcb}, indent=2))
+    he = on_all_humaneval(a.results)
+    text += f"\n# All {he['problems']} HumanEval+ problems (added later)\n\nExamples alone: {he['far']:.0%} / {he['frr']:.0%} / {he['mcc']:.2f} [{he['mcc_ci95'][0]:.2f}, {he['mcc_ci95'][1]:.2f}]\n"
+    (out / "statement_examples.json").write_text(json.dumps({**rep, "without wrong examples": right, "LiveCodeBench": lcb, "all HumanEval+": he}, indent=2))
     (out / "statement_examples.md").write_text(text)
     print(text)
 

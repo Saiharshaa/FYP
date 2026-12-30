@@ -34,8 +34,11 @@ def test_picking_falls_back_level_by_level():
     top, base = items(0, (False, False, False), (False, False), (True, False)), items(0, (True, True, False), (False, False), (True, True))
     assert cr.solved([top, base]) == {"P/1": 0.5, "P/2": 0.5, "P/3": 1.0}
     assert cr.solved([top])["P/1"] == pytest.approx(1 / 3)
-    s = cr.shares(cr.solved([top, base]), cr.solved([base]))
+    chance, best = {"P/1": 1 / 3, "P/2": 0.5, "P/3": 0.5}, {"P/1": 1.0, "P/2": 1.0, "P/3": 1.0}
+    s = cr.shares(cr.solved([top, base]), cr.solved([base]), chance, best)
     assert s["solved"] == pytest.approx(2 / 3) and s["minus examples"] == pytest.approx(0.5 / 3)
+    assert s["captured"] == pytest.approx((2 - 4 / 3) / (3 - 4 / 3))  # 0 is chance, 1 always finds a right program where there is one
+    assert cr.shares(chance, chance, chance, best)["captured"] == 0 and cr.shares(best, chance, chance, best)["captured ci"] == [1, 1]
 
 
 def test_costs_of_two_rules():
