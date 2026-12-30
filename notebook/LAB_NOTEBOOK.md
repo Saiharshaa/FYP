@@ -2739,3 +2739,34 @@ as well as wrong candidates. Only the numbers above were known when this was wri
 
 Expected: the examples stop about two thirds of the wrong references and almost no right one. For the 7B the checked reference reaches an MCC of about 0.85 on HumanEval+ and 0.78 on MBPP+,
 clearly above the examples alone on HumanEval+ and perhaps not on MBPP+. On Haiku's code the examples alone accept more than 70% of the incorrect programs.
+
+## 2026-12-30 (15:39): PLAN (exploratory, outside the register): two more runs with the 7B, before any of their numbers
+
+**A. Can the model recite the problems?** The near-copy check cannot tell memory from a short style, and it splits the problems by what the reference looks like. This run asks
+the model directly, and does not depend on the reference.
+
+- *Task:* the statement as plain text, without a chat template, cut after a quarter, a half and three quarters of its words. The model goes on with the likeliest token at every step
+  (temperature 0).
+- *Recited:* after at least one cut, the next ten words are exactly those of the statement, signs and capitals included. Ten words in a row is also the overlap at which Qwen's makers
+  removed training texts. A cut with fewer than ten words left is not used.
+- *Problems:* the 123 held-out and the 276 unused MBPP+ problems. The control is the 50 LiveCodeBench problems, which were published after October 2024 and cannot be in the training data of
+  these models. Their texts stay on this Mac.
+- *Main number:* gain in MCC of the 7B's reference over its reading (INCORRECT first), seed 0, on the held-out problems that it cannot recite; 95% bootstrap over problems. If the interval
+  excludes zero, the gain is not confined to problems it knows by heart.
+- *Also:* CORRECT first, MBPP+, and the problems that are neither recited nor have a near-copy as reference. Are near-copies more common among the recited problems? If yes, they are at least partly
+  memory. If not, they look like style. The 14B and DeepSeek later, in the same way.
+- *Limits:* a model can know a solution without being able to recite the statement, and EvalPlus changed the assert in some MBPP statements, so for MBPP+ the share is a lower bound.
+
+Expected: the 7B recites 10 to 40% of the held-out statements, fewer of MBPP+, and at most one of the LiveCodeBench ones. Near-copies are more common among the recited. The gain holds without the
+recited ones on the held-out problems.
+
+**B. Reasoning with INCORRECT first.** Reasoning before the verdict was tried on the pilot problems only, with CORRECT first, where the 7B accepted 84% of the incorrect code (MCC 0.16). For reading,
+the order of the answers made a large difference, so the better order should be tried for reasoning too.
+
+- *Prompt:* `reason-swapped`, the prompt of `reason` with the two answers in the other order, nothing else changed (temperature 0.7, seed 0, at most 768 tokens, parser v1, no verdict = reject).
+- *Problems:* the 123 held-out problems, 1,230 candidates, 7B. About 7.5 hours.
+- *Main number:* MCC of the reference minus MCC of reasoning, 95% bootstrap over problems. Also reasoning minus reading (INCORRECT first), and "examples, then reasoning" against the examples alone.
+
+Expected: reasoning reaches an MCC of about 0.4, below reading with INCORRECT first (0.53), and the reference stays clearly ahead.
+
+Both are run after the OpenClaw turns that are running now, the short one first. They use no fresh problems and decide no registered hypothesis.
