@@ -159,7 +159,7 @@ tr.diff td{color:var(--red)}
     const st = c.selftest_result || {};
     const stNote = st.status === 'ok' ? `${st.passed} of ${st.n} of its own tests passed in the sandbox` : 'Sandbox: ' + (st.status || 'no result') + (st.why ? ' (' + st.why + ')' : '');
     const dr = c.diffref_result || {};
-    const drNote = dr.status === 'ok' ? `Sandbox: ${dr.mismatches} mismatches on ${dr.n_valid} inputs` : 'Sandbox: ' + (dr.status || 'no result') + (dr.why ? ' (' + dr.why + ')' : '');
+    const drNote = dr.status === 'ok' ? `Sandbox: ${dr.mismatches} mismatch${dr.mismatches === 1 ? '' : 'es'} on ${dr.n_valid} inputs` : 'Sandbox: ' + (dr.status || 'no result') + (dr.why ? ' (' + dr.why + ')' : '');
     caseEl.append(el('div', {className: 'two'}, [
       el('div', {}, [el('h3', {textContent: 'Tests the verifier wrote'}), el('pre', {textContent: c.selftest_code || '(none)'}), el('p', {className: 'note', textContent: stNote})]),
       el('div', {}, [el('h3', {textContent: 'Reference the verifier wrote'}), el('pre', {textContent: c.reference_code || '(none)'}), el('p', {className: 'note', textContent: drNote})])]));
@@ -220,7 +220,7 @@ json.dumps(rows)
       clearTimeout(timer); w.terminate(); btn.disabled = false;
       if (!e.data.ok) { status.textContent = 'Could not run: ' + e.data.error; return; }
       const rows = e.data.rows, bad = rows.filter(r => r[3] === false).length, valid = rows.filter(r => r[3] !== null).length;
-      status.textContent = bad ? `${bad} of ${valid} inputs disagree: the reference strategy says INCORRECT.` : `All ${valid} inputs agree: the reference strategy says CORRECT.`;
+      status.textContent = bad ? `${bad} of ${valid} inputs disagree${bad === 1 ? 's' : ''}: the reference strategy says INCORRECT.` : `All ${valid} inputs agree: the reference strategy says CORRECT.`;
       const tb = el('tbody');
       for (const [args, exp, got, ok] of rows)
         tb.append(el('tr', {className: ok === false ? 'diff' : ''}, [el('td', {}, el('code', {textContent: args})), el('td', {}, el('code', {textContent: exp})), el('td', {}, el('code', {textContent: got})), el('td', {className: 'num', textContent: ok === null ? 'skipped' : ok ? 'match' : 'differs'})]));
