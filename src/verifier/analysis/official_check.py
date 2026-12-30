@@ -12,6 +12,9 @@ Two comparisons are run: the usual one, in which a list equals a tuple with the 
 it does not, as in the benchmark. The strict prediction comes from the error model with strict verdicts. All intervals are 95% bootstrap intervals
 over problems (2,000 resamples).
 
+A third one was added on 2026-12-30, planned before it was computed: the same official solutions with the benchmark's rule for valid inputs and with EvalPlus's
+own comparison (harness 7, exec_records.contract.jsonl). An input that the rule forbids is skipped, so what is left is a ceiling for a perfect reference with valid inputs.
+
     python -m verifier.analysis.official_check --out reports/error-model
 """
 from __future__ import annotations
@@ -26,6 +29,7 @@ from verifier.analysis.error_model import REFERENCE, RUNS, _jl, _share, add, cou
 from verifier.analysis.late_checks import LATER, UNUSED
 
 OFFICIAL = "diffref-v2-official"
+VALID = "valid inputs only"  # the third comparison, in place of strict=False or True
 ALL = {**{k: [v] for k, v in RUNS.items()}, **UNUSED, **LATER}  # the last two groups were added on 2026-12-28, planned before they were run
 
 
@@ -34,7 +38,7 @@ def official_counts(results, gen: str, rows: dict[str, list[dict]], strict: bool
     own = {(r["id"], r["seed"]): r for rs in rows.values() for r in rs if r["strategy"] == REFERENCE}
     out, seen = {p: Counter() for p in rows}, set()
     for r in _jl(Path(results) / gen / records(strict)):
-        if r["strategy"] != OFFICIAL + ("-strict" if strict else ""):
+        if r["strategy"] != ("diffref-v2-contract" if strict == VALID else OFFICIAL + ("-strict" if strict else "")):
             continue
         key = ((r["problem_id"], r["candidate_id"]), r["seed"])
         o = own[key]
@@ -88,7 +92,7 @@ def analyse(results, runs=ALL, strict: bool = False) -> dict:
     for name, parts in runs.items():
         merged, odd = {}, set()
         for verify, gen, corpus in parts:
-            rows = load(results, verify, gen, corpus, strict)
+            rows = load(results, verify, gen, corpus, strict is True)
             off = official_counts(results, gen, rows, strict)
             for p, rs in rows.items():
                 merged[p] = merged.get(p, Counter()) + count(rs) + off[p]
@@ -121,12 +125,12 @@ def analyse(results, runs=ALL, strict: bool = False) -> dict:
 
 def disagrees_with_itself(results, gen: str, strict: bool) -> set[str]:
     """Problems whose official solution returns something that is not even equal to its own second answer (Mbpp/737: a match object)."""
-    f = Path(results) / gen / f"artefact_checks.official{'-strict' if strict else ''}.jsonl"
+    f = Path(results) / gen / records(strict).replace("exec_records", "artefact_checks")
     return {r["problem_id"] for r in _jl(f) if r["canonical_accepted"] is False} if f.exists() else set()
 
 
 def records(strict: bool) -> str:
-    return f"exec_records.official{'-strict' if strict else ''}.jsonl"
+    return "exec_records.contract.jsonl" if strict == VALID else f"exec_records.official{'-strict' if strict else ''}.jsonl"
 
 
 def to_markdown(rep: dict, note: str = "") -> str:
@@ -158,13 +162,13 @@ def main(argv=None):
     ap.add_argument("--out", default="reports/error-model")
     a = ap.parse_args(argv)
     out = Path(a.out); out.mkdir(parents=True, exist_ok=True)
-    for strict, name, note in ((False, "official_check", ""), (True, "official_check_strict", ", strict comparison")):
+    for strict, name, note in ((False, "official_check", ""), (True, "official_check_strict", ", strict comparison"), (VALID, "official_check_valid", ", valid inputs only")):
         ready = {n: parts for n, parts in ALL.items() if all((Path(a.results) / gen / records(strict)).exists() for _, gen, _ in parts)}
         rep = analyse(a.results, ready, strict)
         (out / f"{name}.json").write_text(json.dumps(rep, indent=2))
         (out / f"{name}.md").write_text(to_markdown(rep, note))
         print(to_markdown(rep, note))
-        wanted = [n for n in RUNS if not strict or "held-out" in n]
+        wanted = [n for n in RUNS if strict is not True or "held-out" in n]
         print("not run yet:", ", ".join(n for n in wanted if n not in ready) or "none", "\n")
 
 

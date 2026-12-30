@@ -61,3 +61,13 @@ def test_a_problem_spread_over_two_runs_is_one_problem(tmp_path):
     d = analyse(tmp_path / "a", {"x": [("v", "g", "c"), ("v2", "g2", "c2")]})["x"]
     assert (d["far"], d["frr"]) == (0.25, 0.0)
     assert (d["judgements_without_inputs"], d["judgements"]) == (4, 12)
+
+
+def test_valid_inputs_only_reads_the_other_records(tmp_path):
+    from verifier.analysis.official_check import VALID
+    _logs(tmp_path, {("P1", "ok"): True, ("P1", "bad"): False, ("P2", "ok"): False, ("P2", "bad"): False, ("P3", "ok"): None, ("P3", "bad"): None})
+    # with the validity rule the input on which P2's correct program was rejected is skipped
+    _write(tmp_path / "g" / "exec_records.contract.jsonl", [{"problem_id": p, "candidate_id": c, "strategy": "diffref-v2-contract", "seed": 0, "verdict": v} for (p, c), v in
+           {("P1", "ok"): True, ("P1", "bad"): False, ("P2", "ok"): True, ("P2", "bad"): False, ("P3", "ok"): None, ("P3", "bad"): None}.items()])
+    a, b = (analyse(tmp_path, {"x": [("v", "g", "c")]}, s)["x"] for s in (False, VALID))
+    assert (a["failed_references"]["frr"], b["failed_references"]["frr"]) == (1.0, 0.0) and a["reading"] == b["reading"] and a["own_reference"] == b["own_reference"]

@@ -2495,3 +2495,16 @@ The run finished at 11:48: 1,230 answers with CORRECT listed first (seed 0), non
 With CORRECT first the 14B captured 0.40 of the possible gain when choosing one of ten (0.37 with INCORRECT first, 0.68 with its reference; exploratory).
 
 Register: 40 of 45 directional predictions decided, 28 confirmed. Holm keeps 19; lost: F2, R1, L2, B2, B2g, M1, X7, N1, L5. Open: X6, N2, N3, O3, O4. The independent recompute agrees. The report texts wait for X6, which has started.
+
+## 2026-12-30 (12:11): PLAN (exploratory, outside the register): why do official solutions reject correct code?
+
+**Question.** On the inputs that came with a failed reference, the official solutions rejected 14 to 53% of correct code in eleven of twelve runs (entry of 29 December). The report explains this by inputs that lie outside the problem. That was my reading of examples and never a measurement. The runs of the wider label check now allow one: they use the same official solutions on the same inputs, but skip every input that the benchmark's own rule calls invalid, and they compare results by EvalPlus's rules.
+
+**Method.** `verifier.analysis.official_check` with the records of harness 7 in place of those of harness 4, for the same twelve pairs. No new run. Known already: how many programs labelled correct differ on a valid input at all (13 of 1,009 on HumanEval+; 91 of 2,201 on MBPP+ without the last of the twenty runs). The shares for each run and state of the reference have not been computed.
+
+**Expected.**
+1. In each of those eleven runs the share of correct code rejected on such inputs falls by at least half.
+2. The official solutions accept at most 2 points more incorrect code than before, because few bugs are exposed only by an invalid input.
+3. Total error is then at most 0.15 for every open model, and for Claude at most 0.06 below its own reading.
+
+**What it says.** If 1 holds, the explanation in the report is measured and stays. If it does not, the sentence goes. The result is a ceiling for the strategy (a perfect reference with valid inputs). It is not a new score for any verifier.
