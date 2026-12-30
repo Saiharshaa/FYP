@@ -2360,3 +2360,9 @@ Share of the 399 problems solved by the last answer, three starts each:
 **What will be said (rule of the plan).** L5 holds, so with a weak coder the more reliable way of checking also gives the better pipeline, but the gain is small and hangs on this coder's repairs. The practical lesson is the comparison that was planned as descriptive: after a rejection, asking the weak coder the plain task again solved 6.7 points more than showing it the rejected answer [4.7, 8.7].
 
 The two counts of unchanged programs and the three rows that compare "asked afresh" with each other and with no verifier were added to `verifier.analysis.repair_pipeline` after the result. No earlier number changed.
+
+## 2026-12-30 (09:53): PREDICTION for the official solutions on the 14B's inputs, before they are run
+
+The 14B's references for the 123 held-out problems are executed and merged (CI run 52772039002): 99 are right on their own inputs (80%), 22 wrong and 2 unusable. g = 0.098 and e = 0.008, so with official solutions in place of the references the error model gives a total error of **g + e = 0.106**.
+As fixed on 29 December (00:09), the deciding figure is the total error on the inputs that came with a wrong or unusable reference, against the same 0.106. In ten of the eleven finished runs that figure was higher than g + e. **Expected here: the same, a total error above 0.106 on those inputs, and at least a fifth of the correct code rejected.**
+Already known when this was written: the results of M3, M4, E2 and K2 (next entry). They do not enter the prediction.
