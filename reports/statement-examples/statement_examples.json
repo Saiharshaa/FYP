@@ -1838,5 +1838,23 @@
         "wrong among those": 363
       }
     }
+  },
+  "LiveCodeBench": {
+    "1.5B's code": {
+      "far": 0.049783549783549784,
+      "frr": 0.0,
+      "mcc": 0.7693751468095915,
+      "correct": 38,
+      "incorrect": 462,
+      "incorrect that pass": 23
+    },
+    "Claude Haiku's code": {
+      "far": 0.6333333333333333,
+      "frr": 0.0,
+      "mcc": 0.5936496479971531,
+      "correct": 470,
+      "incorrect": 30,
+      "incorrect that pass": 19
+    }
   }
 }

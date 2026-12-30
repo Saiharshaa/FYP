@@ -36,3 +36,28 @@ def test_picking_falls_back_level_by_level():
     assert cr.solved([top])["P/1"] == pytest.approx(1 / 3)
     s = cr.shares(cr.solved([top, base]), cr.solved([base]))
     assert s["solved"] == pytest.approx(2 / 3) and s["minus examples"] == pytest.approx(0.5 / 3)
+
+
+def test_costs_of_two_rules():
+    # ten problems with two good and two bad candidates; the rule rejects one good one in each, its rival accepts one bad one more
+    rule = [Item(f"s:P/{p}", c, c in "ab", c == "a") for p in range(10) for c in "abcd"]
+    rival = [Item(f"s:P/{p}", c, c in "ab", c in "abc") for p in range(10) for c in "abcd"]
+    r = cr.costs(rule, {"rival": rival})
+    assert r["wrong among accepted"] == 0 and r["against"]["rival"]["wrong among accepted"] == pytest.approx(1 / 3)
+    (low, high), = r["against"]["rival"]["clearly"]
+    assert 1 < low < 1.1 and high == pytest.approx(32) and r["clearly"] == r["cheapest of all"] == [[low, high]]
+
+
+def test_cost_of_a_missed_bug():
+    # each problem: two good and two bad candidates. a rejects one good one, b accepts one bad one: 1 against 2 for each 4 candidates
+    a = [Item(f"s:P/{p}", c, c in "ab", c == "a") for p in range(10) for c in "abcd"]
+    b = [Item(f"s:P/{p}", c, c in "ab", c in "abc") for p in range(10) for c in "abcd"]
+    r = cr.cost_at(a, b)
+    assert r["diff"] == pytest.approx(-25) and r["ci"] == pytest.approx([-25, -25])
+    assert cr.cost_at(a, b, k=1)["diff"] == pytest.approx(0)
+
+
+def test_every_set_names_runs_that_the_rows_use():
+    for runs, candidates, where in cr.OLDER.values():
+        have = {g for w in where for g in cr.SETS[w][1]}
+        assert {r.replace("verify-", "gen-") for r in runs} <= have and [cr.SETS[w][0] for w in where] == candidates

@@ -240,6 +240,16 @@ def score(results: str = "results", only_right: bool = False) -> dict:
     return out
 
 
+def livecodebench(results: str = "results") -> dict:
+    """No new run: the labels say whether a program failed one of the public tests, which are the examples in the statement (added later)."""
+    out = {}
+    for name, corpus in (("1.5B's code", "lcb50-mac-q15b"), ("Claude Haiku's code", "lcb50-haiku-gen")):
+        rows, _ = load_corpus(results, corpus)
+        items = [Item(r["problem_id"], r["candidate_id"], bool(r["correct"]), r["base_status"] == "pass") for r in rows]
+        out[name] = {**rates(items), "correct": sum(i.correct for i in items), "incorrect": sum(not i.correct for i in items), "incorrect that pass": sum(i.verdict and not i.correct for i in items)}
+    return out
+
+
 def to_markdown(r: dict) -> str:
     c = lambda x: f"{x['diff']:+.2f} [{x['ci'][0]:+.2f}, {x['ci'][1]:+.2f}]"
     q = lambda x: f"{x['far']:.0%} / {x['frr']:.0%} / {x['mcc']:.2f}"
@@ -274,7 +284,10 @@ def main(argv=None):
     rep, right, out = score(a.results), score(a.results, True), Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     text = to_markdown(rep) + "\n# Without the examples that the official solution fails (mistakes in the statements; added before any candidate was run)\n\n" + to_markdown(right).split("\n", 2)[2]
-    (out / "statement_examples.json").write_text(json.dumps({**rep, "without wrong examples": right}, indent=2))
+    lcb = livecodebench(a.results)
+    text += "\n# LiveCodeBench, 50 problems (from the labels, added later)\n\n| code by | correct | incorrect | incorrect that pass the examples | accepted / rejected / MCC |\n|---|---|---|---|---|\n" \
+        + "".join(f"| {k} | {x['correct']} | {x['incorrect']} | {x['incorrect that pass']} | {x['far']:.0%} / {x['frr']:.0%} / {x['mcc']:.2f} |\n" for k, x in lcb.items())
+    (out / "statement_examples.json").write_text(json.dumps({**rep, "without wrong examples": right, "LiveCodeBench": lcb}, indent=2))
     (out / "statement_examples.md").write_text(text)
     print(text)
 

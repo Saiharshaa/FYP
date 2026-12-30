@@ -91,3 +91,10 @@ Differences in MCC [95% CI]. Main question in the last column.
 | Claude Haiku, HumanEval+ held-out | INCORRECT first | +0.12 [+0.04, +0.19] | +0.09 [+0.00, +0.17] | +0.12 [+0.04, +0.19] | +0.10 [+0.02, +0.18] | -0.03 [-0.10, +0.04] | -0.01 [-0.08, +0.05] |
 | Claude Sonnet, HumanEval+ held-out | INCORRECT first | +0.15 [+0.09, +0.21] | +0.15 [+0.08, +0.22] | +0.15 [+0.09, +0.21] | +0.17 [+0.11, +0.23] | +0.00 [-0.05, +0.05] | +0.02 [-0.02, +0.06] |
 | Claude Opus, HumanEval+ held-out | INCORRECT first | +0.16 [+0.10, +0.22] | +0.16 [+0.10, +0.22] | +0.16 [+0.10, +0.22] | +0.17 [+0.12, +0.23] | +0.00 [-0.04, +0.04] | +0.02 [-0.01, +0.05] |
+
+# LiveCodeBench, 50 problems (from the labels, added later)
+
+| code by | correct | incorrect | incorrect that pass the examples | accepted / rejected / MCC |
+|---|---|---|---|---|
+| 1.5B's code | 38 | 462 | 23 | 5% / 0% / 0.77 |
+| Claude Haiku's code | 470 | 30 | 19 | 63% / 0% / 0.59 |

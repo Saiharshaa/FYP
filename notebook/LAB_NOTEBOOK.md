@@ -2770,3 +2770,47 @@ the order of the answers made a large difference, so the better order should be 
 Expected: reasoning reaches an MCC of about 0.4, below reading with INCORRECT first (0.53), and the reference stays clearly ahead.
 
 Both are run after the OpenClaw turns that are running now, the short one first. They use no fresh problems and decide no registered hypothesis.
+
+## 2026-12-30 (15:45): RESULT (exploratory): the examples check the reference too
+
+`python -m verifier.analysis.checked_reference score`, `reports/checked-reference/`; sandbox runs on branches `exec-examples/gen-examples-refs-…`. A second script, written separately,
+gives the same numbers.
+
+| incorrect accepted / correct rejected / MCC, seed 0 | 123 held-out | 276 unused MBPP+ |
+|---|---|---|
+| examples alone | 27% / 2% / 0.75 | 32% / 0% / 0.74 |
+| examples, then 7B reference | 8% / 9% / 0.82 | 13% / 18% / 0.68 |
+| **7B, checked reference** | 11% / 5% / **0.84** | 16% / 9% / **0.75** |
+| 14B, checked reference | 12% / 9% / 0.79 | 16% / 11% / 0.74 |
+| DeepSeek, checked reference | 13% / 7% / 0.81 | 22% / 8% / 0.71 |
+
+- **Main question: yes on HumanEval+, no on MBPP+.** 7B's checked reference minus the examples alone: +0.09 [0.02, 0.15] and +0.00 [-0.06, 0.06]. Expected, though the values on MBPP+ were
+  expected to be higher (0.78).
+- **The examples stop fewer wrong references than expected:** 13 of 19 on HumanEval+, but only 39 of 104 on MBPP+, where a statement has one example. Of the right ones they stop 3 of 100 (two of them
+  through the statements' own mistakes) and 1 of 172.
+- **The check matters where references are often wrong.** Against the unchecked rule it adds +0.07 [0.02, 0.11] for the 7B and +0.07 [0.03, 0.11] for the 14B on MBPP+, and +0.23 [0.14, 0.32] and
+  +0.14 [0.08, 0.21] for DeepSeek. For the Claude models it changes nothing: all their wrong references pass.
+- New attempts add at most 0.01.
+- **Claude Haiku's code:** the examples alone accept 88% of its incorrect programs (expected more than 70%). With the 7B's checked reference it is 75%, with the unchecked one 46%, with Opus 69%. No
+  difference in MCC between these rules is clear, except Opus against the examples (+0.20 [0.00, 0.53]).
+- **Choosing one of ten:** the examples alone solve 72.9% and 70.4% of the problems. The 7B's reference adds 3.1 points [-0.0, 6.5] and 2.1 [0.8, 3.6], reading adds nothing clear, and the Claude
+  models add 5.5 to 7.3.
+
+**Added after these numbers:**
+
+- *Without the near-copies* the 7B's gain over the examples on HumanEval+ is the same: +0.09 [0.02, 0.17].
+- *Costs.* If a false accept costs k times as much as a false reject, the 7B's checked reference is clearly cheaper than the examples alone from k = 0.75 on HumanEval+ and from 1.5 on MBPP+. For the
+  14B this starts at 1.5 and 1.6, for DeepSeek at 1.2 and 2.1. MCC does not show this, because it weighs both errors alike.
+- *Wrong among the accepted programs:* 15.7% and 18.3% with the examples alone, 7.4% and 11.2% with the 7B's checked reference (reading: 25% and 26%).
+- *LiveCodeBench,* from the labels: the examples accept 23 of the 1.5B's 462 incorrect programs (5%) and 19 of Haiku's 30, and reject no correct one.
+
+## 2026-12-30 (15:45): PLAN (exploratory, outside the register): the checked reference on problems it has not been tried on
+
+The rule was made after the numbers of the examples were known, and the cost was looked at last. It has not been tried on the 40 pilot problems and the first 100 MBPP+ problems, where all
+the verdicts exist.
+
+- **Main question:** on these 140 problems, is the 7B's checked reference (seed 0) cheaper than the examples alone if a missed bug costs twice as much as a needless rejection (k = 2)? 95% bootstrap over
+  problems, interval below zero = yes. k = 2 was chosen before looking.
+- **Also:** the difference in MCC; the same for the 14B on the pilot (it did not judge the 100 MBPP+ problems, and DeepSeek judged neither set); and all 539 problems together.
+
+Expected: yes for the 7B, with a wide interval, and a positive difference in MCC that is not clear.

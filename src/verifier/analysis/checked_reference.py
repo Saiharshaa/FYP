@@ -7,8 +7,12 @@ usable and passes the examples.
     python -m verifier.analysis.checked_reference prepare            -> results/refs-<set>/ (saved references as "candidates") and results/gen-examples-refs-<set>/
     scripts/chains/examples_chain.sh push | fetch refs-heldout refs-mbpp150 refs-mbpp126        CI only, no model calls
     python -m verifier.analysis.checked_reference score --out reports/checked-reference
+    python -m verifier.analysis.checked_reference older              the same rule on the 140 older problems (second plan)
 
 Main question: does the 7B's checked reference beat the examples alone (MCC, seed 0, benchmark labels, 95% bootstrap over problems)?
+
+Added after these numbers: the same without the problems whose reference is a near-copy of the official solution (`recall_similarity`), and the cost of the rules
+when a false accept costs k times as much as a false reject (as in `error_costs`).
 """
 from __future__ import annotations
 
@@ -20,7 +24,9 @@ from pathlib import Path
 import numpy as np
 
 from verifier.analysis.compare import load_items
+from verifier.analysis.error_costs import K, errors, spans
 from verifier.analysis.metrics import Item
+from verifier.analysis.multiplicity import both, confusion
 from verifier.analysis.open_models import HE, MB, PLAIN, REF, RUNS, SWAPPED
 from verifier.analysis.statement_examples import BOOT, PAIRS, _ok, after, alone, passed, rates, versus
 from verifier.strategies.exec_based import extract_code
@@ -29,10 +35,17 @@ HAIKU = "Haiku's code, held-out"
 # set of references -> (candidate set whose examples are used, generation runs that hold the references)
 SETS = {"refs-heldout": ("heldout-mac-q15b", ["gen-heldout-mac-x7b", "gen-heldout-mac-x14b", "gen-heldout-mac-xds", "gen-heldout-claude-haiku", "gen-heldout-claude-sonnet", "gen-heldout-claude", "gen-heldout-haiku-gen-xopus"]),
         "refs-mbpp150": ("mbpp150-unseen-q15b", ["gen-mbpp150-unseen-x7b", "gen-mbpp150-unseen-x7b-s12", "gen-mbpp150-unseen-x14b", "gen-mbpp150-unseen-xds"]),
-        "refs-mbpp126": ("mbpp126-rest-q15b", ["gen-mbpp126-rest-x7b", "gen-mbpp126-rest-x7b-s12", "gen-mbpp126-rest-x14b", "gen-mbpp126-rest-xds"])}
+        "refs-mbpp126": ("mbpp126-rest-q15b", ["gen-mbpp126-rest-x7b", "gen-mbpp126-rest-x7b-s12", "gen-mbpp126-rest-x14b", "gen-mbpp126-rest-xds"]),
+        # tried last (second plan of 2026-12-30)
+        "refs-pilot": ("pilot-mac-q15b", ["gen-pilot-mac-x7b", "gen-pilot-mac-x14b"]),
+        "refs-mbpp100": ("mbpp100-mac-q15b", ["gen-mbpp100-mac-x7b"])}
 CANDIDATES = {HE: ["heldout-mac-q15b"], MB: ["mbpp150-unseen-q15b", "mbpp126-rest-q15b"], HAIKU: ["heldout-haiku-gen"]}
 WHERE = {HE: ["refs-heldout"], MB: ["refs-mbpp150", "refs-mbpp126"], HAIKU: ["refs-heldout"]}
 ROWS = {**PAIRS, ("7B", HAIKU): ["verify-heldout-haiku-gen-x7b"], ("Claude Opus", HAIKU): ["verify-heldout-haiku-gen-xopus"]}
+OLDER = {"7B, 140 older problems": (["verify-pilot-mac-x7b", "verify-mbpp100-mac-x7b"], ["pilot-mac-q15b", "mbpp100-mac-q15b"], ["refs-pilot", "refs-mbpp100"]),
+         "14B, 40 pilot problems": (["verify-pilot-mac-x14b"], ["pilot-mac-q15b"], ["refs-pilot"]),
+         "7B, all 539 problems": (["verify-pilot-mac-x7b", "verify-mbpp100-mac-x7b", *RUNS["7B", HE], *RUNS["7B", MB]], ["pilot-mac-q15b", "mbpp100-mac-q15b", *CANDIDATES[HE], *CANDIDATES[MB]], ["refs-pilot", "refs-mbpp100", *WHERE[HE], *WHERE[MB]])}
+PRICE = 2  # fixed in the second plan: a missed bug costs twice as much as a needless rejection
 SAME = {"gen-heldout-haiku-gen-x7b": "gen-heldout-mac-x7b"}  # the 7B's references for both kinds of code are the same texts
 
 
@@ -40,16 +53,17 @@ def _jl(path: Path) -> list[dict]:
     return [json.loads(line) for line in path.open() if line.strip()]
 
 
-def prepare(results: str) -> dict:
+def prepare(results: str, names: list[str] | None = None) -> dict:
     from verifier.analysis.recall_similarity import official
     entry, R, made = {k: v[1] for k, v in official().items()}, Path(results), {}
-    for name, (source, runs) in SETS.items():
+    for name, (source, runs) in ((k, v) for k, v in SETS.items() if not names or k in names):
         d, g = R / name, R / f"gen-examples-{name}"
         d.mkdir(exist_ok=True)
         g.mkdir(exist_ok=True)
         rows = []
         for run in runs:
-            right = {(r["problem_id"], r["seed"]): bool(r["canonical_accepted"]) for r in _jl(R / run / "artefact_checks.jsonl") if r["strategy"] == REF}
+            files = [f for f in (R / run / "artefact_checks.jsonl", R / run / "artefact_checks.v2.jsonl") if f.exists()]  # the pilot keeps the second version apart
+            right = {(r["problem_id"], r["seed"]): bool(r["canonical_accepted"]) for f in files for r in _jl(f) if r["strategy"] == REF}
             rows += [{"problem_id": r["problem_id"], "candidate_id": f"{run}-s{r['seed']}", "solution": f"{extract_code(r['response'])}\n\n{entry[r['problem_id']]} = reference\n", "correct": right[r["problem_id"], r["seed"]]}
                      for r in _jl(R / run / "log.jsonl") if r["strategy"] == REF]
         (d / "corpus.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows))
@@ -110,6 +124,73 @@ def shares(x: dict[str, float], base: dict[str, float]) -> dict:
     return {"solved": float(a.mean()), "minus examples": float((a - b).mean()), "ci": [float(q) for q in np.percentile(d, [2.5, 97.5])]}
 
 
+def costs(rule: list[Item], rivals: dict[str, list[Item]]) -> dict:
+    """k at which the rule is cheaper than each rival, by the estimate and clearly (95% interval of the difference below zero), and the share of accepted programs that are wrong."""
+    price, out = np.stack([K, np.ones_like(K)]), {}
+    share = lambda t: float(t[2] / (t[0] + t[2]))
+    clear_all, lead_all = np.ones(len(K), bool), np.ones(len(K), bool)
+    for name, items in rivals.items():
+        x = both(confusion(rule), confusion(items))
+        w = np.random.default_rng(2026).multinomial(len(x), np.full(len(x), 1 / len(x)), size=BOOT)
+        d = errors(x[:, :4]) - errors(x[:, 4:])
+        lead, clear = d.sum(0) @ price < 0, np.percentile((w @ d) @ price, 97.5, axis=0) < 0
+        out[name] = {"cheaper": spans(K, lead), "clearly": spans(K, clear), "wrong among accepted": share(x[:, 4:].sum(0))}
+        lead_all, clear_all = lead_all & lead, clear_all & clear
+    return {"wrong among accepted": share(np.array(list(confusion(rule).values()), float).sum(0)), "against": out, "cheapest of all": spans(K, lead_all), "clearly": spans(K, clear_all)}
+
+
+def cost_at(a: list[Item], b: list[Item], k: float = PRICE) -> dict:
+    """(k * false accepts + false rejects) of a minus those of b, for each 100 candidates, with the 95% interval over problems."""
+    x = both(confusion(a), confusion(b))
+    w = np.random.default_rng(2026).multinomial(len(x), np.full(len(x), 1 / len(x)), size=BOOT)
+    d, n = (errors(x[:, :4]) - errors(x[:, 4:])) @ [k, 1], x[:, :4].sum(1)
+    return {"diff": float(100 * d.sum() / n.sum()), "ci": [float(q) for q in np.percentile(100 * (w @ d) / (w @ n), [2.5, 97.5])]}
+
+
+def older(results: str = "results", only_right: bool = False) -> dict:
+    """The rule on the problems it was not made or tried on (second plan)."""
+    out = {}
+    for name, (runs, candidates, where) in OLDER.items():
+        ok, refs = passed(results, candidates, only_right), passed(results, where, only_right)
+        tags = {f"{r.replace('verify-', 'gen-')}-s0" for r in runs}
+        good = {p: next(x for c, x in m.items() if c in tags) for p, m in refs.items() if any(c in tags for c in m)}
+        ref = load_items(results, runs, REF, 0)
+        if missing := {split(i)[0] for i in ref} & set(ok) - set(good):
+            raise ValueError(f"{name}: no example result for the references of {sorted(missing)[:3]}")
+        right = {r["problem_id"]: r["correct"] for n in where for r in _jl(Path(results) / n / "corpus.jsonl") if r["candidate_id"] in tags}
+        E, C, U = alone(ref, ok), checked(ref, ok, good), after(ref, ok)
+        rules = {"examples": E, "reference": ref, "examples, then reference": U, "checked": C}
+        for s, order in ((SWAPPED, "INCORRECT first"), (PLAIN, "CORRECT first")):
+            read = load_items(results, runs, s, 0)
+            rules |= {f"reading, {order}": read, f"examples, then reading, {order}": after(read, ok)}
+        out[name] = {"problems": len({i.problem_id for i in ref}), "incorrect candidates": sum(not i.correct for i in ref), "rates": {k: rates(x) for k, x in rules.items()},
+                     "references": {n: {"all": sum(right[p] is y for p in good), "pass the examples": sum(right[p] is y and good[p] for p in good)} for n, y in (("right", True), ("wrong", False))},
+                     "cost, checked minus": {k: cost_at(C, x) for k, x in rules.items() if k != "checked"}, "mcc, checked minus": {k: versus(C, x) for k, x in rules.items() if k != "checked"},
+                     "costs": costs(C, {k: rules[k] for k in ("examples", "examples, then reading, INCORRECT first", "examples, then reading, CORRECT first")})}
+    return out
+
+
+def older_markdown(r: dict) -> str:
+    q = lambda x: f"{x['far']:.0%} / {x['frr']:.0%} / {x['mcc']:.2f}"
+    c = lambda x, f: f"{x['diff']:{f}} [{x['ci'][0]:{f}}, {x['ci'][1]:{f}}]"
+    span = lambda s: "never" if not s else ", ".join(f"{a:.2g} to {b:.2g}" for a, b in s)
+    md = ["# The rule on the older problems (second plan)", "", f"Main question: is the 7B's checked reference cheaper than the examples alone on the 140 older problems, at k = {PRICE}? Cost: {PRICE} * false accepts + false rejects for each 100 candidates."]
+    for name, d in r.items():
+        a, w = d["references"]["right"], d["references"]["wrong"]
+        md += ["", f"## {name}", "", f"{d['problems']} problems, {d['incorrect candidates']} incorrect candidates. References that pass the examples: {a['pass the examples']} of {a['all']} right ones, {w['pass the examples']} of {w['all']} wrong ones. "
+               f"Clearly cheaper than the examples for k = {span(d['costs']['against']['examples']['clearly'])}.", "",
+               "| rule | incorrect accepted / correct rejected / MCC | cost, checked minus this rule [95% CI] | MCC, checked minus this rule |", "|---|---|---|---|"]
+        for k, x in d["rates"].items():
+            md.append(f"| {k} | {q(x)} | " + ("- | - |" if k == "checked" else f"{c(d['cost, checked minus'][k], '+.1f')} | {c(d['mcc, checked minus'][k], '+.2f')} |"))
+    return "\n".join(md) + "\n"
+
+
+def near_copies(results: str, runs: list[str]) -> set[str]:
+    from verifier.analysis.recall_similarity import LIMIT, official, references, similarity, tokens
+    S = official()
+    return {p for (p, s), r in references(results, [g.replace("verify-", "gen-") for g in runs]).items() if s == 0 and (similarity(tokens(r["code"], "reference"), tokens(*S[p])) or 0) >= LIMIT}
+
+
 def seeds_of(results: str, v: str, b: str, runs: list[str]) -> list[list[str]] | None:
     """The runs that hold the references of seeds 0, 1 and 2, or None if not all are saved."""
     try:
@@ -145,6 +226,11 @@ def score(results: str = "results", only_right: bool = False) -> dict:
              "references": {name: {"all": sum(right[p] is y for p in g0), "pass the examples": sum(right[p] is y and g0[p] for p in g0)} for name, y in (("right", True), ("wrong", False))},
              "examples": rates(E), "reference": rates(ref), "examples, then reference": rates(U), "checked": rates(C),
              "checked minus examples": versus(C, E), "checked minus unchecked": versus(C, U)}
+        rivals = {"examples": E}
+        if (v, b) in RUNS:
+            near = near_copies(results, runs)
+            keep = lambda x: [i for i in x if split(i)[0] not in near]
+            d["without near-copies"] = {"left out": len(near), "checked": rates(keep(C)), "examples": rates(keep(E)), "checked minus examples": versus(keep(C), keep(E))}
         picks = {"reference": [ref], "examples, then reference": [U, E], "checked": [C, E]}
         for s, name in ((SWAPPED, "INCORRECT first"), (PLAIN, "CORRECT first")):
             try:
@@ -152,7 +238,9 @@ def score(results: str = "results", only_right: bool = False) -> dict:
             except (FileNotFoundError, ValueError):
                 continue
             d[name] = {"reading": rates(read), "examples, then reading": rates(after(read, ok)), "checked minus examples, then reading": versus(C, after(read, ok))}
+            rivals[f"examples, then reading, {name}"] = after(read, ok)
             picks |= {f"reading, {name}": [read], f"examples, then reading, {name}": [after(read, ok), E]}
+        d["costs"] = costs(C, rivals)
         if by := seeds_of(results, v, b, runs):
             got, found, n = attempts([load_items(results, names, REF, s) for s, names in enumerate(by)], [good(names, s) for s, names in enumerate(by)])
             T = checked(got, ok, found)
@@ -180,6 +268,15 @@ def to_markdown(r: dict) -> str:
         bold = "**" if k in (f"7B, {HE}", f"7B, {MB}") else ""
         md.append(f"| {k} | {bold}{c(d['checked minus examples'])}{bold} | {c(d['new attempts']['minus examples']) if 'new attempts' in d else '-'} | {c(d['checked minus unchecked'])} | " +
                   " | ".join(c(d[s]["checked minus examples, then reading"]) if s in d else "-" for s in ("INCORRECT first", "CORRECT first")) + " |")
+    md += ["", "## Without the near-copies of the official solutions (added later)", "", "| verifier, problems | left out | examples alone | checked reference | difference in MCC [95% CI] |", "|---|---|---|---|---|"]
+    md += [f"| {k} | {x['left out']} | {q(x['examples'])} | {q(x['checked'])} | {c(x['checked minus examples'])} |" for k, d in r.items() if (x := d.get("without near-copies"))]
+    span = lambda s: "never" if not s else ", ".join(f"{a:.2g} to {b:.2g}" for a, b in s)
+    md += ["", "## When a false accept costs k times as much as a false reject (added later)", "", "k from 0.25 to 32. Clearly: the 95% interval of the difference in cost lies below zero.", "",
+           "| verifier, problems | wrong among accepted: examples | checked | checked is cheaper than the examples for k | clearly | cheaper than the examples and both readings after them | clearly |", "|---|---|---|---|---|---|---|"]
+    for k, d in r.items():
+        x = d["costs"]
+        e = x["against"]["examples"]
+        md.append(f"| {k} | {e['wrong among accepted']:.1%} | {x['wrong among accepted']:.1%} | {span(e['cheaper'])} | {span(e['clearly'])} | {span(x['cheapest of all'])} | {span(x['clearly'])} |")
     md += ["", "## Choosing one of ten candidates", "", "Share of problems solved when one accepted candidate is picked at random, in %. In brackets: minus the examples alone, in points [95% CI].", "",
            "| verifier, problems | random | best possible | rule | solved |", "|---|---|---|---|---|"]
     for k, d in r.items():
@@ -192,12 +289,21 @@ def to_markdown(r: dict) -> str:
 
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="python -m verifier.analysis.checked_reference")
-    ap.add_argument("mode", choices=("prepare", "score"))
+    ap.add_argument("mode", choices=("prepare", "score", "older"))
+    ap.add_argument("names", nargs="*", help="prepare: only these sets")
     ap.add_argument("--results", default="results")
     ap.add_argument("--out", default="reports/checked-reference")
     a = ap.parse_args(argv)
     if a.mode == "prepare":
-        print(prepare(a.results))
+        print(prepare(a.results, a.names))
+        return
+    if a.mode == "older":
+        rep, right = older(a.results), older(a.results, True)
+        text = older_markdown(rep) + "\n# Without the examples that the official solution fails\n" + older_markdown(right).split("\n", 3)[3]
+        Path(a.out).mkdir(parents=True, exist_ok=True)
+        (Path(a.out) / "older_problems.json").write_text(json.dumps({"as stated": rep, "without wrong examples": right}, indent=2))
+        (Path(a.out) / "older_problems.md").write_text(text)
+        print(text)
         return
     rep, right, out = score(a.results), score(a.results, True), Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
