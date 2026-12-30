@@ -5,7 +5,7 @@ import random
 import numpy as np
 import pytest
 
-from verifier.analysis.best_cutoff import PLAIN, READERS, SWAPPED, captured, curve, drawn, fixed, levels, one_set, picks, replay, server_number, tally, to_markdown
+from verifier.analysis.best_cutoff import PLAIN, READERS, SWAPPED, captured, curve, drawn, fixed, levels, one_set, picks, replay, roc, server_number, tally, to_markdown
 from verifier.analysis.threshold_free import auc
 
 
@@ -35,6 +35,16 @@ def test_every_cutoff_agrees_with_the_slow_way():
         assert t[0] + t[1] == sum(s[k] >= v for k in keys) and t[2] == sum(correct.values())
     good, bad = [s[k] for k in keys if correct[k]], [s[k] for k in keys if not correct[k]]
     assert auc(h.sum(0)) == pytest.approx(np.mean([(g > b) + 0.5 * (g == b) for g in good for b in bad]))
+
+
+def test_the_curve_that_is_drawn():
+    correct, score = made_up(5, problems=40)
+    s, problems = score(), sorted({p for p, _ in correct})
+    h = levels(s, correct, problems)[0].sum(0)
+    c = roc(h, step=0.0)
+    assert c[0] == [0.0, 0.0] and c[-1] == [1.0, 1.0] and all(a[0] <= b[0] and a[1] <= b[1] for a, b in zip(c, c[1:]))
+    assert sum((b[0] - a[0]) * (a[1] + b[1]) / 2 for a, b in zip(c, c[1:])) == pytest.approx(auc(h), abs=1e-3)  # the area under it is the area reported
+    assert len(roc(h, step=0.05)) < len(c)
 
 
 def test_picks():
@@ -89,6 +99,8 @@ def test_the_whole_comparison():
     for x in READERS:  # tuned on the same problems, the cut-off is the best one, and no cut-off beats it
         assert q[f"set elsewhere, {x}"]["value"] == pytest.approx(q[f"best, {x}"]["value"]) and q[f"even odds, {x}"]["value"] <= q[f"best, {x}"]["value"] + 1e-12
         assert r["at_best"][x]["mcc"] == pytest.approx(q[f"best, {x}"]["value"])
+    assert r["chosen_elsewhere"] in READERS and q["chosen elsewhere"]["value"] == pytest.approx(q["best"]["value"])  # the other problems are the same ones here
+    assert set(r["roc"]) == set(READERS)
     good = sum(correct.values())
     assert r["check"][SWAPPED] == {"implied": 0.5, "saved": pytest.approx(good / len(correct)), "seeds": [0], "verdicts": len(correct), "replayed": len(correct) - good}  # seed 0 rejects at even odds
     assert PLAIN not in r["check"]

@@ -5,7 +5,8 @@ moving it gives them all. Three readers are scored: each order of the two answer
 
 1. Main: MCC of the reference (every seed that exists, pooled) minus MCC of the reader and cut-off that are best on these same problems. The best is
    chosen again in every resample. Nobody could choose it in advance, so this favours reading.
-2. The same with each reader's cut-off set on other problems: the pilot for HumanEval+, the first 100 problems for MBPP+.
+2. The same with each reader's cut-off set on other problems: the pilot for HumanEval+, the first 100 problems for MBPP+. "chosen elsewhere" also takes the
+   reader that was best on those other problems, which is what a user could have done (added after the run).
 3. The same at even odds, which is reading without chance (temperature 0).
 4. The area under the ROC curve of the two orders: does the order change what a model can tell apart, or only where it draws the line?
 5. Picking the candidate with the highest score against picking one that the reference accepts (share of the possible gain).
@@ -98,6 +99,17 @@ def curve(h: np.ndarray) -> np.ndarray:
     return mcc(tp, fp, tp[..., :1], fp[..., :1])
 
 
+def roc(h: np.ndarray, step: float = 0.01) -> list[list[float]]:
+    """(incorrect, correct) x level -> the share of incorrect and of correct code accepted, from the strictest cut-off to the loosest. Points closer than a step are left out."""
+    out = [[0.0, 0.0]]
+    for x, y in zip(*(np.cumsum(h[i, ::-1]) / h[i].sum() for i in (0, 1))):
+        if max(x - out[-1][0], y - out[-1][1]) >= step or min(x, y) >= 1:
+            out.append([round(float(x), 4), round(float(y), 4)])
+        if min(x, y) >= 1:
+            break
+    return out
+
+
 def fixed(score: dict, correct: dict, problems: list[str], cutoff: float) -> np.ndarray:
     """problem x (tp, fp, correct, incorrect) for one cut-off."""
     return tally([{k: v >= cutoff for k, v in score.items()}], correct, problems)
@@ -171,11 +183,12 @@ def one_set(data: dict, reference: dict[int, dict], tuning: dict | None, saved: 
     for r, orders in READERS.items():
         hist[r], value[r] = levels(reader(data, orders), correct, problems)
     even = {r: fixed(reader(data, o), correct, problems, 0.0) for r, o in READERS.items()}
-    cut, tuned = {}, {}
+    cut, tuned, there = {}, {}, {}
     if tuning:
         for r, o in READERS.items():
             h, v = levels(reader(tuning, o), tuning["correct"], sorted({k[0] for k in tuning["correct"]}))
-            cut[r] = float(v[int(np.argmax(curve(h.sum(0))))])
+            c = curve(h.sum(0))
+            cut[r], there[r] = float(v[int(np.argmax(c))]), float(c.max())
             tuned[r] = fixed(reader(data, o), correct, problems, cut[r])
     votes = np.zeros((len(problems), 2, len(reference) + 1))
     row = {p: i for i, p in enumerate(problems)}
@@ -193,8 +206,10 @@ def one_set(data: dict, reference: dict[int, dict], tuning: dict | None, saved: 
             out |= {f"best, {r}": curve(h[r]).max(-1), f"area, {r}": auc(h[r]), f"even odds, {r}": m(even[r]), f"gain, {r}": captured(w @ pick[r])}
             if tuned:
                 out[f"set elsewhere, {r}"] = m(tuned[r])
+        if tuned:
+            out["chosen elsewhere"] = out[f"set elsewhere, {max(there, key=there.get)}"]
         out |= {"best": np.max([out[f"best, {r}"] for r in READERS], axis=0), "gain, reference": captured(w @ pick_ref)}
-        diff = {f"reference - {k}": out["reference"] - out[k] for k in list(out) if k.startswith(("best", "even odds", "set elsewhere"))}
+        diff = {f"reference - {k}": out["reference"] - out[k] for k in list(out) if k.startswith(("best", "even odds", "set elsewhere", "chosen elsewhere"))}
         diff |= {"first seed - best": out["reference, first seed"] - out["best"], "area, CORRECT first - INCORRECT first": out["area, CORRECT first"] - out["area, INCORRECT first"]}
         diff |= {f"area, reference - {r}": out["area, reference"] - out[f"area, {r}"] for r in READERS} | {f"gain, reference - {r}": out["gain, reference"] - out[f"gain, {r}"] for r in READERS}
         return out | diff
@@ -209,11 +224,13 @@ def one_set(data: dict, reference: dict[int, dict], tuning: dict | None, saved: 
            "numbers": {k: {"value": float(v[0]), "ci": [float(q) for q in np.nanpercentile(np.concatenate(draws[k]), [2.5, 97.5])]} for k, v in point.items()}, "at_best": {}, "check": {}}
     rates = lambda t: {"mcc": float(mcc(*t)), "far": float(t[1] / t[3]), "frr": float(1 - t[0] / t[2])}
     out["reference_rates"] = rates(ref.sum(0))
+    out["roc"] = {k: roc(hist[k].sum(0)) for k in READERS}
+    out["chosen_elsewhere"] = max(there, key=there.get) if there else None
     for r, o in READERS.items():
         c = float(value[r][int(np.argmax(curve(hist[r].sum(0))))])
         out["at_best"][r] = {"cutoff": c, **rates(fixed(reader(data, o), correct, problems, c).sum(0)), "even_odds": rates(even[r].sum(0))}
         if tuning:
-            out["at_best"][r]["set_elsewhere"] = {"cutoff": cut[r], **rates(tuned[r].sum(0))}
+            out["at_best"][r]["set_elsewhere"] = {"cutoff": cut[r], "mcc_there": there[r], **rates(tuned[r].sum(0))}
     shift = [data["score"][PLAIN][k] - data["score"][SWAPPED][k] for k in correct if math.isfinite(data["score"][PLAIN][k]) and math.isfinite(data["score"][SWAPPED][k])]
     out["shift"] = {"mean": float(np.mean(shift)), "sd": float(np.std(shift))}
     for s, runs in saved.items():
@@ -248,11 +265,11 @@ def to_markdown(rep: dict) -> str:
     d = lambda x: f"{x['value']:+.3f} [{x['ci'][0]:+.3f}, {x['ci'][1]:+.3f}]"
     L = ["# Reading at its best cut-off against a reference (exploratory; plan fixed before the run)", "",
          "Reading is given the cut-off, and the order of the answers, that turn out best on the same problems. MCC; 95% bootstrap over problems.", "",
-         "| Verifier, problems | reference (seeds) | best reading | reader | difference | with a cut-off set on other problems (same reader) | at even odds, INCORRECT first |", "|---|---|---|---|---|---|---|"]
+         "| Verifier, problems | reference (seeds) | best reading | reader | difference | with the reader and the cut-off chosen on other problems | at even odds, INCORRECT first |", "|---|---|---|---|---|---|---|"]
     for name, r in rep.items():
         q, best = r["numbers"], max(READERS, key=lambda k: r["numbers"][f"best, {k}"]["value"])
         L.append(f"| {name} | {q['reference']['value']:.2f} ({', '.join(map(str, r['reference_seeds']))}) | {q['best']['value']:.2f} | {best} | {d(q['reference - best'])} | "
-                 + (d(q[f"reference - set elsewhere, {best}"]) if f"reference - set elsewhere, {best}" in q else "-") + f" | {d(q['reference - even odds, INCORRECT first'])} |")
+                 + (f"{d(q['reference - chosen elsewhere'])} ({r['chosen_elsewhere']})" if r["chosen_elsewhere"] else "-") + f" | {d(q['reference - even odds, INCORRECT first'])} |")
     L += ["", "| Verifier, problems | area, INCORRECT first | area, CORRECT first | difference | area, mean of both | area, votes of the reference | mean shift of the log-odds |", "|---|---|---|---|---|---|---|"]
     for name, r in rep.items():
         q = r["numbers"]

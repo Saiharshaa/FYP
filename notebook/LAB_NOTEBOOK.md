@@ -2302,3 +2302,26 @@ The 7B's part is complete (10,780 answers), and so is DeepSeek's on the held-out
 - Picking one of ten candidates: the reference takes 69% of the possible gain on the held-out problems, the highest score at most 43%. On the unused problems it is 49% against 41%, and for DeepSeek 37% against 31%; neither of these two differences is clear of zero.
 
 DeepSeek's unused problems are running, the 14B follows near the end of the queue. The report is corrected when DeepSeek's part is complete.
+
+## 2026-12-30 (03:30): RESULT, part 2: reading at its best cut-off, DeepSeek on the unused MBPP+ problems
+
+DeepSeek's part is complete (10,780 answers; the job paused twice because the battery was low and went on at the next unsaved answer). `reports/best-cutoff/` now holds the 7B and DeepSeek on both sets. The method check behaves as in part 1: 14.1% against 9.9% with INCORRECT first, and 5,470 of the 5,520 saved verdicts follow from the probabilities and the server's random numbers.
+
+**One column added after the results were known.** The plan says that a cut-off set on other problems is "what a user can do". My table still took the order of the answers from the same problems. "Chosen elsewhere" now takes both from the other problems. No earlier number changed.
+
+MCC of the reference (every seed that exists) minus MCC of reading, 95% bootstrap over problems:
+
+| | best cut-off and order on the same problems | both chosen on other problems | temperature 0, INCORRECT first | temperature 0, CORRECT first |
+|---|---|---|---|---|
+| 7B, held-out | +0.17 [0.04, 0.26] | +0.20 [0.09, 0.32] | +0.22 [0.11, 0.34] | +0.33 [0.23, 0.42] |
+| 7B, unused MBPP+ | +0.08 [-0.01, 0.13] | +0.10 [0.02, 0.17] | +0.08 [0.01, 0.16] | +0.28 [0.20, 0.36] |
+| DeepSeek, held-out | -0.02 [-0.14, 0.08] | +0.09 [-0.03, 0.21] | +0.14 [0.02, 0.26] | +0.14 [0.02, 0.27] |
+| DeepSeek, unused MBPP+ | +0.01 [-0.09, 0.09] | +0.03 [-0.07, 0.12] | +0.33 [0.23, 0.43] | +0.05 [-0.05, 0.14] |
+
+**Against what I expected.**
+- (1) 7B above zero on the held-out problems: yes. DeepSeek not above zero on either set: yes. For the 7B on the unused problems I had no expectation; it is just not above zero.
+- (4) The two orders differ by less than 0.05 in area for every verifier: so far yes, but narrowly. For DeepSeek on the unused problems it is 0.047 [0.023, 0.072], and in the other direction: CORRECT first tells right from wrong better there (0.81 against 0.77), while INCORRECT first was slightly better in the other three sets. So for DeepSeek the order mostly moves the line (by 6.1 in log-odds) but not only.
+
+**How it is read, by the rule in the plan.** The 7B's gain on HumanEval+ does not depend on the order, the temperature or the cut-off. On the unused MBPP+ problems a perfectly placed cut-off could nearly have matched the reference, but a user could not have found it from the first 100 problems. For DeepSeek a reference has no clear advantage over reading with a cut-off that a user could have chosen. That fits X4 and the error model.
+
+**X5 is now known before it is run.** X5 (registered on 29 December, 02:22) compares the 7B's reference with reading, CORRECT first, on the 276 unused problems with seed 0. Its verdicts by reading follow from the probabilities saved tonight. Replayed, they accept 2,483 of the 2,760 candidates (FAR 78.8%, FRR 2.3%, MCC 0.31), and the reference is ahead by +0.31 [0.22, 0.40]. The registered run is still made and decides X5. It is also a test of the replay on verdicts that did not exist when this was written. In the same way the verdicts by reading of DeepSeek's seeds 1 and 2 are the most likely words.
