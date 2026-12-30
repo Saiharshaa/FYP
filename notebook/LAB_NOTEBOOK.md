@@ -2977,3 +2977,40 @@ Then 12 complete turns of the second version (4 pilot problems, seeds 3 to 5): 1
 **Weak points.** The change was made after the first version's turn log had been seen, on the same problems. No score had been seen. The likeliest first word on the held-out problems was looked at too (above), so that the skill gets loaded is close to certain. O5 therefore mostly tests whether the model can work with the skill. The comparison side is shared with O4.
 
 **Order of the runs from now on:** reciting (7B), this run, the agent without the skill, the 14B's cut-off, reasoning with INCORRECT first, DeepSeek's seeds, reciting (14B, DeepSeek).
+
+## 2026-12-30 (17:57): O3 is not confirmed, and as a skill the 7B writes worse references
+
+**Result** (sandbox run 52853672924, opened after O5 and O6 were committed). 233 of 369 turns (63.1%) loaded the skill and gave a usable reference; 80% were needed. **O3 is not confirmed.** By seed 113, 6, 114 usable references. A second program that reads only the raw logs counts the same. O4 waits for the agent without the skill.
+
+**What I did not expect.** The seeds that loaded the skill are worse than the harness too. With seeds 0 and 2 the MCC is 0.57 and 0.59, against 0.76 for the harness's reference with the same seeds. Over all three seeds it is 0.43 against 0.75 (-0.32 [-0.43, -0.21]). Only 64 of 123 references per seed are right, against 98 to 102 in the harness. The instructions are the same.
+
+**Where it shows** (`verifier.analysis.reference_style`, exploratory). As a skill the 7B often writes the whole reference as one expression, such as `return list(dict.fromkeys(numbers))` for a task that asks to drop every number that occurs twice.
+
+| 7B unless named | only one statement | right, if one | right, if more | right |
+|---|---|---|---|---|
+| harness, held-out | 24% [17, 32] | 89% of 88 | 80% of 274 | 82% [76, 88] |
+| OpenClaw skill, held-out | 57% [49, 66] | 47% of 139 | 65% of 103 | 55% [47, 63] |
+| Claude Haiku, OpenClaw skill, held-out | 1% [0, 2] | 100% of 3 | 94% of 364 | 94% [90, 97] |
+| harness, pilot | 18% [8, 31] | 64% of 22 | 85% of 97 | 81% [70, 90] |
+| OpenClaw, prompt in the message, pilot | 21% [8, 34] | 74% of 23 | 86% of 87 | 84% [73, 93] |
+
+(References that could be read. A reference is right if the official solution agrees with it on all its inputs.)
+
+So OpenClaw's runtime alone does not do it: with the prompt in the message the 7B wrote as well as in the harness. It happens when the instructions arrive as a loaded skill, and only with the small model.
+
+**What this means for O5 and O6.** The second version changes only the call that loads the skill. Its references will probably be as short, so O6 may well fail. The expectation that I registered at 17:49 was written before I knew this, and it stays as it is. The run stays too.
+
+**Plan: what causes it** (exploratory, 40 pilot problems, model calls only, `openclaw/packaging_probe.py`). The reply is cut off after `reference`, so nothing is run. Measure: the share of references with one statement. Seed 0 for every line, seeds 1 and 2 as well for the lines that matter.
+
+| | what the 7B gets |
+|---|---|
+| A | exactly what OpenClaw sends after the skill was loaded |
+| B | A without the skill's last line, "Reply with the code block only. Do not run any code." The harness's prompt does not have it |
+| C | A with the user's request repeated after the skill |
+| D | A without OpenClaw's own system prompt |
+| E | the harness's prompt as the user's message, with OpenClaw's system prompt and tools |
+| F | the harness's prompt alone |
+| G | F with the last line of B |
+| H | A with one more sentence in the skill: "Write it in plain steps with loops and named variables, not as a single expression." |
+
+If one change to the skill's text brings the share close to F, a third version of the skill gets it, with predictions of its own and new seeds, after a check on the pilot that the references are also right more often. A change to the skill is preferred to one in the adapter, because it works in any OpenClaw.

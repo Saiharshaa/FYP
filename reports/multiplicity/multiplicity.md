@@ -1,6 +1,6 @@
-# The 41 predictions with a direction, corrected for their number (exploratory)
+# The 42 predictions with a direction, corrected for their number (exploratory)
 
-Two-sided bootstrap p-values over problems; Holm's method over all 41 at 5%. P2 was a limit on a point estimate and counts as p = 1. Still open and left out: N2, N3, O3, O4, O5, O6.
+Two-sided bootstrap p-values over problems; Holm's method over all 42 at 5%. P2 was a limit on a point estimate and counts as p = 1. Still open and left out: N2, N3, O4, O5, O6.
 
 | ID | estimate [95% CI] | p | p, Holm | confirmed as registered | survives |
 |---|---|---|---|---|---|
@@ -15,6 +15,7 @@ Two-sided bootstrap p-values over problems; Holm's method over all 41 at 5%. P2 
 | X3 | +0.320 [+0.222, +0.420] | 0.00002 | 0.0008 | yes | yes |
 | X5 | +0.308 [+0.221, +0.394] | 0.00002 | 0.0008 | yes | yes |
 | K1 | -0.647 [-0.749, -0.540] | 0.00002 | 0.0008 | yes | yes |
+| O3 | +0.631 [+0.604, +0.659] | 0.00002 | 0.0008 | no | no |
 | L6 | +0.052 [+0.035, +0.069] | 0.00002 | 0.0008 | yes | yes |
 | B4 | +0.540 [+0.313, +0.733] | 0.00006 | 0.0017 | yes | yes |
 | B3 | -0.385 [-0.598, -0.180] | 0.00006 | 0.0017 | yes | yes |
