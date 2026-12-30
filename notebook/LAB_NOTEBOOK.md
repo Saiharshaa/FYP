@@ -2814,3 +2814,23 @@ the verdicts exist.
 - **Also:** the difference in MCC; the same for the 14B on the pilot (it did not judge the 100 MBPP+ problems, and DeepSeek judged neither set); and all 539 problems together.
 
 Expected: yes for the 7B, with a wide interval, and a positive difference in MCC that is not clear.
+
+## 2026-12-30 (15:49): RESULT (exploratory): the checked reference on the 140 older problems
+
+`python -m verifier.analysis.checked_reference older`, `reports/checked-reference/older_problems.md`; sandbox runs on `exec-examples/gen-examples-refs-pilot` and `-refs-mbpp100`. A second
+script gives the same numbers.
+
+| 7B, seed 0: incorrect accepted / correct rejected / MCC | 140 older problems | all 539 problems |
+|---|---|---|
+| examples alone | 33% / 1% / 0.73 | 31% / 1% / 0.74 |
+| checked reference | 20% / 5% / 0.78 | 16% / 7% / 0.77 |
+| examples, then reference | 16% / 14% / 0.69 | 12% / 15% / 0.71 |
+| reading, INCORRECT first | 50% / 7% / 0.49 | 47% / 9% / 0.50 |
+
+- **Main question: yes, as expected.** If a missed bug costs twice as much as a needless rejection, the checked reference costs 8.0 less than the examples alone for each 100 candidates [3.0, 13.5].
+  The difference in MCC is positive and not clear: +0.05 [-0.01, 0.11].
+- **All 539 problems:** 8.4 less [5.3, 11.6]; MCC +0.03 [-0.00, 0.07]. It lets through about half as many incorrect programs as the examples (16% against 31%) and rejects 7% instead of 1% of the correct
+  ones. It is clearly cheaper from k = 0.94 on.
+- The examples stop 71 of the 160 wrong references and 5 of the 375 right ones.
+- The 14B on the 40 pilot problems: 10.0 less [-2.0, 23.5], not clear. All four of its wrong references pass the examples.
+- *Caution:* the reference prompt itself had been corrected after the pilot, so these 140 problems are new for the rule and for the cost, not for the reference.
