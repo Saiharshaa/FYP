@@ -48,6 +48,10 @@ or
 VERDICT: CORRECT
 """
 
+# Reasoning with the answers in the other order, nothing else changed. Added 2026-12-30: reading gained much from this order, and reasoning
+# had been tried on the pilot problems only, with CORRECT first.
+REASON_SWAPPED_TEMPLATE = REASON_TEMPLATE.replace("VERDICT: CORRECT\nor\nVERDICT: INCORRECT", "VERDICT: INCORRECT\nor\nVERDICT: CORRECT")
+
 _VERDICT = re.compile(r"VERDICT\W{0,4}(INCORRECT|CORRECT)\b", re.I)
 _LEADING = re.compile(r"^\W*(INCORRECT|CORRECT)\b", re.I)
 _BOXED = re.compile(r"\\boxed\{\s*(?:\\text(?:bf)?\{\s*)?(INCORRECT|CORRECT)\b", re.I)
@@ -103,3 +107,4 @@ class JudgeStrategy:
 DIRECT = JudgeStrategy("direct", DIRECT_TEMPLATE, max_tokens=16)
 REASON = JudgeStrategy("reason", REASON_TEMPLATE, max_tokens=768)
 DIRECT_SWAPPED = JudgeStrategy("direct-swapped", DIRECT_SWAPPED_TEMPLATE, max_tokens=16)
+REASON_SWAPPED = JudgeStrategy("reason-swapped", REASON_SWAPPED_TEMPLATE, max_tokens=768)
