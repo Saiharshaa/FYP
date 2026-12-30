@@ -2857,7 +2857,7 @@ answers "VERDICT: CORRECT" and "VERDICT: INCORRECT" are 13 and 14 tokens long. M
 *Also today:* the table of the examples for all 163 HumanEval+ problems, the shares of the selection gain and two more comparisons of the checked reference were added to the reports of
 `statement_examples` and `checked_reference` (commit 4de5c91). They describe the same saved verdicts and change no earlier number.
 
-## 2026-12-30 (17:15): CHECK (exploratory): are the printed examples part of the hidden tests, and does that flatter them as a baseline?
+## 2026-12-30 (17:00): CHECK (exploratory): are the printed examples part of the hidden tests, and does that flatter them as a baseline?
 
 An examiner could object that the examples in a statement are taken from the benchmark's own tests, so that a program which fails one is wrong by definition. No plan was written before this check.
 It uses the saved labels only, no program was run (`verifier.analysis.statement_examples score`, last table of `reports/statement-examples/statement_examples.md`).
