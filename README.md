@@ -11,37 +11,42 @@ Seven verifiers are measured, from 1.5B open models to frontier Claude models, w
 
 ## Main result
 
-A verifier can **read** the code and give a verdict. Or it can write its own simple **reference** solution and test inputs from the problem text, run both programs and compare the outputs.
+A verifier can **read** the code and give a verdict. Or it can write its own simple **reference** solution and test inputs from the problem text, run both programs and compare the outputs. Without any model, one can also just **run the examples** that the problem prints.
 
-| Verifier | Problems | Reference | Reading, INCORRECT listed first | Gain | Reading, CORRECT listed first | Gain |
-|---|---|---|---|---|---|---|
-| Qwen2.5-Coder 7B | HumanEval+, 123 held out | 0.76 | 0.53 | **+0.23 [0.11, 0.35]** | 0.40 | **+0.36 [0.25, 0.46]** † |
-| Qwen2.5-Coder 7B | MBPP+, 276 unused | 0.62 | 0.48 | **+0.13 [0.05, 0.22]** | 0.31 | **+0.31 [0.22, 0.40]** |
-| Qwen2.5-Coder 14B | HumanEval+, 123 held out | 0.74 | 0.69 | +0.06 [-0.07, 0.18] | 0.63 | **+0.12 [0.004, 0.22]** |
-| Qwen2.5-Coder 14B | MBPP+, 276 unused | 0.63 | 0.53 | **+0.10 [0.02, 0.18]** | 0.56 | +0.06 [-0.01, 0.14] |
-| DeepSeek-Coder-V2-Lite | HumanEval+, 123 held out | 0.47 | 0.37 | +0.11 [-0.05, 0.25] | 0.40 | +0.07 [-0.09, 0.23] † |
-| DeepSeek-Coder-V2-Lite | MBPP+, 276 unused | 0.50 | 0.18 | **+0.32 [0.21, 0.42]** | 0.45 | +0.06 [-0.03, 0.16] |
-| Claude Haiku 5.5 | HumanEval+, 123 held out | 0.86 | 0.89 | -0.03 [-0.10, 0.04] | not run | |
-| Claude Sonnet 5.5 | HumanEval+, 123 held out | 0.93 | 0.92 | 0.00 [-0.05, 0.05] | not run | |
-| Claude Opus 5.5 | HumanEval+, 123 held out | 0.93 | 0.93 | 0.00 [-0.05, 0.04] | not run | |
+Three choices decide how good a verifier looks:
 
-*Matthews correlation with the true labels: 1 is perfect, 0 is no better than chance. Gains with 95% intervals, bold if the interval excludes zero. Registered seed. Every gain is a pre-registered comparison except the two marked †.
-The reading prompt asks for one word, and the answer that it lists first changes how strict a model is, so every open model was asked both ways. Over three seeds the 7B's gain on MBPP+ is smaller, +0.09 [0.02, 0.17].*
+1. **What it is compared with.** Running the printed examples does at least as well as any of the three small verifiers here. A small model is most useful on top of them. Over all 539 older problems the examples alone let through 31% of the wrong programs.
+   With the 7B's reference as well, which the examples check first, it is 16%, and 7% instead of 1% of the right programs are rejected ([results](reports/checked-reference/checked_reference.md), exploratory).
+2. **Which answer the prompt lists first.** With CORRECT before INCORRECT the small verifiers accept 16 to 45 points more wrong programs. Only the 7B's reference beats reading in both orders on both benchmarks. The 14B's and DeepSeek's clearly beat only the weaker of the two orders.
+3. **Whose labels are used.** Strong models read this code well and gain nothing from a reference. Some of what they still "miss" is doubtful in the benchmark itself, and how much depends on who judges the labels, so results are given under several rules ([results](reports/label-agreement/)).
 
-- **A small model should not just read.** Reading, the 7B accepted 47% of the incorrect held-out programs, and with a reference 16%. It is the only model whose reference beat both reading prompts on both benchmarks.
-  Of the programs that it called correct there, 25% were wrong by reading and 11% with a reference, where 40% of all were wrong ([results](reports/error-costs/error_costs.md), exploratory).
-- **The better a model reads, the less a reference adds.** The 14B reads much better than the 7B, but its references are no better. On each benchmark its reference clearly beat only the weaker of the two reading prompts.
-- **Reading is not just set too leniently, at least for the 7B.** With the best order of the answers and the best cut-off on its own probabilities, chosen on the very problems it is tested on, its reading still trails its reference by 0.17 [0.04, 0.26] on HumanEval+.
-  On MBPP+ the lead is no longer certain (+0.08 [-0.01, 0.13]; [results](reports/best-cutoff/best_cutoff.md), exploratory).
-- **It is not shown for another model family.** DeepSeek's reference clearly beat only the weaker of its two reading prompts, and a better cut-off did as well.
-- **But only on problems they can solve.** On newer LeetCode problems just a third of the 7B's references were right. Once a stronger model's code was added, no advantage was left (+0.02 [-0.14, 0.18], exploratory).
-- **The three Claude models gain nothing from a reference**, because they already read this code well. They still missed most errors when another Claude model wrote the code: 65% for Opus by reading.
-- **Why:** a reference wins on the problems that the verifier solved and loses on the others ([results](reports/error-model/solved_split.md)). On the same HumanEval+ problems it had to be right in about 53% of cases for the 7B, 80% for the 14B and nearly always for Claude. It was right in 81%, 80% and 91-97%.
-  Even the benchmark's official solutions, used as references, reject correct code when the test inputs lie outside the problem ([results](reports/error-model/official_check.md)).
-- **A stronger model is better used to write the program.** A reference is a program too. Keeping it as the answer did as well as using it to pick one of ten candidates, or better, in eleven of twelve runs, and one point worse in the other ([results](reports/own-program/own_program.md)).
-- **A weak coder can hardly use a rejection.** When the 1.5B's rejected answers went back to it, 58% of the wrong ones came back as the same program. The pipeline solved 57.2% of 399 problems without a verifier, 58.5% with the 7B's reading and 59.6% with its reference.
-  Throwing a rejected answer away and asking the task again would have solved 66.2% with the same reference ([results](reports/repair-pipeline/repair_pipeline.md)).
-- **Some of what strong verifiers "miss" is doubtful in the benchmark itself.** How much depends on who judges the labels, so the results are given under several rules. The labels of correct programs hold up better: about 1% were found to be wrong ([results](reports/label-audit/label_audit.md)).
+| Verifier | Problems | Reference | Reading, INCORRECT listed first | Gain | Reading, CORRECT listed first | Gain | Reference checked by the examples |
+|---|---|---|---|---|---|---|---|
+| *No model, examples only* | HumanEval+, 123 held out | | | | | | *0.75* |
+| Qwen2.5-Coder 7B | | 0.76 | 0.53 | **+0.23 [0.11, 0.35]** | 0.40 | **+0.36 [0.25, 0.46]** † | **0.84** |
+| Qwen2.5-Coder 14B | | 0.74 | 0.69 | +0.06 [-0.07, 0.18] | 0.63 | **+0.12 [0.004, 0.22]** | 0.79 |
+| DeepSeek-Coder-V2-Lite | | 0.47 | 0.37 | +0.11 [-0.05, 0.25] | 0.40 | +0.07 [-0.09, 0.23] † | 0.81 |
+| Claude Haiku 5.5 | | 0.86 | 0.89 | -0.03 [-0.10, 0.04] | not run | | **0.86** |
+| Claude Sonnet 5.5 | | 0.93 | 0.92 | 0.00 [-0.05, 0.05] | not run | | **0.92** |
+| Claude Opus 5.5 | | 0.93 | 0.93 | 0.00 [-0.05, 0.04] | not run | | **0.93** |
+| *No model, examples only* | MBPP+, 276 unused | | | | | | *0.74* |
+| Qwen2.5-Coder 7B | | 0.62 | 0.48 | **+0.13 [0.05, 0.22]** | 0.31 | **+0.31 [0.22, 0.40]** | 0.75 |
+| Qwen2.5-Coder 14B | | 0.63 | 0.53 | **+0.10 [0.02, 0.18]** | 0.56 | +0.06 [-0.01, 0.14] | 0.74 |
+| DeepSeek-Coder-V2-Lite | | 0.50 | 0.18 | **+0.32 [0.21, 0.42]** | 0.45 | +0.06 [-0.03, 0.16] | 0.71 |
+
+*Matthews correlation with the true labels: 1 is perfect, 0 is no better than chance. Gains are reference minus reading with 95% intervals, bold if the interval excludes zero. In the last column bold means clearly better than the examples alone. Registered seed.
+Every gain is a pre-registered comparison except the two marked †. The examples and the last column came at the end and are exploratory. Over three seeds the 7B's gain on MBPP+ is smaller, +0.09 [0.02, 0.17].*
+
+What else was found:
+
+- **Reading is not just set too leniently, at least for the 7B.** With the best order and the best cut-off on its own probabilities, chosen on the very problems it is tested on, its reading still trails its reference by 0.17 [0.04, 0.26] on HumanEval+. On MBPP+ the lead is no longer certain (+0.08 [-0.01, 0.13]). For DeepSeek a better cut-off does as well as a reference ([results](reports/best-cutoff/best_cutoff.md), exploratory).
+- **A reference helps only on problems that the verifier can solve.** It wins on those and loses on the others ([results](reports/error-model/solved_split.md)). On newer LeetCode problems just a third of the 7B's references were right, and no advantage was left once a stronger model's code was added (+0.02 [-0.14, 0.18]).
+- **Memory explains at most part of it.** Without the problems on which the 7B's reference nearly copies the official solution, its gain is +0.20 [0.08, 0.32] on HumanEval+ and +0.10 [-0.002, 0.20] on MBPP+ ([results](reports/recall-similarity/recall_similarity.md), exploratory).
+- **A stronger author is much harder to check.** When Claude Haiku wrote the code, the examples caught only 12% of its errors on HumanEval+, and Opus by reading missed 65% on both benchmarks together.
+- **Opus reads well without hidden reasoning.** It gave 64% of its verdicts without any, and those were the better ones ([results](reports/silent-verdicts/silent_verdicts.md), exploratory).
+- **A stronger model is better used to write the program.** Keeping its reference as the answer did as well as using it to pick one of ten candidates, or better, in eleven of twelve runs ([results](reports/own-program/own_program.md)).
+- **A weak coder can hardly use a rejection.** When the 1.5B's rejected answers went back to it, 58% of the wrong ones came back as the same program. The pipeline solved 57.2% of 399 problems without a verifier, 58.5% with the 7B's reading and 59.6% with its reference. Asking the task again instead would have solved 66.2% ([results](reports/repair-pipeline/repair_pipeline.md)).
+- **The labels of correct programs hold up.** About 1% were found to be wrong ([results](reports/label-audit/label_audit.md)).
 
 ## How it works
 
@@ -77,7 +82,7 @@ and one was met only on its point estimate. The other 4 wait for runs that are u
 | `configs/`, `scripts/` | settings of each run and the scripts that ran them |
 | `reports/` | results of every run |
 | `notebook/` | the dated lab notebook |
-| `tests/` | about 300 tests |
+| `tests/` | more than 400 tests |
 | `scripts/independent_check.py` | works out the registered comparisons a second time, without the project's analysis code (same estimates) |
 
 ## Setup
