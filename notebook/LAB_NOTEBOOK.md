@@ -2273,3 +2273,32 @@ tool call is started for it. The report will also say that without the last step
 - **What it covers.** Every run from 21:56 on. The last set of the 7B (`odds-mbpp126-rest-x7b`) has 724 answers from before the change and 1,796 from after it. The server now needs 4.7 GB with the model file, so the job asks the queue for 11 GB, enough for the largest model, and no longer for 13.
 - **Not a slow model.** Between 20:29 and 21:27 almost nothing was saved, because the lid was closed on battery and the Mac slept. The times of single calls in that hour mean nothing. They are not used anywhere.
 - The job was stopped at 21:54 and went on at 21:56, at the next unsaved answer.
+
+## 2026-12-29 (22:57): RESULT, part 1, and a CHECK THAT FAILED: reading at its best cut-off (plan of 03:22)
+
+The 7B's part is complete (10,780 answers), and so is DeepSeek's on the held-out problems.
+
+**The check of the method failed for the 7B.** The plan allowed 3 points between the share of candidates that the probabilities say is accepted at temperature 0.7 and the share in the saved verdicts. With INCORRECT listed first the 7B has 71.1% against 76.4% (held-out) and 66.3% against 71.5% (unused MBPP+). DeepSeek is inside (27.1% against 24.2%), and so is every set with CORRECT first (within 1 point). The plan says that the cause is looked for before anything else is read. The script prints everything at once, so I saw the whole table at the same moment. None of the comparisons was changed afterwards.
+
+**Cause: within a run, every candidate was asked with the same seed.** llama.cpp then uses the same random number at the place of the verdict (the fifth token) for all of them: 0.624 for seed 0, 0.236 for seed 1, 0.321 for seed 2. The planned check assumed a separate draw for each candidate. I tested the cause without fitting anything: the number follows from the seed (std::mt19937), the server's filters and the temperature are known, so each verdict can be worked out from the new probabilities (`replay` in `verifier.analysis.best_cutoff`). All 7,380 saved verdicts by reading of the 7B on the held-out problems come out right (three seeds, both orders), 8,270 of 8,280 on the unused MBPP+ problems, and 2,446 of 2,460 for DeepSeek.
+
+**What follows from it.**
+1. The probabilities are right, so the comparisons below can be read.
+2. For reading, a seed is a fixed rule and not an independent draw. Seeds 1 and 2 give the most likely word for every candidate, so they are the same verdicts (0.0 to 0.3% differ). Seed 0 gives the other word when the model is unsure, that is when the less likely word has more than 38%. The report defines a seed as "one independent draw". That is wrong for reading by the open models and has to be corrected.
+3. The report gives an area under the ROC curve of 0.75 for the 7B's reading, from three verdicts for each candidate. With two rules in place of three draws this is too low. From the probabilities it is 0.86. The reference has 0.93 from its three votes.
+4. The registered comparisons used seed 0 and stay as they are. At even odds, which is reading at temperature 0, the results are close to them (last column below).
+5. References are not affected in this way. The programs differ from the first different word on, and the share of right ones varies between seeds as much as chance alone gives (ratio of the variances 0.96; chance gives 0.32 to 2.04; five sets with three seeds). Reasoning and self-tests also write long texts first. Claude's API takes no seed.
+
+**First results.** MCC of the reference (three seeds) minus MCC of reading, 95% bootstrap over problems:
+
+| | best cut-off and order on the same problems | cut-off set on other problems, same reader | even odds, INCORRECT first |
+|---|---|---|---|
+| 7B, held-out | +0.17 [0.04, 0.26] | +0.23 [0.11, 0.35] | +0.22 [0.11, 0.34] |
+| 7B, unused MBPP+ | +0.08 [-0.01, 0.13] | +0.10 [0.02, 0.17] | +0.08 [0.01, 0.16] |
+| DeepSeek, held-out | -0.02 [-0.14, 0.08] | +0.00 [-0.11, 0.12] | +0.14 [0.02, 0.26] |
+
+- As expected: the 7B is above zero on the held-out problems, and DeepSeek is not. For the 7B on the unused problems I had said that I could not say. It is just not above zero, so there a perfectly placed cut-off could have come close to the reference. A cut-off taken from other problems does not.
+- As expected, the order of the answers changes little in what the models can tell apart: the areas with CORRECT first are 0.025 [0.006, 0.046] and 0.023 [0.007, 0.039] lower for the 7B, and 0.015 [-0.010, 0.044] lower for DeepSeek. It moves the line: the log-odds shift by 3.6, 3.8 and 5.4.
+- Picking one of ten candidates: the reference takes 69% of the possible gain on the held-out problems, the highest score at most 43%. On the unused problems it is 49% against 41%, and for DeepSeek 37% against 31%; neither of these two differences is clear of zero.
+
+DeepSeek's unused problems are running, the 14B follows near the end of the queue. The report is corrected when DeepSeek's part is complete.

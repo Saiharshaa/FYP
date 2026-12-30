@@ -10,6 +10,8 @@ moving it gives them all. Three readers are scored: each order of the two answer
 4. The area under the ROC curve of the two orders: does the order change what a model can tell apart, or only where it draws the line?
 5. Picking the candidate with the highest score against picking one that the reference accepts (share of the possible gain).
 6. A check of the method: the share of candidates that the probabilities say is accepted at temperature 0.7, against the share in the saved verdicts.
+   Added after the run, because the two differed: within a run every candidate was asked with the same seed, so the server used the same random number at
+   the verdict for all of them. `replay` works out that number and gives the verdict that must follow, to be compared one by one with the saved ones.
 
 Benchmark labels, no verdict = reject, 95% bootstrap over problems. Sets without a finished run are left out.
 
@@ -21,13 +23,14 @@ import argparse
 import json
 import math
 from collections import defaultdict
+from functools import lru_cache
 from pathlib import Path
 
 import numpy as np
 
 from verifier.analysis.threshold_free import auc
 from verifier.harness.runlog import RunLog
-from verifier.harness.verdict_odds import chances, load, log_odds
+from verifier.harness.verdict_odds import WORDS, begins, chances, load, log_odds
 from verifier.harness.verify import load_corpus
 from verifier.strategies import PARSERS
 
@@ -40,8 +43,8 @@ BOOT, CHUNK = 10_000, 500
 
 
 def scores(results: str, benchmark: str, x: str) -> dict:
-    """label and score of every candidate: {"correct": {key: bool}, "score": {order: {key: log-odds}}, "p": {order: {key: (p, q)}}, "lost": n}."""
-    out = {"correct": {}, "score": {SWAPPED: {}, PLAIN: {}}, "p": {SWAPPED: {}, PLAIN: {}}, "lost": 0}
+    """label and score of every candidate: {"correct": {key: bool}, "score": {order: {key: log-odds}}, "p": {order: {key: (p, q)}}, "at": {order: {key: (tokens, place)}}, "lost": n}."""
+    out = {"correct": {}, **{k: {SWAPPED: {}, PLAIN: {}} for k in ("score", "p", "at")}, "lost": 0}
     for part in PARTS[benchmark]:
         rows, saved = load_corpus(results, f"{part}-q15b")[0], load(results, f"odds-{part}-{x}")
         for r in rows:
@@ -54,6 +57,7 @@ def scores(results: str, benchmark: str, x: str) -> dict:
                 out["lost"] += not top
                 out["score"][s][key] = log_odds(top) if top else -math.inf  # no verdict = reject
                 out["p"][s][key] = chances(top) if top else (0.0, 1.0)
+                out["at"][s][key] = top, saved[*key, s]["at"]
     return out
 
 
@@ -138,6 +142,28 @@ def drawn(p: float, q: float, temperature: float = 0.7, top_p: float = 0.95, min
     return a / (a + b)
 
 
+@lru_cache(None)
+def server_number(seed: int, place: int) -> float:
+    """The number between 0 and 1 with which llama.cpp picks the token at this place (0 = first): std::mt19937(seed), one double, which is two outputs, per token."""
+    low, high = np.random.RandomState(seed).randint(0, 2**32, size=2 * (place + 1), dtype=np.uint32)[-2:].astype(float)
+    return float((low + high * 2.0**32) / 2.0**64)
+
+
+def replay(top: list, seed: int, place: int | None, temperature: float = 0.7, top_p: float = 0.95, min_p: float = 0.05) -> bool:
+    """Whether the server's reply for these tokens and this seed is CORRECT. Its filters come before the temperature, and the most likely token is first in line."""
+    left, total = [], 0.0
+    for t, lp in sorted(top, key=lambda x: -x[1]):
+        if total >= top_p or left and math.exp(lp) < min_p * left[0][0]:
+            break
+        left.append((math.exp(lp), t))
+        total += math.exp(lp)
+    if not left:
+        return False
+    weights = np.array([q for q, _ in left]) ** (1 / temperature)
+    drawn_token = left[min(int(np.searchsorted(np.cumsum(weights) / weights.sum(), server_number(seed, place), side="right")), len(left) - 1)][1]
+    return begins(drawn_token, WORDS[0])
+
+
 def one_set(data: dict, reference: dict[int, dict], tuning: dict | None, saved: dict[str, dict[int, dict]], n: int = BOOT) -> dict:
     correct, problems = data["correct"], sorted({k[0] for k in data["correct"]})
     ref, ref0 = (tally(v, correct, problems) for v in (list(reference.values()), [reference[min(reference)]]))
@@ -192,7 +218,8 @@ def one_set(data: dict, reference: dict[int, dict], tuning: dict | None, saved: 
     out["shift"] = {"mean": float(np.mean(shift)), "sd": float(np.std(shift))}
     for s, runs in saved.items():
         if runs:
-            out["check"][s] = {"implied": float(np.mean([drawn(*data["p"][s][k]) for k in correct])), "saved": float(np.mean([v[k] for v in runs.values() for k in correct])), "seeds": sorted(runs)}
+            out["check"][s] = {"implied": float(np.mean([drawn(*data["p"][s][k]) for k in correct])), "saved": float(np.mean([v[k] for v in runs.values() for k in correct])), "seeds": sorted(runs),
+                               "replayed": sum(replay(data["at"][s][k][0], seed, data["at"][s][k][1]) == v[k] for seed, v in runs.items() for k in correct), "verdicts": len(runs) * len(correct)}
     return out
 
 
@@ -235,10 +262,11 @@ def to_markdown(rep: dict) -> str:
     for name, r in rep.items():
         q = r["numbers"]
         L.append(f"| {name} | {q['gain, reference']['value']:.2f} | " + " | ".join(f"{q[f'gain, {k}']['value']:.2f}" for k in READERS) + f" | {d(q['gain, reference - mean of both'])} |")
-    L += ["", "Check of the method: share of candidates accepted at temperature 0.7, as the probabilities imply and as saved:", "", "| Verifier, problems | INCORRECT first | CORRECT first | replies without a verdict |", "|---|---|---|---|"]
+    L += ["", "Check of the method: share of candidates accepted at temperature 0.7, as the probabilities imply and as saved:", "", "| Verifier, problems | INCORRECT first | CORRECT first | replies without a verdict | saved verdicts that follow from the probabilities and the server's random numbers |", "|---|---|---|---|---|"]
     for name, r in rep.items():
         c = lambda s: f"{r['check'][s]['implied']:.1%} / {r['check'][s]['saved']:.1%}" if s in r["check"] else "-"
-        L.append(f"| {name} | {c(SWAPPED)} | {c(PLAIN)} | {r['without_a_verdict']} |")
+        a, b = (sum(x[k] for x in r["check"].values()) for k in ("replayed", "verdicts"))
+        L.append(f"| {name} | {c(SWAPPED)} | {c(PLAIN)} | {r['without_a_verdict']} | " + (f"{a:,} of {b:,} ({a / b:.2%}) |" if b else "- |"))
     return "\n".join(L) + "\n"
 
 
