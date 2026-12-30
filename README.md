@@ -29,6 +29,7 @@ A verifier can **read** the code and give a verdict. Or it can write its own sim
 The reading prompt asks for one word, and the answer that it lists first changes how strict a model is, so every open model was asked both ways. Over three seeds the 7B's gain on MBPP+ is smaller, +0.09 [0.02, 0.17].*
 
 - **A small model should not just read.** Reading, the 7B accepted 47% of the incorrect held-out programs, and with a reference 16%. It is the only model whose reference beat both reading prompts on both benchmarks.
+  Of the programs that it called correct there, 25% were wrong by reading and 11% with a reference, where 40% of all were wrong ([results](reports/error-costs/error_costs.md), exploratory).
 - **The better a model reads, the less a reference adds.** The 14B reads much better than the 7B, but its references are no better. On each benchmark its reference clearly beat only the weaker of the two reading prompts.
 - **Reading is not just set too leniently, at least for the 7B.** With the best order of the answers and the best cut-off on its own probabilities, chosen on the very problems it is tested on, its reading still trails its reference by 0.17 [0.04, 0.26] on HumanEval+.
   On MBPP+ the lead is no longer certain (+0.08 [-0.01, 0.13]; [results](reports/best-cutoff/best_cutoff.md), exploratory).
