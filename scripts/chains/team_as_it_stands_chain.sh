@@ -27,5 +27,6 @@ if [ "$KEY" = he ]; then
   $PY -m verifier.analysis.team_as_it_stands "$KEY" --out reports/team
   $PY -m verifier.analysis.team_example "$KEY" --out reports/team >/dev/null  # the worked example, picked by the rule in the notebook
   $PY -m verifier.analysis.team_cost "$KEY" --out reports/team
+  $PY -m verifier.analysis.team_robust "$KEY" --out reports/team  # without disputed labels, and without any single problem
 fi
 say "AMENDED STEP DONE ($KEY)"

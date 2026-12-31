@@ -257,3 +257,23 @@ def test_the_cost_counts_the_answers_up_to_the_accepted_one_and_one_reference(tm
     assert seven["writer alone"] == {"writer": 10, "checker": 0} and seven["examples"]["writer"] == pytest.approx((4 * 10 + 30 + 60) / 6)  # problem 2 takes two answers, problem 4 three
     assert seven["other model checks"]["writer"] == pytest.approx((9 * 10 + 3 * 30 + 3 * 60 + 2 * 60 + 10) / 18) and seven["other model checks"]["checker"] == 300 == d["DeepSeek"]["same model checks"]["checker"]
     assert d["both writers"]["same model checks"]["checker"] == 200 and "| both writers | same model checks | " in team_cost.markdown({"output tokens per start": d})
+
+
+def test_the_two_numbers_are_also_given_without_disputed_labels_and_without_any_single_problem(tmp_path):
+    from verifier.analysis import team_robust
+    root, reports = world(tmp_path / "results"), tmp_path / "reports"
+    again(root, set())
+    folder = reports / "label-agreement"
+    folder.mkdir(parents=True)
+    (folder / "cases.json").write_text(json.dumps([{"case": "a", "problem": PID(5), "group": "heldout-haiku-gen", "rater1": "genuine"}, {"case": "b", "problem": PID(4), "group": "another set", "rater1": "contested"}]))
+    for x, label in (("a", "genuine"), ("b", "contested")):
+        (folder / f"rater_{x}.json").write_text(json.dumps([{"case": "a", "label": label}, {"case": "b", "label": label}]))
+    d, main = team_robust.build("he", str(root), str(reports)), asis.build("he", str(root))
+    assert d["all"]["O9"] == main["first answers"]["contrasts"]["stopped"]["same minus other"]
+    assert d["all"]["O10"] == main["both writers"]["differences"]["other model checks minus examples"]["wrong but accepted"]
+    assert (d["problems"], d["without disputed labels"]["problems"]) == (N, N - 1) and d["without disputed labels"]["O9"]["value"] == d["all"]["O9"]["value"]  # one rater disputes problem 5, which holds no wrong program
+    assert d["without disputed labels"]["O10"]["value"] == pytest.approx(d["all"]["O10"]["value"] * N / (N - 1))
+    assert d["one problem left out"]["O9"]["problems left out"] == 0 and "| O9: stopped, same minus other model |" in team_robust.markdown(d)  # all wrong programs are on problem 3
+    rows = team_robust.np.array([-0.5, 0, -0.1, 0.2])
+    one = team_robust.one_out(rows, list("abcd"), rows != 0, team_robust.mean)
+    assert one["problems left out"] == 3 and one["lowest"]["without"] == "d" and one["lowest"]["value"] == pytest.approx(-0.2) and one["highest"]["without"] == "a" and "a" in one["the interval reaches zero without"]
