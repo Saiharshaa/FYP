@@ -1,0 +1,26 @@
+{
+ "run_id": "gen-team-xds-he-r0-x7b",
+ "corpus_run": "team-xds-he-r0",
+ "generator_models": [
+  "qwen2.5-coder-1.5b-instruct-q4km"
+ ],
+ "verifier_model": "qwen2.5-coder-7b-instruct-q4km",
+ "condition": "cross",
+ "strategies": {
+  "diffref-openclaw-skill": {
+   "mode": "skill",
+   "seeds": [
+    6,
+    7,
+    8
+   ],
+   "temperature": 0.7,
+   "max_tokens": 1536,
+   "template_sha256": "7362b10019a605f4a07e46d7e775f7d8e702c2976a02ab0c5eea21c85f55bad0",
+   "openclaw_config_sha256": "b97bb6618bcb2c80da4b92b96e3113ce70dc91b3987063e901cd1dae3cd264cb",
+   "adapter_sha256": "6f2dffd470da8df421f56d63b45efb7497be7640656c6f3bbe19c7c436f26676",
+   "runtime": "OpenClaw 2026.12.11 (15f856a)"
+  }
+ },
+ "copied_from": "gen-heldout-mac-x7b-openclaw-steps"
+}
