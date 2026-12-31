@@ -55,7 +55,7 @@ Small models do not call tools the way OpenClaw expects. Each adapter is a small
   expression, which is right less often (`packaging_probe.py`).
 - **The repair that passed a check on other problems** is one more sentence in the skill that asks for plain steps: 73% right references instead of 62%
   (`run_steps.py`). An agent of its own without tools (`run_agent.py`) did not pass. The tests on the held-out problems are O5 to O8.
-- **The agent of its own fails only because of a name** (exploratory): in 24 of 120 replies the 7B names the function after the task and not `reference`.
+- **What held the agent of its own back was a name** (exploratory): in 24 of 120 replies the 7B names the function after the task and not `reference`.
   With that name accepted, 82% of its turns give a right reference, as many as in the plain harness.
 - **The other strategies, first try:** with an agent of its own the 7B skipped the reasoning in 8 of 9 turns, until one more sentence told it to write the
   reasoning out. Self-written tests and reading worked at once.

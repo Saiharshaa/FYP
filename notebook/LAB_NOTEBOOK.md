@@ -3374,3 +3374,39 @@ No run that is measured has started. A few turns of each package were tried with
 **What it touches.** Only the agents' run (O9, O10), and there only how a saved reply is read. O7 and O8 are about the 7B's replies as they are. The rehearsal keeps the old limit and uses the new rule.
 
 **Also changed:** the two extra readings per program from which voting is counted (packaged strategies) are now a step of their own at the end. They would have taken two hours per package.
+
+
+## 2026-12-31 (01:41): PRE-REGISTRATION: two agents in OpenClaw that write and check (O9, O10)
+
+**Question.** W1 showed on saved programs that a model's own reference stops far fewer of its mistakes than another model's. Does that hold when two agents really work together in OpenClaw, and what does the user get out of it?
+
+**Design** (`src/verifier/harness/team.py`, `openclaw/run_team.py`, `scripts/chains/team_chain.sh he`; plan of 30 December, 19:06, with the changes of 19:15, 19:22, 21:51, 21:54 and of 31 December, 00:15, 00:27, 00:51 and 01:12). 123 held-out problems, three starts each. The 7B and DeepSeek both write and both check. All get the same problem and do not see what the others wrote. Writers: agents without tools, `workspace-coder`, temperature 0.8, 1,024 tokens. Checkers: agents that load the third version of the skill, `workspace-steps`, temperature 0.7, seeds 6 to 8, at most 1,536 tokens. If the limit cuts off the list of inputs, the list is closed after its last whole input (`whole`), for both checkers. The 7B's references are those of O7's run (O7 and O8 take them without this repair). For DeepSeek an adapter loads the skill. The 7B answers eight turns at once, DeepSeek one, with repeated text guessed ahead by the server. A program is accepted if it passes the printed examples and agrees with the checker's reference. A reference that fails an example itself or does not run is left out. A rejected answer is thrown away and the writer gets the same message again, at most twice.
+
+**Predictions.** Both are decided by the 95% bootstrap interval over the problems.
+
+- **O9:** as W1, on the first answers. Of the wrong ones that pass the printed examples, the share that a checked reference stops, same model minus other model, averaged over the two writers, is below zero. Every first answer meets all three references of both checkers.
+- **O10:** the share of starts that end with a wrong answer that was accepted is lower when the other model checks as well than with the printed examples alone, averaged over the two writers.
+
+**Expected,** from the saved programs and references of the same two models: O9 about -15 points, O10 about -2.6 (11.1% with the examples, 8.5% with the other model as well). In 200 simulated runs O9 was clear in 82% and O10 in 99%. The skill's references will be somewhat worse than those saved ones. If only 70 to 90% of them are as useful, O9 is -11 to -15 points and clear in 66 to 78% of the runs, and O10 is -1.5 to -2.2 points and clear in 84 to 98%. All this assumes that the agents write like the saved programs. So O9 may well end without a clear answer.
+
+**What O10 can and cannot show.** A further check can only reject more, so some drop is likely by construction. The open questions are how large it is and what it costs. The report will therefore give the share of starts that end without any accepted answer next to it.
+
+**Reported without a prediction.** The other model against the same model at the end of a start: the saved programs give 1.1 points less with the other model, and such a difference would be clear in only half of the runs. Also the share of solved problems, the number of answers per start, right programs that are rejected, and everything per writer.
+
+**What will be said.** If O9 holds: in this set-up, too, another model should do the check. If its interval includes zero: these two agents did not show the pattern of W1 clearly, which does not mean that it is absent. If only O10 holds: a second agent helps, whichever of the two models it is.
+
+**What I had seen when writing this.** W1 and its details for these two models, and the pilot check of the skill (entry of 00:25). And the rehearsal, up to its first answers and their checks (40 pilot problems, one start). Every step worked with the real OpenClaw and the sandbox. I ended it at 01:33, because its two further rounds would mostly have waited for GitHub. They use the same code with other seeds and have been tried with made-up data only.
+
+| rehearsal, of 40 | the 7B | DeepSeek |
+|---|---|---|
+| right references | 30 | 31 |
+| references that could not be used | 2 | 1 |
+| right first answers | 32 | 34 |
+| wrong first answers that pass the examples | 5 | 2 |
+| of these stopped by a checker of the same model | 4 | 1 |
+| of these stopped by a checker of the other model | 3 | 0 |
+| right first answers that pass the examples but are rejected, same / other model | 2 / 4 | 2 / 1 |
+
+Eight of DeepSeek's lists of inputs were cut off, still at 3,072 tokens, and seven of them could be closed. One of its answers held no program. The rehearsal points against O9: the same model stopped five of the seven wrong answers and the other model three. Those are seven programs on six problems, so the prediction stays as it was planned.
+
+**Weak points.** In W1 all programs were written with the reference's prompt. Here a writer has a prompt of its own, so its program and its model's reference may share fewer mistakes, and O9 may come out smaller than in the simulation. The problems are the ones on which the printed examples and the checked reference were found to work. New are the answers, the references and the agents. Two models are few, and both are small. For the 7B's programs W1 found no clear difference between its own references and DeepSeek's (+5 points [-11, 22]), so the average may rest on DeepSeek's programs.

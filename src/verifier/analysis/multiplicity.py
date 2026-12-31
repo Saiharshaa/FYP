@@ -1,9 +1,9 @@
 """How many of the confirmed predictions survive a correction for the number of tests? (exploratory; logged runs only)
 
-The register holds 51 predictions with a direction. Each was decided by its own 95% interval, without a correction. This script gives every
+The register holds 53 predictions with a direction. Each was decided by its own 95% interval, without a correction. This script gives every
 one a two-sided bootstrap p-value over problems (100,000 resamples, twice the smaller tail) and applies Holm's method to all of them at 5%.
 P2 was a limit on a point estimate and not a test, so it counts as p = 1. O1, O3 and O5 ask for a share of at least 90%, 80% and 80%, and the share
-itself decides. Estimates must match the registered ones. The twenty-three predictions of 28 to 30 December are left out, and named, until their runs exist.
+itself decides. Estimates must match the registered ones. The twenty-five predictions of 28 to 31 December are left out, and named, until their runs exist.
 
     python -m verifier.analysis.multiplicity --out reports/multiplicity
 """
@@ -16,7 +16,7 @@ from pathlib import Path
 
 import numpy as np
 
-from verifier.analysis import openclaw_skill, reference_style, repair_pipeline, shared_mistakes
+from verifier.analysis import openclaw_skill, reference_style, repair_pipeline, shared_mistakes, team
 from verifier.analysis.agreement import load as load_agreement
 from verifier.analysis.compare import load_items
 from verifier.analysis.fallback import NEW as FALLBACK_SET, SETS as FALLBACK_RUNS, load as load_fallback, rules as fallback_rules
@@ -33,7 +33,7 @@ Q7 = ["verify-pilot-mac-x7b", "verify-heldout-mac-x7b", "verify-mbpp100-mac-x7b"
 UNSEEN = {n: [f"verify-mbpp150-unseen-{n}", f"verify-mbpp126-rest-{n}"] for n in ("x7b", "x14b", "xds")}
 V14 = "verify-heldout-mac-x14b"
 LABELS = ("reports/mbpp150-unseen/labels.json", "reports/mbpp126-rest/labels.json")
-DIRECTIONAL, MAY_BE_OPEN = 51, {"X3", "X4", "X5", "X6", "X7", "M3", "M4", "K1", "K2", "N1", "N2", "N3", "O3", "O4", "O5", "O6", "O7", "O8", "L5", "L6", "L7", "W1", "W2"}
+DIRECTIONAL, MAY_BE_OPEN = 53, {"X3", "X4", "X5", "X6", "X7", "M3", "M4", "K1", "K2", "N1", "N2", "N3", "O3", "O4", "O5", "O6", "O7", "O8", "L5", "L6", "L7", "O9", "O10", "W1", "W2"}
 AT_LEAST = {"share": 0.9, "share 80": 0.8}  # O1; O3 and O5
 
 
@@ -188,6 +188,15 @@ def tests(results: str) -> dict[str, tuple[int, str, np.ndarray]]:
             raise ValueError("the two versions cover different problems")
         return 1, "mean pair", table({p: [a[p], b[p], 1] for p in a}, 3)[1]
 
+    def agents():  # the first answers of the agents, as W1
+        x = team.first_answers({w: team.judged(Path(results), w, "he", 0) for w in team.MODELS})
+        return -1, "same minus other", x[..., :2].reshape(len(x), -1)
+
+    def handed_over():  # starts that end with a wrong accepted answer: the other model checks as well, then the examples alone
+        e = [team.ends(team.history(Path(results), w, "he")) for w in team.MODELS]
+        a, b = (np.mean([x[way]["wrong but accepted"] for x in e], axis=0) for way in ("other model checks", "examples"))
+        return -1, "mean pair", table({i: [a[i], b[i], 1] for i in range(len(a))}, 3)[1]
+
     def pipeline(name):
         a, b = repair_pipeline.REGISTERED[name]
         return 1, "mean pair", table({p: [*(np.mean([repair_pipeline.follow(c, x)["solved"] for c in starts]) for x in (a, b)), 1] for p, starts in repair_pipeline.load(results).items()}, 3)[1]
@@ -203,7 +212,7 @@ def tests(results: str) -> dict[str, tuple[int, str, np.ndarray]]:
             "O5": lambda: skill_turns(openclaw_skill.GEN2, True), "O6": lambda: (1, "mcc", both(L(openclaw_skill.RUN2, openclaw_skill.SKILL, openclaw_skill.NEW3), L(openclaw_skill.RUN, openclaw_skill.ASKED, [0]))),
             "O7": third_version, "O8": lambda: (1, "mcc", both(L(openclaw_skill.RUN3, openclaw_skill.SKILL, openclaw_skill.LAST3), L(openclaw_skill.RUN, openclaw_skill.ASKED, [0]))),
             "L5": lambda: pipeline("L5"), "L6": lambda: pipeline("L6"), "L7": lambda: pipeline("L7"),
-            "W1": lambda: writers("he"), "W2": lambda: writers("mbpp")}
+            "O9": agents, "O10": handed_over, "W1": lambda: writers("he"), "W2": lambda: writers("mbpp")}
     for k, make in late.items():
         try:
             T[k] = make()
