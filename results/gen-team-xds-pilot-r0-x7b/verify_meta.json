@@ -1,0 +1,16 @@
+{
+ "run_id": "gen-team-xds-pilot-r0-x7b",
+ "corpus_run": "team-xds-pilot-r0",
+ "verifier_model": "qwen2.5-coder-7b-instruct-q4km",
+ "condition": "packaging H: A with a sentence that asks for plain steps",
+ "strategies": {
+  "diffref-openclaw-skill": {
+   "seeds": [
+    0,
+    1,
+    2
+   ]
+  }
+ },
+ "copied_from": "gen-pilot-mac-x7b-openclaw-steps"
+}
