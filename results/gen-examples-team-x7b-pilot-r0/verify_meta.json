@@ -1,0 +1,14 @@
+{
+ "run_id": "gen-examples-team-x7b-pilot-r0",
+ "corpus_run": "team-x7b-pilot-r0",
+ "generator_models": [],
+ "verifier_model": "statement-examples",
+ "strategies": {
+  "selftest": {
+   "seeds": [
+    0
+   ],
+   "note": "the examples in the problem statement"
+  }
+ }
+}
