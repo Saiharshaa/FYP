@@ -139,10 +139,13 @@ All are dated in the notebook; this list is the index.
 - diffref-perf (2dcd5da) and DeepSeek (efd56cc) were pre-registered; both are reported as not confirmed.
 - diffref-v2-long (3072 tokens) and the hybrid verifiers are labelled **exploratory**.
 - NemoIR-wrapped prompts (JSON output) are a **separate condition**, not a replication of diffref-v2.
+- The OpenClaw skill with the 7B failed its registered test (O3). Every repair is a new version with new seeds and its own predictions. The first version stays in the report.
+- The check on the printed examples runs the statement's import lines before the candidate, the labels do not. None of the 752 incorrect candidates that pass it lacks such a
+  line, so no result changes. In the rehearsal of the two agents it hid four broken answers, so the first step of O9 and O10 was amended before a writer had answered (b740be0).
 
 ## 5. Open items
 
-- Predictions N2, N3, O4, O5 and O6: runs under way. `scripts/chains/registered_runs.sh` does them one after the other and skips what is saved.
+- Predictions N2, N3, O4 to O12 and W2: runs under way or queued. `scripts/chains/registered_runs.sh` does them one after the other and skips what is saved.
 - Final report: a full draft exists outside the repository. The student rewrites it in their own voice, then adds acknowledgements and the NTU AI-use declaration.
 - Oral presentation: the Verifier Lab demo is in `web/` (`python web/build_data.py > web/data.json`, then open
   `web/index.html`). Publishing it on GitHub Pages is approved; it contains HumanEval data only, never LCB text.
