@@ -3507,3 +3507,15 @@ A fresh copy of Claude Opus read the report as a strict examiner would and liste
 The reading also asked for a vote across different models, for the price at which a checked reference is worth keeping, and for proof of the order of prediction and run. All three are in the entries above.
 
 Two roundings in the entry of 03:12 are wrong by one in the last digit: the third version's MCC is 0.58 (0.585 before rounding), and it is 0.16 below the harness's (0.165), not 0.17. The report uses the saved values.
+
+## 2026-12-31 (03:53): PLAN (exploratory, before any number): how many examples does a problem need?
+
+**Question.** Running the printed examples does as well as a small verifier. But real requirements often print fewer of them, or none. How good is that check if a problem had only one, two or three examples? And how much is then left of the reference that is checked by them?
+
+**Data.** Nothing new is run. The sandbox saved the outcome of every single example, for every candidate and for every reference. Only the held-out problems can answer this: 119 of the 123 statements print an example and many print several, while an MBPP+ statement always has one.
+
+**Method.** For k = 0, 1, 2, 3 and all, each problem keeps k of its examples (all, if it has fewer). Which ones is left to chance: every choice of k examples counts the same, so the share of choices that a candidate passes can be worked out exactly, and no random numbers are needed. FAR, FRR and MCC come from these expected counts, with 95% intervals over problems. Two checks: the examples alone, and the 7B's checked reference (seed 0; the reference must pass the same k examples, otherwise it is ignored). Beside them stand the 7B's reading with INCORRECT first and its plain reference. As a second view, the first k examples in the order of the statement.
+
+**Expected.** One example: MCC about 0.6, already above the 7B's reading (0.53). Two: about 0.7. Three: level with all of them and with the 7B's reference (0.76). The checked reference should lose less: about 0.80 with one example.
+
+**What will be said.** How many examples are enough to match the 7B's reading and its reference, in this set. If one is not clearly better than reading, the advice to ask the author of a requirement for examples gets weaker, and the report says how many are needed.
