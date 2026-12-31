@@ -16,6 +16,7 @@ import json
 import random
 import time
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
 from run_diffref_pilot import DIFFREF_V2, MODEL, skill_message
@@ -136,6 +137,7 @@ def main(argv=None) -> None:
     ap.add_argument("--corpus", default="pilot-mac-q15b")
     ap.add_argument("--seeds", type=int, nargs="+", default=[0])
     ap.add_argument("--full", metavar="RUN", help="keep whole replies, as a run for the sandbox (one condition)")
+    ap.add_argument("--jobs", type=int, default=1, help="with --full: requests sent at once (the server needs as many SLOTS)")
     a = ap.parse_args(argv)
     base, problems = {c: json.loads((FOLDER / BASE.get(c, "request.json")).read_text()) for c in a.conditions}, load_problems()
     pids = list(dict.fromkeys(r["problem_id"] for r in load_corpus("results", a.corpus)[0]))
@@ -145,15 +147,17 @@ def main(argv=None) -> None:
         meta = Path("results") / a.full / "verify_meta.json"
         meta.parent.mkdir(parents=True, exist_ok=True)
         meta.write_text(json.dumps({"run_id": a.full, "corpus_run": a.corpus, "verifier_model": MODEL, "condition": f"packaging {condition}: {WHAT[condition]}", "strategies": {strategy: {"seeds": a.seeds}}}, indent=2))
-        for s in a.seeds:
-            for p in pids:
-                if (p, "*", strategy, s) in done:
-                    continue
-                q, t0 = request(base[condition], condition, problems[p], s), time.perf_counter()
-                r = ask(q)
-                log.append(LogRecord(run_id=a.full, problem_id=p, candidate_id="*", strategy=strategy, seed=s, prompt=f"packaging {condition}: {p}", response=r["choices"][0]["message"].get("content") or "", verdict=None,
-                                     input_tokens=r["usage"]["prompt_tokens"], output_tokens=r["usage"]["completion_tokens"], latency_s=round(time.perf_counter() - t0, 3), timestamp=_now(), model=MODEL,
-                                     temperature=q["temperature"], max_tokens=q["max_completion_tokens"], finish_reason=r["choices"][0]["finish_reason"]))
+
+        def turn(p: str, s: int) -> LogRecord:
+            q, t0 = request(base[condition], condition, problems[p], s), time.perf_counter()
+            r = ask(q)
+            return LogRecord(run_id=a.full, problem_id=p, candidate_id="*", strategy=strategy, seed=s, prompt=f"packaging {condition}: {p}", response=r["choices"][0]["message"].get("content") or "", verdict=None,
+                             input_tokens=r["usage"]["prompt_tokens"], output_tokens=r["usage"]["completion_tokens"], latency_s=round(time.perf_counter() - t0, 3), timestamp=_now(), model=MODEL,
+                             temperature=q["temperature"], max_tokens=q["max_completion_tokens"], finish_reason=r["choices"][0]["finish_reason"])
+
+        with ThreadPoolExecutor(a.jobs) as pool:
+            for f in as_completed([pool.submit(turn, p, s) for s in a.seeds for p in pids if (p, "*", strategy, s) not in done]):
+                log.append(f.result())  # only this thread writes the log
         print(a.full, "done")
         return
     path = FOLDER / "replies.jsonl"

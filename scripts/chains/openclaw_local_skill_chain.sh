@@ -2,10 +2,11 @@
 # The OpenClaw skill with the model that gains from a reference (O3 and O4 in the notebook): the local 7B loads diffref-oracle through
 # openclaw/tool_adapter.py. Held-out problems: the skill with seeds 0-2, and the same agent asked for a verdict without the skill, seed 0.
 # Saved turns are skipped, so it can be started again at any time. Model-written code runs in CI only.
+# The turns with the skill were made with one request at a time (CTX=16384, two turns side by side, 300 s); those without it with four at once.
 set -euo pipefail
 cd /Users/saiharshav/FYP/.claude/worktrees/mac-7b-verifier
 PY=.venv/bin/python
-export VERIFIER_CONFIG=configs/heldout_local.toml CTX=16384 FILE=qwen2.5-coder-7b-instruct-q4_k_m.gguf ALIAS=qwen2.5-coder-7b-instruct-q4km
+export VERIFIER_CONFIG=configs/heldout_local.toml CTX=32768 SLOTS=4 FILE=qwen2.5-coder-7b-instruct-q4_k_m.gguf ALIAS=qwen2.5-coder-7b-instruct-q4km
 say() { echo "[$(date '+%m-%d %H:%M:%S')] $*"; }
 . scripts/chains/lib_push.sh
 . scripts/chains/lib_sleep.sh
@@ -26,7 +27,7 @@ if [ ! -s "results/$G/exec_records.jsonl" ] && ! git ls-remote --exit-code origi
   push_files "exec-ocskill/$G" "Data: $G references" "results/$G/log.jsonl" "results/$G/verify_meta.json" "results/$G/exec_args.txt" "results/$G/verifier_config.txt" "results/$C/corpus.jsonl"
 fi
 if [ "$(turns "$V" direct-openclaw)" -lt 1230 ]; then
-  say "the same agent without the skill, seed 0"; ask "$V" $PY openclaw/run_local_skill.py reading --corpus "$C" --run-id "$V" --seeds 0
+  say "the same agent without the skill, seed 0"; ask "$V" $PY openclaw/run_local_skill.py reading --corpus "$C" --run-id "$V" --seeds 0 --jobs $SLOTS --timeout 600
 fi
 bash scripts/serve_mac.sh stop || true
 if [ ! -s "results/$G/exec_records.jsonl" ]; then

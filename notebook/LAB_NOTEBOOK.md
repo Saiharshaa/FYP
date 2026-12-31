@@ -3202,3 +3202,28 @@ By the entry of 19:06 the verifier is the version that wins the pilot check, so 
 
 **What this does not promise.** The estimate assumes that the agents behave like the saved programs. A writer with instructions of its own may repeat itself less, and then the difference is smaller.
 
+## 2026-12-30 (23:49): CHANGE of the set-up: in OpenClaw the 7B now answers four turns at once (no result of the pilot check, O4 to O9 opened yet)
+
+**Why.** The remaining runs need about 34 hours with one request at a time. The model server can answer several at once. I measured it with the pilot's reference prompt:
+
+| requests at once | tokens per second |
+|---|---|
+| 1 | 17.8, and 18.6 when repeated at the end |
+| 2 | 24.9 |
+| 3 | 33.5 |
+| 4 | 39.6 |
+
+**What it changes.** I asked for 40 saved references of the 7B again, with the same prompts and seeds, four at once. 19 replies are the same word for word. The other 21 are the same up to some point (9% to 89% of the text) and then differ, because the server rounds slightly differently when it works on several texts together. So this is another draw from the same model, not another model. But the same seed no longer gives the same reply.
+
+**Where I use it.** Only in OpenClaw, where a turn could never be repeated exactly, because OpenClaw writes the time into every message:
+
+- the last 95 replies of A in the pilot check. K, H and A's first 25 were made one at a time.
+- the third version, if there is one, and the agents that write and check (the 7B's part). DeepSeek keeps one at a time, because its context takes five times as much memory.
+- the second version (O5, O6) and the agent without the skill (O4). Both are registered. Their models, prompts, seeds, files and predictions stay as they are.
+
+**The time limit.** A turn gets 600 seconds instead of 300. With four at once each turn is written at a bit more than half the speed, so the limit allows about as much text as before. The first version (O3) had 300 seconds and stays as reported.
+
+**All other runs** (reciting, reasoning, cut-offs, DeepSeek's seeds) keep one request at a time, so there the same seed still gives the same reply.
+
+**A mistake found on the way.** DeepSeek with a context of 16,384 tokens would have needed about 14 GB, not the 12 GB I had planned for. Its longest turn needs about 5,500 tokens, so the agents' run now uses 6,144.
+

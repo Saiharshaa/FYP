@@ -4,6 +4,8 @@
 # (--parallel 1, --jinja, -c 4096; client sends cache_prompt=false), no Docker.
 # One flag more since 2026-12-29: --cache-ram 0. Without it the server keeps up to
 # 8 GB of finished prompts, which these runs never need again. CACHE_RAM sets another size in MiB.
+# SLOTS (default 1) is how many requests are answered at once. They share the CTX tokens. The OpenClaw runs use several since 2026-12-31:
+# with four, the 7B writes twice as many tokens per second. A repeat is then not always the same word for word, so all other runs keep one.
 #
 #   brew install llama.cpp
 #   scripts/serve_mac.sh download   # fetch GGUF, verify sha256 against HF
@@ -58,7 +60,7 @@ case "${1:-}" in
     mkdir -p "$LOGDIR"
     [ -f "$PIDFILE" ] && kill "$(cat "$PIDFILE")" 2>/dev/null || true
     nohup llama-server -m "$MODELS/$FILE" --alias "$ALIAS" \
-      --host 127.0.0.1 --port "$PORT" --parallel 1 --jinja -c "${CTX:-4096}" --n-gpu-layers 999 --cache-ram "${CACHE_RAM:-0}" \
+      --host 127.0.0.1 --port "$PORT" --parallel "${SLOTS:-1}" --jinja -c "${CTX:-4096}" --n-gpu-layers 999 --cache-ram "${CACHE_RAM:-0}" \
       >"$LOGDIR/llama-server-$PORT.log" 2>&1 &
     echo $! >"$PIDFILE"
     for _ in $(seq 90); do

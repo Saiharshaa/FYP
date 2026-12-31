@@ -9,7 +9,7 @@ The 7B's references come from run_agent.py, with the same instructions. Every ag
 Writers have temperature 0.8 and 1,024 tokens, as for the corpora. Checkers have 0.7; DeepSeek gets 3,072 tokens instead of 1,536, because in the harness a fifth
 of its replies were cut off. The turns, the log and the handling of errors are those of run_local_skill.py. An answer is never run here.
 
-    CTX=16384 FILE=... ALIAS=... scripts/serve_mac.sh start
+    CTX=6144 FILE=... ALIAS=... scripts/serve_mac.sh start
     .venv/bin/python openclaw/run_team.py team-xds-he-r0 --jobs 2
 """
 import argparse
@@ -57,9 +57,10 @@ def main() -> None:
     ap.add_argument("--port", type=int, default=8080)
     ap.add_argument("--limit", type=int, help="first N turns only (smoke tests)")
     ap.add_argument("--jobs", type=int, default=2)
+    ap.add_argument("--timeout", type=int, default=600)
     a = ap.parse_args()
     role, args = prepare(a.run, a.results, a.port)
-    sys.argv = [sys.argv[0], *args, "--jobs", str(a.jobs), *(["--limit", str(a.limit)] if a.limit else [])]
+    sys.argv = [sys.argv[0], *args, "--jobs", str(a.jobs), "--timeout", str(a.timeout), *(["--limit", str(a.limit)] if a.limit else [])]
     runner.main()
     if role == "writer":  # the runner's notes, under names that fit a writer
         folder = Path(a.results) / a.run

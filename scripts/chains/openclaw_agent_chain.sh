@@ -7,7 +7,7 @@
 set -euo pipefail
 cd /Users/saiharshav/FYP/.claude/worktrees/mac-7b-verifier
 PY=.venv/bin/python
-export VERIFIER_CONFIG=configs/heldout_local.toml CTX=16384 FILE=qwen2.5-coder-7b-instruct-q4_k_m.gguf ALIAS=qwen2.5-coder-7b-instruct-q4km
+export VERIFIER_CONFIG=configs/heldout_local.toml CTX=32768 SLOTS=4 FILE=qwen2.5-coder-7b-instruct-q4_k_m.gguf ALIAS=qwen2.5-coder-7b-instruct-q4km
 say() { echo "[$(date '+%m-%d %H:%M:%S')] $*"; }
 . scripts/chains/lib_push.sh
 . scripts/chains/lib_sleep.sh
@@ -20,7 +20,7 @@ if [ "${have:-0}" -lt 369 ]; then
   bash scripts/serve_mac.sh start
   trap 'bash scripts/serve_mac.sh stop >/dev/null 2>&1 || true' EXIT
   shasum -a 256 openclaw/run_agent.py openclaw/openclaw.json5 openclaw/workspace-agent/AGENTS.md > "results/$G/agent_version.txt"
-  say "the agent of its own, seeds 6-8"; ask "$G" $PY openclaw/run_agent.py skill --corpus "$C" --run-id "$G" --seeds 6 7 8
+  say "the agent of its own, seeds 6-8"; ask "$G" $PY openclaw/run_agent.py skill --corpus "$C" --run-id "$G" --seeds 6 7 8 --jobs $SLOTS --timeout 600
 fi
 if [ ! -s "results/$G/exec_records.jsonl" ] && ! git ls-remote --exit-code origin "refs/heads/exec-ocskill/$G" >/dev/null; then
   echo "--strategies $S" > "results/$G/exec_args.txt"; echo "$VERIFIER_CONFIG" > "results/$G/verifier_config.txt"
