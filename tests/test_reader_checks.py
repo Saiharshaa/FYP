@@ -26,3 +26,16 @@ def test_missed_errors_are_counted_by_problem():
     items = [Item("s:P/1", c, False, v) for c, v in zip("abcd", (True, True, True, False))] + [Item("s:P/2", "a", False, False), Item("s:P/2", "b", True, True), Item("s:P/3", "a", True, False)]
     m = rc.missed(items)
     assert (m["missed"], m["wrong"], m["problems"], m["problems where some are caught"]) == (3, 5, 2, 2) and m["share"] == pytest.approx(0.6) and m["ci"] == pytest.approx([0, 0.75])
+
+
+def test_choosing_draws_from_the_accepted_programs_or_from_all():
+    items = [Item("s:P/1", "a", True, True), Item("s:P/1", "b", False, False), Item("s:P/2", "a", True, False), Item("s:P/2", "b", False, False), Item("s:P/3", "a", False, True), Item("s:P/3", "b", False, False)]
+    x = rc.chosen(items)
+    assert (x["right"], x["random"], x["best"]) == pytest.approx((0.5, 1 / 3, 2 / 3)) and x["minus random"] == pytest.approx(1 / 6) and x["problems with right and wrong programs"] == 2
+
+
+def test_obvious_bugs_that_a_reference_accepts(tmp_path, monkeypatch):
+    (tmp_path / "heldout-mac-q15b").mkdir()
+    (tmp_path / "heldout-mac-q15b" / "corpus.jsonl").write_text("".join(json.dumps({"problem_id": p, "candidate_id": c, "correct": False, "base_status": b}) + "\n" for p, c, b in (("HumanEval/148", "a", "fail"), ("HumanEval/2", "a", "fail"), ("HumanEval/2", "b", "pass"))))
+    monkeypatch.setattr(rc, "load_items", lambda *_: [Item("s:HumanEval/148", "a#s0", False, True), Item("s:HumanEval/2", "a#s0", False, False), Item("s:HumanEval/2", "b#s0", False, True)])
+    assert rc.obvious(str(tmp_path))["Claude Opus"] == {"obvious bugs": 6, "all": 1, "HumanEval/148": 1}

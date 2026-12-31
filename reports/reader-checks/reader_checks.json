@@ -206,7 +206,7 @@
    }
   }
  },
- "errors of Claude Haiku's code, held-out": {
+ "errors of Claude Haiku's code": {
   "the examples": {
    "missed": 73,
    "wrong": 83,
@@ -251,6 +251,28 @@
    "problems": 13,
    "problems where some are caught": 7
   },
+  "7B, reading, LiveCodeBench": {
+   "missed": 6,
+   "wrong": 30,
+   "share": 0.2,
+   "ci": [
+    0.04,
+    0.45
+   ],
+   "problems": 10,
+   "problems where some are caught": 8
+  },
+  "7B, reference, LiveCodeBench": {
+   "missed": 14,
+   "wrong": 30,
+   "share": 0.4666666666666667,
+   "ci": [
+    0.0,
+    0.7727272727272727
+   ],
+   "problems": 10,
+   "problems where some are caught": 9
+  },
   "Claude Opus, reading": {
    "missed": 63,
    "wrong": 83,
@@ -272,6 +294,28 @@
    ],
    "problems": 13,
    "problems where some are caught": 7
+  },
+  "Claude Opus, reading, LiveCodeBench": {
+   "missed": 11,
+   "wrong": 30,
+   "share": 0.36666666666666664,
+   "ci": [
+    0.0,
+    0.7209302325581395
+   ],
+   "problems": 10,
+   "problems where some are caught": 9
+  },
+  "Claude Opus, reference, LiveCodeBench": {
+   "missed": 12,
+   "wrong": 30,
+   "share": 0.4,
+   "ci": [
+    0.0,
+    0.7647058823529411
+   ],
+   "problems": 10,
+   "problems where some are caught": 8
   }
  },
  "what Claude's references accept, by problem": {
@@ -367,6 +411,97 @@
     ]
    ],
    "share of the first three problems": 0.8571428571428571
+  }
+ },
+ "obvious bugs that Claude's references accept": {
+  "Claude Haiku": {
+   "obvious bugs": 1317,
+   "all": 34,
+   "HumanEval/148": 27
+  },
+  "Claude Sonnet": {
+   "obvious bugs": 1317,
+   "all": 34,
+   "HumanEval/148": 27
+  },
+  "Claude Opus": {
+   "obvious bugs": 1317,
+   "all": 30,
+   "HumanEval/148": 27
+  }
+ },
+ "choosing one of Claude Haiku's programs": {
+  "the examples": {
+   "right": 0.932520325203252,
+   "random": 0.932520325203252,
+   "best": 0.9512195121951219,
+   "minus random": 0.0,
+   "ci": [
+    0.0,
+    0.0
+   ],
+   "problems": 123,
+   "problems with right and wrong programs": 7
+  },
+  "7B, reading": {
+   "right": 0.9317073170731707,
+   "random": 0.932520325203252,
+   "best": 0.9512195121951219,
+   "minus random": -0.0008130081300813016,
+   "ci": [
+    -0.011111111111111072,
+    0.006504065040650375
+   ],
+   "problems": 123,
+   "problems with right and wrong programs": 7
+  },
+  "7B, reference": {
+   "right": 0.9333333333333335,
+   "random": 0.932520325203252,
+   "best": 0.9512195121951219,
+   "minus random": 0.0008130081300813006,
+   "ci": [
+    0.0,
+    0.0024390243902439046
+   ],
+   "problems": 123,
+   "problems with right and wrong programs": 7
+  },
+  "7B, checked reference": {
+   "right": 0.9333333333333335,
+   "random": 0.932520325203252,
+   "best": 0.9512195121951219,
+   "minus random": 0.0008130081300813006,
+   "ci": [
+    0.0,
+    0.0024390243902439046
+   ],
+   "problems": 123,
+   "problems with right and wrong programs": 7
+  },
+  "Claude Opus, reading": {
+   "right": 0.9332171893147502,
+   "random": 0.932520325203252,
+   "best": 0.9512195121951219,
+   "minus random": 0.0006968641114982568,
+   "ci": [
+    -0.009756097560975618,
+    0.00859465737514509
+   ],
+   "problems": 123,
+   "problems with right and wrong programs": 7
+  },
+  "Claude Opus, reference": {
+   "right": 0.932520325203252,
+   "random": 0.932520325203252,
+   "best": 0.9512195121951219,
+   "minus random": -9.026203452237046e-19,
+   "ci": [
+    -0.010569105691056846,
+    0.007317073170731714
+   ],
+   "problems": 123,
+   "problems with right and wrong programs": 7
   }
  }
 }

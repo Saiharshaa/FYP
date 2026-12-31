@@ -4,6 +4,8 @@ import json
 import re
 from pathlib import Path
 
+import pytest
+
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -60,7 +62,10 @@ def test_the_text_on_the_examples_matches_the_reports():
     r = json.loads((ROOT / "reports/checked-reference/older_problems.json").read_text(encoding="utf-8"))["as stated"]["7B, all 539 problems"]["rates"]
     assert f"from {p(r['examples']['far'])} to {p(r['checked']['far'])}. The price: {p(r['checked']['frr'])} instead of {p(r['examples']['frr'])}" in html
     c = json.loads((ROOT / "reports/checked-reference/checked_reference.json").read_text(encoding="utf-8"))["as stated"]
-    assert f"only {p(1 - c[chr(55) + 'B, Haiku' + chr(39) + 's code, held-out']['examples']['far'])} of Claude Haiku's" in html
+    h = json.loads((ROOT / "reports/reader-checks/reader_checks.json").read_text(encoding="utf-8"))["errors of Claude Haiku's code"]
+    x, o = h["the examples"], h["Claude Opus, reading"]
+    assert f"of Claude Haiku's {x['wrong']} on HumanEval+ the examples caught {p(1 - x['share'])}, and Claude Opus caught {p(1 - o['share'])} by reading. They come from {x['problems']} problems" in html
+    assert x["share"] == pytest.approx(c["7B, Haiku's code, held-out"]["examples"]["far"])
     b = c["7B, HumanEval+ held-out"]
     assert f'id="kpi-examples">{b["examples"]["mcc"]:.2f}<' in html and f"as good as the 7B's reference ({b['reference']['mcc']:.2f})" in html
 

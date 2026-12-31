@@ -96,7 +96,7 @@ tr.diff td{color:var(--red)}
     </div>
     <div class="card">
       <h2>The better a model reads, the less a reference adds.</h2>
-      <p class="note">MCC: 1 is perfect, 0 is no better than chance. Grey is reading the code (INCORRECT listed first unless noted); solid is the brute-force reference.</p>
+      <p class="note">MCC: 1 is perfect, 0 is no better than chance. The programs were written by a small model (1.5B). Grey is reading the code (INCORRECT listed first unless noted); solid is the brute-force reference.</p>
       <div class="bars" id="bars"></div>
       <p class="note">Every pair is a comparison registered before its result was known. The order of the two answers in the reading prompt changes how strict a model is, so the open models were asked both ways. The 7B's gain holds for both orders on both benchmarks. For the 14B and for DeepSeek, a verifier from another model family, it is confirmed only against the order that reads worse. For the three Claude models every interval includes zero.</p>
       <p class="note">A reference helps only if it is right often enough. On newer LeetCode problems just a third of the 7B's references were right, and no advantage was left once a stronger model's code was added.</p>
@@ -105,13 +105,13 @@ tr.diff td{color:var(--red)}
       <h2>Run the printed examples first. They cost nothing.</h2>
       <p class="note">Nearly every problem prints an example with its result. Rejecting code that fails one needs no model, and did at least as well as each of the three small verifiers above. Grey is the examples alone; solid adds the 7B's reference.</p>
       <div class="bars" id="bars-examples"></div>
-      <p class="note">The examples can also show that the 7B's reference is wrong. A reference that fails one is ignored. Checked in this way, over all 539 problems of the two benchmarks, it cuts the wrong programs let through from 31% to 16%. The price: 7% instead of 1% of the right programs are rejected. A stronger author's mistakes mostly pass the examples: they caught only 12% of Claude Haiku's. These results were not registered in advance.</p>
+      <p class="note">The examples can also show that the 7B's reference is wrong. A reference that fails one is ignored. Checked in this way, over all 539 problems of the two benchmarks, it cuts the wrong programs let through from 31% to 16%. The price: 7% instead of 1% of the right programs are rejected. A stronger author's mistakes are harder to catch: of Claude Haiku's 83 on HumanEval+ the examples caught 12%, and Claude Opus caught 24% by reading. They come from 13 problems, and some of these labels are disputed. These results were not registered in advance.</p>
     </div>
     <div class="card" style="margin-top:14px">
       <h2>A model should not check its own code.</h2>
       <p class="note">Five models wrote solutions to the 123 unseen problems, and every solution was checked with the references of all five. The bars show how many of the wrong solutions that pass the printed examples the check caught (registered in advance).</p>
       <div class="bars" id="bars-writers"></div>
-      <p class="note">A model that got a problem wrong mostly gets it wrong again, so its own reference repeats the mistake. Even the 7B caught more of Claude Haiku's and Claude Sonnet's mistakes than they caught themselves. The price: another model also rejects more right solutions, 3.6% instead of 1.3%.</p>
+      <p class="note">A model that got a problem wrong mostly gets it wrong again, so its own reference repeats the mistake. Even the 7B caught more of Claude Haiku's and Claude Sonnet's mistakes than they caught themselves. The price: another model also rejects more right solutions, 3.6% instead of 1.3%. The solutions were written to be simple, not fast, and almost a third of the wrong ones above are only too slow. Without those the gap is as large.</p>
       <h3>An example</h3>
       <p class="note">The task (HumanEval/97): multiply the last digits of two numbers. In all three attempts the 7B wrote</p>
       <pre>return (a % 10) * (b % 10)</pre>
