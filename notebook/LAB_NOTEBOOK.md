@@ -3144,3 +3144,39 @@ The last entry says that, if W1 holds, the 7B writes and two agents check. That 
 **For the pilot check.** The first run of K stays as it is. A second folder (`gen-pilot-mac-x7b-openclaw-agent-awake`) has its other 113 turns and the 7 asked again. The decision uses the second. If it would be another one with the first, I will say so.
 
 **Earlier runs.** I applied the rule to all OpenClaw runs so far. The six errors in the first version of the skill (O3, seed 0, 14:53 to 15:20 today) happened without a sleep, so they stay, and O3 stays as reported: 233 of 369. No other run had errors.
+
+## 2026-12-30 (21:45): RESULT: a model's own reference stops far fewer of its mistakes than another model's (W1, confirmed)
+
+Report: `reports/shared-mistakes/he.md`. The six GitHub jobs ran without a failure, and every program met every reference of another seed.
+
+| Of the wrong programs that pass the printed examples, the share stopped by | expected | found |
+|---|---|---|
+| the checked reference of the same model | 20 to 25% | 10.8% [5.2, 18.2] |
+| that of another model | 40 to 50% | 34.9% [25.5, 44.8] |
+| same minus other | about -20 | **-24.1 [-32.1, -16.5]** |
+
+**W1 holds**, and it survives Holm's correction over the 43 predictions decided so far. A second count from the raw sandbox records, without the project's analysis code, gives the same numbers in all 25 cells and the same difference (-24.1 [-32.2, -16.3]).
+
+| writer (wrong programs that pass) | 7B checks | DeepSeek | Haiku | Sonnet | Opus |
+|---|---|---|---|---|---|
+| 7B (29) | **16%** | 21% | 41% | 62% | 62% |
+| DeepSeek (43) | 53% | **27%** | 69% | 70% | 79% |
+| Haiku (72) | 26% | 26% | **3%** | 19% | 26% |
+| Sonnet (46) | 24% | 23% | 17% | **0%** | 14% |
+| Opus (36) | 19% | 21% | 19% | 6% | **8%** |
+
+**What was reported without a prediction.** Another model also rejects more right programs: 3.6% against 1.3% (-2.2 points [-3.3, -1.3]). Of all programs, 8.2% instead of 11.1% are wrong and handed over (+2.9 points for the same model [1.8, 4.2]). In the additive fit, against a checker of another maker, the same model stops 30 points less [21, 41] and another model of the same maker 20 less [9, 33]. Only the Claude models have a sibling here, so this is about Claude.
+
+**Follow-up questions (exploratory, added after the result was known).**
+- *Why?* When a model's program was wrong, another attempt of its own was right by the hidden tests in 16% of the cases, another model's in 39%. In 80% of the cases the model's own check was wrong as well and said nothing, with another model in 49%. So a model fails on the same problems again and again, and its reference cannot see that.
+- *Is it the disputed labels?* No. Without the 11 problems on which at least one of the three raters disputes a label, the difference is larger: -29 points [-40, -19].
+- *Does it hold for every writer?* All four other models check the programs of DeepSeek, Haiku and Sonnet better than these do themselves, each time clearly. That includes the two small ones: on Haiku's programs the 7B stops 22 points more than Haiku [8, 37], on Sonnet's 24 more than Sonnet [7, 43]. For the 7B's programs DeepSeek, which solves fewer problems, is not clearly better (+5 [-11, 22]), and the Claude models are. For Opus's programs nothing is clear.
+- *At what price?* If a missed bug costs as much as a needless rejection, the two are about level (same minus other +1.0 per 100 programs [-0.0, 2.3]). If it costs twice as much, another model is cheaper by 3.9 per 100 [1.9, 6.4].
+
+**What I had wrong.** Both shares are about 10 points lower than I expected. These programs come from models that solve most of the problems, and what is left over is hard for everybody. I had also seen that another attempt of the 7B is right in only 12.5% of such cases, and still expected 20 to 25%.
+
+**What will be said, as announced:** let another model do the check. The second half of the announced sentence, "even one that is no better", goes too far. In balance it is true, and for the programs of Haiku and Sonnet it holds even for much weaker checkers. But DeepSeek is not clearly a better checker for the 7B.
+
+**Earlier work.** Leu, Oertel and Hebig (ESEM 2026) found no difference between tests by the same and by another model, for code in Elixir. They looked at tests and not at references, their testers saw the code, and they did not balance strong and weak models. Both results can be true.
+
+**Next.** The run with agents in OpenClaw takes its symmetrical form, as fixed at 19:22: the 7B and DeepSeek both write and both check. Its rehearsal comes after the pilot check of the verifier agent.

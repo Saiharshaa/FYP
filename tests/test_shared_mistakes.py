@@ -99,3 +99,35 @@ def test_the_additive_fit_finds_the_effects_that_were_put_in():
     same, family = np.eye(5, dtype=bool), np.array([[i != j and i > 1 and j > 1 for j in range(5)] for i in range(5)])
     m = 0.5 + np.arange(5)[:, None] / 20 + np.arange(5)[None] / 10 - 0.3 * same - 0.1 * family
     assert np.allclose(sm.makers(m, names), [-0.3, -0.1]) and np.allclose(sm.makers(np.stack([m, m]), names), [[-0.3, -0.1]] * 2)
+
+
+def test_the_reasons_add_up_and_the_price_is_counted(tmp_path):
+    root = world(tmp_path)
+    own = root / sm.SETS["mbpp"]["models"]["DeepSeek"][0] / "corpus.jsonl"
+    write(own, [{**x, "correct": x["correct"] or x["problem_id"] == "Mbpp/0"} for x in map(json.loads, own.read_text().splitlines())])  # DeepSeek solves problem 0
+    d = sm.score(root, "mbpp")
+    why = d["why"]
+    parts = [k for k in sm.REASONS if k != sm.REASONS[0]]
+    for side in ("same model", "other model"):
+        assert np.isclose(sum(why[k][side]["value"] for k in parts), 1)
+    # of the 7B's 4 wrong problems DeepSeek has solved one, of DeepSeek's 3 the 7B none; every other model's check stops all of them
+    assert np.isclose(why["the checker's own program is right"]["other model"]["value"], (1 / 4 + 0) / 2) and why["the checker's own program is right"]["same model"]["value"] == 0
+    assert np.isclose(why["stopped, its own program is wrong too"]["other model"]["value"], (3 / 4 + 1) / 2) and why["missed, its own program is wrong too"]["same model"]["value"] == 1
+    assert d["other checker minus the writer's own"]["7B"] == {"DeepSeek": {"value": 1.0, "ci": [1.0, 1.0]}}
+    n, cost = d["counts"], d["cost per program, by how many needless rejections a missed bug is worth"]
+    for r in (0, 1, 2, 3):
+        same = np.mean([(r * n["handed over wrong"][i][i] + n["rejected"][i][i]) / n["programs"][i][i] for i in range(2)])
+        assert np.isclose(cost[str(r)]["same model"]["value"], same)
+    assert "missed, its own program is wrong too | 100.0%" in sm.markdown(d, "mbpp")
+
+
+def test_problems_with_a_disputed_label_can_be_left_out(tmp_path):
+    root, reports = world(tmp_path / "results", stops=lambda w, c, p: w != c and p != 1), tmp_path / "reports"
+    for folder, group, cases in (("label-agreement", "mbpp150-unseen-q15b", {"c1": ("Mbpp/1", "genuine"), "c2": ("Mbpp/2", "genuine")}), ("label-agreement/mbpp126-rest", "mbpp126-rest-q15b", {"c1": ("Mbpp/3", "slow")})):
+        (reports / folder).mkdir(parents=True)
+        (reports / folder / "cases.json").write_text(json.dumps([{"case": c, "problem": p, "group": group, "rater1": r} for c, (p, r) in cases.items()] + [{"case": "c9", "problem": "Mbpp/0", "group": "control", "rater1": "contested"}]))
+        for x in "ab":  # only rater b disputes problem 1
+            (reports / folder / f"rater_{x}.json").write_text(json.dumps([{"case": c, "label": "contested" if x == "b" and p == "Mbpp/1" else "genuine"} for c, (p, _) in cases.items()] + [{"case": "c9", "label": "contested"}]))
+    assert sm.disputed(reports, "mbpp") == {"Mbpp/1"}
+    d = sm.score(root, "mbpp", reports)
+    assert d["contrasts"]["stopped"]["other model"]["value"] == 3 / 4 and d["without disputed labels"]["stopped"]["other model"]["value"] == 1 and d["without disputed labels"]["problems"] == N - 1
