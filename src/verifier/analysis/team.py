@@ -1,7 +1,8 @@
 """Agents that write and agents that check in OpenClaw: is another model the better checker? (rounds and checks: verifier.harness.team)
 
 Two models write, and both check both. Main number, as for W1 and W2 (shared_mistakes), on the first answers: of the wrong programs that pass the printed
-examples, the share that the checked reference stops, same model minus other model. How well a model writes or checks cancels out.
+examples, the share that the checked reference stops, same model minus other model. How well a model writes or checks cancels out. Every first answer meets
+all saved references of each checker, not only that of its own start. This costs no model call and makes the number more exact.
 
 O9 (held-out problems): same minus other < 0, by the 95% bootstrap interval over the problems.
 
@@ -21,21 +22,22 @@ import numpy as np
 from verifier.analysis.metrics import Item
 from verifier.analysis.shared_mistakes import COUNTS, resample, span, summary, tally
 from verifier.analysis.statement_examples import rates
-from verifier.harness.team import MODELS, REFERENCE, ROUNDS, WAYS, follow, history, jsonl, run_name
+from verifier.harness.team import MODELS, REFERENCE, ROUNDS, SETS, WAYS, follow, history, jsonl, judged, run_name
 
 NAMES = {"x7b": "7B", "xds": "DeepSeek"}
 PAIRS = [("other model checks", "same model checks"), ("same model checks", "examples"), ("other model checks", "examples"), ("perfect check", "other model checks")]
 ENDS = {"solved": lambda e: e["right"], "wrong but accepted": lambda e: e["accepted"] and not e["right"], "none accepted": lambda e: not e["accepted"], "answers": lambda e: e["answers"]}
 
 
-def first_answers(runs: dict[str, dict]) -> np.ndarray:
-    """problems x writers x checkers x COUNTS, from the first answer of every start."""
-    row = {p: n for n, p in enumerate(sorted({p for h in runs.values() for p, _ in h}))}
-    x = np.zeros((len(row), len(runs), len(runs), len(COUNTS)))
-    for i, h in enumerate(runs.values()):
-        for (p, _), answers in h.items():
-            for j in range(len(runs)):
-                x[row[p], i, j] += tally(answers[0]["examples"], answers[0]["ok"], answers[0]["same" if i == j else "other"] is False)
+def first_answers(answers: dict[str, dict]) -> np.ndarray:
+    """problems x writers x checkers x COUNTS: the first answer of every start with every saved reference of each checker (harness.team.judged)."""
+    row = {p: n for n, p in enumerate(sorted({p for h in answers.values() for p, _ in h}))}
+    x = np.zeros((len(row), len(answers), len(answers), len(COUNTS)))
+    for i, h in enumerate(answers.values()):
+        for (p, _), c in h.items():
+            for j in range(len(answers)):
+                for verdict in c["same" if i == j else "other"].values():
+                    x[row[p], i, j] += tally(c["examples"], c["ok"], verdict is False)
     return x
 
 
@@ -55,7 +57,7 @@ def build(key: str, results: str = "results") -> dict:
     runs = {w: history(root, w, key) for w in MODELS}
     if len({frozenset(h) for h in runs.values()}) != 1:
         raise ValueError("the writers have different starts")
-    d = {"first answers": summary([NAMES[w] for w in runs], first_answers(runs)), "writers": {}, "references": {}}
+    d = {"first answers": summary([NAMES[w] for w in runs], first_answers({w: judged(root, w, key, 0) for w in MODELS})), "references of each checker": len(SETS[key]["seeds"]), "writers": {}, "references": {}}
     per = {w: ends(h) for w, h in runs.items()}
     for w, h in runs.items():
         items = {way: [Item(p, f"s{s}", a[0]["ok"], bool(WAYS[way](a[0]))) for (p, s), a in h.items()] for way in ("examples", "same model checks", "other model checks")}
@@ -78,8 +80,8 @@ def markdown(d: dict, key: str) -> str:
     L = ["# Agents that write and agents that check in OpenClaw" + (f" (O9: {d['O9']})" if "O9" in d else ""), "",
          f"{'Held-out HumanEval+' if key == 'he' else 'Pilot problems (a rehearsal, not a test)'}: {f['problems']} problems, at most {ROUNDS} answers per start. 95% bootstrap over problems.", "",
          "References: " + "; ".join(f"{m} {100 * v['right']:.0f}% of {v['references']} right" for m, v in d["references"].items()) + ".", "",
-         "## First answers: wrong programs that pass the printed examples, share stopped by the checked reference", "", "| writer | such programs, on problems | " + " | ".join(f"checked by {m}" for m in names) + " |", "|" + "---|" * (len(names) + 2)]
-    L += [f"| {m} | {f['counts'][COUNTS[0]][i][0]}, {f['problems with a wrong program that passes the examples'][i]} | " + " | ".join(f"{100 * v:.0f}%" for v in f["shares"]["stopped"][i]) + " |" for i, m in enumerate(names)]
+         "## First answers: wrong programs that pass the printed examples, share stopped by the checked reference", "", f"Every first answer meets all saved references of each checker ({d['references of each checker']} per problem).", "", "| writer | such programs, on problems | " + " | ".join(f"checked by {m}" for m in names) + " |", "|" + "---|" * (len(names) + 2)]
+    L += [f"| {m} | {f['counts'][COUNTS[0]][i][0] // d['references of each checker']}, {f['problems with a wrong program that passes the examples'][i]} | " + " | ".join(f"{100 * v:.0f}%" for v in f["shares"]["stopped"][i]) + " |" for i, m in enumerate(names)]
     L += ["", "| | same model | other model | same minus other, points |", "|---|---|---|---|"] + [f"| {what} | {p(c['same model'])} | {p(c['other model'])} | {pts(c['same minus other'])} |" for what, c in f["contrasts"].items()]
     table = lambda ways: ["| what checks the answers | solved | wrong but accepted | none accepted | answers per start |", "|---|---|---|---|---|"] + [f"| {way} | {p(v['solved'])} | {p(v['wrong but accepted'])} | {p(v['none accepted'])} | {v['answers']['value']:.2f} |" for way, v in ways.items()]
     L += ["", "## What the user is handed, both writers together", "", *table(d["both writers"]["ways"]), "", "| difference, points | solved | wrong but accepted |", "|---|---|---|"]

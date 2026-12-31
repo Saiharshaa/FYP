@@ -60,6 +60,8 @@ def test_a_reference_that_fails_an_example_is_not_used(tmp_path):
     assert c[PID(1), 0] == {"ok": True, "examples": True, "same": None, "other": None} and tm.WAYS["other model checks"](c[PID(1), 0])
     assert c[PID(5), 2] == {"ok": True, "examples": True, "same": True, "other": True}  # no example in the statement: nothing to fail, for the answer and for the references
     assert [c[PID(3), s]["same"] for s in range(3)] == [True] * 3 and [c[PID(3), s]["other"] for s in range(3)] == [False, False, True]  # each start has its own references
+    a = tm.judged(tmp_path, "xds", "he", 0)
+    assert a[PID(3), 0]["other"] == {6: False, 7: False, 8: True} and a[PID(1), 0]["same"] == {6: None, 7: None, 8: None}  # the main number uses all of them
 
 
 def test_a_missing_check_is_an_error(tmp_path):
@@ -75,9 +77,9 @@ def test_a_missing_check_is_an_error(tmp_path):
 def test_the_tables_count_what_the_user_is_handed(tmp_path):
     d = an.build("he", str(world(tmp_path)))
     f = d["first answers"]
-    assert f["counts"]["wrong, pass the examples"] == [[3, 3], [3, 3]] and f["counts"]["stopped"] == [[0, 2], [2, 0]]  # problem 3 only
+    assert f["counts"]["wrong, pass the examples"] == [[9, 9], [9, 9]] and f["counts"]["stopped"] == [[0, 6], [6, 0]]  # problem 3 only: three programs meet three references of each checker
     assert round(f["contrasts"]["stopped"]["same minus other"]["value"], 4) == round(-2 / 3, 4) and d["O9"] == "confirmed" and f["models"] == ["7B", "DeepSeek"]
-    assert f["counts"]["right, pass the examples"] == [[9, 9], [9, 9]] and f["counts"]["rejected"] == [[0, 0], [0, 0]]
+    assert f["counts"]["right, pass the examples"] == [[27, 27], [27, 27]] and f["counts"]["rejected"] == [[0, 0], [0, 0]]
     w = d["writers"]["7B"]; s = lambda way, name: round(w["ways"][way][name]["value"], 4)
     assert w["answers asked for"] == [18, 9, 6] and w["first answers right"]["value"] == 0.5 and d["writers"]["DeepSeek"]["ways"] == w["ways"] == d["both writers"]["ways"]
     assert s("writer alone", "solved") == 0.5 and s("writer alone", "wrong but accepted") == 0.5 and s("writer alone", "answers") == 1

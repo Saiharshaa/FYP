@@ -3189,3 +3189,16 @@ By the entry of 19:06 the verifier is the version that wins the pilot check, so 
 - **The registered run (O9) uses the version that wins the pilot check,** or the agent of the first pilot if neither passes, as written at 19:06.
 - K's result is still unopened, and H and A are not finished.
 
+## 2026-12-30 (21:54): CHANGE before any answer of the agents exists: the main number uses every saved reference
+
+**The question.** Is the run with agents (O9) large enough to give a clear answer? I estimated this from W1's saved data, with the programs and references of the 7B and DeepSeek only. There, same minus other is -16 points [-28, -5]. I drew 300 new sets of 123 problems from the old ones and looked how often the interval stays below zero.
+
+| how the first answers are checked | chance of a clear result |
+|---|---|
+| each answer meets one reference of each checker, that of its own start (the plan so far) | 71% |
+| each answer meets several references of each checker (two in W1's data) | 89% |
+
+**The change.** The sandbox runs all three references of a checker on every answer anyway. The main number now counts all of them, and no model is asked more often. Program and reference never share a text here, because writers and checkers have different instructions. The other part of the run, what the user is handed at the end, still uses one reference per start, as it would be in practice.
+
+**What this does not promise.** The estimate assumes that the agents behave like the saved programs. A writer with instructions of its own may repeat itself less, and then the difference is smaller.
+

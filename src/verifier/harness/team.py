@@ -64,9 +64,9 @@ def parts(run: str) -> tuple[str, str, int]:
     return m[1], m[2], int(m[3])
 
 
-def outcomes(root: Path, writer: str, key: str, r: int) -> dict[tuple[str, int], dict]:
-    """(problem, start) -> the hidden label of this round's answer and what the checks say. A reference's verdict is None if it gave none or if it failed an
-    example itself. A check that is missing is an error."""
+def judged(root: Path, writer: str, key: str, r: int) -> dict[tuple[str, int], dict]:
+    """(problem, start) -> the hidden label of this round's answer, whether it passes the examples, and what every saved reference of each checker says about it
+    (seed -> verdict). A verdict is None if the reference gave none or failed an example itself. A check that is missing is an error."""
     run, v = run_name(writer, key, r), SETS[key]
     shown = {x["problem_id"] for x in jsonl(root / f"gen-examples-{v['corpus']}" / "log.jsonl")}  # four statements have no example
     passes = {(x["problem_id"], x["candidate_id"]): x["verdict"] is True for x in jsonl(root / f"gen-examples-{run}" / "exec_records.jsonl")}
@@ -77,10 +77,15 @@ def outcomes(root: Path, writer: str, key: str, r: int) -> dict[tuple[str, int],
         raise ValueError(f"{run}: the examples were run on other problems")
     for x in rows:
         p, c = x["problem_id"], x["candidate_id"]
-        seed = v["seeds"][int(c[1:])]
-        verdict = {m: said[m, p, c, seed] if p not in shown or good[p, f"{m}-s{seed}"] else None for m in MODELS}
+        verdict = {m: {s: said[m, p, c, s] if p not in shown or good[p, f"{m}-s{s}"] else None for s in v["seeds"]} for m in MODELS}
         out[p, int(c[1:])] = {"ok": bool(x["correct"]), "examples": p not in shown or passes[p, c], "same": verdict[writer], "other": verdict[other(writer)]}
     return out
+
+
+def outcomes(root: Path, writer: str, key: str, r: int) -> dict[tuple[str, int], dict]:
+    """The same with one verdict per checker: that of the reference that belongs to the start."""
+    seeds = SETS[key]["seeds"]
+    return {(p, s): {**c, "same": c["same"][seeds[s]], "other": c["other"][seeds[s]]} for (p, s), c in judged(root, writer, key, r).items()}
 
 
 def history(root: Path, writer: str, key: str, rounds: int = ROUNDS) -> dict[tuple[str, int], list[dict]]:
