@@ -3063,3 +3063,31 @@ If one change to the skill's text brings the share close to F, a third version o
 - A related result on conversations: Laban et al. (arXiv:2505.06120) give models the same task in one message or in parts over several turns, and all 15 models do worse with the parts, by 39% on average. There the model also answers after every part, which it does not do here.
 
 **Limits.** One model, 40 problems, one seed, and the measure is only the length of the reference. Whether the references are also right more often is what the pilot check decides, by the rule in the last entry. That rule is unchanged, and M is not one of its two ways.
+
+## 2026-12-30 (19:06): PLAN: two agents in OpenClaw, one writes and one checks (before any of these runs)
+
+**Why.** The project's title is about agents that design algorithms together, but so far only the checker ran in OpenClaw. And the advice that comes out of the results (run the printed examples first, then compare with a reference that passes them itself) rests on saved answers and was found last. It needs a test of its own. One case that matters in practice has not been measured at all: many published systems use one model for every role, so the checker may repeat the writer's mistakes.
+
+**Set-up** (`src/verifier/harness/team.py`, `openclaw/run_coder.py`, `scripts/chains/team_chain.sh`).
+
+- Two agents without tools. Both get the same message, the problem. The coder's standing instructions ask for a program, the verifier's ask for a reference and inputs. Neither sees what the other wrote. A script passes the messages.
+- Team a: the 1.5B writes, the 7B checks. Team b: the 7B does both.
+- An answer is accepted if it passes the examples printed in the problem and agrees with the verifier's reference. The reference is left out if it fails an example itself or does not run.
+- A rejected answer is thrown away and the coder gets the same message again, at most twice. Three starts per problem, each with a reference of its own. Coder at temperature 0.8 as in the corpora, seeds 10 x round + start.
+- Compared on the same answers: the coder alone, the examples alone, both steps, and a perfect check. For the perfect check, wrong answers that the team accepts are asked again too, and the team does not learn of it.
+- The 7B also reads every first answer with the two reading prompts, as a reviewer would. This is descriptive.
+
+**The verifier** is the version that wins the pilot check of the last entries: the agent of its own, or the skill with the added sentence. If neither passes, it is the agent of the first pilot, which got the harness's prompt in the message (84% right references).
+
+**Order.** (1) A rehearsal on the 40 pilot problems, to see that every step works. Its numbers are reported as a rehearsal. (2) Two predictions are registered. (3) The run on the 123 held-out problems, with new references (seeds 6-8) and new answers.
+
+**What will be registered.** Main number: the share of starts that end with an answer that was accepted although it is wrong.
+
+- O9, team a: this share is lower with both steps than with the examples alone.
+- O10, team b: the same for one model in both roles.
+
+Both by the 95% bootstrap interval over the problems. The share of solved problems is reported beside it, but no direction is predicted: the checker cannot make the coder better, it can only ask again.
+
+**Expected.** The saved answers of the 1.5B to the same problems give 15.2% with the examples alone and 8.0% with both steps (-7.2 points [-11.0, -3.7]), so O9 should hold unless OpenClaw changes something. O10 is open. The 7B writes far fewer wrong programs, and its reference may be wrong in the same way. If O10 fails, the report will say that a second agent of the same model was not shown to add anything to the printed examples.
+
+**Limits known now.** The problems are the held-out ones that the advice was found on. New are the answers, the references and the agents, not the problems.
