@@ -1,0 +1,14 @@
+{
+ "run_id": "gen-examples-refs-team-pilot",
+ "corpus_run": "refs-team-pilot",
+ "generator_models": [],
+ "verifier_model": "statement-examples",
+ "strategies": {
+  "selftest": {
+   "seeds": [
+    0
+   ],
+   "note": "the examples in the problem statement"
+  }
+ }
+}
