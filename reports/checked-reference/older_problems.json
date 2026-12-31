@@ -222,7 +222,7 @@
       "price above which the unchecked rule is cheaper": {
         "price": 3.727272727272727,
         "ci": [
-          1.3939123376623377,
+          1.393939393939394,
           11.0
         ]
       }
@@ -660,7 +660,7 @@
       "price above which the unchecked rule is cheaper": {
         "price": 3.2,
         "ci": [
-          1.8410611998794093,
+          1.841121495327103,
           6.0
         ]
       }
@@ -889,8 +889,8 @@
       "price above which the unchecked rule is cheaper": {
         "price": 3.9047619047619047,
         "ci": [
-          1.444308943089431,
-          12.37562499999999
+          1.4444444444444444,
+          12.375
         ]
       }
     },
@@ -1327,8 +1327,8 @@
       "price above which the unchecked rule is cheaper": {
         "price": 3.240506329113924,
         "ci": [
-          1.8539257330775556,
-          6.139546511627907
+          1.853932584269663,
+          6.1395348837209305
         ]
       }
     }

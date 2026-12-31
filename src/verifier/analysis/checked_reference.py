@@ -163,7 +163,7 @@ def switch_price(a: list[Item], b: list[Item]) -> dict | None:
     t = w @ d
     with np.errstate(divide="ignore", invalid="ignore"):
         q = np.where(t[:, 0] > 0, price(t), np.inf)  # b no longer misses fewer bugs: a is cheaper at every price
-    return {"price": float(price(d.sum(0))), "ci": [float(v) for v in np.percentile(q, [2.5, 97.5])]}
+    return {"price": float(price(d.sum(0))), "ci": [float(v) for v in np.percentile(q, [2.5, 97.5], method="nearest")]}  # the end can be infinite
 
 
 def older(results: str = "results", only_right: bool = False) -> dict:
