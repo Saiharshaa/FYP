@@ -3180,3 +3180,12 @@ Report: `reports/shared-mistakes/he.md`. The six GitHub jobs ran without a failu
 **Earlier work.** Leu, Oertel and Hebig (ESEM 2026) found no difference between tests by the same and by another model, for code in Elixir. They looked at tests and not at references, their testers saw the code, and they did not balance strong and weak models. Both results can be true.
 
 **Next.** The run with agents in OpenClaw takes its symmetrical form, as fixed at 19:22: the 7B and DeepSeek both write and both check. Its rehearsal comes after the pilot check of the verifier agent.
+
+## 2026-12-30 (21:51): ORDER: the rehearsal of the agents comes right after the pilot check, before its result is known
+
+The entry of 19:22 leaves open which verifier agent the rehearsal uses, and the last entry puts it after the pilot check has been scored. The runs are waiting for a charger, and nobody may be there to read a result during the night. So the order is now: the rest of the pilot check, the rehearsal, and then the longer runs.
+
+- **The rehearsal uses the verifier agent of its own (K)** for both checkers, whatever the pilot check says. The 7B's references for it exist (seed 0, none of these turns was lost to the Mac's sleep). It is there to show that the parts work together and that DeepSeek follows its instructions in OpenClaw. It decides nothing.
+- **The registered run (O9) uses the verifier agent that wins the pilot check,** as written at 19:15 and 19:22.
+- K's result is still unopened, and H and A are not finished.
+
