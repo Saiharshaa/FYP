@@ -1,4 +1,5 @@
-"""The registered comparisons between two verification methods, worked out a second time without the project's own analysis code.
+"""The registered comparisons between two verification methods, worked out a second time without the project's own analysis code. After them comes the main
+exploratory rule: the printed examples first, then a reference that passes them itself, against the examples alone.
 
 It uses only Python's standard library and imports nothing from `verifier`, so a fault in the shared loading, scoring or bootstrap code would show up
 as a difference. It reads the saved replies and labels, takes the verdict from the reply itself, and resamples whole problems with its own random numbers.
@@ -41,6 +42,16 @@ VERSIONS = {  # the 7B in OpenClaw with a skill, against the same model there wi
     "O12": ("gen-heldout-mac-x7b-openclaw-agent-renamed", (9, 10, 11)),
 }
 AGENTS = {"7B": "x7b", "DeepSeek": "xds"}  # O9 and O10: who writes and who checks
+HELD, UNUSED = "HumanEval+ held-out", "MBPP+ unused"
+SEVEN = {HELD: lambda seeds: [("verify-heldout-mac-x7b", REF, k, "refs-heldout", f"gen-heldout-mac-x7b-s{k}") for k in seeds],
+         UNUSED: lambda seeds: [(f"verify-{n}-x7b{e}", REF, k, where, f"gen-{n}-x7b{e}-s{k}") for n, where in (("mbpp150-unseen", "refs-mbpp150"), ("mbpp126-rest", "refs-mbpp126")) for k in seeds for e in ["-s12" if k else ""]]}
+RULE = {  # one line per seed: run with the verdicts, method, seed, set of references that the examples were run on, name of the reference there; then where the project saved its numbers
+    **{f"7B, {b}, seed {k}": (SEVEN[b]([k]), "checked-reference/three_seeds.json", (b, "by seed", str(k))) for b in SEVEN for k in (0, 1, 2)},
+    **{f"7B, {b}, three seeds": (SEVEN[b]([0, 1, 2]), "checked-reference/three_seeds.json", (b,)) for b in SEVEN},
+    **{f"7B in OpenClaw, {name}": ([(run, method, k, where, f"x7b-s{k}") for k in seeds], "openclaw-skill/checked.json", (name,)) for name, run, method, seeds, where in (
+        ("the skill, first version", "verify-heldout-mac-x7b-openclaw", SKILL, (0, 1, 2), "refs-oc1-he"), ("the skill, second version", "verify-heldout-mac-x7b-openclaw2", SKILL, (3, 4, 5), "refs-oc2-he"),
+        ("the skill, third version", "verify-heldout-mac-x7b-openclaw3", SKILL, (6, 7, 8), "refs-team-he"), ("the agent of its own", "verify-heldout-mac-x7b-openclaw4", "diffref-openclaw-agent", (9, 10, 11), "refs-agent-he"))},
+}
 
 
 def accepted(reply: str) -> bool:
@@ -207,6 +218,28 @@ def agents(key: str = "he", seeds: tuple = (6, 7, 8), corpus: str = "heldout-mac
     return first, ends
 
 
+def examples_first(lines: list) -> tuple[dict, dict]:
+    """Counts as in `counts`, once for the rule and once for the examples alone. A reference that cannot be used, or that fails an example, is ignored."""
+    rule, alone = defaultdict(lambda: [0, 0, 0, 0]), defaultdict(lambda: [0, 0, 0, 0])
+    read = lambda path: [json.loads(x) for x in path.read_text().splitlines() if x.strip()]
+    passes = lambda name: {(x["problem_id"], x["candidate_id"]): x["verdict"] is True for x in read(R / f"gen-examples-{name}" / "exec_records.jsonl")}
+    for run, method, seed, where, reference in lines:
+        corpus = json.loads((R / run / "verify_meta.json").read_text())["corpus_run"]
+        good = {(c["problem_id"], c["candidate_id"]): c["correct"] for c in read(R / corpus / "corpus.jsonl")}
+        first, refs, n = passes(corpus), passes(where), 0
+        shown = {p for p, _ in first}  # the statements of the other problems print no example
+        for d in read(R / run / "log.jsonl"):
+            if d["strategy"] == method and d["seed"] == seed:
+                p, c = d["problem_id"], d["candidate_id"]
+                said, ok = "VERDICT:" in d["response"].upper(), first[p, c] if p in shown else True
+                follow = said and (refs[p, reference] if p in shown else True)
+                yes, side, n = ok and (accepted(d["response"]) if follow else True), 0 if good[p, c] else 2, n + 1
+                rule[run.split("-")[1] + p][side + (not yes)] += 1
+                alone[run.split("-")[1] + p][side + (not ok)] += 1
+        assert n == len(good), "each program has one verdict"
+    return dict(rule), dict(alone)
+
+
 def measure(name: str, t: list[int]) -> float:
     if name == "solved":  # for L5 to L7: [solved by the pipeline, problems]
         return t[0] / t[1]
@@ -254,6 +287,18 @@ def main() -> int:
         gap = max(abs(d - s["estimate"]) * 1e6, abs(lo - s["ci"][0]), abs(hi - s["ci"][1])) if s else 0  # the estimate has to be the same to the sixth digit
         bad += gap > 0.02
         print(f"| {k} | {d:+.3f} [{lo:+.3f}, {hi:+.3f}] | " + (f"{s['estimate']:+.3f} [{s['ci'][0]:+.3f}, {s['ci'][1]:+.3f}] | {gap:.3f} |" if s else "not in the correction (no direction predicted) | - |"))
+    for k, (rows, file, at) in RULE.items():
+        try:
+            d, lo, hi = compare("mcc", *examples_first(rows))
+            s = json.loads((Path("reports") / file).read_text())
+            for name in at:
+                s = s[name]
+        except (FileNotFoundError, KeyError):
+            continue
+        s = s["checked minus examples"]
+        gap = max(abs(d - s["diff"]) * 1e6, abs(lo - s["ci"][0]), abs(hi - s["ci"][1]))
+        bad += gap > 0.02
+        print(f"| examples, then checked reference: {k} | {d:+.3f} [{lo:+.3f}, {hi:+.3f}] | {s['diff']:+.3f} [{s['ci'][0]:+.3f}, {s['ci'][1]:+.3f}] | {gap:.3f} |")
     print("\nAll agree." if not bad else f"\n{bad} differ.")
     return bad
 
