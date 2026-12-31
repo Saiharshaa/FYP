@@ -3505,3 +3505,5 @@ A fresh copy of Claude Opus read the report as a strict examiner would and liste
 - "MBPP+" now says which problems are meant, the first 100 or the 276 unused ones, in every table.
 
 The reading also asked for a vote across different models, for the price at which a checked reference is worth keeping, and for proof of the order of prediction and run. All three are in the entries above.
+
+Two roundings in the entry of 03:12 are wrong by one in the last digit: the third version's MCC is 0.58 (0.585 before rounding), and it is 0.16 below the harness's (0.165), not 0.17. The report uses the saved values.
