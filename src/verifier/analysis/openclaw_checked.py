@@ -28,7 +28,7 @@ WAYS = {HARNESS: SEEDS[HE][0],
         "the skill, first version": (GEN, RUN, SKILL, S3, "refs-oc1-he", "x7b-s{}"),
         "the skill, second version": (GEN2, RUN2, SKILL, NEW3, "refs-oc2-he", "x7b-s{}"),
         "the skill, third version": (GEN3, RUN3, SKILL, LAST3, "refs-team-he", "x7b-s{}"),
-        "an agent of its own": (GEN4, RUN4, AGENT, OWN3, "refs-agent-he", "x7b-s{}")}
+        "the agent of its own": (GEN4, RUN4, AGENT, OWN3, "refs-agent-he", "x7b-s{}")}
 
 
 def prepare(results: str, name: str) -> int:
