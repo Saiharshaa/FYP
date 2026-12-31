@@ -22,6 +22,8 @@ from typing import Callable, Protocol
 
 import httpx
 
+from verifier.harness.power import wait_for_power
+
 
 @dataclass(frozen=True)
 class Generation:
@@ -105,6 +107,7 @@ class OpenAICompatibleClient:
         body = {**self.extra_body, "model": self.model,
                 "messages": [{"role": "user", "content": prompt}],
                 "temperature": temperature, "seed": seed, "max_tokens": max_tokens}
+        wait_for_power()  # only on a laptop, and only if VERIFIER_PAUSE_BELOW is set
         for attempt in range(self.max_retries + 1):
             t0 = time.perf_counter()
             try:

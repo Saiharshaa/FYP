@@ -177,6 +177,12 @@ DIFFREF_OPENCLAW = ExecStrategy("diffref-openclaw", "OpenClaw agent turn with th
 # itself (message = /diffref-oracle + spec only; config openclaw/openclaw-claude.json5). Same harness 2 as diffref-v2.
 DIFFREF_OPENCLAW_SKILL = ExecStrategy("diffref-openclaw-skill", "OpenClaw skill diffref-oracle (openclaw/run_diffref_pilot.py --mode skill)",
                                       max_tokens=1536, kind="diffref", harness=2)
+# diffref-openclaw-agent (2026-12-30): the same instructions as the AGENTS.md of an OpenClaw agent without tools (openclaw/run_agent.py). Same harness 2.
+DIFFREF_OPENCLAW_AGENT = ExecStrategy("diffref-openclaw-agent", "OpenClaw agent with the skill's text in AGENTS.md (openclaw/run_agent.py)",
+                                      max_tokens=1536, kind="diffref", harness=2)
+# selftest-openclaw-skill and -agent (2026-12-30): selftest's prompt as an OpenClaw skill and as the AGENTS.md of an agent (openclaw/run_strategies.py). Harness 2, as for selftest-v2.
+SELFTEST_OPENCLAW_SKILL = ExecStrategy("selftest-openclaw-skill", "OpenClaw skill selftest-oracle (openclaw/run_strategies.py)", max_tokens=768, kind="selftest", harness=2)
+SELFTEST_OPENCLAW_AGENT = ExecStrategy("selftest-openclaw-agent", "OpenClaw agent with the skill's text in AGENTS.md (openclaw/run_strategies.py)", max_tokens=768, kind="selftest", harness=2)
 # agree-v2 (pre-registered 2026-12-22, A1): reference-free baseline in the style of MBR-exec. Runs every candidate on
 # diffref-v2's own gen_inputs and records a digest of each output; it never judges a candidate (verdict None).
 # Selection by largest group of identical outputs is computed in verifier.analysis.agreement.
@@ -187,9 +193,15 @@ DIFFREF_V2_STRICT = ExecStrategy("diffref-v2-strict", DIFFREF_V2_TEMPLATE, max_t
 # the error model and not a strategy: a real verifier has no official solution.
 DIFFREF_V2_OFFICIAL = ExecStrategy("diffref-v2-official", DIFFREF_V2_TEMPLATE, max_tokens=1536, kind="diffref", harness=4, source="diffref-v2")
 DIFFREF_V2_OFFICIAL_STRICT = ExecStrategy("diffref-v2-official-strict", DIFFREF_V2_TEMPLATE, max_tokens=1536, kind="diffref", harness=5, source="diffref-v2")
+# diffref-v2-example (2026-12-29): the verdicts of diffref-v2, and with a rejection the failing call that has the shortest arguments, so that it can
+# be shown to the coder (verifier.harness.repair_chain).
+DIFFREF_V2_EXAMPLE = ExecStrategy("diffref-v2-example", DIFFREF_V2_TEMPLATE, max_tokens=1536, kind="diffref", harness=6, source="diffref-v2")
+# diffref-v2-contract (2026-12-30): a check of the labels and not a strategy. The verifier's own inputs, the official solution as the reference, and
+# only inputs that the benchmark's contract calls valid; a program labelled correct that differs there is wrong by the benchmark's own standard.
+DIFFREF_V2_CONTRACT = ExecStrategy("diffref-v2-contract", DIFFREF_V2_TEMPLATE, max_tokens=1536, kind="diffref", harness=7, source="diffref-v2")
 EXEC_STRATEGIES = {s.name: s for s in (SELFTEST, DIFFREF, SELFTEST_V2, DIFFREF_V2, DIFFREF_PERF, DIFFREF_V2_LONG, DIFFREF_NEMOIR,
-                                       DIFFREF_OPENCLAW, DIFFREF_OPENCLAW_SKILL, AGREE_V2, DIFFREF_V2_STRICT, DIFFREF_V2_OFFICIAL,
-                                       DIFFREF_V2_OFFICIAL_STRICT)}
+                                       DIFFREF_OPENCLAW, DIFFREF_OPENCLAW_SKILL, DIFFREF_OPENCLAW_AGENT, SELFTEST_OPENCLAW_SKILL, SELFTEST_OPENCLAW_AGENT, AGREE_V2, DIFFREF_V2_STRICT, DIFFREF_V2_OFFICIAL,
+                                       DIFFREF_V2_OFFICIAL_STRICT, DIFFREF_V2_EXAMPLE, DIFFREF_V2_CONTRACT)}
 
 
 def problem_imports(prompt: str) -> str:
@@ -475,17 +487,89 @@ _STRICT_LINE = _LIST_LINE.replace("return ", "return isinstance(a, list) == isin
 _OFFICIAL_STRICT_BODY = _OFFICIAL_BODY.replace(_LIST_LINE, _STRICT_LINE)  # harness 5: both changes
 assert _OFFICIAL_STRICT_BODY != _OFFICIAL_BODY and _STRICT_LINE in _STRICT_BODY
 
-_BODIES = {("diffref", 5): _OFFICIAL_STRICT_BODY, ("diffref", 4): _OFFICIAL_BODY, ("diffref", 3): _STRICT_BODY, ("agree", 2): _AGREE_BODY, ("selftest", 1): _SELFTEST_BODY, ("diffref", 1): _DIFFREF_BODY,
+# Harness 6: harness 2, and the failing call with the shortest arguments is reported. The verdict does not depend on it.
+_LOOP_START, _LATE, _CRASH, _WRONG = ("_valid = _mismatch = _cerr = _ctime = 0\n", "        _ctime += 1; _mismatch += 1; continue\n",
+                                      "    except BaseException:\n        _cerr += 1; _mismatch += 1; continue\n", "    if not _eq(_got, _exp):\n        _mismatch += 1\n")
+assert all(_DIFFREF_BODY_V2.count(x) == 1 for x in (_LOOP_START, _LATE, _CRASH, _WRONG))
+def _with_example(body: str) -> str:
+    return body.replace(_LOOP_START, r'''_example = None
+def _note(args, exp, how, got=""):
+    global _example
+    try:
+        a = _limited(lambda: ", ".join(repr(x) for x in args), limit=2.0)
+        e = _limited(repr, exp, limit=2.0)
+        g = _limited(repr, got, limit=2.0) if how == "returned" else got
+    except BaseException:
+        return
+    if len(a) <= 400 and len(e) <= 400 and (_example is None or len(a) < len(_example["args"])):
+        _example = {"args": a, "expected": e, "how": how, "got": g[:400]}
+''' + _LOOP_START).replace(_LATE, _LATE.replace("continue", '_note(_args, _exp, "timeout"); continue')).replace(
+    _CRASH, _CRASH.replace("BaseException:", "BaseException as e:").replace("continue", '_note(_args, _exp, "raised", _err(e)); continue')).replace(
+    _WRONG, _WRONG.replace("_mismatch += 1", '_mismatch += 1; _note(_args, _exp, "returned", _got)')).replace(
+    _FINAL_EMIT, _FINAL_EMIT.replace('"candidate_timeouts": _ctime}', '"candidate_timeouts": _ctime, "example": _example}'))
+
+
+_EXAMPLE_BODY = _with_example(_DIFFREF_BODY_V2)
+assert _EXAMPLE_BODY.count("_note(") == 4 and '"example": _example' in _EXAMPLE_BODY
+# Harness 7: harness 4 with an example, for checking labels. The official solution comes with its contract (with_contract), and results are compared by
+# EvalPlus's own rules (evalplus.eval._special_oracle and unsafe_execute), which are looser than == for some problems and for numbers.
+_SAME = r'''
+_SETS = {"similar_elements", "find_char_long", "common_in_nested_lists", "extract_singly", "larg_nnum", "intersection_array", "find_dissimilar", "Diff"}
+_SOME = {"check_str", "text_match_three", "text_starta_endb"}
+def _near(a, b, tol):
+    if isinstance(a, (int, float)) and isinstance(b, (int, float)) and not (isinstance(a, bool) or isinstance(b, bool)):
+        return a == b or abs(a - b) <= tol + 1e-7 * abs(b)
+    if isinstance(a, (list, tuple)) and isinstance(b, (list, tuple)):
+        return len(a) == len(b) and all(_near(x, y, tol) for x, y in zip(a, b))
+    if isinstance(a, dict) and isinstance(b, dict):
+        return a.keys() == b.keys() and all(_near(a[k], b[k], tol) for k in a)
+    return _eq(a, b)
+def _same(args, got, exp):
+    tol = max(_ons.get("_ATOL", 0), 1e-6)
+    try:
+        if _eq(got, exp) or _ENTRY == "are_equivalent" or (_ENTRY == "sum_div" and got == 0):
+            return True
+        if _ENTRY in _SETS:
+            return set(got) == set(exp)
+        if _ENTRY in _SOME:
+            return (got if isinstance(got, bool) else got is not None) == (exp if isinstance(exp, bool) else exp is not None)
+        if _ENTRY == "surface_Area":
+            b, h = args
+            return abs(got - round(b ** 2 + 2 * b * math.sqrt((b / 2) ** 2 + h ** 2))) <= tol
+        if _ENTRY == "digit_distance_nums":
+            x, y = map(str, args); n = max(len(x), len(y))
+            return got == sum(abs(int(p) - int(q)) for p, q in zip(x.zfill(n), y.zfill(n)))
+        if _ENTRY == "find_zero":
+            return abs(sum(c * math.pow(got, i) for i, c in enumerate(args[0]))) <= tol
+        return _near(got, exp, tol)
+    except BaseException:
+        return False
+'''
+_CONTRACT_BODY = _with_example(_OFFICIAL_BODY.replace(_LOOP_START, _SAME + _LOOP_START)).replace("if not _eq(_got, _exp):", "if not _same(_args, _got, _exp):")
+assert _CONTRACT_BODY.count("_note(") == 4 and "__OFFICIAL__" in _CONTRACT_BODY and _CONTRACT_BODY.count("_same(") == 2
+
+_BODIES = {("diffref", 7): _CONTRACT_BODY, ("diffref", 6): _EXAMPLE_BODY, ("diffref", 5): _OFFICIAL_STRICT_BODY, ("diffref", 4): _OFFICIAL_BODY, ("diffref", 3): _STRICT_BODY, ("agree", 2): _AGREE_BODY, ("selftest", 1): _SELFTEST_BODY, ("diffref", 1): _DIFFREF_BODY,
            ("selftest", 2): _SELFTEST_BODY_V2, ("diffref", 2): _DIFFREF_BODY_V2,
            ("diffperf", 2): _DIFFPERF_BODY}
+
+
+def with_contract(problem: dict) -> str:
+    """The official solution with the benchmark's validity rule as the first lines of the function: an invalid input raises an exception, and the
+    harness skips every input that the reference cannot evaluate. The problem's tolerance for numbers comes along as _ATOL."""
+    tail = f"\n_ATOL = {float(problem.get('atol') or 0)!r}\n"
+    if "def " + problem["entry_point"] not in problem["canonical_solution"]:  # HumanEval: the solution is only the body
+        return problem["prompt"] + problem["contract"] + problem["canonical_solution"] + tail
+    lines = problem["canonical_solution"].split("\n")
+    i = next(i for i, x in enumerate(lines) if re.match(rf"def {re.escape(problem['entry_point'])}\b", x))
+    return "\n".join(lines[:i + 1] + [problem["contract"].strip("\n")] + lines[i + 1:]) + tail
 
 
 def build_script(kind: str, solution: str, artefact: str, entry_point: str, nonce: str,
                  harness: int = 1, imports: str = "", official: str | None = None) -> str:
     body = _BODIES[(kind, harness)]
-    if harness in (4, 5):
+    if harness in (4, 5, 7):
         if not official:
-            raise ValueError("harnesses 4 and 5 need the official solution")
+            raise ValueError("harnesses 4, 5 and 7 need the official solution")
         body = body.replace("__OFFICIAL__", ascii(official))
     values = {"NONCE": nonce, "SOL": solution, "ART": artefact, "ENTRY": entry_point,
               "IMPORTS": imports if harness >= 2 else ""}

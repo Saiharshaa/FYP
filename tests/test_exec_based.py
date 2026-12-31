@@ -145,6 +145,45 @@ def test_official_strict_harness_makes_both_changes():
             assert decide("diffref", parse_result(p.stdout, "@@n@@")) is want, (sol, harness)
 
 
+def test_contract_harness_only_counts_valid_inputs():
+    from verifier.strategies.exec_based import with_contract
+    he = {"entry_point": "half", "prompt": 'def half(n):\n    """Half of an even number."""\n', "contract": '\n    assert n % 2 == 0, "invalid inputs"\n', "canonical_solution": "    return n // 2\n"}
+    mb = {"entry_point": "half", "prompt": '"""Half of an even number."""\n', "contract": '\n  assert n % 2 == 0, "invalid inputs"\n', "canonical_solution": "\ndef half(n):\n  return n // 2\n"}
+    art = "def reference(n):\n    return 'wrong'\n\ndef gen_inputs():\n    return [(3,), (100,), (4,)]\n"
+    odd_differs, even_differs = "def half(n):\n    return n / 2\n", "def half(n):\n    return n // 2 if n < 10 else 0\n"
+    for prob in (he, mb):
+        for sol, want, example in ((odd_differs, True, None), (even_differs, False, {"args": "100", "expected": "50", "how": "returned", "got": "0"})):
+            script = build_script("diffref", sol, art, "half", "@@n@@", harness=7, official=with_contract(prob))
+            r = parse_result(subprocess.run([sys.executable, "-c", script], capture_output=True, text=True, timeout=60).stdout, "@@n@@")
+            assert decide("diffref", r) is want and r["example"] == example and (r["n_inputs"], r["n_valid"]) == (3, 2), (sol, r)
+
+
+def test_contract_harness_compares_as_the_benchmark_does():
+    """EvalPlus compares some problems by special rules and numbers with a tolerance. Harness 4 does not, harness 7 must."""
+    from evalplus.data import get_human_eval_plus, get_mbpp_plus
+    from evalplus.eval import _special_oracle as oracle
+    from verifier.strategies import exec_based
+    names = {p["entry_point"] for p in [*get_mbpp_plus().values(), *get_human_eval_plus().values()]}
+    rules = {}; exec(exec_based._SAME.split("def _near")[0], rules)
+    assert rules["_SETS"] == set(oracle.MBPP_OUTPUT_SET_EQ_TASKS) and rules["_SOME"] == set(oracle.MBPP_OUTPUT_NOT_NONE_TASKS)
+    assert {"surface_Area", "digit_distance_nums", "find_zero"} <= names  # are_equivalent and sum_div are no longer part of MBPP+
+    cases = [  # entry point, official answer, tolerance, answer of the program, inputs, equal by the benchmark's rule?
+        ("Diff", "[1, 2, 2]", 0, "(2, 1)", "(0,)", True), ("Diff", "[1, 2]", 0, "[1]", "(0,)", False), ("other", "[1, 2]", 0, "[2, 1]", "(0,)", False),
+        ("check_str", "__import__('re').search('a', 'a')", 0, "__import__('re').search('a', 'a')", "(0,)", True), ("check_str", "None", 0, "False", "(0,)", True),
+        ("check_str", "None", 0, "True", "(0,)", False), ("sum_div", "5", 0, "0", "(0,)", True), ("sum_div", "5", 0, "4", "(0,)", False),
+        ("are_equivalent", "True", 0, "False", "(0,)", True), ("surface_Area", "33", 0, "40", "(4, 2)", False), ("surface_Area", "1", 0, "39", "(4, 2)", True),
+        ("digit_distance_nums", "0", 0, "6", "(1, 25)", True), ("digit_distance_nums", "0", 0, "5", "(1, 25)", False),
+        ("find_zero", "-0.5", 1e-4, "-0.50001", "([1, 2],)", True), ("find_zero", "-0.5", 1e-4, "-0.6", "([1, 2],)", False),
+        ("other", "1.0", 0, "1.0000009", "(0,)", True), ("other", "1.0", 0, "1.00005", "(0,)", False), ("other", "[1.0]", 1e-4, "[1.00005]", "(0,)", True),
+        ("other", "0", 0, "False", "(0,)", True), ("other", "'a'", 0, "'b'", "(0,)", False), ("other", "{'a': 1}", 0, "{'a': 1.0}", "(0,)", True)]
+    for name, official, tol, got, inputs, want in cases:
+        prob = {"entry_point": name, "prompt": "", "contract": "\n  assert True\n", "canonical_solution": f"\ndef {name}(*a):\n  return {official}\n", "atol": tol}
+        script = build_script("diffref", f"def {name}(*a):\n    return {got}\n", f"def reference(*a):\n    return 0\n\ndef gen_inputs():\n    return [{inputs}]\n", name, "@@n@@",
+                              harness=7, official=exec_based.with_contract(prob))
+        r = parse_result(subprocess.run([sys.executable, "-c", script], capture_output=True, text=True, timeout=60).stdout, "@@n@@")
+        assert decide("diffref", r) is want, (name, official, got, r)
+
+
 def test_other_harnesses_ignore_the_official_solution():
     for kind, h in (("diffref", 1), ("diffref", 2), ("diffref", 3), ("selftest", 2), ("diffperf", 2), ("agree", 2)):
         assert build_script(kind, "s", "a", "f", "n", harness=h, official="secret") == build_script(kind, "s", "a", "f", "n", harness=h)
@@ -252,3 +291,21 @@ def test_v2_registry():
     assert s2.template_sha256 == EXEC_STRATEGIES["selftest"].template_sha256
     assert d2.artefact_strategy == "diffref-v2" and d2.harness == 2 and d2.max_tokens == 1536
     assert "never the expected result" in d2.template.replace("\\\n", "")
+
+
+def test_example_harness_gives_the_same_verdicts_and_the_shortest_failing_call():
+    art = "def reference(xs, k):\n    return sorted(xs)[:k]\ndef gen_inputs():\n    return [([5, 4, 3, 2, 1], 2), ([1, 2], 1), ([3, 1], 1), ([2, 2, 1], 3)]\n"
+    want = {
+        "def f(xs, k):\n    return sorted(xs)[:k]\n": None,
+        "def f(xs, k):\n    return xs[:k]\n": {"args": "[3, 1], 1", "expected": "[1]", "how": "returned", "got": "[3]"},
+        "def f(xs, k):\n    return sorted(xs)[k]\n": {"args": "[1, 2], 1", "expected": "[1]", "how": "returned", "got": "2"},
+        "def f(xs, k):\n    return 1 / (len(xs) - 2)\n": {"args": "[1, 2], 1", "expected": "[1]", "how": "raised", "got": "ZeroDivisionError"},
+        "def f(xs, k):\n    while xs[0] == 3: pass\n    return sorted(xs)[:k]\n": {"args": "[3, 1], 1", "expected": "[1]", "how": "timeout", "got": ""},
+    }
+    for sol, example in want.items():
+        out = {}
+        for harness in (2, 6):
+            p = subprocess.run([sys.executable, "-c", build_script("diffref", sol, art, "f", "@@n@@", harness=harness)], capture_output=True, text=True, timeout=60)
+            out[harness] = parse_result(p.stdout, "@@n@@")
+        assert out[6].pop("example") == example and out[2] == out[6], sol
+        assert decide("diffref", out[2]) == decide("diffref", out[6]) == (example is None)

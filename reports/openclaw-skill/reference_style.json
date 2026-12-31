@@ -1,0 +1,771 @@
+{
+ "7B, harness, held-out": {
+  "references": 362,
+  "median": 5.0,
+  "mean": 5.428176795580111,
+  "one statement": {
+   "share": 0.2430939226519337,
+   "ci": [
+    0.17134637469737415,
+    0.3185595567867036
+   ],
+   "n": 362
+  },
+  "right, one statement": {
+   "share": 0.8863636363636364,
+   "ci": [
+    0.7894736842105263,
+    0.9634146341463414
+   ],
+   "n": 88
+  },
+  "right, more": {
+   "share": 0.8029197080291971,
+   "ci": [
+    0.7325540452014412,
+    0.8664320096269553
+   ],
+   "n": 274
+  },
+  "right": {
+   "share": 0.8232044198895028,
+   "ci": [
+    0.7647018087013198,
+    0.8763736263736264
+   ],
+   "n": 362
+  },
+  "turns": {
+   "turns": 369,
+   "usable": 362,
+   "right": 298
+  }
+ },
+ "7B, OpenClaw skill, held-out": {
+  "references": 242,
+  "median": 1.0,
+  "mean": 3.5,
+  "one statement": {
+   "share": 0.5743801652892562,
+   "ci": [
+    0.4898785425101215,
+    0.6585365853658537
+   ],
+   "n": 242
+  },
+  "right, one statement": {
+   "share": 0.4748201438848921,
+   "ci": [
+    0.36640683797441137,
+    0.5833333333333334
+   ],
+   "n": 139
+  },
+  "right, more": {
+   "share": 0.6504854368932039,
+   "ci": [
+    0.5274725274725275,
+    0.7674418604651163
+   ],
+   "n": 103
+  },
+  "right": {
+   "share": 0.5495867768595041,
+   "ci": [
+    0.4666666666666667,
+    0.6307053941908713
+   ],
+   "n": 242
+  },
+  "turns": {
+   "turns": 369,
+   "usable": 233,
+   "right": 133
+  }
+ },
+ "7B, OpenClaw skill, second version, held-out": {
+  "references": 308,
+  "median": 1.0,
+  "mean": 3.6720779220779223,
+  "one statement": {
+   "share": 0.577922077922078,
+   "ci": [
+    0.49838161348470955,
+    0.6578094946668998
+   ],
+   "n": 308
+  },
+  "right, one statement": {
+   "share": 0.47191011235955055,
+   "ci": [
+    0.36224282956425813,
+    0.577143815915628
+   ],
+   "n": 178
+  },
+  "right, more": {
+   "share": 0.6,
+   "ci": [
+    0.47863247863247865,
+    0.717948717948718
+   ],
+   "n": 130
+  },
+  "right": {
+   "share": 0.525974025974026,
+   "ci": [
+    0.44336569579288027,
+    0.6064542570068746
+   ],
+   "n": 308
+  },
+  "turns": {
+   "turns": 369,
+   "usable": 299,
+   "right": 162
+  }
+ },
+ "Haiku, OpenClaw skill, held-out": {
+  "references": 367,
+  "median": 8,
+  "mean": 9.574931880108991,
+  "one statement": {
+   "share": 0.008174386920980926,
+   "ci": [
+    0.0,
+    0.024657534246575342
+   ],
+   "n": 367
+  },
+  "right, one statement": {
+   "share": 1.0,
+   "ci": [
+    1.0,
+    1.0
+   ],
+   "n": 3
+  },
+  "right, more": {
+   "share": 0.9395604395604396,
+   "ci": [
+    0.9005455992409055,
+    0.9726775956284153
+   ],
+   "n": 364
+  },
+  "right": {
+   "share": 0.9400544959128065,
+   "ci": [
+    0.9016393442622951,
+    0.9728260869565217
+   ],
+   "n": 367
+  },
+  "turns": {
+   "turns": 369,
+   "usable": 367,
+   "right": 345
+  }
+ },
+ "7B, harness, pilot": {
+  "references": 119,
+  "median": 6,
+  "mean": 5.697478991596639,
+  "one statement": {
+   "share": 0.18487394957983194,
+   "ci": [
+    0.07563025210084033,
+    0.30833333333333335
+   ],
+   "n": 119
+  },
+  "right, one statement": {
+   "share": 0.6363636363636364,
+   "ci": [
+    0.2727272727272727,
+    1.0
+   ],
+   "n": 22
+  },
+  "right, more": {
+   "share": 0.845360824742268,
+   "ci": [
+    0.75,
+    0.9285714285714286
+   ],
+   "n": 97
+  },
+  "right": {
+   "share": 0.8067226890756303,
+   "ci": [
+    0.7033050847457628,
+    0.8991596638655462
+   ],
+   "n": 119
+  },
+  "turns": {
+   "turns": 120,
+   "usable": 118,
+   "right": 96
+  }
+ },
+ "7B, OpenClaw with the prompt in the message, pilot": {
+  "references": 110,
+  "median": 6.0,
+  "mean": 6.0181818181818185,
+  "one statement": {
+   "share": 0.20909090909090908,
+   "ci": [
+    0.08333333333333333,
+    0.34234234234234234
+   ],
+   "n": 110
+  },
+  "right, one statement": {
+   "share": 0.7391304347826086,
+   "ci": [
+    0.4,
+    1.0
+   ],
+   "n": 23
+  },
+  "right, more": {
+   "share": 0.8620689655172413,
+   "ci": [
+    0.7586112163698371,
+    0.9468085106382979
+   ],
+   "n": 87
+  },
+  "right": {
+   "share": 0.8363636363636363,
+   "ci": [
+    0.7333333333333333,
+    0.9252336448598131
+   ],
+   "n": 110
+  },
+  "turns": {
+   "turns": 120,
+   "usable": 105,
+   "right": 92
+  }
+ },
+ "7B, OpenClaw after the skill is loaded, pilot": {
+  "references": 118,
+  "median": 4.0,
+  "mean": 4.110169491525424,
+  "one statement": {
+   "share": 0.4576271186440678,
+   "ci": [
+    0.3135593220338983,
+    0.6050420168067226
+   ],
+   "n": 118
+  },
+  "right, one statement": {
+   "share": 0.48148148148148145,
+   "ci": [
+    0.2641509433962264,
+    0.6896551724137931
+   ],
+   "n": 54
+  },
+  "right, more": {
+   "share": 0.765625,
+   "ci": [
+    0.6415094339622641,
+    0.8833333333333333
+   ],
+   "n": 64
+  },
+  "right": {
+   "share": 0.635593220338983,
+   "ci": [
+    0.5169420903954802,
+    0.7478991596638656
+   ],
+   "n": 118
+  },
+  "turns": {
+   "turns": 120,
+   "usable": 118,
+   "right": 75
+  }
+ },
+ "7B, OpenClaw after the skill is loaded, plain steps asked for, pilot": {
+  "references": 118,
+  "median": 6.0,
+  "mean": 6.338983050847458,
+  "one statement": {
+   "share": 0.07627118644067797,
+   "ci": [
+    0.00847457627118644,
+    0.16101694915254236
+   ],
+   "n": 118
+  },
+  "right, one statement": {
+   "share": 0.6666666666666666,
+   "ci": [
+    0.0,
+    1.0
+   ],
+   "n": 9
+  },
+  "right, more": {
+   "share": 0.7522935779816514,
+   "ci": [
+    0.633921941301273,
+    0.8571428571428571
+   ],
+   "n": 109
+  },
+  "right": {
+   "share": 0.7457627118644068,
+   "ci": [
+    0.6271186440677966,
+    0.8534795903330381
+   ],
+   "n": 118
+  },
+  "turns": {
+   "turns": 120,
+   "usable": 113,
+   "right": 88
+  }
+ },
+ "7B, OpenClaw agent with AGENTS.md, pilot": {
+  "references": 93,
+  "median": 6,
+  "mean": 5.612903225806452,
+  "one statement": {
+   "share": 0.22580645161290322,
+   "ci": [
+    0.0989010989010989,
+    0.36363636363636365
+   ],
+   "n": 93
+  },
+  "right, one statement": {
+   "share": 0.8571428571428571,
+   "ci": [
+    0.625,
+    1.0
+   ],
+   "n": 21
+  },
+  "right, more": {
+   "share": 0.8472222222222222,
+   "ci": [
+    0.725,
+    0.953125
+   ],
+   "n": 72
+  },
+  "right": {
+   "share": 0.8494623655913979,
+   "ci": [
+    0.7472527472527473,
+    0.9418604651162791
+   ],
+   "n": 93
+  },
+  "turns": {
+   "turns": 120,
+   "usable": 93,
+   "right": 79
+  }
+ },
+ "7B, OpenClaw agent with AGENTS.md, pilot, first run": {
+  "references": 86,
+  "median": 5.5,
+  "mean": 5.546511627906977,
+  "one statement": {
+   "share": 0.23255813953488372,
+   "ci": [
+    0.1,
+    0.3764705882352941
+   ],
+   "n": 86
+  },
+  "right, one statement": {
+   "share": 0.85,
+   "ci": [
+    0.6153846153846154,
+    1.0
+   ],
+   "n": 20
+  },
+  "right, more": {
+   "share": 0.8333333333333334,
+   "ci": [
+    0.7014925373134329,
+    0.9506223436551304
+   ],
+   "n": 66
+  },
+  "right": {
+   "share": 0.8372093023255814,
+   "ci": [
+    0.7272727272727273,
+    0.9347896668548842
+   ],
+   "n": 86
+  },
+  "turns": {
+   "turns": 120,
+   "usable": 86,
+   "right": 72
+  }
+ },
+ "7B, OpenClaw agent with AGENTS.md, pilot, the task's function name accepted": {
+  "references": 117,
+  "median": 6,
+  "mean": 5.769230769230769,
+  "one statement": {
+   "share": 0.21367521367521367,
+   "ci": [
+    0.09482758620689655,
+    0.3445378151260504
+   ],
+   "n": 117
+  },
+  "right, one statement": {
+   "share": 0.88,
+   "ci": [
+    0.6666666666666666,
+    1.0
+   ],
+   "n": 25
+  },
+  "right, more": {
+   "share": 0.8369565217391305,
+   "ci": [
+    0.7346809609919918,
+    0.9247311827956989
+   ],
+   "n": 92
+  },
+  "right": {
+   "share": 0.8461538461538461,
+   "ci": [
+    0.7565217391304347,
+    0.923728813559322
+   ],
+   "n": 117
+  },
+  "turns": {
+   "turns": 120,
+   "usable": 117,
+   "right": 99
+  }
+ },
+ "7B, OpenClaw skill, third version, held-out": {
+  "references": 365,
+  "median": 5,
+  "mean": 6.2246575342465755,
+  "one statement": {
+   "share": 0.057534246575342465,
+   "ci": [
+    0.027548209366391185,
+    0.09041095890410959
+   ],
+   "n": 365
+  },
+  "right, one statement": {
+   "share": 0.38095238095238093,
+   "ci": [
+    0.15789473684210525,
+    0.6521739130434783
+   ],
+   "n": 21
+  },
+  "right, more": {
+   "share": 0.6686046511627907,
+   "ci": [
+    0.5929203539823009,
+    0.7407433489827855
+   ],
+   "n": 344
+  },
+  "right": {
+   "share": 0.6520547945205479,
+   "ci": [
+    0.5785123966942148,
+    0.7240437158469946
+   ],
+   "n": 365
+  },
+  "turns": {
+   "turns": 369,
+   "usable": 355,
+   "right": 238
+  }
+ },
+ "7B, OpenClaw agent with AGENTS.md, held-out": {
+  "references": 355,
+  "median": 5,
+  "mean": 5.766197183098591,
+  "one statement": {
+   "share": 0.23380281690140844,
+   "ci": [
+    0.16434540389972144,
+    0.3068181818181818
+   ],
+   "n": 355
+  },
+  "right, one statement": {
+   "share": 0.8072289156626506,
+   "ci": [
+    0.6730681818181818,
+    0.918918918918919
+   ],
+   "n": 83
+  },
+  "right, more": {
+   "share": 0.7830882352941176,
+   "ci": [
+    0.7126865671641791,
+    0.8510658599967517
+   ],
+   "n": 272
+  },
+  "right": {
+   "share": 0.7887323943661971,
+   "ci": [
+    0.7277777777777777,
+    0.847457627118644
+   ],
+   "n": 355
+  },
+  "turns": {
+   "turns": 369,
+   "usable": 344,
+   "right": 280
+  }
+ },
+ "same problem and seed": {
+  "more, then more": {
+   "references": 95,
+   "right in the first": 72,
+   "right in the second": 60,
+   "lost": 18
+  },
+  "more, then one": {
+   "references": 80,
+   "right in the first": 68,
+   "right in the second": 22,
+   "lost": 47
+  },
+  "one, then more": {
+   "references": 2,
+   "right in the first": 2,
+   "right in the second": 2,
+   "lost": 0
+  },
+  "one, then one": {
+   "references": 55,
+   "right in the first": 49,
+   "right in the second": 41,
+   "lost": 10
+  }
+ },
+ "right, of all turns": [
+  {
+   "first": "7B, OpenClaw agent with AGENTS.md, pilot",
+   "second": "7B, OpenClaw after the skill is loaded, pilot",
+   "a": 0.6583333333333333,
+   "b": 0.625,
+   "diff": 0.03333333333333333,
+   "ci": [
+    -0.10000000000000002,
+    0.16666666666666666
+   ],
+   "turns": [
+    120,
+    120
+   ]
+  },
+  {
+   "first": "7B, OpenClaw agent with AGENTS.md, pilot, first run",
+   "second": "7B, OpenClaw after the skill is loaded, pilot",
+   "a": 0.6,
+   "b": 0.625,
+   "diff": -0.025,
+   "ci": [
+    -0.16666666666666669,
+    0.11666666666666665
+   ],
+   "turns": [
+    120,
+    120
+   ]
+  },
+  {
+   "first": "7B, OpenClaw agent with AGENTS.md, pilot",
+   "second": "7B, harness, pilot",
+   "a": 0.6583333333333333,
+   "b": 0.8,
+   "diff": -0.14166666666666666,
+   "ci": [
+    -0.2166666666666667,
+    -0.06666666666666668
+   ],
+   "turns": [
+    120,
+    120
+   ]
+  },
+  {
+   "first": "7B, OpenClaw agent with AGENTS.md, pilot, the task's function name accepted",
+   "second": "7B, OpenClaw after the skill is loaded, pilot",
+   "a": 0.825,
+   "b": 0.625,
+   "diff": 0.2,
+   "ci": [
+    0.05,
+    0.35
+   ],
+   "turns": [
+    120,
+    120
+   ]
+  },
+  {
+   "first": "7B, OpenClaw agent with AGENTS.md, pilot, the task's function name accepted",
+   "second": "7B, OpenClaw after the skill is loaded, plain steps asked for, pilot",
+   "a": 0.825,
+   "b": 0.7333333333333333,
+   "diff": 0.09166666666666666,
+   "ci": [
+    -0.025,
+    0.20833333333333331
+   ],
+   "turns": [
+    120,
+    120
+   ]
+  },
+  {
+   "first": "7B, OpenClaw agent with AGENTS.md, pilot, the task's function name accepted",
+   "second": "7B, harness, pilot",
+   "a": 0.825,
+   "b": 0.8,
+   "diff": 0.025000000000000005,
+   "ci": [
+    -0.05,
+    0.10000000000000002
+   ],
+   "turns": [
+    120,
+    120
+   ]
+  },
+  {
+   "first": "7B, OpenClaw after the skill is loaded, plain steps asked for, pilot",
+   "second": "7B, OpenClaw after the skill is loaded, pilot",
+   "a": 0.7333333333333333,
+   "b": 0.625,
+   "diff": 0.10833333333333335,
+   "ci": [
+    0.00833333333333333,
+    0.2166666666666667
+   ],
+   "turns": [
+    120,
+    120
+   ]
+  },
+  {
+   "first": "7B, OpenClaw after the skill is loaded, plain steps asked for, pilot",
+   "second": "7B, harness, pilot",
+   "a": 0.7333333333333333,
+   "b": 0.8,
+   "diff": -0.06666666666666668,
+   "ci": [
+    -0.16666666666666669,
+    0.025000000000000012
+   ],
+   "turns": [
+    120,
+    120
+   ]
+  },
+  {
+   "first": "7B, OpenClaw after the skill is loaded, pilot",
+   "second": "7B, harness, pilot",
+   "a": 0.625,
+   "b": 0.8,
+   "diff": -0.175,
+   "ci": [
+    -0.3,
+    -0.05
+   ],
+   "turns": [
+    120,
+    120
+   ]
+  },
+  {
+   "first": "7B, OpenClaw skill, third version, held-out",
+   "second": "7B, OpenClaw skill, second version, held-out",
+   "a": 0.6449864498644986,
+   "b": 0.43902439024390244,
+   "diff": 0.20596205962059622,
+   "ci": [
+    0.14363143631436312,
+    0.2710027100271003
+   ],
+   "turns": [
+    369,
+    369
+   ]
+  },
+  {
+   "first": "7B, OpenClaw skill, third version, held-out",
+   "second": "7B, harness, held-out",
+   "a": 0.6449864498644986,
+   "b": 0.8075880758807588,
+   "diff": -0.16260162601626016,
+   "ci": [
+    -0.22493224932249323,
+    -0.1002710027100271
+   ],
+   "turns": [
+    369,
+    369
+   ]
+  },
+  {
+   "first": "7B, OpenClaw agent with AGENTS.md, held-out",
+   "second": "7B, OpenClaw skill, third version, held-out",
+   "a": 0.7588075880758808,
+   "b": 0.6449864498644986,
+   "diff": 0.1138211382113821,
+   "ci": [
+    0.048780487804878044,
+    0.17886178861788618
+   ],
+   "turns": [
+    369,
+    369
+   ]
+  },
+  {
+   "first": "7B, OpenClaw agent with AGENTS.md, held-out",
+   "second": "7B, harness, held-out",
+   "a": 0.7588075880758808,
+   "b": 0.8075880758807588,
+   "diff": -0.04878048780487805,
+   "ci": [
+    -0.09756097560975611,
+    -0.0027100271002709992
+   ],
+   "turns": [
+    369,
+    369
+   ]
+  }
+ ]
+}

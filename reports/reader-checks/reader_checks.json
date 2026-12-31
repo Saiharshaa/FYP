@@ -1,0 +1,507 @@
+{
+ "self-tests with a lower bar": {
+  "pilot, by bar": {
+   "0.5": {
+    "far": 0.5717948717948718,
+    "frr": 0.15432098765432098,
+    "mcc": 0.29895605077704923
+   },
+   "0.6": {
+    "far": 0.48717948717948717,
+    "frr": 0.19876543209876543,
+    "mcc": 0.32073477895668306
+   },
+   "0.7": {
+    "far": 0.3076923076923077,
+    "frr": 0.23703703703703705,
+    "mcc": 0.438223136361796
+   },
+   "0.8": {
+    "far": 0.18205128205128204,
+    "frr": 0.32469135802469135,
+    "mcc": 0.46226675067651046
+   },
+   "0.9": {
+    "far": 0.1076923076923077,
+    "frr": 0.5061728395061729,
+    "mcc": 0.3749454420717856
+   },
+   "1.0": {
+    "far": 0.06153846153846154,
+    "frr": 0.5592592592592592,
+    "mcc": 0.3815410875107994
+   }
+  },
+  "best on the pilot": 0.8,
+  "HumanEval+ held-out, seed 0": {
+   "all have to pass": {
+    "far": 0.026476578411405296,
+    "frr": 0.6265223274695535,
+    "mcc": 0.4008206392362107
+   },
+   "best bar of the pilot": {
+    "far": 0.17515274949083504,
+    "frr": 0.39648173207036536,
+    "mcc": 0.42344201004565013
+   },
+   "reference": {
+    "far": 0.164969450101833,
+    "frr": 0.07848443843031123,
+    "mcc": 0.7631289978444376
+   },
+   "reading": {
+    "far": 0.4745417515274949,
+    "frr": 0.05953991880920163,
+    "mcc": 0.5301457717800315
+   },
+   "reference minus best bar": {
+    "diff": 0.3396869877987874,
+    "ci": [
+     0.20303415614636552,
+     0.4766908888774863
+    ]
+   },
+   "reading minus best bar": {
+    "diff": 0.1067037617343814,
+    "ci": [
+     -0.04051698719645056,
+     0.2539046283496685
+    ]
+   },
+   "reading minus all have to pass": {
+    "diff": 0.12932513254382083,
+    "ci": [
+     -0.012083397899014758,
+     0.2681494185217941
+    ]
+   }
+  },
+  "HumanEval+ held-out, three seeds": {
+   "all have to pass": {
+    "far": 0.03326544467073999,
+    "frr": 0.5760036084799278,
+    "mcc": 0.4320177511315475
+   },
+   "best bar of the pilot": {
+    "far": 0.17651052274270196,
+    "frr": 0.31303563373928733,
+    "mcc": 0.5002529750438841
+   },
+   "reference": {
+    "far": 0.15953835709436523,
+    "frr": 0.09336941813261164,
+    "mcc": 0.7495771521435947
+   },
+   "reading": {
+    "far": 0.4894772572980312,
+    "frr": 0.05412719891745602,
+    "mcc": 0.5261346186354999
+   },
+   "reference minus best bar": {
+    "diff": 0.24932417709971055,
+    "ci": [
+     0.1328326433551559,
+     0.3635756702207958
+    ]
+   },
+   "reading minus best bar": {
+    "diff": 0.02588164359161582,
+    "ci": [
+     -0.10077919853824953,
+     0.1507579954492372
+    ]
+   },
+   "reading minus all have to pass": {
+    "diff": 0.09411686750395243,
+    "ci": [
+     -0.034054298021256306,
+     0.2191363669347494
+    ]
+   }
+  },
+  "MBPP+ first 100, seed 0": {
+   "all have to pass": {
+    "far": 0.07294117647058823,
+    "frr": 0.4765217391304348,
+    "mcc": 0.47293522099095847
+   },
+   "best bar of the pilot": {
+    "far": 0.17176470588235293,
+    "frr": 0.22434782608695653,
+    "mcc": 0.5974866243884354
+   },
+   "reference": {
+    "far": 0.18352941176470589,
+    "frr": 0.15130434782608695,
+    "mcc": 0.6634458870998126
+   },
+   "reading": {
+    "far": 0.4588235294117647,
+    "frr": 0.08521739130434783,
+    "mcc": 0.5025560682837147
+   },
+   "reference minus best bar": {
+    "diff": 0.0659592627113772,
+    "ci": [
+     -0.09830363068180836,
+     0.22830300970881262
+    ]
+   },
+   "reading minus best bar": {
+    "diff": -0.09493055610472068,
+    "ci": [
+     -0.24612136587996172,
+     0.05952157170787846
+    ]
+   },
+   "reading minus all have to pass": {
+    "diff": 0.029620847292756214,
+    "ci": [
+     -0.12864304539333513,
+     0.18630585128332183
+    ]
+   }
+  },
+  "MBPP+ first 100, three seeds": {
+   "all have to pass": {
+    "far": 0.0603921568627451,
+    "frr": 0.5026086956521739,
+    "mcc": 0.4664062896373686
+   },
+   "best bar of the pilot": {
+    "far": 0.16705882352941176,
+    "frr": 0.24289855072463767,
+    "mcc": 0.5834136861298685
+   },
+   "reference": {
+    "far": 0.1952941176470588,
+    "frr": 0.18028985507246376,
+    "mcc": 0.6210289641466469
+   },
+   "reading": {
+    "far": 0.47137254901960784,
+    "frr": 0.06666666666666667,
+    "mcc": 0.5187067256951456
+   },
+   "reference minus best bar": {
+    "diff": 0.03761527801677833,
+    "ci": [
+     -0.09900855333669531,
+     0.17684036629188027
+    ]
+   },
+   "reading minus best bar": {
+    "diff": -0.0647069604347229,
+    "ci": [
+     -0.1912958021507709,
+     0.06102917470111701
+    ]
+   },
+   "reading minus all have to pass": {
+    "diff": 0.05230043605777707,
+    "ci": [
+     -0.08137799757611801,
+     0.18346845559034805
+    ]
+   }
+  }
+ },
+ "errors of Claude Haiku's code": {
+  "the examples": {
+   "missed": 73,
+   "wrong": 83,
+   "share": 0.8795180722891566,
+   "ci": [
+    0.625,
+    1.0
+   ],
+   "problems": 13,
+   "problems where some are caught": 1
+  },
+  "7B, checked reference": {
+   "missed": 62,
+   "wrong": 83,
+   "share": 0.7469879518072289,
+   "ci": [
+    0.44155844155844154,
+    1.0
+   ],
+   "problems": 13,
+   "problems where some are caught": 3
+  },
+  "7B, reading": {
+   "missed": 62,
+   "wrong": 83,
+   "share": 0.7469879518072289,
+   "ci": [
+    0.5728794642857142,
+    0.9024390243902439
+   ],
+   "problems": 13,
+   "problems where some are caught": 6
+  },
+  "7B, reference": {
+   "missed": 38,
+   "wrong": 83,
+   "share": 0.4578313253012048,
+   "ci": [
+    0.14285714285714285,
+    0.7796749860309181
+   ],
+   "problems": 13,
+   "problems where some are caught": 7
+  },
+  "7B, reading, LiveCodeBench": {
+   "missed": 6,
+   "wrong": 30,
+   "share": 0.2,
+   "ci": [
+    0.04,
+    0.45
+   ],
+   "problems": 10,
+   "problems where some are caught": 8
+  },
+  "7B, reference, LiveCodeBench": {
+   "missed": 14,
+   "wrong": 30,
+   "share": 0.4666666666666667,
+   "ci": [
+    0.0,
+    0.7727272727272727
+   ],
+   "problems": 10,
+   "problems where some are caught": 9
+  },
+  "Claude Opus, reading": {
+   "missed": 63,
+   "wrong": 83,
+   "share": 0.7590361445783133,
+   "ci": [
+    0.5,
+    0.9294117647058824
+   ],
+   "problems": 13,
+   "problems where some are caught": 8
+  },
+  "Claude Opus, reference": {
+   "missed": 57,
+   "wrong": 83,
+   "share": 0.6867469879518072,
+   "ci": [
+    0.3809222423146474,
+    0.9394030668127052
+   ],
+   "problems": 13,
+   "problems where some are caught": 7
+  },
+  "Claude Opus, reading, LiveCodeBench": {
+   "missed": 11,
+   "wrong": 30,
+   "share": 0.36666666666666664,
+   "ci": [
+    0.0,
+    0.7209302325581395
+   ],
+   "problems": 10,
+   "problems where some are caught": 9
+  },
+  "Claude Opus, reference, LiveCodeBench": {
+   "missed": 12,
+   "wrong": 30,
+   "share": 0.4,
+   "ci": [
+    0.0,
+    0.7647058823529411
+   ],
+   "problems": 10,
+   "problems where some are caught": 8
+  }
+ },
+ "what Claude's references accept, by problem": {
+  "Claude Haiku": {
+   "false accepts": 90,
+   "problems": 7,
+   "most": [
+    [
+     "HumanEval/22",
+     30
+    ],
+    [
+     "HumanEval/148",
+     27
+    ],
+    [
+     "HumanEval/55",
+     18
+    ],
+    [
+     "HumanEval/122",
+     7
+    ],
+    [
+     "HumanEval/78",
+     3
+    ],
+    [
+     "HumanEval/154",
+     3
+    ]
+   ],
+   "share of the first three problems": 0.8333333333333334
+  },
+  "Claude Sonnet": {
+   "false accepts": 100,
+   "problems": 7,
+   "most": [
+    [
+     "HumanEval/22",
+     30
+    ],
+    [
+     "HumanEval/148",
+     27
+    ],
+    [
+     "HumanEval/55",
+     18
+    ],
+    [
+     "HumanEval/122",
+     10
+    ],
+    [
+     "HumanEval/76",
+     6
+    ],
+    [
+     "HumanEval/124",
+     6
+    ]
+   ],
+   "share of the first three problems": 0.75
+  },
+  "Claude Opus": {
+   "false accepts": 98,
+   "problems": 9,
+   "most": [
+    [
+     "HumanEval/22",
+     30
+    ],
+    [
+     "HumanEval/44",
+     27
+    ],
+    [
+     "HumanEval/148",
+     27
+    ],
+    [
+     "HumanEval/76",
+     4
+    ],
+    [
+     "HumanEval/124",
+     3
+    ],
+    [
+     "HumanEval/78",
+     3
+    ]
+   ],
+   "share of the first three problems": 0.8571428571428571
+  }
+ },
+ "obvious bugs that Claude's references accept": {
+  "Claude Haiku": {
+   "obvious bugs": 1317,
+   "all": 34,
+   "HumanEval/148": 27
+  },
+  "Claude Sonnet": {
+   "obvious bugs": 1317,
+   "all": 34,
+   "HumanEval/148": 27
+  },
+  "Claude Opus": {
+   "obvious bugs": 1317,
+   "all": 30,
+   "HumanEval/148": 27
+  }
+ },
+ "choosing one of Claude Haiku's programs": {
+  "the examples": {
+   "right": 0.932520325203252,
+   "random": 0.932520325203252,
+   "best": 0.9512195121951219,
+   "minus random": 0.0,
+   "ci": [
+    0.0,
+    0.0
+   ],
+   "problems": 123,
+   "problems with right and wrong programs": 7
+  },
+  "7B, reading": {
+   "right": 0.9317073170731707,
+   "random": 0.932520325203252,
+   "best": 0.9512195121951219,
+   "minus random": -0.0008130081300813016,
+   "ci": [
+    -0.011111111111111072,
+    0.006504065040650375
+   ],
+   "problems": 123,
+   "problems with right and wrong programs": 7
+  },
+  "7B, reference": {
+   "right": 0.9333333333333335,
+   "random": 0.932520325203252,
+   "best": 0.9512195121951219,
+   "minus random": 0.0008130081300813006,
+   "ci": [
+    0.0,
+    0.0024390243902439046
+   ],
+   "problems": 123,
+   "problems with right and wrong programs": 7
+  },
+  "7B, checked reference": {
+   "right": 0.9333333333333335,
+   "random": 0.932520325203252,
+   "best": 0.9512195121951219,
+   "minus random": 0.0008130081300813006,
+   "ci": [
+    0.0,
+    0.0024390243902439046
+   ],
+   "problems": 123,
+   "problems with right and wrong programs": 7
+  },
+  "Claude Opus, reading": {
+   "right": 0.9332171893147502,
+   "random": 0.932520325203252,
+   "best": 0.9512195121951219,
+   "minus random": 0.0006968641114982568,
+   "ci": [
+    -0.009756097560975618,
+    0.00859465737514509
+   ],
+   "problems": 123,
+   "problems with right and wrong programs": 7
+  },
+  "Claude Opus, reference": {
+   "right": 0.932520325203252,
+   "random": 0.932520325203252,
+   "best": 0.9512195121951219,
+   "minus random": -9.026203452237046e-19,
+   "ci": [
+    -0.010569105691056846,
+    0.007317073170731714
+   ],
+   "problems": 123,
+   "problems with right and wrong programs": 7
+  }
+ }
+}

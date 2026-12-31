@@ -21,6 +21,7 @@ Q = {  # report folder: (verification run, reference runs, corpus)
     "pilot-mac-x14b": ("verify-pilot-mac-x14b", ["gen-pilot-mac-x14b"], "pilot-mac-q15b"),
     "heldout-mac-x7b": ("verify-heldout-mac-x7b", ["gen-heldout-mac-x7b", "gen-heldout-mac-x7b-perf"], "heldout-mac-q15b"),
     "heldout-mac-xds": ("verify-heldout-mac-xds", ["gen-heldout-mac-xds"], "heldout-mac-q15b"),
+    "heldout-mac-x14b": ("verify-heldout-mac-x14b", ["gen-heldout-mac-x14b"], "heldout-mac-q15b"),
     "mbpp100-mac-x7b": ("verify-mbpp100-mac-x7b", ["gen-mbpp100-mac-x7b", "gen-mbpp100-mac-x7b-perf"], "mbpp100-mac-q15b"),
     "lcb50-mac-x7b": ("verify-lcb50-mac-x7b", ["gen-lcb50-mac-x7b"], "lcb50-mac-q15b"),
     "heldout-claude": ("verify-heldout-claude", ["gen-heldout-claude"], "heldout-mac-q15b"),
@@ -32,6 +33,7 @@ Q = {  # report folder: (verification run, reference runs, corpus)
 ONLY_REPORT = {
     "mbpp150-unseen/x7b": "verify-mbpp150-unseen-x7b", "mbpp150-unseen/x14b": "verify-mbpp150-unseen-x14b",
     "mbpp126-rest/x7b": "verify-mbpp126-rest-x7b", "mbpp126-rest/x14b": "verify-mbpp126-rest-x14b",
+    "mbpp150-unseen/xds": "verify-mbpp150-unseen-xds", "mbpp126-rest/xds": "verify-mbpp126-rest-xds",
     **{f"haiku-generator/verify-{c}-haiku-gen-{v}": f"verify-{c}-haiku-gen-{v}" for c in ("heldout", "lcb50") for v in ("x7b", "xopus")},
 }
 SEEDS3 = ["--seeds", "0", "1", "2"]
@@ -64,7 +66,7 @@ def tasks(o):
     for d, v in ONLY_REPORT.items():
         add("report", "--run-id", v, "--out", f"{o}/{d}")
     for d, name in (("heldout-mac-x7b", "H1H2"), ("mbpp100-mac-x7b", "diffref_vs_swapped"), ("pilot-mac-x14b", "diffref_vs_swapped"),
-                    ("lcb50-mac-x7b", "diffref_vs_swapped"), ("heldout-mac-xds", "X1X2")):
+                    ("lcb50-mac-x7b", "diffref_vs_swapped"), ("heldout-mac-xds", "X1X2"), ("heldout-mac-x14b", "M3M4")):
         add("compare", "--run-id", Q[d][0], *REF, *READ, "--seed", 0, "--out", f"{o}/{d}/compare_{name}.json")
     for b, name in (("direct", "direct"), ("direct-swapped", "swapped")):
         add("compare", "--run-id", "verify-heldout-mac-xds", "--a", "diffref-v2-long", "--b", b, "--seed", 0, "--out", f"{o}/heldout-mac-xds/compare_long_vs_{name}.json")
@@ -90,17 +92,57 @@ def tasks(o):
     add("auto_labels", "report", "--out", f"{o}/reference-probe")
     add("second_rater", "agree", "--key", "reports/label-agreement/cases.json", "--rater", "opus56=reports/label-agreement/rater_a.json",
         "sonnet56=reports/label-agreement/rater_b.json", "--out", f"{o}/label-agreement")
-    unseen = {n: [f"verify-mbpp150-unseen-{n}", f"verify-mbpp126-rest-{n}"] for n in ("x7b", "x14b")}
+    unseen = {n: [f"verify-mbpp150-unseen-{n}", f"verify-mbpp126-rest-{n}"] for n in ("x7b", "x14b", "xds")}
     labels = ["reports/mbpp150-unseen/labels.json", "reports/mbpp126-rest/labels.json"]
     add("subtle_confirm", "--run7", unseen["x7b"][0], "--run14", unseen["x14b"][0], "--out", f"{o}/mbpp150-unseen")
     add("screened_confirm", "--run7", *unseen["x7b"], "--run14", *unseen["x14b"], "--labels", *labels, "--out", f"{o}/mbpp276-unseen")
     add("mbpp_confirm", "--runs", *unseen["x7b"], "--labels", *labels, "--earlier", "verify-mbpp100-mac-x7b", "--out", f"{o}/mbpp276-unseen")
+    add("mbpp_confirm", "--runs", *unseen["x14b"], "--labels", *labels, "--out", f"{o}/mbpp276-unseen-x14b")
+    add("mbpp_confirm", "--runs", *unseen["xds"], "--labels", *labels, "--out", f"{o}/mbpp276-unseen-xds")
     add("unseen_robustness", "--out", f"{o}/mbpp276-unseen")
     add("mbpp_seeds", "--out", f"{o}/mbpp276-unseen")
     add("error_model", "--out", f"{o}/error-model")
     add("strict_compare", "--out", f"{o}/error-model")
     add("recall_scan", "--out", f"{o}/error-model")
     add("official_check", "--out", f"{o}/error-model")
+    add("open_models", "--out", f"{o}/open-models")
+    add("share_rule", "--out", f"{o}/error-model")
+    add("solved_split", "--out", f"{o}/error-model")
+    add("threshold_free", "--out", f"{o}/late-checks")
+    add("best_cutoff", "--out", f"{o}/best-cutoff")
+    add("error_costs", "--out", f"{o}/error-costs")
+    add("recall_similarity", "--out", f"{o}/recall-similarity")
+    add("statement_examples", "score", "--out", f"{o}/statement-examples")
+    add("how_many_examples", "--out", f"{o}/statement-examples")
+    add("checked_reference", "score", "--out", f"{o}/checked-reference")
+    add("checked_reference", "older", "--out", f"{o}/checked-reference")
+    add("checked_reference", "seeds", "--out", f"{o}/checked-reference")
+    add("model_vote", "--out", f"{o}/model-vote")
+    add("recite_split", "--out", f"{o}/recite")
+    add("reasoning_order", "--out", f"{o}/reasoning-order")
+    add("seed_draws", "--out", f"{o}/best-cutoff")
+    add("silent_verdicts", "--out", f"{o}/silent-verdicts")
+    add("own_program", "--out", f"{o}/own-program")
+    add("fallback", "--out", f"{o}/fallback")
+    add("openclaw_skill", "--out", f"{o}/openclaw-skill")
+    add("reference_style", "--out", f"{o}/openclaw-skill")
+    add("openclaw_strategies", "--out", f"{o}/openclaw-strategies")
+    add("reader_checks", "--out", f"{o}/reader-checks")
+    add("shared_mistakes", "score", "he", "--out", f"{o}/shared-mistakes")
+    if Path("reports/more-makers/more_makers.json").exists():  # Gemma, Ministral and Phi-4 (V1 to V6), once they have been scored
+        add("more_makers", "--out", f"{o}/more-makers")
+    if (Path("results/gen-examples-refs-team-he") / "exec_records.jsonl").exists():
+        add("openclaw_checked", "score", "--out", f"{o}/openclaw-skill")
+    for key, last in (("pilot", "team-xds-pilot-r2"), ("he", "team-xds-he-r2")):  # the two agents, once their last round is there
+        if (Path("results") / last / "corpus.jsonl").exists():
+            add("team", key, "--out", f"{o}/team")
+            if key == "he":
+                add("team_as_it_stands", key, "--out", f"{o}/team")
+                add("team_example", key, "--out", f"{o}/team")
+                add("team_cost", key, "--out", f"{o}/team")
+                add("team_robust", key, "--out", f"{o}/team")
+                add("team_why", key, "--out", f"{o}/team")
+    add("repair_pipeline", "--out", f"{o}/repair-pipeline")
     add("multiplicity", "--out", f"{o}/multiplicity")
     add("late_checks", "--out", f"{o}/late-checks")
     T.sort(key=lambda t: t[0] not in ("second_rater", "mbpp_seeds", "unseen_robustness"))  # the slowest first: 2-3 minutes each
@@ -157,7 +199,7 @@ def main():
     ap.add_argument("--only", help="only commands whose arguments contain this text, e.g. a run name or a report folder")
     a = ap.parse_args()
     bad = 0
-    for d in [*Q, *ONLY_REPORT, "review-tables", "subtle-review", "mbpp276-unseen", "mbpp150-unseen", "label-agreement", "reference-probe", "error-model"]:
+    for d in [*Q, *ONLY_REPORT, "review-tables", "subtle-review", "mbpp276-unseen", "mbpp276-unseen-x14b", "mbpp276-unseen-xds", "mbpp150-unseen", "label-agreement", "reference-probe", "error-model"]:
         Path(a.out, d).mkdir(parents=True, exist_ok=True)
     if Path(a.out).resolve() != Path("reports").resolve():
         shutil.copy("reports/subtle-review/labels.json", Path(a.out, "subtle-review"))

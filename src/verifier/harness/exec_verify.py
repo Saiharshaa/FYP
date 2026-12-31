@@ -34,7 +34,7 @@ from verifier.config import load_config
 from verifier.harness.runlog import LogRecord, RunLog, Task, _now, execute as run_tasks
 from verifier.harness.verify import _record_meta, load_corpus
 from verifier.strategies.exec_based import (EXEC_STRATEGIES, build_script, decide,
-                                            extract_code, parse_result, problem_imports)
+                                            extract_code, parse_result, problem_imports, with_contract)
 
 ARTEFACT = "*"  # candidate_id of a problem-level artefact
 SANDBOX_TIMEOUT_S = 300.0  # whole process; per-call limits inside the script
@@ -103,13 +103,14 @@ def execute_stage(results: str, gen_run: str, sandbox=None, memory_mb: int = 409
             code = extract_code(a.response)
             imports = problem_imports(prob["prompt"])
             official = prob["prompt"] + prob["canonical_solution"] if prob.get("canonical_solution") else None
+            reference = with_contract(prob) if strat.harness == 7 else official
             cands = by_problem[a.problem_id]
             k = len(cands)
 
             def run(solution: str) -> tuple[dict | None, dict]:
                 nonce = "@@" + secrets.token_hex(16) + "@@"
                 script = build_script(strat.kind, solution, code, prob["entry_point"], nonce,
-                                      harness=strat.harness, imports=imports, official=official)
+                                      harness=strat.harness, imports=imports, official=reference)
                 res = sandbox.run(script, SANDBOX_TIMEOUT_S, memory_mb)
                 return parse_result(res["stdout"], nonce), res
 

@@ -8,7 +8,8 @@
     "problems": 123,
     "p": 0.0001799982000179998,
     "confirmed": true,
-    "p_holm": 0.0030599694003059967,
+    "met": false,
+    "p_holm": 0.0061199388006119935,
     "survives": true
   },
   "H2": {
@@ -20,7 +21,8 @@
     "problems": 123,
     "p": 1.999980000199998e-05,
     "confirmed": true,
-    "p_holm": 0.0005199948000519996,
+    "met": false,
+    "p_holm": 0.001039989600103999,
     "survives": true
   },
   "H3": {
@@ -32,7 +34,8 @@
     "problems": 123,
     "p": 1.999980000199998e-05,
     "confirmed": true,
-    "p_holm": 0.0005199948000519996,
+    "met": false,
+    "p_holm": 0.001039989600103999,
     "survives": true
   },
   "P1": {
@@ -44,6 +47,7 @@
     "problems": 9,
     "p": 0.3132168678313217,
     "confirmed": false,
+    "met": false,
     "p_holm": 1.0,
     "survives": false
   },
@@ -56,6 +60,7 @@
     "problems": 123,
     "p": 0.16293837061629385,
     "confirmed": false,
+    "met": false,
     "p_holm": 1.0,
     "survives": false
   },
@@ -68,7 +73,8 @@
     "problems": 123,
     "p": 0.002299977000229998,
     "confirmed": false,
-    "p_holm": 0.02989970100298997,
+    "met": false,
+    "p_holm": 0.06327936720632793,
     "survives": false
   },
   "F1": {
@@ -80,6 +86,7 @@
     "problems": 123,
     "p": 0.950350496495035,
     "confirmed": false,
+    "met": false,
     "p_holm": 1.0,
     "survives": false
   },
@@ -92,6 +99,7 @@
     "problems": 123,
     "p": 0.44217557824421755,
     "confirmed": false,
+    "met": false,
     "p_holm": 1.0,
     "survives": false
   },
@@ -104,7 +112,8 @@
     "problems": 123,
     "p": 0.007899921000789992,
     "confirmed": true,
-    "p_holm": 0.0928790712092879,
+    "met": false,
+    "p_holm": 0.1934980650193498,
     "survives": false
   },
   "R1": {
@@ -116,7 +125,8 @@
     "problems": 100,
     "p": 0.02173978260217398,
     "confirmed": true,
-    "p_holm": 0.2173978260217398,
+    "met": false,
+    "p_holm": 0.47827521724782757,
     "survives": false
   },
   "R2": {
@@ -128,7 +138,8 @@
     "problems": 50,
     "p": 1.999980000199998e-05,
     "confirmed": true,
-    "p_holm": 0.0005199948000519996,
+    "met": false,
+    "p_holm": 0.001039989600103999,
     "survives": true
   },
   "G1": {
@@ -140,6 +151,7 @@
     "problems": 173,
     "p": 0.7190128098719013,
     "confirmed": false,
+    "met": false,
     "p_holm": 1.0,
     "survives": false
   },
@@ -152,7 +164,8 @@
     "problems": 123,
     "p": 1.999980000199998e-05,
     "confirmed": true,
-    "p_holm": 0.0005199948000519996,
+    "met": false,
+    "p_holm": 0.001039989600103999,
     "survives": true
   },
   "L1": {
@@ -164,6 +177,7 @@
     "problems": 173,
     "p": 0.24211757882421175,
     "confirmed": false,
+    "met": false,
     "p_holm": 1.0,
     "survives": false
   },
@@ -176,7 +190,8 @@
     "problems": 173,
     "p": 0.034779652203477965,
     "confirmed": true,
-    "p_holm": 0.2782372176278237,
+    "met": false,
+    "p_holm": 0.6260337396626033,
     "survives": false
   },
   "A1": {
@@ -188,7 +203,8 @@
     "problems": 223,
     "p": 1.999980000199998e-05,
     "confirmed": true,
-    "p_holm": 0.0005199948000519996,
+    "met": false,
+    "p_holm": 0.001039989600103999,
     "survives": true
   },
   "B1": {
@@ -200,7 +216,8 @@
     "problems": 98,
     "p": 1.999980000199998e-05,
     "confirmed": true,
-    "p_holm": 0.0005199948000519996,
+    "met": false,
+    "p_holm": 0.001039989600103999,
     "survives": true
   },
   "B2": {
@@ -212,7 +229,8 @@
     "problems": 98,
     "p": 0.007739922600773992,
     "confirmed": true,
-    "p_holm": 0.0928790712092879,
+    "met": false,
+    "p_holm": 0.1934980650193498,
     "survives": false
   },
   "B4": {
@@ -224,7 +242,8 @@
     "problems": 98,
     "p": 5.999940000599994e-05,
     "confirmed": true,
-    "p_holm": 0.0011399886001139988,
+    "met": false,
+    "p_holm": 0.002159978400215998,
     "survives": true
   },
   "B3": {
@@ -236,7 +255,8 @@
     "problems": 20,
     "p": 5.999940000599994e-05,
     "confirmed": true,
-    "p_holm": 0.0011399886001139988,
+    "met": false,
+    "p_holm": 0.002159978400215998,
     "survives": true
   },
   "B1g": {
@@ -248,7 +268,8 @@
     "problems": 180,
     "p": 0.0013999860001399987,
     "confirmed": true,
-    "p_holm": 0.019599804001959983,
+    "met": false,
+    "p_holm": 0.04059959400405996,
     "survives": true
   },
   "B2g": {
@@ -260,7 +281,8 @@
     "problems": 180,
     "p": 0.02221977780222198,
     "confirmed": true,
-    "p_holm": 0.2173978260217398,
+    "met": false,
+    "p_holm": 0.47827521724782757,
     "survives": false
   },
   "B4g": {
@@ -272,7 +294,8 @@
     "problems": 180,
     "p": 0.0007999920000799992,
     "confirmed": true,
-    "p_holm": 0.012799872001279987,
+    "met": false,
+    "p_holm": 0.024799752002479976,
     "survives": true
   },
   "C1": {
@@ -284,7 +307,8 @@
     "problems": 276,
     "p": 0.0012799872001279988,
     "confirmed": true,
-    "p_holm": 0.019199808001919984,
+    "met": false,
+    "p_holm": 0.03839961600383997,
     "survives": true
   },
   "C2": {
@@ -296,7 +320,346 @@
     "problems": 276,
     "p": 1.999980000199998e-05,
     "confirmed": true,
-    "p_holm": 0.0005199948000519996,
+    "met": false,
+    "p_holm": 0.001039989600103999,
+    "survives": true
+  },
+  "M1": {
+    "estimate": 0.09908252256209649,
+    "ci": [
+      0.019718170418960797,
+      0.1794539340203909
+    ],
+    "problems": 276,
+    "p": 0.014039859601403986,
+    "confirmed": true,
+    "met": false,
+    "p_holm": 0.32291677083229164,
+    "survives": false
+  },
+  "M2": {
+    "estimate": -0.12257495590828923,
+    "ci": [
+      -0.1701245641827847,
+      -0.07755092839660666
+    ],
+    "problems": 276,
+    "p": 1.999980000199998e-05,
+    "confirmed": true,
+    "met": false,
+    "p_holm": 0.001039989600103999,
+    "survives": true
+  },
+  "X3": {
+    "estimate": 0.3199718523017935,
+    "ci": [
+      0.22167684780769473,
+      0.41976313100593293
+    ],
+    "problems": 276,
+    "p": 1.999980000199998e-05,
+    "confirmed": true,
+    "met": false,
+    "p_holm": 0.001039989600103999,
+    "survives": true
+  },
+  "X4": {
+    "estimate": 0.05808127930051943,
+    "ci": [
+      -0.036224081767302775,
+      0.1519245446806921
+    ],
+    "problems": 276,
+    "p": 0.22691773082269176,
+    "confirmed": false,
+    "met": false,
+    "p_holm": 1.0,
+    "survives": false
+  },
+  "X5": {
+    "estimate": 0.30792029841367674,
+    "ci": [
+      0.22093709938438108,
+      0.39442371588729247
+    ],
+    "problems": 276,
+    "p": 1.999980000199998e-05,
+    "confirmed": true,
+    "met": false,
+    "p_holm": 0.001039989600103999,
+    "survives": true
+  },
+  "X6": {
+    "estimate": 0.06446875814774877,
+    "ci": [
+      -0.011670929829548753,
+      0.14024536405983815
+    ],
+    "problems": 276,
+    "p": 0.0960190398096019,
+    "confirmed": false,
+    "met": false,
+    "p_holm": 1.0,
+    "survives": false
+  },
+  "X7": {
+    "estimate": 0.11767289732678021,
+    "ci": [
+      0.009899902794600377,
+      0.22678770462557837
+    ],
+    "problems": 123,
+    "p": 0.032099679003209966,
+    "confirmed": true,
+    "met": false,
+    "p_holm": 0.6098939010609894,
+    "survives": false
+  },
+  "M3": {
+    "estimate": 0.05757717566892717,
+    "ci": [
+      -0.0677370649801828,
+      0.18377826743115538
+    ],
+    "problems": 123,
+    "p": 0.36315636843631566,
+    "confirmed": false,
+    "met": false,
+    "p_holm": 1.0,
+    "survives": false
+  },
+  "M4": {
+    "estimate": 0.014256619144602856,
+    "ci": [
+      -0.07734806629834254,
+      0.10156294088600441
+    ],
+    "problems": 123,
+    "p": 0.7619923800761992,
+    "confirmed": false,
+    "met": false,
+    "p_holm": 1.0,
+    "survives": false
+  },
+  "K1": {
+    "estimate": -0.6466699737477217,
+    "ci": [
+      -0.7491570045671458,
+      -0.5403367883302554
+    ],
+    "problems": 276,
+    "p": 1.999980000199998e-05,
+    "confirmed": true,
+    "met": false,
+    "p_holm": 0.001039989600103999,
+    "survives": true
+  },
+  "K2": {
+    "estimate": -0.20238095238095238,
+    "ci": [
+      -0.3367137008330383,
+      -0.07426305118755044
+    ],
+    "problems": 123,
+    "p": 0.0022599774002259976,
+    "confirmed": true,
+    "met": false,
+    "p_holm": 0.06327936720632793,
+    "survives": false
+  },
+  "N1": {
+    "estimate": 0.024622103847444565,
+    "ci": [
+      0.0010298585227911886,
+      0.05158488023294016
+    ],
+    "problems": 276,
+    "p": 0.03997960020399796,
+    "confirmed": true,
+    "met": false,
+    "p_holm": 0.6796532034679653,
+    "survives": false
+  },
+  "O3": {
+    "estimate": 0.6314363143631436,
+    "ci": [
+      0.6043360433604336,
+      0.6585365853658537
+    ],
+    "problems": 123,
+    "p": 1.999980000199998e-05,
+    "confirmed": false,
+    "met": false,
+    "p_holm": 0.001039989600103999,
+    "survives": false
+  },
+  "O4": {
+    "estimate": -0.0446293824226664,
+    "ci": [
+      -0.14863772168780762,
+      0.060440095805901824
+    ],
+    "problems": 123,
+    "p": 0.4009759902400976,
+    "confirmed": false,
+    "met": false,
+    "p_holm": 1.0,
+    "survives": false
+  },
+  "O5": {
+    "estimate": 0.8102981029810298,
+    "ci": [
+      0.7723577235772358,
+      0.8455284552845529
+    ],
+    "problems": 123,
+    "p": 0.6028739712602874,
+    "confirmed": false,
+    "met": true,
+    "p_holm": 1.0,
+    "survives": false
+  },
+  "O6": {
+    "estimate": -0.008141522082764252,
+    "ci": [
+      -0.11824245383810042,
+      0.10236214459038948
+    ],
+    "problems": 123,
+    "p": 0.8828711712882871,
+    "confirmed": false,
+    "met": false,
+    "p_holm": 1.0,
+    "survives": false
+  },
+  "O7": {
+    "estimate": 0.20596205962059647,
+    "ci": [
+      0.14092140921409232,
+      0.27100271002710014
+    ],
+    "problems": 123,
+    "p": 1.999980000199998e-05,
+    "confirmed": true,
+    "met": false,
+    "p_holm": 0.001039989600103999,
+    "survives": true
+  },
+  "O8": {
+    "estimate": 0.11512138353490459,
+    "ci": [
+      -0.002242271775209255,
+      0.2317839352114157
+    ],
+    "problems": 123,
+    "p": 0.054299457005429944,
+    "confirmed": false,
+    "met": false,
+    "p_holm": 0.8687913120868791,
+    "survives": false
+  },
+  "O11": {
+    "estimate": 0.11382113821138223,
+    "ci": [
+      0.04878048780487793,
+      0.18157181571815703
+    ],
+    "problems": 123,
+    "p": 0.0006199938000619994,
+    "confirmed": true,
+    "met": false,
+    "p_holm": 0.01983980160198398,
+    "survives": true
+  },
+  "O12": {
+    "estimate": 0.24972505998711209,
+    "ci": [
+      0.14367203011241633,
+      0.3573233451722308
+    ],
+    "problems": 123,
+    "p": 1.999980000199998e-05,
+    "confirmed": true,
+    "met": false,
+    "p_holm": 0.001039989600103999,
+    "survives": true
+  },
+  "L5": {
+    "estimate": 0.010860484544695237,
+    "ci": [
+      0.0008354218880535619,
+      0.021720969089390047
+    ],
+    "problems": 399,
+    "p": 0.03009969900300997,
+    "confirmed": true,
+    "met": false,
+    "p_holm": 0.6019939800601994,
+    "survives": false
+  },
+  "L6": {
+    "estimate": 0.051796157059315076,
+    "ci": [
+      0.03508771929824576,
+      0.06934001670843766
+    ],
+    "problems": 399,
+    "p": 1.999980000199998e-05,
+    "confirmed": true,
+    "met": false,
+    "p_holm": 0.001039989600103999,
+    "survives": true
+  },
+  "L7": {
+    "estimate": -0.004177109440267454,
+    "ci": [
+      -0.015037593984962478,
+      0.006683375104427712
+    ],
+    "problems": 399,
+    "p": 0.46059539404605954,
+    "confirmed": false,
+    "met": false,
+    "p_holm": 1.0,
+    "survives": false
+  },
+  "O9": {
+    "estimate": -0.13909313725490197,
+    "ci": [
+      -0.25,
+      -0.032063186813186866
+    ],
+    "problems": 123,
+    "p": 0.006479935200647994,
+    "confirmed": true,
+    "met": false,
+    "p_holm": 0.16847831521684783,
+    "survives": false
+  },
+  "O10": {
+    "estimate": -0.03252032520325205,
+    "ci": [
+      -0.05826558265582655,
+      -0.012195121951219513
+    ],
+    "problems": 123,
+    "p": 0.00023999760002399976,
+    "confirmed": true,
+    "met": false,
+    "p_holm": 0.007919920800791992,
+    "survives": true
+  },
+  "W1": {
+    "estimate": -0.24081503337478546,
+    "ci": [
+      -0.3224524674614023,
+      -0.16507520548229165
+    ],
+    "problems": 123,
+    "p": 1.999980000199998e-05,
+    "confirmed": true,
+    "met": false,
+    "p_holm": 0.001039989600103999,
     "survives": true
   },
   "P2": {
@@ -305,6 +668,7 @@
     "problems": null,
     "p": 1.0,
     "confirmed": false,
+    "met": true,
     "p_holm": 1.0,
     "survives": false
   }

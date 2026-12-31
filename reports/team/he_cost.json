@@ -1,0 +1,58 @@
+{
+ "output tokens per start": {
+  "7B": {
+   "writer alone": {
+    "writer": 220.46070460704607,
+    "checker": 0.0
+   },
+   "examples": {
+    "writer": 264.5853658536585,
+    "checker": 0.0
+   },
+   "same model checks": {
+    "writer": 307.710027100271,
+    "checker": 395.260162601626
+   },
+   "other model checks": {
+    "writer": 303.49322493224935,
+    "checker": 741.1951219512196
+   }
+  },
+  "DeepSeek": {
+   "writer alone": {
+    "writer": 242.86720867208672,
+    "checker": 0.0
+   },
+   "examples": {
+    "writer": 328.61517615176155,
+    "checker": 0.0
+   },
+   "same model checks": {
+    "writer": 363.5934959349593,
+    "checker": 741.1951219512196
+   },
+   "other model checks": {
+    "writer": 371.3658536585366,
+    "checker": 395.260162601626
+   }
+  },
+  "both writers": {
+   "writer alone": {
+    "writer": 231.66395663956638,
+    "checker": 0.0
+   },
+   "examples": {
+    "writer": 296.60027100271003,
+    "checker": 0.0
+   },
+   "same model checks": {
+    "writer": 335.65176151761517,
+    "checker": 568.2276422764228
+   },
+   "other model checks": {
+    "writer": 337.42953929539294,
+    "checker": 568.2276422764228
+   }
+  }
+ }
+}

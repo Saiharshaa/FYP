@@ -1822,3 +1822,2047 @@ A separate Claude instance read the report as an examiner would. Every number it
   (153 at the upper limit of the break rate, 167 if nothing broke), against 162-166 with the verifiers, at 3 coder calls per problem instead of 1.05-1.62.
 - **Wording corrected in the report:** slow code is a real failure and no longer counted with disputed labels; "mid-size" became "the 7B"; the explanation by a shared model family was dropped (share of false accepts with a wrong reference: DeepSeek 52%, 14B 15%, 7B 53%);
   the first rater is named (Claude Opus 5.6).
+
+## 2026-12-24: RESULT: the 14B's reference on the unused MBPP+ problems (M1, M2; plan above, e46dc18)
+
+**Both predictions hold.** Qwen2.5-Coder-14B, 276 problems, 2,760 candidates, seed 0 (`reports/mbpp276-unseen-x14b/`):
+
+| | reading | reference | reference - reading |
+|---|---|---|---|
+| **MCC (M1)** | 0.530 | 0.629 | **+0.099 [0.020, 0.180]** |
+| **False accepts (M2)** | 31.4% | 19.1% | **-12.3 points [-16.8, -7.8]** |
+| False rejects (descriptive) | 16.4% | 17.5% | +1.1 [-4.7, 7.1] |
+| MCC without contested candidates (descriptive) | 0.600 | 0.705 | +0.105 [0.028, 0.189] |
+
+**The run.** No deviation from the plan. The laptop's battery ran out 16 minutes after the start and it slept for 21 hours; the run then continued from where it was. All 276 references are there, one per problem, none cut off, none timed out in the sandbox.
+Nine were unusable, and their 90 candidates count as rejected, as registered.
+
+**Correction for the number of tests.** The register now has 36 entries, 28 of them with a direction: 20 confirmed, 7 not, and P2 met on its estimate. With Holm's method over all 28, 14 of the 20 survive. **M2 survives, M1 does not** (p = 0.014, 0.15 after Holm).
+The other thirteen are the same as before.
+
+**Exploratory, worked out after the result:**
+- **The 14B is not clearly better than the 7B on these problems.** By reading, its MCC is 0.53 against 0.48 (+0.05 [-0.02, 0.11]): it accepts 13 points less incorrect code [8, 18] and rejects 6 points more correct code [2, 9]. The references are level, 0.63 against 0.62
+  (+0.01 [-0.06, 0.09]). On the 40 pilot problems it had looked better with every strategy but direct reading.
+- **Share of right references.** The 14B needed 68% and had 72% (margin +0.04 [-0.05, 0.14]). The 7B on the same problems, three seeds: needed 49%, had 61% (+0.11 [-0.02, 0.28]). The range for the open models is now 43 to 68%, and a wrong reference has a total error of 0.85 to 1.09.
+- **Subtle bugs.** The 14B's reference accepted 44% of the genuine subtle bugs against 7% of the obvious ones (+37 points [9, 60]), almost the same as the 7B's (44% and 10%, B2g). Here the interval stays above zero without any single problem, with problems weighted equally
+  (+22 [5, 41]) and under all three label rules. On the same genuine bugs it accepted 20 points fewer than reading [4, 40].
+
+- **Shared mistakes: an earlier figure for the 14B was misleading.** Of its false accepts on the 276 problems, 52% [35, 70] had a wrong reference (24 problems; 23 problems with a right one). On the pilot it was 15%, but the interval there is 0 to 61%, because only two problems had a wrong
+  reference that let a bug through. The report had used the 15% as a second reason why a shared model family does not explain shared mistakes. It now gives the 52%, level with the 7B (53%, held-out) and DeepSeek (52%). The conclusion stays: the share is the same inside and outside the generator's
+  family. For the 7B on the 276 problems, three seeds, it is 58% [43, 73]. `late_checks` now lists the share for every run.
+- **A wrong reference does not clearly let more bugs through.** On the held-out problems the 7B's wrong references accepted 18 points more incorrect code than its right ones [3, 35]. The report had presented this as a finding ("shared mistakes matter for the 7B"). On the 276 unused problems the
+  difference is 3 points [-9, 14] for the 7B and 8 [-3, 20] for the 14B. The clear cost of a wrong reference is correct code: on the older problems the open models' wrong references rejected 61 to 85% of it. The report now says both.
+
+- **Choosing one of ten candidates (RQ4).** The report had given only the held-out problems, where the 7B captured 0.69 of the possible gain with a reference and 0.25 by reading. On the 276 unused problems it is 0.49 [0.39, 0.60] and 0.31 [0.22, 0.41], a difference of +0.19 [0.07, 0.30]
+  (three seeds). For the 14B it is 0.55 [0.43, 0.68] and 0.45 [0.33, 0.57], +0.10 [-0.04, 0.26] (one seed). So the direction repeats for the 7B, and the size does not. The report now gives both benchmarks.
+- **Voting.** A majority vote over the 7B's three references raises its MCC on these problems from 0.59 to 0.62. A vote over references has now helped in five of six runs.
+
+- **Crashes are not always easier to catch (RQ3).** The report said that every strategy caught crashes most often. That is right for HumanEval+ and wrong as a general statement. On the 276 unused problems the 7B accepted 53% of crashes and 42% of wrong outputs by reading (difference +10 points [-4, 25])
+  and 27% against 18% with a reference (+9 [-6, 24]). For the 14B, by reading, it was 45% against 28% (+18 [2, 32]). The likely reason is that 88 of the 251 crashes there happen only on the stricter tests, against 2 of 86 on HumanEval+. Among bugs that the original tests catch, the 7B's reference accepted
+  10% of both kinds. Hypothesis PH3 of the project plan is therefore "partly supported" in the report, no longer "supported".
+- **How reliable a verifier must be.** The rule of thumb from the older runs, half of the selection gain at a J of about 0.6, holds on the unused problems: J 0.60 and 0.49 of the gain for the 7B's reference, 0.63 and 0.55 for the 14B's.
+
+**What the report says now:** the advantage of the reference on MBPP+ is confirmed for two verifiers, the 7B and the 14B, both from the Qwen family. For the 14B the gain in MCC is small and rests on one seed.
+
+## 2026-12-28: PRE-REGISTRATION: the two missing pairs of open verifier and older benchmark (X3, X4, M3, M4)
+
+**Why.** The report has three open verifiers and two older benchmarks. On problems that no design decision had used, only four of the six pairs were run: the 7B on both (H1, C1), DeepSeek on the held-out HumanEval+ problems
+(X1) and the 14B on the unused MBPP+ problems (M1). Every confirmed pair belongs to one model family, Qwen, which also wrote the code.
+
+**What is known.** All results of the 7B. The 14B's on the 40 pilot problems (MCC +0.23 [0.00, 0.45]) and on MBPP+ (M1: +0.10 [0.02, 0.18]). DeepSeek's on the held-out problems (X1: +0.11 [-0.05, 0.25]; with three
+reference seeds +0.15 [0.04, 0.27]). There its reading swung with the order of the answers: MCC 0.40 and 49% false accepts with CORRECT first, 0.37 and 5% with INCORRECT first. DeepSeek has judged no MBPP+ problem, and the
+14B none of the 123 held-out problems.
+
+**Tests.** Seed 0, T = 0.7, frozen prompts, the benchmark's labels, no verdict = reject, 95% bootstrap over problems (2,000 resamples), decided by the code of the earlier tests: `mbpp_confirm` for MBPP+ (C1, M1) and
+`compare` for HumanEval+ (H1, X1). `verifier.analysis.open_models` collects them; on the four known pairs it gives the registered numbers.
+- **X3 (primary, DeepSeek, 276 unused MBPP+ problems):** MCC, reference minus reading with INCORRECT first, > 0. This is the test of H1, C1, M1 and X1.
+- **X4:** MCC, reference minus reading with CORRECT first, > 0. That was the better of DeepSeek's two prompts on the held-out problems, so X3 alone could be a win over a weak baseline.
+- **M3 (primary, 14B, 123 held-out HumanEval+ problems):** MCC, reference minus reading with INCORRECT first, > 0.
+- **M4:** false-accept rate, the same pair, < 0.
+- **Descriptive:** false accepts and false rejects for every pair, DeepSeek's unusable references, MBPP+ without contested candidates (first rater's labels), the selection gain, and the mean MCC difference over all six pairs.
+
+There is no false-accept test for DeepSeek: under reading that rate depends on the prompt (5% or 49%), so its sign would say little. The intervals should be about 0.08 wide on each side with 276 problems and 0.12 with 123,
+so M3 can confirm only a gain of roughly 0.12 or more.
+
+**Reading the outcome.** If X3 and X4 both hold, the report says that the advantage on the older benchmarks is not limited to one model family. If only X3 holds, it says that DeepSeek's reference beats one of its two reading
+prompts. If X3 fails, the advantage stays confirmed for Qwen models only. If M3 fails, the 14B's advantage is confirmed on MBPP+ only. All four join the register, which then has forty entries, whatever the outcome.
+
+**Stop rule** as on 5 December: if the server's smoke test fails, or more than 20% of DeepSeek's reading answers give no verdict, the run stops and that is reported.
+
+Run: `scripts/chains/open_models_chain.sh`, tonight. References are written on the Mac and executed in CI.
+
+**Added the same night, before any answer of the run above was scored: seeds 1 and 2 for DeepSeek (descriptive).** So far its three reference seeds on the held-out problems are compared with one seed of reading. `scripts/chains/ds_seeds_chain.sh`
+adds seeds 1 and 2 of reading there, and of both strategies on the 276 unused MBPP+ problems, in runs of their own. Then DeepSeek has three seeds of both strategies on both benchmarks, like the 7B. The three-seed differences are reported next to
+X1 and X3, which stay decided by seed 0. They add no entry to the register.
+
+## 2026-12-28 (night): PRE-REGISTRATION: one number should predict the reference strategy (E1, E2)
+
+**Seen in the finished runs (exploratory).** In the error model a wrong reference gives s + d close to 1: it tells right code from wrong code about as well as a coin. An unusable reference rejects everything, which is also a total error of 1. Then only right references carry information, and with one constant for all verifiers
+
+    1 - (FAR + FRR) = k r,   r = share of right references
+
+Fitted through the origin over the ten finished runs, k = 0.928. With each run predicted from the other nine, nine of ten total errors lie within 0.05 of the prediction (root mean square difference 0.038), while the total errors themselves run from 0.08 to 0.47. The exception is the 14B on the 40 pilot problems (+0.085). The rule also
+names the strategy with the lower total error in all ten. Module: `verifier.analysis.share_rule`; report: `reports/error-model/share_rule.md`.
+
+**Why it matters.** r can be measured on problems with a known solution, without any labelled candidates. If the rule holds on new runs, one can tell beforehand whether a verifier should write references or read.
+
+**Test, on the two runs of tonight, seed 0.** k = 0.93 is fixed now. r comes from the references and the official solutions only (`artefact_checks.jsonl`). Prediction: total error with a reference = 1 - 0.93 r.
+
+- E1: DeepSeek, 276 unused MBPP+ problems. E2: the 14B, 123 held-out HumanEval+ problems.
+- Each prediction **holds** if the observed total error is within 0.05 of it, the margin that nine of the ten finished runs keep. It **fails** if the difference is larger and its 95% interval (bootstrap over problems) excludes zero. Otherwise the test is **inconclusive**: one seed leaves an interval of roughly 0.07 to 0.1 on each side.
+- For comparison, the simpler forecast that a verifier makes as many errors as on its earlier problems: DeepSeek 0.470 (held-out), 14B 0.366 (unused MBPP+).
+- Also reported: whether the rule names the better strategy, and E1 over three seeds if the extra seeds are finished (descriptive).
+
+**Known at this moment:** DeepSeek is still reading the first 150 problems, and its verdicts have not been scored. No reference of either run exists. The labels of all candidates are known.
+
+**What the report will say.** Both hold: the share of right references predicted the error of two runs that did not exist when the rule was fixed. One holds: for which verifier it failed, and by how much. Neither: the rule describes the finished runs only.
+
+## 2026-12-28 (night): PLAN: official solutions as references on problems the error model has not seen (fixed before it is run)
+
+**Why.** The check of 23 December asked whether references that are never wrong would bring the total error down to g + e. It covered eight runs, none of them on the 276 unused MBPP+ problems. The same check is now done there and on tonight's two runs: same variant (`diffref-v2-official`), CI only, no
+model calls, same analysis (`verifier.analysis.official_check`, which can now pool several runs of one verifier).
+
+**Predictions** (g + e, from `reports/late-checks/late_checks.md`).
+
+| | reading | predicted with official solutions |
+|---|---|---|
+| 7B, 276 unused MBPP+ problems, three seeds | 0.546 | 0.235 |
+| 14B, 276 unused MBPP+ problems, seed 0 | 0.478 | 0.189 |
+
+For DeepSeek on the same problems and the 14B on the 123 held-out problems the references do not exist yet. Their predictions will be added here before the official solutions are run on them.
+
+**Rule, as before.** A prediction is wrong if the 95% interval of observed minus predicted excludes zero. All runs are reported, together with the eight earlier ones, of which one was wrong (Opus on the held-out problems, by 0.003). Problems whose official solution does not equal its own second
+answer (Mbpp/737 last time) are kept in the main figure and left out in a second one, as before.
+
+**Addendum to E1 and E2, still before any reference of the two runs exists: is a small sample enough?** So far r and the total error come from the same problems. A user would measure r on a few solved problems and want to know the error on others. On the nine finished runs that are large enough, r from 25 random problems
+forecasts the total error on all the other problems with a root mean square difference of 0.072 (`share_rule`, 4,000 random samples, k from the other runs). The total error measured directly on the same 25 problems, which needs ten labelled candidates for each, is a worse forecast: 0.112. With 50 problems: 0.065 and 0.092.
+In all nine runs the rule is the better of the two. **Expected for both new runs (k = 0.93, 25 and 50 problems): the rule is again closer than the direct measurement.** Reported whatever comes out; not an entry of the register.
+
+## 2026-12-29 (night): PRE-REGISTRATION: solved and unsolved problems (K1, K2), and the limits of two plans above
+
+A second strict outside reading of the report (Claude Opus as the examiner) arrived at 00:05. Three points concern the two runs whose references do not exist or have not been executed yet, so they are settled now. DeepSeek has written 12 references for the unused MBPP+ problems; none has been executed. The 14B has not started.
+
+**1. K1 and K2.** The report advises to ask for a reference when a model can solve the problem but judges code poorly. That was never tested directly. A reference is the verifier's own solution, so the logs show for each seed whether the verifier solved the problem. In all six finished runs of open verifiers the reference has a much lower total
+error (FAR + FRR) than reading where the own solution is right, for example 0.11 against 0.58 for the 7B on the held-out problems, and a higher one where it is not (1.07 against 0.45). The 7B does not read better on problems that it solved than on the others. For Claude the two strategies are level on solved problems. Module:
+`verifier.analysis.solved_split`; report: `reports/error-model/solved_split.md`.
+
+Registered, seed 0, benchmark labels, no verdict = reject, 95% bootstrap over problems:
+
+- **K1**, DeepSeek, 276 unused MBPP+ problems, and **K2**, the 14B, 123 held-out HumanEval+ problems: on the problems that the verifier solved, the total error of the reference is lower than that of reading (interval below zero).
+- On the problems that it did not solve, the reference is expected to be worse than reading. This is reported and not counted. The 14B may leave few such problems.
+
+*Limits.* A reference that is known to be right makes few errors partly by definition. What can fail is the claim that the same verifier reads badly where it could solve the problem. The idea comes from the finished runs, so K1 and K2 repeat a known pattern on new data.
+
+**2. The one-number rule (E1, E2) holds only for the small generator's code on the two older benchmarks.** It was fitted there, and finished runs outside that set break it. On Claude Haiku's code for the held-out problems the total error with a reference is 0.65 for the 7B and 0.64 for Opus, where the rule gives 0.25 and 0.10: +0.40 [0.11, 0.67]
+and +0.55 [0.23, 0.79]. The bugs of a stronger generator are subtle, so that even right references let most of them through (g = 0.75 and 0.56). The rule also needs correct candidates on hard problems, which LiveCodeBench lacks for the small generator. E1 and E2 therefore test whether the rule carries over to another verifier or benchmark **with the same generator**, and nothing
+wider. The rule forecasts only the reference's error. To choose between the two strategies one still needs the error of reading, which takes labelled candidates.
+
+**3. The check with official solutions is weaker than its description.** Where the verifier's reference is right, the official solution gives the same verdicts on the same inputs, so those judgements cannot differ from the prediction. For the 7B on the held-out problems they are about 80% of all. Only the inputs that came with a wrong or
+unusable reference can contradict it. There the official solutions accepted fewer bugs than predicted and rejected more correct code in most runs, and the two misses partly cancel in the total. The result on the 276 unused problems, already in (7B 0.186 observed, 0.235 predicted; 14B 0.177 and 0.189), has the same weakness. For DeepSeek on the unused
+problems and the 14B on the held-out ones the **deciding figure is therefore the total error on the inputs of wrong or unusable references**, against g + e. The figure over all inputs is reported as well.
+
+## 2026-12-29 (night): PLAN: the verifier's own program as the baseline (exploratory, fixed before the labels exist)
+
+**Question.** A reference is the verifier's own solution. If it is usually right, a user could keep it and throw the candidates away. The report never compares the two.
+
+**Measure.** Share of problems that end with a correct program, by the benchmark's full tests: (a) the verifier's own program, (b) one of the ten candidates picked with its reference, (c) picked by its reading, (d) picked at random, (e) picked perfectly. (b) to (d) as in the selection analysis: a random one of the accepted candidates, or of all ten if none is accepted.
+Seeds are averaged, differences are paired over problems, 95% bootstrap.
+
+**How.** `verifier.corpus.own_programs` turns every saved reference reply into an answer to its problem, with the same extraction as for every other candidate. A reply that was cut off inside its list of inputs is unusable as a reference, but its program counts here. The existing labelling job grades them in CI. No model is called. Runs: the 7B, DeepSeek and the three
+Claude models on the held-out problems, the 14B on the pilot, the 7B and Opus on the first 100 MBPP+ problems, the 7B and the 14B on the 276 unused ones; DeepSeek on the unused problems and the 14B on the held-out ones follow when their references exist.
+
+**What is known.** The share of references that are right on their own inputs, which is an upper bound for replies with inputs: 81% for the 7B on the held-out problems, 61% on the unused MBPP+ problems, 57% for DeepSeek, 91--97% for Claude. Picking with the reference ends with a correct program for about 75%, 67%, 68% and 78--80%.
+Expected: Claude's own programs beat even a perfect choice among the ten. For the open models the answer is open.
+
+**Two more questions, added at 00:18 before any of the labels was read** (the first CI run had finished; nothing had been opened).
+(f) A rule a user could follow: pick one of the accepted candidates, and if none is accepted take the verifier's own program instead of a random candidate. Compared with (a) and (b).
+(g) How well "right on its own inputs" stands for "correct": the share of references called right that pass all of the benchmark's tests, and the share of references called wrong that pass them too. The second group disagrees with the official solution only on inputs the
+benchmark does not test, so it measures how many "wrong" references are a matter of the inputs.
+
+## 2026-12-29 (night): PRE-REGISTRATION N1--N3: read the code when the references do not settle it
+
+Written at 00:24. DeepSeek's references for the 276 unused MBPP+ problems are being written (seed 0, about 70 of 276); none has been executed. Seeds 1 and 2 do not exist.
+
+**Why.** On problems that a verifier solved, its reference beats its reading. On the others it is worse than its reading, in all six runs of the open models (`solved_split`). A verifier cannot know that its reference is wrong. It can see that a reference does not run, or that
+its references disagree. Until now an unusable reference rejected all ten candidates.
+
+**The rules** (`verifier.analysis.fallback`). Reading means the swapped prompt, seed 0.
+- `one`: the verdict of the reference; if the reference is unusable, reading.
+- `three`: the majority of those of the three references that run; if they are split or none runs, reading.
+
+**How they were chosen.** After seeing the results of four rules on all finished runs. The other two read unless all three, or the first two, references agree; they won more on some runs and lost on others. The gains so far (MCC, exploratory): `one` against the reference alone +0.03 [0.00, 0.08],
++0.03 [-0.05, 0.12] and +0.03 [-0.01, 0.08] for the 7B, +0.03 [0.01, 0.06] for the 14B, +0.08 [0.02, 0.15] for DeepSeek; `three` against the plain vote +0.01, +0.03 and +0.06 [0.02, 0.11] for the 7B, +0.09 [-0.00, 0.18] for DeepSeek. Most of it comes from unusable references, which are common on MBPP+ and for DeepSeek.
+For Claude nothing changes, because its references always run. On LiveCodeBench the rules did not help (-0.11 and -0.08 with the small generator's code).
+
+**Predictions for DeepSeek on the 276 unused MBPP+ problems** (MCC, paired bootstrap over problems, 2,000 resamples; confirmed if the 95% interval lies above zero):
+- **N1**: `one` beats the reference alone, seed 0.
+- **N2**: `three` beats the plain majority vote of the three references.
+- **N3**: `three` beats reading (seed 0).
+
+N2 and N3 wait for the second overnight job. If it does not finish, they stay open. A failed prediction is reported as such and the rule is then described as exploratory. False accepts are expected to rise and false rejects to fall by more; both are reported.
+
+## 2026-12-29 (night): RESULT: official solutions on the 276 unused MBPP+ problems
+
+Six CI runs, complete. All ten runs so far are in `reports/error-model/official_check.md`.
+
+| | reading | own reference | predicted (g + e) | observed | observed minus predicted |
+|---|---|---|---|---|---|
+| 7B, three seeds | 0.546 | 0.405 | 0.235 | 0.186 | -0.049 [-0.114, 0.016] |
+| 14B, seed 0 | 0.478 | 0.366 | 0.189 | 0.177 | -0.012 [-0.056, 0.033] |
+
+Both predictions hold by the rule fixed before. **The rule was too easy to pass**, as noted at 00:09: most judgements cannot differ from the prediction. On the inputs that came with a wrong or unusable reference the total error is 0.39 for the 7B (predicted 0.24: +0.16 [-0.00, 0.30]) and 0.40 for the 14B (0.19: +0.21 [0.02, 0.41]). In the ten runs it is above the
+prediction nine times. The official solutions accept almost no bugs there (0--4%) but reject 20--53% of the correct code, because many of those inputs lie outside the problem. Two misses in opposite directions made the totals agree. **The report will no longer call this a confirmed prediction.** It stays as an upper bound on what better references could bring:
+total error 0.22 and 0.19 below the verifiers' own references, 0.36 and 0.30 below reading. Without Mbpp/787 and Mbpp/794, whose official solutions do not equal their own second answer, the observed values are 0.183 and 0.174.
+
+## 2026-12-29 (night): RESULT: the verifier's own program (exploratory)
+
+Ten CI runs, 3,669 programs. Share of problems that end with a correct program (`reports/own-program/own_program.md`):
+
+| | own program | picked with its reference | own minus picked | accepted candidate, else own program |
+|---|---|---|---|---|
+| 7B, held-out | 82.1% | 74.7% | +7.4 [2.0, 13.1] | 80.8% |
+| 7B, first 100 MBPP+ | 69.0% | 66.2% | +2.8 [-2.5, 8.4] | 68.4% |
+| 7B, 276 unused MBPP+ | 70.4% | 67.4% | +3.1 [0.0, 6.2] | 69.3% |
+| 14B, pilot | 89.2% | 84.4% | +4.7 [-3.7, 14.6] | 88.6% |
+| 14B, 276 unused MBPP+ | 74.6% | 68.4% | +6.3 [2.3, 10.2] | 73.6% |
+| DeepSeek, held-out | 69.9% | 67.8% | +2.1 [-3.7, 7.9] | 69.7% |
+| Claude Haiku, held-out | 80.5% | 78.4% | +2.1 [-5.9, 10.0] | 88.6% |
+| Claude Sonnet, held-out | 87.5% | 79.7% | +7.9 [0.4, 15.3] | 89.7% |
+| Claude Opus, held-out | 90.2% | 79.6% | +10.6 [3.5, 17.8] | 92.1% |
+| Claude Opus, first 100 MBPP+ | 85.7% | 69.1% | +16.6 [8.5, 25.1] | 84.7% |
+
+**In no run did picking a candidate do better than keeping the verifier's own program.** Every verifier here is stronger than the generator, so this says: with a stronger model at hand, let it write the program. Checking pays for code that already exists. The programs were written as slow references, not as answers, which costs them some of the tests.
+Rule (f), an accepted candidate or else the own program, is level with the own program for the open models and Opus and better for Haiku (+8.1 [3.4, 13.2]). When two programs agree this is good evidence for Claude: on the held-out problems an accepted candidate was correct in 95--97% of cases. For the open models it was 78--90%.
+The expectation written down before (Claude's own programs beat a perfect choice among the ten) holds for Opus only (+8.9 [1.6, 16.3] and +12.7 [4.3, 21.7]).
+
+**(g) Right on its own inputs against correct by all tests.** Of the references called right, 85--95% pass all of the benchmark's tests. Of those called wrong, 11--41% pass them (60% of 15 for the 14B's pilot): they disagree with the official solution only where the benchmark does not look. And 61--71% of the 7B's and DeepSeek's unusable replies hold a
+correct program (130 of the 199); it is the list of inputs that failed. That is one reason why reading instead of rejecting helps (N1--N3).
+
+## 2026-12-29 (night): EXPLORATORY: checks made after an examiner-style review of the report
+
+The final report was reviewed as a strict examiner would, by a Claude model that had seen none of the work. These checks answer its questions. All use verdicts that were already logged, and none was planned before the data were known.
+
+**Is the reference better, or only stricter?** (`verifier.analysis.threshold_free`) Three verdicts per candidate give a score from 0 to 3, and the area under the ROC curve compares two such scores without a threshold.
+
+| | reading | reference | difference |
+|---|---|---|---|
+| 7B, held-out | 0.75 | 0.93 | +0.17 [0.11, 0.23] |
+| 7B, first 100 MBPP+ | 0.75 | 0.86 | +0.11 [0.04, 0.17] |
+| 7B, 276 unused MBPP+ | 0.76 | 0.85 | +0.10 [0.06, 0.14] |
+| DeepSeek, held-out (two verdicts per side: reading with each order of options, references of seeds 0 and 1) | 0.75 | 0.84 | +0.09 [0.02, 0.16] |
+
+Better, and not only stricter. If all three readings of the 7B have to accept, 43% of the incorrect held-out programs still pass.
+
+**How sure is the needed share?** (`late_checks`, bootstrap over problems) The point estimates were reported without intervals, and those are wide: 7B 53% [28, 67] on the held-out problems, 56% [22, 73] on the first 100 MBPP+ problems and 49% [33, 62] on the unused ones, 14B 67% [28, 93] on the pilot and 68% [59, 76],
+DeepSeek 43% [21, 59]. Only for the 7B on the held-out problems is the surplus (the share that was right minus the share needed) above zero with its whole interval: +28 points [12, 54]. On LiveCodeBench the 7B needed 41% [29, 52] and had 35%: -6 points [-20, 8]. The report now says "roughly half to two thirds" and gives the caution.
+
+**G1 by benchmark.** The registered test pooled two benchmarks (+0.03 [-0.15, 0.19]). Apart, the 7B's reference is ahead on Haiku's HumanEval+ code (+0.13 [-0.07, 0.33]) and behind on its LiveCodeBench code (-0.18 [-0.47, 0.07]). Neither interval excludes zero. "The advantage does not hold for a stronger generator" was too strong:
+it is not shown, and the two benchmarks point in different directions.
+
+**14B against 7B on the pilot** (MCC, same candidates): reading +0.12 [-0.10, 0.35], self-tests +0.07 [-0.04, 0.21], reference +0.09 [-0.08, 0.24], direct reading -0.02 [-0.17, 0.18]. Forty problems cannot show a size effect. The report no longer states one.
+
+**The 1.5B's missing verdicts.** 163 of its 1,200 reasoning answers have no verdict in the requested form. The report blamed LaTeX. Only 26 of them contain any, 32 were cut off, and the more tolerant second parser recovers 20. With it the MCC of a single answer falls from 0.06 to 0.03, and that of the vote from 0.22 [0.03, 0.39] to 0.09 [-0.08, 0.27].
+
+**A wrong statement about the logs.** The README said that no raw model output is public because some of it contains LiveCodeBench problem text. In fact twelve branches used to send programs to the CI sandbox do contain such text. The README is corrected. What happens to the branches is for the author to decide.
+
+## 2026-12-29 (01:05): PRE-REGISTRATION: the OpenClaw skill with the model that gains from a reference (O3, O4)
+
+**Why.** Claude Haiku can load the `diffref-oracle` skill in OpenClaw but gains nothing from a reference, because it already reads well (O1, O2). The 7B gains most from a reference but could not load the skill (14 Dec). So the project has not yet shown that the skill helps any model inside OpenClaw. That is the point of the skill and of the project's title.
+
+**What stopped the 7B.** Not the task. Qwen2.5-Coder writes a tool call as plain text, `{"name": "read", "arguments": {...}}`, instead of returning a structured call. OpenClaw then ends the turn with "The model wrote a tool call as text instead of calling the tool". A stand-in model that answers in this way reproduced the error today.
+
+**The adapter** (`openclaw/tool_adapter.py`) sits between OpenClaw and llama-server. If a reply ends in a tool call for a tool that OpenClaw offered in that request, the call is returned as a structured one. Nothing else is changed: no prompt, no other text, no repair of broken calls. It runs nothing, and OpenClaw's rules decide as before whether
+a call is allowed (one tool, `read`, limited to the workspace). With the stand-in model OpenClaw now loads the skill and finishes the turn. The 7B itself has not been tried through the adapter when this is written.
+
+**Design** (`openclaw/run_local_skill.py`, `openclaw/openclaw-local-skill.json5`). The 123 held-out problems, 7B, 16K context, temperature 0.7, at most 1,536 tokens per reply. One configuration for both conditions; only the user message differs.
+- *With the skill:* `/diffref-oracle`, the function name and the specification, as for Claude Haiku. Seeds 0--2, 369 turns. The instructions come only from the skill. References run in the CI sandbox.
+- *Without it:* the harness's reading prompt with INCORRECT first (`direct-swapped`) and one candidate per turn. Seed 0, 1,230 turns.
+A turn that ends in an error counts as a failure of the agent (no verdict = reject). It is not repeated. Only if the model server itself is down does the run stop, and it goes on later.
+
+**Smoke tests first, on five pilot problems** (HumanEval/0, 3, 10, 15, 17; not part of the test). If the adapter or the configuration has to be changed for them, the change is noted here before the held-out run starts.
+
+**Predictions** (`verifier.analysis.openclaw_skill`).
+- **O3:** at least 80% of the 369 turns load the skill and return a usable reference (one that gives a verdict on the official solution). In the pilot, with the instructions in the message, 87.5% were usable.
+- **O4:** MCC with the skill (seeds 0--2) minus MCC without it (seed 0) is above zero with its whole 95% interval (bootstrap over problems).
+
+**Known when this is written:** the 7B's results in the harness on the same problems (reading 0.53, reference 0.76) and in the text-only OpenClaw pilot (0.58 against 0.64 in the harness, 40 other problems). A gain is therefore likely if the skill loads. What is open is whether a small model can work as an agent with a skill, and whether the gain survives.
+
+**What will be said.** Both hold: the skill helps a model that needs it, inside OpenClaw. Only O4: it helps, but too many turns fail for unattended use. Only O3: the skill loads, and no gain is shown. Neither: the skill does not work for this model. Descriptive beside them: FAR and FRR, the skill against the harness's reference and reading, and reading in OpenClaw against reading in the harness.
+
+## 2026-12-29 (01:05): RESULT: the reports recomputed on another computer from a copy without any text
+
+`scripts/export_verdicts.py` copies every verdict, label, count and time, and no prompt, program, test input or reply (5.2 MB). On this copy `scripts/recompute_reports.py` ran on a Linux server in 11 minutes, with the public code and nothing else from the Mac. It wrote 191 files, of which 139 were identical byte for byte.
+Every number that says something about a verifier is the same in the other files too. They differ in the labelling computer's details (left out of the copy), in the layout of three old comparison files, in strategies that were merged after two old files had been written, and in the last digit of some interval ends. One scan needs the replies themselves and cannot be repeated (which replies name the benchmark).
+Three reports failed because the references run on the failed tests were missing from the copy. They were added, with each output replaced by a short code, and the three reports are now identical as well. Reports that need tonight's runs could not be made yet.
+The copy is not published. That is for the author to decide.
+
+## 2026-12-29 (01:18): CHECK: the registered comparisons worked out a second time, with other code
+
+A fault in the shared loading, scoring or bootstrap code would affect every result alike, and the project's own tests might miss it. `scripts/independent_check.py` therefore starts again from the saved replies and labels. It uses only the standard library, imports nothing from `verifier`, takes the verdict from the
+reply itself and has its own random numbers. It covers the registered comparisons of two strategies, or of two verifiers' references, that are decided by MCC or by false accepts: H1, H2, C1, C2, M1, M2, X1, X2, F1, S1, S2, G1, F2, R1 and R2.
+
+All fifteen estimates agree to the sixth digit where the project's value is saved with that precision, and to three digits for S2. The ends of the intervals differ by at most 0.006. X3, X4, M3 and M4 are in the script and will be checked as soon as they exist.
+
+## 2026-12-29 (01:26): PRE-REGISTRATION: the repair pipeline with a weak coder, and the control that was missing (L5, L6, L7)
+
+**Why.** The first repair experiment (L1--L4) could not rank the verifiers. Its coder, Claude Haiku, was right at the first attempt on 160 of 173 problems, so there was little to repair, and a pipeline that rejects every answer was never run. The small generator of this project is wrong on about 40% of its first answers. With it as the coder,
+a verifier has something to do, no API is needed, and the missing control is cheap.
+
+**Design** (`verifier.harness.repair_chain`, `scripts/chains/repair_chain.sh`).
+- *Coder:* Qwen2.5-Coder 1.5B, temperature 0.8, as when it wrote the corpora. *Problems:* the 123 held-out HumanEval+ and the 276 unused MBPP+ problems. *Starts:* three per problem, the coder's answers `T0.8-0` to `T0.8-2`, which are labelled and judged already.
+- A rejected answer goes back with the task, the answer and the sentence of the first experiment. At most two repairs; the last answer counts, accepted or not.
+- **All verifiers share the coder's answers.** The message to the coder does not say who rejected the answer or why, so its reply is the same for every verifier. One chain of three answers per start serves all pipelines, and a verifier only decides where the chain stops. The pipelines then differ in nothing but the verdicts, not even in the coder's luck.
+- *Pipelines:* no verifier; **every answer rejected** (the control: two blind retries for all); the 7B by reading (INCORRECT first, seed 0); the 7B's reference (seed 0, its saved references, run in CI); reference or else reading (the rule of N1); a perfect verifier.
+- *One pipeline with answers of its own:* the 7B's reference with **a failing call told**. The message then also says, for example, "The call f(3) returned 3, but the correct result is 6." It is the call with the shortest arguments among those on which the two programs differ (new harness variant `diffref-v2-example`, same verdicts as `diffref-v2`, tested).
+  What the coder is told is the reference's result, which can be wrong. If the reference cannot be used there is nothing to tell, and the plain sentence is sent.
+- *Outcome:* the last answer passes all of the benchmark's tests. Each start counts a third of its problem; 95% bootstrap over the 399 problems, 2,000 resamples (`verifier.analysis.repair_pipeline`).
+
+**Predictions** (confirmed if the interval lies above zero).
+- **L5 (primary):** the pipeline with the 7B's reference solves more than the pipeline with its reading.
+- **L6:** the pipeline with the 7B's reference solves more than the control that rejects every answer.
+- **L7:** with a failing call told, the reference's pipeline solves more than with the plain sentence.
+
+**What is known.** The first answers, their labels and both verdicts of the 7B on them. No repair exists. If a repair were as good as one more fresh answer of the coder to the same problem, the existing answers and verdicts would give: no verifier 58%, every answer rejected 58%, reading 62%, reference 65%, perfect verifier 69%. L5 and L6 are therefore likely unless the small
+coder repairs worse than it writes. L7 is open: the fact helps only if a 1.5B model can use it, and about a third of the MBPP+ references are wrong.
+
+**Descriptive:** both benchmarks apart; coder calls per problem; right answers that a repair broke; whether a repair is better than one more fresh answer to the same problem (the coder's other answers at the same temperature exist); the failing call against the plain sentence on the same answers. For comparison, the 7B's own program alone solves 82% of the held-out and 70% of
+the MBPP+ problems (exploratory result above), more than any pipeline with this coder is expected to. The experiment is about what a verifier adds when the code comes from a weaker agent, not about the best way to solve these problems.
+
+**What will be said.** L5 holds: with a weak coder the more reliable way of checking also gives the better pipeline. L5 fails: better verdicts did not turn into more solved problems. L6 fails: simply trying again does as well. L7 is reported either way.
+
+Order of runs: the references against the first answers run in CI now (no model). Everything else waits for a free night, after the runs that are queued.
+
+## 2026-12-29 (01:34): CHECK: the new variant of the reference check gives the old verdicts
+
+CI runs 52464278953 and 52464284572 ran the 7B's saved seed-0 references against the 1,197 first answers of the repair pipeline (L5--L7) with `diffref-v2-example`. All 1,197 verdicts equal the ones saved for `diffref-v2`. Of the 531 answers that were not accepted, 455 come with something to tell the coder (352 a wrong result, 77 an exception, 4 a call that did not finish, 22 code that could not be run at all),
+and 76 with nothing, 75 of them because the reference could not be used. The longest message has 175 characters. No repair exists yet. The registered comparisons of the pipeline are now also part of `scripts/independent_check.py` and of the correction for the number of tests.
+
+## 2026-12-29 (01:37): ADDITION to the repair pipeline before any repair exists (descriptive): asking again from scratch
+
+The plan compares one repair with one fresh answer. The same can be done for the whole pipeline without a model call: a rejected answer is thrown away and the coder is asked the plain task again. The coder's other answers at temperature 0.8 and the 7B's verdicts on them have existed since the corpora were made, so the result is known already, as the average over every order of those answers:
+62.4% of the problems with the 7B's reading [58.2, 66.4] and 66.2% with its reference [61.8, 70.3], against 57.2% without a verifier. If a repair pipeline does not beat these numbers, the rejected answer and the message were of no use to the coder, and only the new attempt was. `verifier.analysis.repair_pipeline` reports both beside the repair pipelines. L5 to L7 do not change.
+
+The remaining registered runs go into one job, the most informative first (`scripts/chains/registered_runs.sh`): the repair pipeline, the 14B on the held-out problems, the OpenClaw skill, DeepSeek's other two seeds.
+
+## 2026-12-29 (01:47): PREDICTION for the official solutions on DeepSeek's inputs, before they are run
+
+The references of both sets are executed and merged (CI runs 52460153984 and 52466067164): of 276, 160 are right on their own inputs (58%), 66 wrong and 50 unusable. For DeepSeek on the unused MBPP+ problems g = 0.231 and e = 0.027, so with official solutions in place of the references the error model gives a total error of **g + e = 0.258**.
+As fixed on 29 December (00:09), the deciding figure is the total error on the inputs that came with a wrong or unusable reference, against the same 0.258. In nine of the ten finished runs that figure was higher than g + e, because these inputs often lie outside the problem and even the official solution then rejects correct code (20--53% of it). **Expected here: the same, a total error
+above 0.258 on those inputs, and at least a fifth of the correct code rejected.** Replies without usable inputs are counted and not scored, as before. (Of the 50 unusable replies 27 were cut off at the output limit, 13 lack one of the two functions, 4 do not parse and 6 fail on all of their own inputs.)
+
+## 2026-12-29 (02:20): RESULT: DeepSeek on the 276 unused MBPP+ problems (X3, X4, K1, E1, N1; plans 85a253c, ad1db58, 3d1e878, ee41d0f)
+
+The references were executed in CI (runs 52460153984 and 52466067164). Of the 276, 160 were right on their own inputs, 66 wrong and 50 unusable (58% right). Seed 0, 2,760 candidates.
+
+| DeepSeek | MCC | incorrect code accepted | correct code rejected |
+|---|---|---|---|
+| reading, INCORRECT first (registered) | 0.18 | 3.4% | 85.5% |
+| reading, CORRECT first | 0.45 | 48.7% | 10.9% |
+| reference | 0.50 | 18.7% | 30.1% |
+
+- **X3 confirmed.** MCC +0.32 [0.21, 0.42]. The reference accepted 15.3 points more incorrect code [9.9, 21.3] and rejected 55.4 points less correct code. The size of this gain owes much to the weak registered prompt.
+- **X4 NOT confirmed.** Against the better prompt: MCC +0.06 [-0.03, 0.16]; it accepted 30.0 points less incorrect code [23.1, 37.0] and rejected 19.2 points more correct code [12.3, 26.2], a trade without a clear net gain.
+- **Without the contested candidates** (first rater's labels): INCORRECT first +0.36 [0.27, 0.46]; CORRECT first +0.06 [-0.04, 0.16].
+- **K1 confirmed.** On the problems that DeepSeek had solved the total error was 0.26 with its reference and 0.90 by reading (-0.65 [-0.75, -0.54]). On the others it was 1.06 against 0.87 (+0.19 [0.07, 0.32]). With CORRECT first (descriptive): solved 0.26 against 0.63 (-0.37 [-0.47, -0.27]), others 1.06 against 0.61 (+0.46 [0.32, 0.59]).
+- **E1 held.** Predicted total error 0.461, observed 0.488 (+0.027 [-0.047, 0.102]). The simpler forecast, DeepSeek's error on its earlier problems (0.470), was closer, so this result alone does not show that the share of right references is the better guide. From 25 solved problems the rule forecasts the rest with an error of 0.098, against 0.152 for measuring directly; from 50 problems 0.075 against 0.114, as expected.
+- **N1 confirmed, barely.** Reading the code when the reference is unusable: MCC +0.025 [0.001, 0.051]. N2 and N3 need seeds 1 and 2.
+
+**Descriptive.** To match its registered reading DeepSeek needed 17% right references [-9, 34], and with CORRECT first 56% [39, 68]; it had 58%. Of its false accepts 48% had a wrong reference [30, 66]. A wrong reference
+let through as much incorrect code as a right one (+0 [-13, 14] points).
+
+**Official solutions on DeepSeek's inputs** (prediction above, 8f19d21): observed 0.196 against 0.258 predicted (-0.061 [-0.130, 0.003]). Without Mbpp/787, whose official solution fails its own comparison, 0.193 (-0.065 [-0.129, -0.002]), so on
+that reading the error was lower than predicted. On the inputs that came with a failed reference, the part that could contradict the prediction, it was 0.307 (+0.049 [-0.133, 0.236]): 2.8% of the bugs accepted and 27.9% of the correct code rejected, as expected.
+
+**DeepSeek's own programs** (exploratory): 64.5% correct, against 65.8% for the candidate picked with the reference (-1.3 [-5.4, 2.8] points). This is the first of eleven runs in which the program is not ahead.
+
+**The report will say**, as fixed in the plan: DeepSeek's reference beats one of its two reading prompts. It is **not** shown that the advantage carries over to another model family.
+
+**Why X4 failed, by the error model** (descriptive; worked out after the result): with CORRECT first DeepSeek needed about as many right references as it had (see above), so no clear net gain could be expected. The split says the same. On the problems it had solved
+the reference beat the better prompt clearly, on the others it lost clearly, and the two cancel.
+
+**What this means for the other two verifiers.** For the 7B and the 14B the registered prompt, INCORRECT first, was the better of the two wherever both were run (7B held-out MCC 0.53 against 0.40, first 100 MBPP+ 0.50 against 0.42; 14B pilot 0.55 against 0.31).
+Their gains were therefore measured against the stronger prompt, and DeepSeek's X3 against the weaker. On the 276 unused MBPP+ problems, however, the 7B and the 14B have only been asked with INCORRECT first.
+
+Holm's method over the 32 decided predictions keeps 16 of 23 confirmed ones; lost: F2, R1, L2, B2, B2g, M1, N1.
+
+## 2026-12-29 (02:22): PRE-REGISTRATION: the 7B and the 14B against the other reading prompt (X5, X6, X7)
+
+**Why.** X4 failed: DeepSeek's reference beat the registered reading prompt (INCORRECT first) by 0.32 in MCC but not its better prompt (CORRECT first). A comparison with one prompt can therefore mislead. The registered comparisons of the 7B and the 14B on the
+unused MBPP+ problems (C1, M1) used one prompt, and so will the 14B's on the held-out problems (M3). These three runs close the gap, so that all six pairs of open verifier and older benchmark are tested against both prompts.
+
+**Predictions.** MCC(reference) - MCC(reading, CORRECT first) is above zero with its whole 95% interval (bootstrap over problems, seed 0, benchmark labels, no verdict = reject; `verifier.analysis.open_models`):
+- **X5:** the 7B on the 276 unused MBPP+ problems;
+- **X6:** the 14B on the same problems;
+- **X7:** the 14B on the 123 held-out HumanEval+ problems.
+
+**Known before.** The reference's side of X5 and X6 (MCC 0.62 and 0.63) and the reading with INCORRECT first (0.48 and 0.53). For the 7B the gain over CORRECT first is known on the held-out problems (+0.36 [0.25, 0.46]) and on the first 100 MBPP+ problems
+(+0.25 [0.11, 0.38]), and for the 14B on the 40 pilot problems (+0.48 [0.22, 0.71]). In all of these CORRECT first was the weaker prompt for both models, so I expect all three to hold, with larger gains than against INCORRECT first. For DeepSeek it was the other way round,
+which is why this has to be tested and not assumed. No answer of these three runs exists.
+
+**What will be said.** If all three hold: the gains of the 7B and the 14B do not depend on which of the two prompts is used. If one fails: for that model and benchmark the reference beats one of two reading prompts, as for DeepSeek, and every statement of its gain says so.
+
+**Run.** `scripts/chains/plain_prompt_chain.sh`: 6,750 answers, about 3.7 hours, reading only, frozen prompts and settings. Stop rule as before: more than 20% of the answers without a verdict. X7 also needs the 14B's held-out references (M3). The register now has 55 entries, 45 with a direction.
+
+## 2026-12-29 (03:03): CHANGE before the run: how the 7B gets the OpenClaw skill (O3, O4)
+
+The registration of O3 and O4 allowed changes to the adapter and the configuration after smoke tests on pilot problems, to be noted here before the first held-out turn. No held-out turn has been run.
+
+**With the registered setup the skill never loaded** (five pilot problems, 0 of 5 turns). The log shows three reasons:
+1. OpenClaw ends each request with a note about date and time, as a message from the user. The 7B answered the note ("Understood. I'll use the provided runtime context").
+2. The skill was one of 25 in the list, and loading it took two steps through OpenClaw's tool search.
+3. In a chat, OpenClaw turns `/diffref-oracle` into an instruction to read that skill first. `openclaw agent exec`, used here, does not.
+
+**What was changed.** The first four are settings or texts from OpenClaw's own documentation or code. The fifth is new.
+1. `skills: ["diffref-oracle"]`: the agent sees only this skill (its text is unchanged, and a test compares it with Claude's copy).
+2. `toolSearch: false`: the tool that loads a skill, `skills_read`, is offered directly beside `read`.
+3. The message starts with the instruction that OpenClaw writes in a chat ("Use the following explicitly referenced skills for this request. Read each skill's SKILL.md before acting").
+4. `AGENTS.md` says that the note at the end is background and not a request.
+5. The adapter starts the first reply with `{"name": "`, the first characters of a tool call, if the user names a skill and no tool has answered yet. Which tool is called, and with what, is up to the model.
+Also new: the server may reuse the unchanged start of the prompt. OpenClaw writes the time and a new session number into each message, so its turns could not be repeated exactly before either. A reading turn now takes about 5 seconds instead of 31. Changes 1, 2 and 4 and the reuse apply to both conditions.
+
+**All attempts, on pilot problems only:**
+
+| setup | turns that loaded the skill |
+|---|---|
+| as registered | 0 of 5 |
+| changes 1 to 4 | 2 of 5 |
+| and "call the tool in the same reply" in `AGENTS.md` | 10 of 12 |
+| the same rule in other words, 12 other problems | 5 of 12 |
+| `tool_choice: "required"` instead, as OpenClaw's guide advises | 0 of 6: each reply went on to its limit of 1,536 tokens instead of ending with a call; stopped early |
+| changes 1 to 4, first replies only, all 40 pilot problems | 17 of 40 |
+| changes 1 to 5, first replies only, all 40 pilot problems | 40 of 40 |
+| changes 1 to 5, complete turns | 12 of 12, each with a reference and inputs |
+
+When it did not load the skill, the 7B mostly announced that it would ("Checking the diffref-oracle skill first.") and stopped. OpenClaw's system prompt asks for such an announcement before a tool call.
+
+**What this means for the predictions.** O3 and O4 stay as registered (80% of 369 turns; MCC difference above zero). But O3 is now easier: loading is no longer left to the model, so it mainly tests whether the references can be used. If both hold, the claim is: inside OpenClaw the skill helps a model that needs it, once the runtime is set up for a small model and its first
+tool call is started for it. The report will also say that without the last step it loaded the skill in 17 of 40 turns.
+
+## 2026-12-29 (03:11): CHECK: X3 and X4 worked out a second time
+
+`scripts/independent_check.py` now covers the DeepSeek run as well. It gives +0.320 for X3 and +0.058 for X4, as the project's analysis does, and the ends of the intervals differ by at most 0.004. That makes seventeen comparisons, and all agree.
+
+## 2026-12-29 (03:22): PLAN: is reading only held back by where it draws the line? (fixed before it is run; exploratory, not part of the register)
+
+**Why.** DeepSeek's result depends on the order of the two answers (X3, X4), and a verdict by reading is one draw at temperature 0.7. A reader could therefore say that the reference wins because reading is badly set up: its line between CORRECT and INCORRECT may be in the wrong place, and chance adds errors. The model's own probabilities can settle this, because they give every possible line at once.
+
+**What is measured.** The two reading prompts, unchanged, for the same candidates. The reply is made with the most likely token at every step, and the probabilities of the 20 most likely tokens are saved at the place where the verdict begins (`verifier.harness.verdict_odds`). The score of a candidate is ln P(CORRECT) - ln P(INCORRECT). The server may reuse the start of a prompt that it has already read. No code is executed.
+- 7B and DeepSeek: 40 pilot, 123 held-out, the first 100 and the 276 unused MBPP+ problems, first in the queue (about two hours).
+- 14B: the same, near the end of the queue (about two and a half hours).
+
+**Three readers:** each order of the answers, and the mean of the two scores.
+
+**Comparisons** for each verifier, on the held-out and on the unused MBPP+ problems. Benchmark labels, 95% bootstrap over problems (10,000), code in `verifier.analysis.best_cutoff`, written and tested before the run:
+1. Main: MCC of the reference (every seed that exists, pooled) minus MCC of the reader and the cut-off that are best on these same problems. The best is chosen again in every resample. Nobody could choose it in advance, so this favours reading. An interval above zero means that no order and no cut-off would have been enough.
+2. The same with the cut-off set on other problems, which is what a user can do: the pilot for the held-out problems, the first 100 for the unused ones.
+3. The same at even odds, which is reading at temperature 0.
+4. The area under the ROC curve of the two orders. Does the order change what a model can tell apart, or only where it draws the line?
+5. Picking the candidate with the highest score, against picking one that the reference accepts.
+6. A check of the method: the share of accepted candidates that the probabilities imply at temperature 0.7 with the server's default filters (top-p 0.95, min-p 0.05), against the share in the saved verdicts. If they differ by more than 3 points, the cause is looked for before anything else is read.
+
+**What I expect,** to be reported whether it comes out or not. For the 7B, (1) is above zero on the held-out problems, and I cannot say for the unused MBPP+ problems. For DeepSeek it is not above zero on either. In (4) the two orders differ by less than 0.05 in area for every verifier, so that DeepSeek's two prompts differ mostly in where they draw the line.
+
+**How it will be read.** If (1) is above zero, the gain of that verifier does not depend on the order, the temperature or the cut-off. If it is not above zero where the registered test was, the report says that a well-placed cut-off could have matched the reference there, and (2) shows whether a user could have found it. If (4) comes out otherwise, the order changes more than the line. The registered results stay as they are.
+
+**What is known.** Every saved verdict, and from three verdicts per candidate a rough area for the 7B's reading (0.75 on the held-out problems, 0.93 for the reference). The tool was tried on two pilot problems with the 7B and one with DeepSeek, to see that every reply has a verdict, that both words are among the 20 tokens, and how long a call takes. That showed the wording of the replies (38 of 40 CORRECT for the 7B, 19 of 20 for DeepSeek). The probabilities were not looked at, and these files were deleted.
+
+## 2026-12-29 (21:58): CHANGE: the model server no longer stores finished prompts (`--cache-ram 0`)
+
+- **Why.** This llama.cpp build keeps up to 8 GB of finished prompts in memory unless it is told otherwise. After three hours the 7B's server had grown to 10 GB and the Mac was swapping. With the 14B it would have been worse. Another session noticed it. `scripts/serve_mac.sh` now passes `--cache-ram 0`; `CACHE_RAM` sets another size.
+- **Do the answers change?** No. Checked before the run went on, with the same server version, on answers that were already saved: 12 replies at temperature 0.7 with their seeds (6 verdicts, and 6 generated programs and tests of 120 to 158 tokens) came back the same, letter for letter. So did all 60 replies of tonight's kind (three held-out problems, both orders); 58 of the 60 scores are exactly the same, and the largest change is 0.002 on a scale from -2.0 to 7.1. The speed is about the same (0.80 against 0.75 s an answer).
+- **What it covers.** Every run from 21:56 on. The last set of the 7B (`odds-mbpp126-rest-x7b`) has 724 answers from before the change and 1,796 from after it. The server now needs 4.7 GB with the model file, so the job asks the queue for 11 GB, enough for the largest model, and no longer for 13.
+- **Not a slow model.** Between 20:29 and 21:27 almost nothing was saved, because the lid was closed on battery and the Mac slept. The times of single calls in that hour mean nothing. They are not used anywhere.
+- The job was stopped at 21:54 and went on at 21:56, at the next unsaved answer.
+
+## 2026-12-29 (22:57): RESULT, part 1, and a CHECK THAT FAILED: reading at its best cut-off (plan of 03:22)
+
+The 7B's part is complete (10,780 answers), and so is DeepSeek's on the held-out problems.
+
+**The check of the method failed for the 7B.** The plan allowed 3 points between the share of candidates that the probabilities say is accepted at temperature 0.7 and the share in the saved verdicts. With INCORRECT listed first the 7B has 71.1% against 76.4% (held-out) and 66.3% against 71.5% (unused MBPP+). DeepSeek is inside (27.1% against 24.2%), and so is every set with CORRECT first (within 1 point). The plan says that the cause is looked for before anything else is read. The script prints everything at once, so I saw the whole table at the same moment. None of the comparisons was changed afterwards.
+
+**Cause: within a run, every candidate was asked with the same seed.** llama.cpp then uses the same random number at the place of the verdict (the fifth token) for all of them: 0.624 for seed 0, 0.236 for seed 1, 0.321 for seed 2. The planned check assumed a separate draw for each candidate. I tested the cause without fitting anything: the number follows from the seed (std::mt19937), the server's filters and the temperature are known, so each verdict can be worked out from the new probabilities (`replay` in `verifier.analysis.best_cutoff`). All 7,380 saved verdicts by reading of the 7B on the held-out problems come out right (three seeds, both orders), 8,270 of 8,280 on the unused MBPP+ problems, and 2,446 of 2,460 for DeepSeek.
+
+**What follows from it.**
+1. The probabilities are right, so the comparisons below can be read.
+2. For reading, a seed is a fixed rule and not an independent draw. Seeds 1 and 2 give the most likely word for every candidate, so they are the same verdicts (0.0 to 0.3% differ). Seed 0 gives the other word when the model is unsure, that is when the less likely word has more than 38%. The report defines a seed as "one independent draw". That is wrong for reading by the open models and has to be corrected.
+3. The report gives an area under the ROC curve of 0.75 for the 7B's reading, from three verdicts for each candidate. With two rules in place of three draws this is too low. From the probabilities it is 0.86. The reference has 0.93 from its three votes.
+4. The registered comparisons used seed 0 and stay as they are. At even odds, which is reading at temperature 0, the results are close to them (last column below).
+5. References are not affected in this way. The programs differ from the first different word on, and the share of right ones varies between seeds as much as chance alone gives (ratio of the variances 0.96; chance gives 0.32 to 2.04; five sets with three seeds). Reasoning and self-tests also write long texts first. Claude's API takes no seed.
+
+**First results.** MCC of the reference (three seeds) minus MCC of reading, 95% bootstrap over problems:
+
+| | best cut-off and order on the same problems | cut-off set on other problems, same reader | even odds, INCORRECT first |
+|---|---|---|---|
+| 7B, held-out | +0.17 [0.04, 0.26] | +0.23 [0.11, 0.35] | +0.22 [0.11, 0.34] |
+| 7B, unused MBPP+ | +0.08 [-0.01, 0.13] | +0.10 [0.02, 0.17] | +0.08 [0.01, 0.16] |
+| DeepSeek, held-out | -0.02 [-0.14, 0.08] | +0.00 [-0.11, 0.12] | +0.14 [0.02, 0.26] |
+
+- As expected: the 7B is above zero on the held-out problems, and DeepSeek is not. For the 7B on the unused problems I had said that I could not say. It is just not above zero, so there a perfectly placed cut-off could have come close to the reference. A cut-off taken from other problems does not.
+- As expected, the order of the answers changes little in what the models can tell apart: the areas with CORRECT first are 0.025 [0.006, 0.046] and 0.023 [0.007, 0.039] lower for the 7B, and 0.015 [-0.010, 0.044] lower for DeepSeek. It moves the line: the log-odds shift by 3.6, 3.8 and 5.4.
+- Picking one of ten candidates: the reference takes 69% of the possible gain on the held-out problems, the highest score at most 43%. On the unused problems it is 49% against 41%, and for DeepSeek 37% against 31%; neither of these two differences is clear of zero.
+
+DeepSeek's unused problems are running, the 14B follows near the end of the queue. The report is corrected when DeepSeek's part is complete.
+
+## 2026-12-30 (03:30): RESULT, part 2: reading at its best cut-off, DeepSeek on the unused MBPP+ problems
+
+DeepSeek's part is complete (10,780 answers; the job paused twice because the battery was low and went on at the next unsaved answer). `reports/best-cutoff/` now holds the 7B and DeepSeek on both sets. The method check behaves as in part 1: 14.1% against 9.9% with INCORRECT first, and 5,470 of the 5,520 saved verdicts follow from the probabilities and the server's random numbers.
+
+**One column added after the results were known.** The plan says that a cut-off set on other problems is "what a user can do". My table still took the order of the answers from the same problems. "Chosen elsewhere" now takes both from the other problems. No earlier number changed.
+
+MCC of the reference (every seed that exists) minus MCC of reading, 95% bootstrap over problems:
+
+| | best cut-off and order on the same problems | both chosen on other problems | temperature 0, INCORRECT first | temperature 0, CORRECT first |
+|---|---|---|---|---|
+| 7B, held-out | +0.17 [0.04, 0.26] | +0.20 [0.09, 0.32] | +0.22 [0.11, 0.34] | +0.33 [0.23, 0.42] |
+| 7B, unused MBPP+ | +0.08 [-0.01, 0.13] | +0.10 [0.02, 0.17] | +0.08 [0.01, 0.16] | +0.28 [0.20, 0.36] |
+| DeepSeek, held-out | -0.02 [-0.14, 0.08] | +0.09 [-0.03, 0.21] | +0.14 [0.02, 0.26] | +0.14 [0.02, 0.27] |
+| DeepSeek, unused MBPP+ | +0.01 [-0.09, 0.09] | +0.03 [-0.07, 0.12] | +0.33 [0.23, 0.43] | +0.05 [-0.05, 0.14] |
+
+**Against what I expected.**
+- (1) 7B above zero on the held-out problems: yes. DeepSeek not above zero on either set: yes. For the 7B on the unused problems I had no expectation; it is just not above zero.
+- (4) The two orders differ by less than 0.05 in area for every verifier: so far yes, but narrowly. For DeepSeek on the unused problems it is 0.047 [0.023, 0.072], and in the other direction: CORRECT first tells right from wrong better there (0.81 against 0.77), while INCORRECT first was slightly better in the other three sets. So for DeepSeek the order mostly moves the line (by 6.1 in log-odds) but not only.
+
+**How it is read, by the rule in the plan.** The 7B's gain on HumanEval+ does not depend on the order, the temperature or the cut-off. On the unused MBPP+ problems a perfectly placed cut-off could nearly have matched the reference, but a user could not have found it from the first 100 problems. For DeepSeek a reference has no clear advantage over reading with a cut-off that a user could have chosen. That fits X4 and the error model.
+
+**X5 is now known before it is run.** X5 (registered on 29 December, 02:22) compares the 7B's reference with reading, CORRECT first, on the 276 unused problems with seed 0. Its verdicts by reading follow from the probabilities saved tonight. Replayed, they accept 2,483 of the 2,760 candidates (FAR 78.8%, FRR 2.3%, MCC 0.31), and the reference is ahead by +0.31 [0.22, 0.40]. The registered run is still made and decides X5. It is also a test of the replay on verdicts that did not exist when this was written. In the same way the verdicts by reading of DeepSeek's seeds 1 and 2 are the most likely words.
+
+## 2026-12-30 (03:22): CHANGE: the seed check is now part of the project, and the text-free copy keeps every probability
+
+- `verifier.analysis.seed_draws` works out what the entry of 29 December (22:57) had from a script of its own. Reading: seeds 1 and 2 differ on at most 0.3% of candidates in every set, seed 0 differs from them on 6 to 10%. References: the pilot of the 7B is now included, which the first script had left out because its version 2 is in a second file. Over all six sets the variance between seeds is 0.84 times that of independent draws (chance gives 0.37 to 1.94; it was 0.96 with five sets). The conclusion is the same.
+- `scripts/export_verdicts.py` dropped the probabilities of tokens that begin no verdict. The replay needs them, because such a token can be drawn too. They are now kept, and only the token itself is replaced by a dash.
+- `reports/late-checks/threshold_free.md` gave reading an area of 0.75 on the held-out problems. That is too low, because it treats three seeds as three verdicts and two of them are the same. With the model's own probabilities it is 0.86. The file now says so. The report, README and handover page use the new number.
+
+## 2026-12-30 (05:59): RESULT: the repair pipeline with a weak coder (L5 and L6 confirmed, L7 not)
+
+The run finished at 05:54: 1,197 + 1,197 repairs with the plain sentence, 531 + 495 with a failing call told. Every reply contains code and none was cut off; 14 of the 3,420 have more than one code block, and the program is taken from them as everywhere else. Labels and references were run in CI. Results: `reports/repair-pipeline/`. The second program (`scripts/independent_check.py`) gives the same three differences.
+
+Share of the 399 problems solved by the last answer, three starts each:
+
+| Pipeline | solved | coder calls per problem | repairs that fixed / broke |
+|---|---|---|---|
+| no verifier | 57.2% [53.1, 61.3] | 1.00 | - |
+| every answer sent back twice | 54.4% [50.2, 58.5] | 3.00 | 60 / 94 |
+| 7B, reading | 58.5% [54.3, 62.7] | 1.53 | 26 / 11 |
+| 7B, reference | 59.6% [55.5, 63.7] | 1.86 | 43 / 15 |
+| 7B, reference, a failing call told | 59.1% [55.1, 63.3] | 1.86 | 40 / 17 |
+| perfect verifier | 61.4% [57.3, 65.4] | 1.83 | 50 / 0 |
+| 7B, reading, asked afresh (no repair, known before the run) | 62.4% [58.2, 66.4] | 1.46 | - |
+| 7B, reference, asked afresh (no repair, known before the run) | 66.2% [61.8, 70.3] | 1.79 | - |
+
+- **L5: confirmed**, +1.1 points [0.1, 2.2]. It is a small effect: of 1,197 starts, 23 ended right only with the reference and 10 only with reading. It comes from the held-out problems (+2.4 [0.5, 4.9]; unused MBPP+ +0.5 [-0.6, 1.6]) and does not survive Holm's correction (p = 0.36 after it).
+- **L6: confirmed**, +5.2 points [3.5, 6.9]. It survives the correction. Sending everything back does harm: it is 2.8 points below no verifier at all [-4.8, -0.8].
+- **L7: not confirmed**, -0.4 points [-1.5, 0.8].
+
+**What I expected.** The plan said that L5 and L6 were likely "unless the small coder repairs worse than it writes". It does. A repair fixed 6.1% of the wrong answers [3.8, 8.7], while the coder's other answers to the same problems are right in 23.4% [19.8, 27.5]. So the difference between the two verifiers shrinks to less than a third of what a fresh answer would give: +1.1 points instead of +3.9 [2.2, 5.6].
+
+**Why (looked at after the result, exploratory).** The coder mostly hands back what it was given. Without comments, layout and docstrings, 58% of the wrong answers came back as the same program [53, 63], and with a failing call told 61% of those sent back. Of the programs that did change, 15% became right [9, 20]. A perfect verifier would not change this: it reaches 61.4%.
+
+**What will be said (rule of the plan).** L5 holds, so with a weak coder the more reliable way of checking also gives the better pipeline, but the gain is small and hangs on this coder's repairs. The practical lesson is the comparison that was planned as descriptive: after a rejection, asking the weak coder the plain task again solved 6.7 points more than showing it the rejected answer [4.7, 8.7].
+
+The two counts of unchanged programs and the three rows that compare "asked afresh" with each other and with no verifier were added to `verifier.analysis.repair_pipeline` after the result. No earlier number changed.
+
+## 2026-12-30 (09:53): PREDICTION for the official solutions on the 14B's inputs, before they are run
+
+The 14B's references for the 123 held-out problems are executed and merged (CI run 52772039002): 99 are right on their own inputs (80%), 22 wrong and 2 unusable. g = 0.098 and e = 0.008, so with official solutions in place of the references the error model gives a total error of **g + e = 0.106**.
+As fixed on 29 December (00:09), the deciding figure is the total error on the inputs that came with a wrong or unusable reference, against the same 0.106. In ten of the eleven finished runs that figure was higher than g + e. **Expected here: the same, a total error above 0.106 on those inputs, and at least a fifth of the correct code rejected.**
+Already known when this was written: the results of M3, M4, E2 and K2 (next entry). They do not enter the prediction.
+
+## 2026-12-30 (10:01): RESULT: the 14B on the 123 held-out HumanEval+ problems (M3 and M4 not confirmed, K2 confirmed, E2 held; plans 85a253c, ad1db58, 3d1e878)
+
+The run finished at 09:50: 1,230 verdicts by reading and 123 references, seed 0, with two pauses for the battery. The references were executed in CI (run 52772039002): 99 right on their own inputs, 22 wrong, 2 unusable (80% right). The second program gives the same two differences.
+
+| 14B, held-out | MCC | incorrect code accepted | correct code rejected |
+|---|---|---|---|
+| reading, INCORRECT first (registered) | 0.69 | 13.8% | 16.5% |
+| reference | 0.74 | 15.3% | 10.3% |
+
+- **M3 NOT confirmed.** MCC +0.06 [-0.07, 0.18]. The plan said that this test could confirm only a gain of about 0.12 or more, so a smaller gain is not ruled out.
+- **M4 NOT confirmed.** The reference accepted 1.4 points more incorrect code [-7.5, 10.3]. It rejected 6.2 points less correct code [-2.7, 14.2].
+- **K2 confirmed.** On the 99 problems that the 14B had solved the total error was 0.11 with its reference and 0.31 by reading (-0.20 [-0.34, -0.07]). On the other 24 it was 1.11 against 0.24 (+0.86 [0.56, 1.13]). It survives Holm's correction, narrowly (0.0475).
+- **E2 held.** Predicted total error 0.251, observed 0.256 (+0.004 [-0.081, 0.089]). The simpler forecast, the 14B's error on the unused MBPP+ problems (0.366), was off by 0.11. From 25 solved problems the rule forecasts the rest with an error of 0.082, against 0.130 for measuring directly; from 50 problems 0.073 against 0.104, as expected.
+
+**The report will say**, as fixed in the plan: the 14B's advantage is confirmed on MBPP+ only.
+
+**Why M3 failed, by the error model** (descriptive; worked out after the result). The 14B read so well here that 80% of its references would have had to be right just to match it [67, 92], and 80% were. For the 7B on the same problems it was 53% needed and 81% right. The larger model reads better but does not write better references:
+
+| same 123 problems, seed 0 | 14B minus 7B, MCC |
+|---|---|
+| by reading | +0.16 [0.06, 0.25] |
+| with a reference | -0.02 [-0.12, 0.08] |
+| what the reference adds to reading | -0.18 [-0.31, -0.04] |
+
+On the 276 unused MBPP+ problems the last number is -0.04 [-0.12, 0.06]. These two were added to `verifier.analysis.late_checks` after the result of M3 (exploratory).
+
+**Choosing one of ten candidates** (planned as descriptive): the 14B captured 0.68 of the possible gain with its reference [0.49, 0.84] and 0.37 by reading [0.22, 0.52]. The paired difference, +0.31 [0.04, 0.55], was added after the result. So for choosing its reference still helped, although the MCC does not show it.
+
+**Official solutions on the 14B's inputs** (prediction above, 1d7e41e; CI run 52774603520): total error 0.093 observed, 0.106 predicted (-0.013 [-0.051, 0.026]). On the inputs that came with a failed reference it was 0.149 (+0.043 [-0.155, 0.328]), higher than g + e as expected. **The second expectation was wrong:** I expected at least a fifth of the correct code to be rejected on those inputs, and it was 13.5%.
+
+**The 14B's own programs** (exploratory, CI run 52774610522): 81.3% correct, as many as a perfect choice among the ten candidates would give, against 74.4% for the candidate picked with its reference (+6.9 points [0.1, 13.7]).
+
+**Mean over all six pairs** of open verifier and older benchmark (planned as descriptive, INCORRECT first): +0.158 in MCC [0.106, 0.211]. Every one of the six estimates is positive, but DeepSeek's large gain on MBPP+ came from its weaker prompt.
+
+Holm's method over the 38 decided predictions keeps 18 of 26 confirmed ones; lost: F2, R1, L2, B2, B2g, M1, N1, L5.
+
+**Fixed now, before X5, X6 and X7 are run (descriptive, no entry of the register):** when all six pairs have both reading prompts, the same mean will also be given with CORRECT first, and with the better of the two prompts for each pair. The better one is the one with the higher MCC on these same problems, which favours reading. For the 7B on MBPP+ the outcome is known from the replay (entry of 03:30). For the 14B nothing is known on either benchmark beyond the pilot.
+
+## 2026-12-30 (10:45): RESULT: X5 confirmed, the 7B against its other reading prompt on the unused MBPP+ problems (plan 3495c2e; outcome worked out in advance in 4bdfb7a)
+
+The run finished at 10:39: 2,760 verdicts by reading with CORRECT listed first, seed 0, on the 276 unused problems. The reference's verdicts are those of C1.
+
+| 7B, unused MBPP+ | MCC | incorrect code accepted | correct code rejected |
+|---|---|---|---|
+| reading, CORRECT first (new) | 0.31 | 78.8% | 2.3% |
+| reading, INCORRECT first (C1) | 0.48 | 44.6% | 10.8% |
+| reference | 0.62 | 19.5% | 18.3% |
+
+- **X5 confirmed.** MCC +0.31 [0.22, 0.40] in favour of the reference. It survives Holm's correction. The second program gives the same difference.
+- **The forecast of 03:10 was exact.** It said 2,483 of 2,760 accepted, FAR 78.8%, FRR 2.3%, MCC 0.31 and +0.31 [0.22, 0.40], and the run gave these numbers. Compared one by one, all 2,760 verdicts are the ones that follow from the saved probabilities and the shared random number of seed 0. So the test added no new information about the 7B. It does show that the replay behind the cut-off test is right on answers that did not exist when it was written.
+- **For the 7B the order used in the registered tests was the stronger one on both benchmarks** (MCC 0.53 against 0.40 on HumanEval+, 0.48 against 0.31 on MBPP+). Its gains therefore do not come from a weak reading prompt.
+
+Holm's method over the 39 decided predictions keeps 19 of 27 confirmed ones; lost: F2, R1, L2, B2, B2g, M1, N1, L5. Still open: X6, X7, N2, N3, O3, O4.
+
+**Choosing one of ten candidates with CORRECT listed first** (descriptive, added after X5; the report's table had shown a dash for these two runs): on the 276 unused problems the 7B captured 0.12 of the possible gain [0.06, 0.17] and DeepSeek 0.28 [0.19, 0.38]. With INCORRECT first it was 0.31 and 0.07, with their references 0.49 and 0.40. `verifier.analysis.late_checks` now gives this column for every run that has it. No earlier number changed.
+
+## 2026-12-30: CORRECTION (wording only): who the second raters were
+
+The report and the paper said that "two other Claude models" checked the disputed labels. That was wrong. The first rater was Claude Opus 5.6, and one of the two second raters was a fresh instance of the same model (the entry of 22 December names both correctly). No label and no number changes. What changes is the weight: 92% agreement (kappa 0.84) is a model agreeing with itself without seeing its first answers, and only the 88% (0.75) with Sonnet 5.6 comes from another model. Both texts now say so. The labels still need people.
+
+## 2026-12-30 (11:27): PLAN (exploratory, outside the register): are the "correct" labels right?
+
+**Why.** While checking the eleven case studies against the data I found that case 5 is described wrongly. The candidate for HumanEval/95 is labelled correct and the reference rejected it, so the text says that a wrong reference rejected correct code. But the candidate crashes on one of the examples in the problem statement, a dictionary that has the number 8 as a key. The benchmark's original test has such an input too. EvalPlus stores its inputs in JSON files, where a key can only be text, so the stored test has the key '5' instead of 5, and the candidate passes. By the problem statement the label is wrong. The reference was wrong on the same input in a different way (it ignored the number and returned True), so the rejection was right for the wrong reason.
+
+The label review of 22 to 24 December only covered code labelled *incorrect*. This covers the other side.
+
+**What the files change** (`ast` only, nothing executed): the original tests of two HumanEval problems (95: number as key; 127: tuples) and of five MBPP problems (98, 104, 140 and 145: tuples; 301: number as key) use something that the stored inputs do not hold.
+
+**Method.** The original base tests are passed through the ordinary sandbox job in the place of a verifier's self-written tests and run on all 5,390 candidates of the older benchmarks and on Claude Haiku's 1,230 (`verifier.analysis.original_tests`, `scripts/chains/original_chain.sh`; CI only, no model calls). They are only the base tests, so they can show that a "correct" label is wrong and never that it is right.
+
+**Expected.**
+1. Every official solution passes.
+2. Of the 1.5B's candidates labelled correct, the four for HumanEval/95 that do not check the type of the key fail (T0.2-2, T0.8-1, T0.8-2, T0.8-4). A few on the five MBPP problems may fail too, for example by sorting a tuple in place. No others. None of Haiku's: all ten of its programs for HumanEval/95 check the type.
+3. With these labels turned into "incorrect", no main comparison moves by more than 0.01 in MCC.
+
+**What will be reported either way:** the labels stay as registered in every table. The number of wrong "correct" labels and the comparisons with corrected labels are given beside them, and case 5 is rewritten.
+
+### First run (11:33): the second expectation did not hold as written, for reasons that are not label errors
+
+6,620 programs, CI runs 52792079779 to 52792122415 (an earlier start at 11:28 ran nothing, because the tests were stored under a name that the job does not look for). All official solutions pass except that of Mbpp/120. **68 of the 4,357 programs labelled correct failed an original test**, on eleven problems, where I had expected a handful on six. I read one program of each group:
+
+| Problems | Programs | Why | Label wrong? |
+|---|---|---|---|
+| HumanEval/38, /50 | 34 | the tests call a helper function from the problem statement, which this check did not supply | no, a fault of this check |
+| Mbpp/293, /120 | 6 | the tests use `math` and rely on the program having imported it | no, a fault of this check |
+| Mbpp/87 | 10 | EvalPlus removed an ambiguous case from the inputs (which of two equal keys wins) | no, a repair by EvalPlus |
+| Mbpp/2, /579 | 11 | EvalPlus ignores the order of the result, the original test does not | no, a repair by EvalPlus |
+| HumanEval/95 | 4 | number as key became text in the file | yes, as expected |
+| Mbpp/104, /140, /145 | 3 | tuples became lists in the file; the programs sort in place or add lists | yes, as expected |
+
+So expectations 2 and 3 hold for the label errors, but the check itself had two gaps. **Changed before the second run:** helper functions of the problem statement and `import math` are supplied, and the cause of each contradiction is now decided by a fixed rule in the code (input values differ: changed by EvalPlus; result compared as a set: order ignored; only types differ: file format). The first results are kept outside the repository.
+
+## 2026-12-30 (11:38): PLAN (exploratory, outside the register): a wider check of the "correct" labels
+
+**Question.** The original tests hold few inputs. How many programs labelled correct are wrong on *other* valid inputs, which the benchmark never tried? The verifiers have already written such inputs: every reference comes with 20 to 50 of them.
+
+**Method.** The benchmark's official solution, with the benchmark's own rule for valid inputs (EvalPlus calls it the contract; every problem has one), is run on all inputs that came with the 20 sets of references for the older benchmarks and Claude Haiku's HumanEval+ code. A program labelled correct that crashes or answers differently on a valid input is wrong by the benchmark's own standard. Differences in time only are not counted. No rater is needed (`verifier.analysis.label_audit`, harness 7, `scripts/chains/contract_chain.sh`; CI only, no model calls). Before the run the rules were tried on the benchmarks' own inputs with official solutions only: they accept 32,188 of 32,249 and never change an answer. The exceptions are HumanEval/116, Mbpp/267 and, for almost all of its inputs, Mbpp/734.
+
+**Known already.** Without the rule for valid inputs, 308 of the 3,210 programs labelled correct (1.5B's code) disagree with the official solution on at least one such input (15 pilot, 52 held-out, 47 + 102 + 92 MBPP+). Many of these inputs lie outside the problem.
+
+**Expected.**
+1. With valid inputs only, fewer than half of the 308 remain, and the four of HumanEval/95 are among them.
+2. At most 2% of the held-out programs labelled correct are affected. More on MBPP+, whose problem statements are shorter.
+3. More of Opus's false rejects than of the 7B's fall on such programs, as a share.
+
+**What will be reported.** The share of such labels, the shortest input for each problem, the share of each verifier's inputs that are not valid, and how many of the verifiers' false rejects fall on these programs. **It will not be used to re-score the comparison of the strategies:** the inputs come from the verifiers under test, so the reference strategy would profit from its own inputs. An official solution can be wrong too, so I will read every listed input, and say that this reading is mine.
+
+### Second run of the original tests (11:40), and a first start of the wider check that was stopped (11:42)
+
+**Original tests, repaired.** All 539 official solutions pass. 28 of the 4,357 programs labelled correct fail an original test, on seven problems. By the fixed rule, 21 of them are deliberate repairs by EvalPlus (Mbpp/87: input changed; Mbpp/2 and /579: order ignored) and **7 are label errors from the file format**: HumanEval/95 (4 programs), Mbpp/104, /140 and /145 (1 each). None is by Claude Haiku. With these 7 labels corrected, the 7B's gain on the held-out problems is +0.241 instead of +0.233, on all of HumanEval+ over three seeds +0.224 instead of +0.216, and the differences for Opus (0.000) and the 14B (+0.058) do not change. All three expectations therefore hold, the second one only after the repair of the check. Opus's share of rejected correct code falls from 1.5% to 1.0% by reading and from 0.9% to 0.4% with its reference. `reports/original-tests`.
+
+**Wider check.** The first start (11:37) compared results with ==, up to a small tolerance. I looked at the first two finished runs (the 14B's inputs, held-out and 150 unused MBPP+ problems) and saw false alarms: EvalPlus compares some problems more loosely (Mbpp/111 and /579 as sets, Mbpp/794 only by whether something was returned). There are thirteen such problems among the 542, and a tolerance for numbers. **Changed before the second start:** results are compared by EvalPlus's own rules (`_SAME` in `exec_based.py`, tested against EvalPlus's lists). The other runs of the first start were cancelled unread. What I saw in the two runs, besides the false alarms: 5 of 739 held-out programs differ (HumanEval/6: 1, HumanEval/95: 4), and on MBPP+ programs for Mbpp/253, /478, /793 and /799.
+
+## 2026-12-30 (11:50): X7 confirmed, narrowly: the 14B against its other reading prompt on the held-out problems
+
+The run finished at 11:48: 1,230 answers with CORRECT listed first (seed 0), none without a verdict.
+
+| 14B, 123 held-out problems, seed 0 | MCC | FAR | FRR |
+|---|---|---|---|
+| Reading, CORRECT first | 0.63 | 39.9% | 3.8% |
+| Reading, INCORRECT first (M3) | 0.69 | 13.8% | 16.5% |
+| Reference | 0.74 | 15.3% | 10.3% |
+
+**X7: +0.12 in MCC [0.004, 0.22]: confirmed, but only just** (the multiplicity script, with more resamples, gives [0.01, 0.23], p = 0.032). It does not survive Holm's correction. Against INCORRECT first the gain was +0.06 [-0.07, 0.18] (M3, not confirmed). INCORRECT first is therefore the better prompt for the 14B here, as for the 7B on both benchmarks, and **the advantage of the 14B's reference on HumanEval+ depends on which prompt it is compared with**. The rule fixed on 29 December applies: this is "a gain over one of two reading prompts". The claim for the 14B stays where it was, on MBPP+, until X6 is in.
+
+With CORRECT first the 14B captured 0.40 of the possible gain when choosing one of ten (0.37 with INCORRECT first, 0.68 with its reference; exploratory).
+
+Register: 40 of 45 directional predictions decided, 28 confirmed. Holm keeps 19; lost: F2, R1, L2, B2, B2g, M1, X7, N1, L5. Open: X6, N2, N3, O3, O4. The independent recompute agrees. The report texts wait for X6, which has started.
+
+## 2026-12-30 (12:11): PLAN (exploratory, outside the register): why do official solutions reject correct code?
+
+**Question.** On the inputs that came with a failed reference, the official solutions rejected 14 to 53% of correct code in eleven of twelve runs (entry of 29 December). The report explains this by inputs that lie outside the problem. That was my reading of examples and never a measurement. The runs of the wider label check now allow one: they use the same official solutions on the same inputs, but skip every input that the benchmark's own rule calls invalid, and they compare results by EvalPlus's rules.
+
+**Method.** `verifier.analysis.official_check` with the records of harness 7 in place of those of harness 4, for the same twelve pairs. No new run. Known already: how many programs labelled correct differ on a valid input at all (13 of 1,009 on HumanEval+; 91 of 2,201 on MBPP+ without the last of the twenty runs). The shares for each run and state of the reference have not been computed.
+
+**Expected.**
+1. In each of those eleven runs the share of correct code rejected on such inputs falls by at least half.
+2. The official solutions accept at most 2 points more incorrect code than before, because few bugs are exposed only by an invalid input.
+3. Total error is then at most 0.15 for every open model, and for Claude at most 0.06 below its own reading.
+
+**What it says.** If 1 holds, the explanation in the report is measured and stays. If it does not, the sentence goes. The result is a ceiling for the strategy (a perfect reference with valid inputs). It is not a new score for any verifier.
+
+## 2026-12-30 (12:15): RESULT (exploratory): the "correct" labels, checked on the verifiers' inputs
+
+All 20 runs finished (CI runs 52794696305 to 52794846532). `reports/label-audit`, `verifier.analysis.label_audit`.
+
+| Programs | Labelled correct | Differ from the official solution on a valid input | The program is wrong | The official solution is wrong | Not settled, or input ruled out by the statement |
+|---|---|---|---|---|---|
+| 1.5B's code, HumanEval+ | 1,009 | 13 (1.3%), 4 problems | 7, 2 problems | 0 | 6, 2 problems |
+| 1.5B's code, MBPP+ | 2,201 | 92 (4.2%), 22 problems | 33, 14 problems | 18, 3 problems | 41, 7 problems |
+| Claude Haiku's code, held-out | 1,147 | 1 (0.1%) | 1 | 0 | 0 |
+
+The split into the last three columns is my reading of each program's shortest input against the problem statement (`reading.json`: rater, rule and reason for each). It is one reading by the AI that helped to run the study, and it was not blind.
+
+**Expected against found.** (1) Fewer than half of the 308 earlier differences remain: 105 do, the four for HumanEval/95 among them. Held. (2) At most 2% on the held-out problems, more on MBPP+: 13 of 739 (1.8%), and 4.2%. Held. (3) A larger share of Opus's false rejects than of the 7B's falls on such programs: 4 of 11 by reading and 4 of 7 with a reference on the held-out problems, against 5 of 53 and 4 of 83 for the 7B on HumanEval+. Held.
+
+**What it means.**
+- Counting the original tests too (Mbpp/104), **7 of the 1,009 programs labelled correct on HumanEval+ (0.7%) and 34 of 2,201 on MBPP+ (1.5%) are wrong.** This is a lower bound: the inputs are only those that the verifiers wrote (about 51,000 valid ones on the held-out problems, many of them repeated). Examples: a sort that turns [3, 2, 1] into [2, 1, 3] (Mbpp/71), a pattern check that accepts 'ab' where two or three b's are asked for (Mbpp/285), a recursion that crashes from about n = 1,000 (HumanEval/106).
+- Three official MBPP+ solutions are wrong on inputs that the benchmark does not try (Mbpp/591, /607, /799).
+- More than half of Opus's few false rejects with a reference were right (4 of 7), and 4 of 11 by reading. The labels on this side are good enough for every comparison in the report, but not for telling frontier verifiers apart.
+- The labels stay as registered in every table.
+
+**How many inputs are outside the problem, by the benchmark's rule?** On the held-out problems 4.8% of the 7B's, 4.6% of DeepSeek's, 1.4% of the 14B's and 0.4 to 1.3% of Claude's. On MBPP+ 12 to 17% of the 7B's, 11% of DeepSeek's, 4 to 8% of the 14B's and 2.2% of Opus's.
+
+## 2026-12-30 (12:15): RESULT (exploratory): why official solutions reject correct code
+
+`reports/error-model/official_check_valid.json`. Same official solutions, same inputs, only the valid ones.
+
+| Verifier whose inputs are used | Correct code rejected on inputs of a failed reference: all inputs | valid inputs only | Total error of the official solution: all inputs | valid only | its own reading |
+|---|---|---|---|---|---|
+| Qwen 7B, held-out | 33% | 7% | 0.12 | 0.10 | 0.54 |
+| Qwen 7B, MBPP+ | 34% | 9% | 0.15 | 0.15 | 0.54 |
+| Qwen 14B, pilot | 35% | 0% | 0.14 | 0.09 | 0.43 |
+| DeepSeek, held-out | 20% | 0% | 0.13 | 0.10 | 0.68 |
+| Claude Haiku, held-out | 31% | 0% | 0.10 | 0.07 | 0.10 |
+| Claude Sonnet, held-out | 53% | 15% | 0.07 | 0.05 | 0.08 |
+| Claude Opus, held-out | 0% | 0% | 0.07 | 0.07 | 0.08 |
+| Claude Opus, MBPP+ | 29% | 0% | 0.14 | 0.14 | 0.21 |
+| Qwen 7B, MBPP+ unused | 37% | 18% | 0.19 | 0.16 | 0.55 |
+| Qwen 14B, MBPP+ unused | 38% | 18% | 0.18 | 0.15 | 0.48 |
+| DeepSeek, MBPP+ unused | 28% | 11% | 0.20 | 0.16 | 0.89 |
+| Qwen 14B, held-out | 14% | 0% | 0.09 | 0.08 | 0.30 |
+
+**Expected against found.** (1) The share falls by at least half in each of the eleven runs: **held**, from 14-53% to 0-18%. The two smallest falls are the 7B's and the 14B's on the unused MBPP+ problems (by 52 and 54%). (2) At most 2 points more incorrect code accepted: **failed** for the 7B on both MBPP+ sets (+4.7 and +2.4 points). A few problems explain it: some bugs had been "caught" only on invalid inputs (Mbpp/743, /267, /137, /785), and for some problems == had rejected everything (Mbpp/7, /794, /787). (3) Total error at most 0.15 for the open models: **failed** on MBPP+ for the 7B (0.154 and 0.164) and DeepSeek (0.159), held for the other five. For Claude at most 0.06 below its own reading: held on the held-out problems (0.01 to 0.03), **failed** on MBPP+ (0.07 [-0.01, 0.15]).
+
+**What it means.** The sentence in the report is now measured: the official solutions reject correct code there mostly because the inputs are not valid. For the total error this matters less than I had thought. Going from the verifier's own reference to a right one cuts the 7B's total error on the held-out problems from 0.25 to 0.12, and dropping invalid inputs only to 0.10. What then remains is almost all bugs that no input exposes (FAR 9%).
+
+## 2026-12-30 (14:05): X6 not confirmed: the 14B against its other reading prompt on the unused MBPP+ problems
+
+The run finished at 13:45: 2,760 answers with CORRECT listed first (seed 0), none without a verdict.
+
+| 14B, 276 unused MBPP+ problems, seed 0 | MCC | FAR | FRR | FAR + FRR |
+|---|---|---|---|---|
+| Reading, CORRECT first | 0.56 | 47.7% | 3.6% | 0.51 |
+| Reading, INCORRECT first (M1) | 0.53 | 31.4% | 16.4% | 0.48 |
+| Reference | 0.63 | 19.1% | 17.5% | 0.37 |
+
+**X6: +0.06 in MCC [-0.01, 0.14]: not confirmed** (p = 0.096). **I had expected the opposite**: a larger gain than over INCORRECT first, because CORRECT first was the weaker prompt in every earlier run of the two Qwen models. On these problems it is the 14B's better one by MCC, though not clearly (+0.035 [-0.013, 0.084]). On the held-out problems INCORRECT first is the better one, also not clearly (+0.060 [-0.023, 0.144]).
+
+**What will be said** (rule fixed at the registration): on each of the two benchmarks the 14B's reference beats one of its two reading prompts and not the other (M1 but not X6 on MBPP+, X7 but not M3 on HumanEval+). Every statement of its gain has to say so. **The 7B is the only verifier whose reference beats both prompts on both benchmarks** (H1, C1 and X5; on the held-out problems against CORRECT first +0.36 [0.25, 0.46], known before and not registered). The same pattern as for DeepSeek on MBPP+ (X3 but not X4).
+
+**Mean over the six pairs** (rule of 29 December, descriptive): +0.158 [0.106, 0.211] with INCORRECT first, +0.164 [0.111, 0.217] with CORRECT first, +0.104 [0.049, 0.160] against the better prompt of each pair. Choosing that prompt on the same problems favours reading, so an advantage over the six pairs together remains.
+
+**The measure matters here (exploratory, looked at only after X4 and X6 had failed; it decides nothing).** With FAR + FRR, which unlike MCC does not change with the share of correct code, the reference errs less than both prompts on MBPP+, for the 14B (-0.11 [-0.19, -0.03] and -0.15 [-0.22, -0.07]) and for DeepSeek (-0.40 and -0.11 [-0.20, -0.01]). On the held-out problems it still beats only one of the two for either model. MCC is the registered measure, so the verdicts above stand. The figures show what is traded: against CORRECT first the 14B's reference accepts 29 points less incorrect code and rejects 14 points more correct code.
+
+**Error model with CORRECT first** (descriptive): the 14B needed 64% right references on MBPP+ [56, 72] and had 73%, a margin of 8 points [-1, 19]; on the held-out problems it needed 67% and had 80%. Choosing one of ten with CORRECT first it captured 0.39 of the possible gain on MBPP+ (0.45 with INCORRECT first, 0.55 with its reference).
+
+**A correction to an earlier statement: verifier size on MBPP+** (exploratory). The entry of 24 December and the report say that size made no clear difference there. That holds for reading with INCORRECT first (+0.05 [-0.02, 0.11], 14B minus 7B). With CORRECT first the 14B reads much better than the 7B, on MBPP+ (+0.26 [0.21, 0.30]) as on the held-out problems (+0.22 [0.14, 0.30]), while its references are no better on either (+0.01 and -0.02). Over this prompt a reference therefore adds 0.24 less for the 14B on both benchmarks ([-0.33, -0.16] and [-0.37, -0.11]). The better a model reads, the less a reference adds.
+
+Register: 41 of 45 directional predictions decided: 28 confirmed, 12 not, P2 met on its estimate only. Holm keeps 18; lost: F2, R1, L2, B2, B2g, M1, K2, X7, N1, L5 (K2 newly, because one more test counts). Open: N2, N3, O3, O4. The independent recompute agrees (+0.06 [-0.01, 0.14]).
+
+## 2026-12-30 (14:20): how much of the average is the 7B (exploratory)
+
+The mean over the six pairs against the better prompt, +0.104 [0.049, 0.160], could be the 7B's gain alone. The report quotes that mean, so this had to be asked. It was decided to report the answer whatever it was; the point estimates were known, the intervals were not.
+
+| Mean against the better prompt of each pair | pairs | MCC difference |
+|---|---|---|
+| 7B | 2 | +0.184 [0.113, 0.255] |
+| 14B | 2 | +0.061 [-0.012, 0.135] |
+| DeepSeek | 2 | +0.067 [-0.025, 0.159] |
+| 14B and DeepSeek together | 4 | +0.064 [0.000, 0.128] |
+
+**Most of the average is the 7B's.** For the other two together the interval ends almost exactly at zero (0.0002 with these random numbers, 0.0002 to 0.0006 with three others and a second script). A small gain for them is possible but not established, and the report, the paper and the viva page now say so next to the average.
+
+## 2026-12-30 (14:50): what a verifier's CORRECT is worth, and which check is the cheapest (exploratory)
+
+**Why.** MCC and FAR + FRR gave different answers for the 14B and DeepSeek on MBPP+. Both weigh the two kinds of error in a fixed way, and a user may weigh them differently. The project plan also asked below which reliability a verifier does more harm than good. That was answered for choosing and for repairing, not for approving.
+
+**How** (`verifier.analysis.error_costs`, `reports/error-costs/`). A false accept costs k times as much as a false reject, with k from 1/4 to 32. Every check is compared with two answers that need no verifier: accept everything and reject everything. This is decision curve analysis (Vickers and Elkin, 2006). FAR + FRR is the case k = 1.5, the number of correct candidates for each incorrect one. Seed 0, all six open pairs and the four Claude runs. **Made after X4 and X6 had failed, so it decides nothing.**
+
+| Verifier, problems | wrong among accepted: INCORRECT first | CORRECT first | reference | the reference is clearly the cheapest for k |
+|---|---|---|---|---|
+| 7B, held-out | 25% [18, 32] | 33% [26, 40] | 11% [5, 17] | 0.47 to 4.8 |
+| 7B, MBPP+ | 26% [21, 31] | 36% [31, 41] | 14% [10, 19] | 0.84 to 4.0 |
+| 14B, held-out | 10% [5, 16] | 22% [16, 28] | 10% [5, 16] | never |
+| 14B, MBPP+ | 21% [16, 26] | 26% [21, 30] | 14% [10, 19] | 1.1 to 4.2 |
+| DeepSeek, held-out | 8% [4, 14] | 28% [20, 35] | 15% [8, 24] | never |
+| DeepSeek, MBPP+ | 14% [7, 23] | 28% [23, 32] | 16% [11, 21] | 1.5 to 3.4 |
+| Claude, held-out (three models) | 3 to 4% | - | 4 to 5% | never |
+| Opus, first 100 MBPP+ | 11% [5, 18] | - | 9% [4, 16] | never |
+
+"Clearly" means against both prompts, accepting everything and rejecting everything, each with its whole 95% interval.
+
+1. **What an accept is worth.** About 60% of the candidates are correct. Of those that the 7B accepted on the held-out problems, a quarter was wrong by reading and a tenth with its reference.
+2. **On MBPP+ the reference is clearly the cheapest check for all three open models** if a false accept costs 1.5 to 3.4 times as much as a false reject. On the held-out problems that holds for the 7B only.
+3. **Against the best cut-off for each k** (chosen on the same problems) only the 7B's reference stays clearly ahead (0.63 to 2.1 and 1.1 to 2.1), and DeepSeek's never. The 14B's cut-offs wait for their run.
+4. **Where no check is worth having.** Accepting on a verifier's word pays only while k is below the odds that an accepted program is correct: at most 6 to 11 for the open models with their best check, 20 to 29 for Claude on the held-out problems, and only 8 to 10 for Opus on MBPP+. If a bug costs more than that, it is cheaper to treat every program as rejected.
+
+Checked with a second script from the raw records: the costs are identical, and the ranges from 3,000 other resamples agree within a step of k. In the report this takes the place of the paragraph on FAR + FRR.
+
+## 2026-12-30 (15:09): LiveCodeBench problem texts removed from the public repository
+
+The logs on twelve data and execution branches held the prompts of the 50 LiveCodeBench problems, so the problem texts were public, although
+`docs/HANDOVER.md` said that they are never committed. The branches were deleted today, after a private copy had been made, compared commit by
+commit and restored once as a test. A search for sentences from the 50 problems finds all 50 in the deleted branches and none in the 188
+branches, tags and pull requests that stay, with their whole history (1,333 files).
+
+No result changes. The LiveCodeBench runs can still be repeated from the dataset itself, but their candidates, tests and references are no longer
+public. The report says so (Section 4.6 and Appendix E), and the handover file is corrected.
+
+## 2026-12-30 (15:21): two checks after a second strict review of the report. Plan, before any of their numbers
+
+Claude Fable 5.2 read the whole report as a second examiner (read only; mark 82). It found no wrong number, but two missing controls. Both use
+runs that exist, so both are exploratory. The rules below were written before anything was computed.
+
+**A. Is the 7B's advantage recall?** The reference wins on problems that the 7B can solve, and HumanEval's solutions may be in its training data.
+Qwen's report says that training texts sharing ten words in a row with HumanEval or MBPP were removed (section 5 of arXiv 2409.12186). DeepSeek's says nothing on
+this. If the 7B writes down solutions it remembers, its references should look like the official ones.
+
+- *Program:* from a saved reply the function `reference` and what it uses, without `gen_inputs`. From the benchmark the official solution and what it uses.
+- *Normal form:* no comments, docstrings, type hints or imports. Every name that the program defines is renamed in order of appearance. Then Python tokens,
+  without line breaks and indentation.
+- *Similarity:* 1 minus the edit distance between the two token lists, divided by the length of the longer one. Also given with the original names.
+- *Near-copy:* a similarity of at least 0.8. A reply that cannot be parsed is not a near-copy.
+- *Main number:* the gain in MCC of the reference over reading (INCORRECT first), 7B, 123 held-out problems, seed 0, without the problems whose reference is a
+  near-copy; 95% bootstrap over the problems left. If the interval excludes zero, the gain does not rest on near-copies. The split favours reading, because
+  every wrong or unusable reference stays in.
+- *Also:* CORRECT first, all three seeds, the 276 unused MBPP+ problems, the 14B and DeepSeek, and the limits 0.5, 0.6, 0.7 and 0.9 instead of 0.8. All are reported.
+- *How alike are programs written independently?* For the 7B's right references: the similarity with the official solution against the similarity with Claude's
+  right references (same prompt) and with the 1.5B's correct candidates for the same problem. If the official solution is no closer than those, nothing points to copying.
+- *Limit:* a model that remembers an idea and writes it in its own words is not found.
+
+Expected: a tenth to a third of the references are near-copies, mostly of very short solutions, and the gain holds without them.
+
+**B. What do the examples in the problem statement catch for free?** Running them needs no model. A verifier is worth having only if it adds something.
+
+- *Examples:* on MBPP+ the one assert in each statement. On HumanEval+ every call with a stated result in the docstring, taken out by a script. Where the script
+  finds none, examples given in words are typed in by hand if they state a result. All are run on the official solution first. If it fails one, a copying mistake is
+  corrected and a mistake of the benchmark is kept.
+- *Rule:* reject a candidate that fails an example (wrong result, crash, or more than 2 seconds). Accept all others, also when there is no example.
+- *Compared* on the 123 held-out and the 276 unused MBPP+ problems, benchmark labels, seed 0, 95% bootstrap over problems: the rule alone, reading and the
+  reference alone, and the rule followed by either of them.
+- *Main question:* once the examples have been run, is the 7B's reference still more reliable than its reading? MCC of "examples, then reference" minus MCC of
+  "examples, then reading".
+- *Second question:* does "examples, then reference" beat the examples alone, and does the reference alone?
+- The same for the 14B, DeepSeek and the three Claude models where runs exist.
+
+Expected, knowing how many failures the original tests catch: the examples alone beat the 7B's reading on both benchmarks. The reference stays ahead of them on
+HumanEval+. On MBPP+ it may not.
+
+
+## 2026-12-30 (15:36): RESULT (exploratory): is the 7B's advantage recall?
+
+`python -m verifier.analysis.recall_similarity`, `reports/recall-similarity/`. Saved references only, no model calls. A second script, written separately, gives the
+same counts and the same MCC values.
+
+| 7B's reference minus its reading, MCC | all problems | without near-copies |
+|---|---|---|
+| 123 held-out, INCORRECT first (main number) | +0.23 [0.11, 0.35] | **+0.20 [0.08, 0.32]** on 99 |
+| the same over three seeds | +0.22 [0.11, 0.33] | +0.19 [0.08, 0.30] |
+| 123 held-out, CORRECT first | +0.36 [0.25, 0.47] | +0.34 [0.21, 0.46] |
+| 276 unused MBPP+, INCORRECT first | +0.13 [0.06, 0.22] | +0.10 [-0.002, 0.20] on 191 |
+| the same over three seeds | +0.09 [0.02, 0.17] | +0.04 [-0.04, 0.12] |
+| 276 unused MBPP+, CORRECT first | +0.31 [0.22, 0.39] | +0.26 [0.16, 0.36] |
+
+- **Near-copies:** 24 of 123 on HumanEval+ (20%) and 85 of 276 on MBPP+ (31%). Expected a tenth to a third: met. Their official solutions are short (median 38 and 18
+  tokens against 52 and 30).
+- **The gain on HumanEval+ does not rest on near-copies.** The interval excludes zero at every limit from 0.5 to 0.9.
+- **On MBPP+ this cannot be said.** Without near-copies the interval reaches zero with INCORRECT first. The expectation "the gain holds without them" is met on one
+  benchmark only.
+- On the near-copies alone the gain is about twice as large (+0.45 [0.06, 0.83] and +0.24 [0.05, 0.43]).
+- **How alike are independent programs?** The 7B's right references are as close to the official solution (0.56) as to Claude's right references (0.51; difference +0.05
+  [-0.01, 0.11]), and closer to the 1.5B's correct candidates (0.70; -0.13 [-0.19, -0.08]). By the rule in the plan, nothing here points to copying.
+- **Added after these numbers, and it points the other way:** 23% of the 7B's right references are near-copies, against 1%, 5% and 8% for Claude Haiku, Sonnet and Opus with
+  the same prompt (differences +23, +17 and +14 points, all intervals above zero). The 1.5B's correct candidates reach 23% too. Either the Qwen models remember some solutions,
+  or they write in the same short style. This analysis cannot tell which, so the report must not say that recall is ruled out.
+
+## 2026-12-30 (15:36): RESULT (exploratory): the examples in the problem statement, without any model
+
+`python -m verifier.analysis.statement_examples score`, `reports/statement-examples/`; sandbox runs on branches `exec-examples/…`. 329 examples on the 123 held-out problems
+(4 have none) and one on each of the 276 MBPP+ problems. The official solution fails examples of three HumanEval problems: 47 and 148 (held-out) and 116 (pilot). These are mistakes
+in the statements and were kept, as planned. A second script, written separately, gives the same numbers.
+
+| incorrect accepted / correct rejected / MCC | 123 held-out | 276 unused MBPP+ |
+|---|---|---|
+| **examples alone** | 27% / 2% / **0.75** | 32% / 0% / **0.74** |
+| 7B, reading (INCORRECT first) | 47% / 6% / 0.53 | 45% / 11% / 0.48 |
+| 7B, reference | 16% / 8% / 0.76 | 19% / 18% / 0.62 |
+| examples, then 7B reading | 18% / 8% / 0.75 | 21% / 11% / 0.68 |
+| examples, then 7B reference | 8% / 9% / 0.82 | 13% / 18% / 0.68 |
+
+- **The examples alone beat the 7B's reading on both** (by 0.22 [0.11, 0.34] and 0.26 [0.19, 0.33]). Expected.
+- **They are as good as the 7B's reference on HumanEval+** (+0.01 [-0.10, 0.12] for the reference) **and better on MBPP+** (-0.12 [-0.21, -0.04]). Expected was that the reference
+  stays ahead on HumanEval+: wrong.
+- **Main question: no.** After the examples, the reference is not clearly more reliable than reading: +0.07 [-0.02, 0.16] and -0.00 [-0.07, 0.07] (CORRECT first: +0.06 [-0.03, 0.14] and
+  -0.06 [-0.13, 0.01]).
+- **Second question: not shown.** "Examples, then the 7B's reference" minus the examples alone: +0.07 [-0.01, 0.15] and -0.06 [-0.13, 0.01]. The 14B and DeepSeek do not beat the
+  examples either, in any form.
+- **The three Claude models do:** +0.12 to +0.16 for "examples, then reading" and +0.11 to +0.17 for "examples, then reference", all intervals above zero.
+- Without the wrong examples: 0.77 instead of 0.75 on the held-out problems, and the same conclusions.
+
+This changes what the study recommends. The registered comparisons between a model's reference and its reading stay as they are. But for problems whose statement shows examples,
+a small verifier has to be judged against running them, and there it adds nothing that can be shown.
+
+## 2026-12-30 (15:36): PLAN (exploratory, outside the register): the examples check the reference too
+
+The reference loses to the examples on MBPP+ because it rejects 18% of the correct code, and it does so where the reference itself is wrong. The examples can find wrong references
+as well as wrong candidates. Only the numbers above were known when this was written, not how many references pass the examples.
+
+- **Rule ("checked reference"):** (1) Reject a candidate that fails an example. (2) Run the examples on the verifier's own reference. If it fails one, or gives no usable verdict, ignore it
+  and accept the candidate. (3) Otherwise the candidate must also agree with the reference. Without an example in the statement the reference is used as before.
+- **With new attempts:** take the first of the references of seeds 0, 1 and 2 that is usable and passes the examples. If none does, the examples decide alone.
+- **Main question:** does the 7B's checked reference (seed 0) beat the examples alone? MCC, 123 held-out and 276 unused MBPP+ problems, 95% bootstrap over problems. Yes on a benchmark if
+  the interval is above zero.
+- **Also:** against "examples, then reading" in both orders and against the unchecked reference; with new attempts; the 14B, DeepSeek and the three Claude models; all without the wrong
+  examples; and how many right and wrong references the examples let through.
+- **Code by Claude Haiku** (held-out problems, verifiers 7B and Opus): the same rules. Its errors are rarer and subtler, so the examples should catch fewer of them.
+- **Choosing one of ten candidates:** share of problems solved when one accepted candidate is picked at random, for each rule. If a rule accepts none, pick among those that pass the examples,
+  and if none passes, among all.
+
+Expected: the examples stop about two thirds of the wrong references and almost no right one. For the 7B the checked reference reaches an MCC of about 0.85 on HumanEval+ and 0.78 on MBPP+,
+clearly above the examples alone on HumanEval+ and perhaps not on MBPP+. On Haiku's code the examples alone accept more than 70% of the incorrect programs.
+
+## 2026-12-30 (15:39): PLAN (exploratory, outside the register): two more runs with the 7B, before any of their numbers
+
+**A. Can the model recite the problems?** The near-copy check cannot tell memory from a short style, and it splits the problems by what the reference looks like. This run asks
+the model directly, and does not depend on the reference.
+
+- *Task:* the statement as plain text, without a chat template, cut after a quarter, a half and three quarters of its words. The model goes on with the likeliest token at every step
+  (temperature 0).
+- *Recited:* after at least one cut, the next ten words are exactly those of the statement, signs and capitals included. Ten words in a row is also the overlap at which Qwen's makers
+  removed training texts. A cut with fewer than ten words left is not used.
+- *Problems:* the 123 held-out and the 276 unused MBPP+ problems. The control is the 50 LiveCodeBench problems, which were published after October 2024 and cannot be in the training data of
+  these models. Their texts stay on this Mac.
+- *Main number:* gain in MCC of the 7B's reference over its reading (INCORRECT first), seed 0, on the held-out problems that it cannot recite; 95% bootstrap over problems. If the interval
+  excludes zero, the gain is not confined to problems it knows by heart.
+- *Also:* CORRECT first, MBPP+, and the problems that are neither recited nor have a near-copy as reference. Are near-copies more common among the recited problems? If yes, they are at least partly
+  memory. If not, they look like style. The 14B and DeepSeek later, in the same way.
+- *Limits:* a model can know a solution without being able to recite the statement, and EvalPlus changed the assert in some MBPP statements, so for MBPP+ the share is a lower bound.
+
+Expected: the 7B recites 10 to 40% of the held-out statements, fewer of MBPP+, and at most one of the LiveCodeBench ones. Near-copies are more common among the recited. The gain holds without the
+recited ones on the held-out problems.
+
+**B. Reasoning with INCORRECT first.** Reasoning before the verdict was tried on the pilot problems only, with CORRECT first, where the 7B accepted 84% of the incorrect code (MCC 0.16). For reading,
+the order of the answers made a large difference, so the better order should be tried for reasoning too.
+
+- *Prompt:* `reason-swapped`, the prompt of `reason` with the two answers in the other order, nothing else changed (temperature 0.7, seed 0, at most 768 tokens, parser v1, no verdict = reject).
+- *Problems:* the 123 held-out problems, 1,230 candidates, 7B. About 7.5 hours.
+- *Main number:* MCC of the reference minus MCC of reasoning, 95% bootstrap over problems. Also reasoning minus reading (INCORRECT first), and "examples, then reasoning" against the examples alone.
+
+Expected: reasoning reaches an MCC of about 0.4, below reading with INCORRECT first (0.53), and the reference stays clearly ahead.
+
+Both are run after the OpenClaw turns that are running now, the short one first. They use no fresh problems and decide no registered hypothesis.
+
+## 2026-12-30 (15:45): RESULT (exploratory): the examples check the reference too
+
+`python -m verifier.analysis.checked_reference score`, `reports/checked-reference/`; sandbox runs on branches `exec-examples/gen-examples-refs-…`. A second script, written separately,
+gives the same numbers.
+
+| incorrect accepted / correct rejected / MCC, seed 0 | 123 held-out | 276 unused MBPP+ |
+|---|---|---|
+| examples alone | 27% / 2% / 0.75 | 32% / 0% / 0.74 |
+| examples, then 7B reference | 8% / 9% / 0.82 | 13% / 18% / 0.68 |
+| **7B, checked reference** | 11% / 5% / **0.84** | 16% / 9% / **0.75** |
+| 14B, checked reference | 12% / 9% / 0.79 | 16% / 11% / 0.74 |
+| DeepSeek, checked reference | 13% / 7% / 0.81 | 22% / 8% / 0.71 |
+
+- **Main question: yes on HumanEval+, no on MBPP+.** 7B's checked reference minus the examples alone: +0.09 [0.02, 0.15] and +0.00 [-0.06, 0.06]. Expected, though the values on MBPP+ were
+  expected to be higher (0.78).
+- **The examples stop fewer wrong references than expected:** 13 of 19 on HumanEval+, but only 39 of 104 on MBPP+, where a statement has one example. Of the right ones they stop 3 of 100 (two of them
+  through the statements' own mistakes) and 1 of 172.
+- **The check matters where references are often wrong.** Against the unchecked rule it adds +0.07 [0.02, 0.11] for the 7B and +0.07 [0.03, 0.11] for the 14B on MBPP+, and +0.23 [0.14, 0.32] and
+  +0.14 [0.08, 0.21] for DeepSeek. For the Claude models it changes nothing: all their wrong references pass.
+- New attempts add at most 0.01.
+- **Claude Haiku's code:** the examples alone accept 88% of its incorrect programs (expected more than 70%). With the 7B's checked reference it is 75%, with the unchecked one 46%, with Opus 69%. No
+  difference in MCC between these rules is clear, except Opus against the examples (+0.20 [0.00, 0.53]).
+- **Choosing one of ten:** the examples alone solve 72.9% and 70.4% of the problems. The 7B's reference adds 3.1 points [-0.0, 6.5] and 2.1 [0.8, 3.6], reading adds nothing clear, and the Claude
+  models add 5.5 to 7.3.
+
+**Added after these numbers:**
+
+- *Without the near-copies* the 7B's gain over the examples on HumanEval+ is the same: +0.09 [0.02, 0.17].
+- *Costs.* If a false accept costs k times as much as a false reject, the 7B's checked reference is clearly cheaper than the examples alone from k = 0.75 on HumanEval+ and from 1.5 on MBPP+. For the
+  14B this starts at 1.5 and 1.6, for DeepSeek at 1.2 and 2.1. MCC does not show this, because it weighs both errors alike.
+- *Wrong among the accepted programs:* 15.7% and 18.3% with the examples alone, 7.4% and 11.2% with the 7B's checked reference (reading: 25% and 26%).
+- *LiveCodeBench,* from the labels: the examples accept 23 of the 1.5B's 462 incorrect programs (5%) and 19 of Haiku's 30, and reject no correct one.
+
+## 2026-12-30 (15:45): PLAN (exploratory, outside the register): the checked reference on problems it has not been tried on
+
+The rule was made after the numbers of the examples were known, and the cost was looked at last. It has not been tried on the 40 pilot problems and the first 100 MBPP+ problems, where all
+the verdicts exist.
+
+- **Main question:** on these 140 problems, is the 7B's checked reference (seed 0) cheaper than the examples alone if a missed bug costs twice as much as a needless rejection (k = 2)? 95% bootstrap over
+  problems, interval below zero = yes. k = 2 was chosen before looking.
+- **Also:** the difference in MCC; the same for the 14B on the pilot (it did not judge the 100 MBPP+ problems, and DeepSeek judged neither set); and all 539 problems together.
+
+Expected: yes for the 7B, with a wide interval, and a positive difference in MCC that is not clear.
+
+## 2026-12-30 (15:49): RESULT (exploratory): the checked reference on the 140 older problems
+
+`python -m verifier.analysis.checked_reference older`, `reports/checked-reference/older_problems.md`; sandbox runs on `exec-examples/gen-examples-refs-pilot` and `-refs-mbpp100`. A second
+script gives the same numbers.
+
+| 7B, seed 0: incorrect accepted / correct rejected / MCC | 140 older problems | all 539 problems |
+|---|---|---|
+| examples alone | 33% / 1% / 0.73 | 31% / 1% / 0.74 |
+| checked reference | 20% / 5% / 0.78 | 16% / 7% / 0.77 |
+| examples, then reference | 16% / 14% / 0.69 | 12% / 15% / 0.71 |
+| reading, INCORRECT first | 50% / 7% / 0.49 | 47% / 9% / 0.50 |
+
+- **Main question: yes, as expected.** If a missed bug costs twice as much as a needless rejection, the checked reference costs 8.0 less than the examples alone for each 100 candidates [3.0, 13.5].
+  The difference in MCC is positive and not clear: +0.05 [-0.01, 0.11].
+- **All 539 problems:** 8.4 less [5.3, 11.6]; MCC +0.03 [-0.00, 0.07]. It lets through about half as many incorrect programs as the examples (16% against 31%) and rejects 7% instead of 1% of the correct
+  ones. It is clearly cheaper from k = 0.94 on.
+- The examples stop 71 of the 160 wrong references and 5 of the 375 right ones.
+- The 14B on the 40 pilot problems: 10.0 less [-2.0, 23.5], not clear. All four of its wrong references pass the examples.
+- *Caution:* the reference prompt itself had been corrected after the pilot, so these 140 problems are new for the rule and for the cost, not for the reference.
+
+## 2026-12-30 (16:40): CORRECTION and RESULT (exploratory): Claude did not reason before every verdict
+
+The report and the paper said that the Claude models reason before every answer. A check of that sentence against the logs shows that this is wrong. The API counts hidden reasoning as output, and the visible
+answers "VERDICT: CORRECT" and "VERDICT: INCORRECT" are 13 and 14 tokens long. Many verdicts used exactly that many. This was not planned: the counts came first, the comparison with the 7B after them.
+
+`python -m verifier.analysis.silent_verdicts`, `reports/silent-verdicts/`; a second script that shares no code gives the same numbers. Reading, INCORRECT first, three calls for each program.
+
+| verifier, problems | verdicts without reasoning | MCC there | the 7B on the same programs | difference | MCC with reasoning |
+|---|---|---|---|---|---|
+| Opus, held-out | 64% | 0.95 | 0.69 | +0.25 [0.14, 0.39] | 0.87 |
+| Opus, first MBPP+ sample | 59% | 0.87 | 0.72 | +0.15 [0.09, 0.22] | 0.63 |
+| Haiku, held-out | 28% | 0.99 | 0.86 | +0.13 [0.02, 0.30] | 0.86 |
+| Sonnet, held-out | 15% | 1.00 | 0.84 | +0.16 [0.00, 0.40] | 0.92 |
+
+- **Reading well does not need the hidden reasoning, at least for Opus.** Most of its verdicts came without any, and they were the better ones.
+- *Caution:* a model reasons where it is unsure, so these are the easier programs. The 7B on the same programs is the control for that, but not a complete one, because Opus chose them.
+- If the 7B's verdicts take the place of everything that Opus reasoned about, the MCC is 0.65, against 0.53 for the 7B alone (+0.12 [0.06, 0.19]). So the part without reasoning explains a part of the gap for certain, and the rest stays open.
+- Programs that Opus judged both ways (84): right in 98.8% of the verdicts without and 98.2% of those with reasoning.
+
+*Also today:* the table of the examples for all 163 HumanEval+ problems, the shares of the selection gain and two more comparisons of the checked reference were added to the reports of
+`statement_examples` and `checked_reference` (commit 4de5c91). They describe the same saved verdicts and change no earlier number.
+
+## 2026-12-30 (17:00): CHECK (exploratory): are the printed examples part of the hidden tests, and does that flatter them as a baseline?
+
+An examiner could object that the examples in a statement are taken from the benchmark's own tests, so that a program which fails one is wrong by definition. No plan was written before this check.
+It uses the saved labels only, no program was run (`verifier.analysis.statement_examples score`, last table of `reports/statement-examples/statement_examples.md`).
+
+- They mostly are. 274 of the 276 examples on the unused MBPP+ problems stand among the original tests. On the held-out problems it is 240 of 329 among the original and 19 more among the extended tests. Inputs were compared as text, so these are lower bounds.
+- The labels do not hang on it. EvalPlus runs the original and the extended tests apart. Of the 1,127 incorrect programs that fail an example, 1,108 also fail an extended test, on problems where no example is an extended test. For 11 of the other 19 this cannot be told, because an example is an extended test there. The last 8 (MBPP+) pass all extended tests.
+- So the baseline is not strong because its tests decide the label. What stays true is that real requirements often come without any example, and that people chose these examples to be telling.
+
+The demo page now shows for each case what the printed examples say, and has the examples baseline in its results tab. The live page is not updated.
+
+## 2026-12-30 (17:05): PLAN (exploratory, outside the register): the printed examples as the check in the pipeline
+
+**Question.** The pipelines of L5 to L7 did not run the printed examples, because that baseline came later. Sending a rejected answer back turned out to be worse than throwing it away and asking again. So the pipeline that all results together suggest has never been scored: run the examples, throw a failing answer away, ask again. What does it solve, and does the 7B's checked reference add anything to it?
+
+**Method.** The same calculation from saved answers as the rows "asked afresh" of `reports/repair-pipeline/`: the 1.5B's three starts at temperature 0.8 for each of the 399 problems, at most two more of its answers to the same problem, averaged over every order, and the last answer counts. No model is called and no program is run. Three more judges:
+
+- *examples*: accept an answer that passes every printed example, also when the statement prints none.
+- *checked reference*: the examples first, and then the 7B's seed-0 reference as well, if that is usable and passes the examples itself.
+- *perfect*: accept only correct answers. This is the limit for any check with three tries.
+
+**Main number:** checked reference minus examples, share of problems solved, in points, with the 95% bootstrap interval over the 399 problems. Next to it: examples minus the plain reference, minus reading, and minus no check.
+
+**Expected** (written before any of these numbers was computed): the examples solve 66 to 68%, so about as many as the plain reference (66.2%) and more than reading (62.4%). The checked reference adds 1 to 2 points. The perfect check reaches 71 to 73%.
+
+**What it can show.** A gain would say that a small verifier is worth its calls inside a pipeline too, not only when its verdicts are counted. No gain would say that the examples are enough there. The answers are saved ones, so this shows what a pipeline would have done, not a run of one.
+
+## 2026-12-30 (17:07): RESULT (exploratory): the printed examples as the check in the pipeline
+
+Plan: the entry before this one, committed as `be369f0` before any of these numbers was computed. Report: `reports/repair-pipeline/`, section "The printed examples as the check". 399 problems, three starts each, at most two more answers, the last one counts.
+
+| check, a rejected answer is thrown away | solved | expected |
+|---|---|---|
+| none | 57.2% | known before |
+| 7B, reading (INCORRECT first) | 62.4% | known before |
+| 7B, plain reference | 66.2% | known before |
+| **examples** | **67.7% [63.6, 71.6]** | 66 to 68%: held |
+| **examples and the 7B's checked reference** | **68.3% [64.0, 72.3]** | 1 to 2 points more than the examples: did not hold |
+| perfect check | 71.7% [67.6, 75.6] | 71 to 73%: held |
+
+**Main number:** checked reference minus examples **+0.6 points [-0.5, 1.8]**. No gain in solved problems is shown. The examples alone solve at least as many as the plain reference (+1.4 [0.0, 3.0]) and more than reading (+5.3 [3.9, 6.9]).
+
+**Added after I had seen these numbers** (so not planned): how often a run ends with a wrong answer that the check had accepted. Examples 16.0% [13.0, 19.4], checked reference 8.9% [6.5, 11.5], difference -7.1 points [-9.3, -5.1]; plain reference 11.0%, reading 26.3%. So the 7B's reference does not get more problems solved here, but nearly halves the wrong answers that are passed on as good. The rest of its unsolved runs end with an answer that is marked as rejected.
+
+**Checks.** A second program that reads only the raw files gives the same ten numbers. The registered results L5 to L7 and all older rows of the report are unchanged. One new test covers the two judges and the count of accepted wrong answers.
+
+## 2026-12-30 (17:17): CORRECTION (exploratory): on MBPP+ even Opus is not clearly better than the printed examples
+
+**What was wrong.** I had written that only the frontier models beat the printed examples, by 0.11 to 0.18 in MCC. That is true on the 123 held-out problems. Opus also judged the first MBPP+ sample (100 problems), and there I had never made the comparison. I noticed it while filling an empty cell in a table of the paper. So this check was not planned, and the first number was seen before the function for it was written.
+
+**Result** (`reports/statement-examples/`, last section; incorrect accepted / correct rejected / MCC):
+
+| 100 MBPP+ problems, seed 0 | all labels | without those the first rater calls contested (69) | without those that Claude's references do not support (38) |
+|---|---|---|---|
+| examples alone | 31% / 0% / 0.75 | 18% / 0% / 0.86 | 24% / 0% / 0.80 |
+| Opus, reading | 15% / 6% / 0.80 | 8% / 6% / 0.87 | 8% / 6% / 0.86 |
+| minus the examples | +0.06 [-0.03, 0.14] | +0.01 [-0.07, 0.08] | +0.06 [-0.03, 0.14] |
+| Opus, reference | 13% / 3% / 0.84 | 6% / 3% / 0.91 | 6% / 3% / 0.90 |
+| minus the examples | +0.10 [0.02, 0.18] | +0.05 [-0.02, 0.11] | +0.10 [0.02, 0.18] |
+
+Seeds 1 and 2 give +0.04 and +0.05 for reading and +0.07 and +0.05 for the reference, none of them clear. Disputed labels do not explain it: every incorrect candidate that Opus let through by reading also passes the example (64 of 64, seed 0), and so do all 69 that the first rater contested, of which Opus let through 37.
+
+**What stays true.** Opus lets through half as much incorrect code there as the examples do. If a missed bug costs twice as much as a needless rejection, its reading is cheaper than the examples by 10.5 per 100 candidates [3.4, 18.3]. The 7B's checked reference reaches 0.79 on the same problems, level with Opus (Opus minus checked +0.02 [-0.08, 0.10]).
+
+**Consequence.** Every text that said "frontier models beat the examples" now says where. It rests on one sample of 100 problems and one frontier model.
+
+## 2026-12-30 (17:32): OBSERVATION during the run: with one of the three seeds the 7B does not load the skill, so O3 cannot be met any more
+
+**State when this is written.** 365 of the 369 skill turns are saved. None of the references has been run or scored. I looked at the turn log because the run's output showed two dropped connections (both belong to turns that got no answer in time).
+
+| seed | turns so far | ended in an error (no answer in time) | loaded the skill (registered rule) | first tool call |
+|---|---|---|---|---|
+| 0 | 123 | 6 | 118 | `skills_read` |
+| 1 | 123 | 0 | **9** | `read` in 121 turns, `skills_read` in 2 |
+| 2 | 119 | 0 | 119 | `skills_read` |
+
+With seed 1 the 7B completed the given start `{"name": "` with `read` instead of `skills_read`, mostly for a file `SOUL.md` (116 of 121). OpenClaw's system prompt mentions this file, and the workspace does not have it. OpenClaw returned an error, and the model reported the missing file and stopped. In four of these turns it loaded the skill afterwards. Three more count as loaded only because the registered rule accepts any tool call that did not fail: they read `AGENTS.md`. So with seed 1 the skill itself was loaded in 6 of 123 turns.
+
+**Consequence.** At most 118 + 9 + 123 = 250 of the 369 turns (68%) can have loaded the skill. O3 asked for 80%, so **O3 will not be confirmed**, whatever the references are like. The rule and the turns stay as they are, and O4 will be decided as registered.
+
+**Why a whole seed at once.** A seed fixes the random numbers of a request, and the first one after the given start decides the tool. So nearly all turns of a seed go the same way, as with the one-word verdicts (2026-12-29). Three seeds are three draws for this choice, not 369.
+
+**What I should have done.** Every pilot check of this setup used seed 0 (40 of 40 first replies and 12 of 12 turns). With a few more seeds the fault would have shown before the test.
+
+**Next.** A second version in which the start also names the tool, checked on the pilot problems with many seeds, and with predictions of its own. They will be written here before any reference of the first version is scored.
+
+## 2026-12-30 (17:49): PRE-REGISTRATION: the OpenClaw skill with the 7B, second version (O5, O6)
+
+**State when this is written.** The 369 references of the first version went to the sandbox at 17:31. I have not opened the outcome: neither how many can be used nor any verdict is known. Of the agent without the skill 4 of 1,230 turns are saved. No turn of the second version on a held-out problem exists.
+
+**Why one seed failed.** After the given start `{"name": "` the likeliest next word is `skills` on all 123 held-out problems. As the server samples (its own filters, then temperature 0.7) it has a probability of 97% on average, between 90% and 100%. `read` has the rest. With independent random numbers about 97 of 100 turns would therefore load the skill. But a seed gives every request the same numbers, and the first number of seed 1 falls into the 3% on 121 of 123 problems. So O3 will fail because of a rare choice that one seed repeated. That is worth knowing: the setup is not safe, and three seeds cannot measure how safe it is.
+
+**A first idea that did not work.** I first let the start name the tool as well (`{"name": "skills_read"`). On 10 pilot problems with 20 seeds this was worse than the first version: 28 of 200 replies ended right after the name, without the name of the skill. It was dropped before any test run.
+
+**What is changed instead.** One thing: the reply that loads the skill is no longer sampled. The adapter asks for it at temperature 0, so the model gives its likeliest words (`openclaw/likeliest_call.py`). The start is the same as before, and the model still chooses the tool and the skill. Every later reply is sampled at 0.7 as before, so the seeds still give different references. The skill, `AGENTS.md`, OpenClaw's settings, the message and the limits are the same files.
+
+**Check on pilot problems** (first replies only):
+
+| first reply | loads the skill | seeds with a miss |
+|---|---|---|
+| sampled (first version), 10 problems, seeds 0 to 19 | 190 of 200 | seed 1: 1 of 10; seed 6: 9 of 10 |
+| start names the tool, sampled, the same problems and seeds | 172 of 200 | seed 4: 2 of 10; seed 6: 0 of 10; seed 14: 0 of 10 |
+| not sampled (second version), all 40 pilot problems, seed 0 | 40 of 40 | - |
+| not sampled, 10 problems, seeds 1, 4, 6 | 30 of 30 | the same text as with seed 0 |
+
+Then 12 complete turns of the second version (4 pilot problems, seeds 3 to 5): 12 loaded the skill, and 11 returned a reference with inputs.
+
+**Design** (`scripts/chains/openclaw_skill_v2_chain.sh`). The same 123 held-out problems with the new seeds 3, 4 and 5: 369 turns. The other side is the agent without the skill that O4 uses (seed 0, 1,230 turns). An error counts as a failure and is not repeated.
+
+**Predictions** (`verifier.analysis.openclaw_skill`, second version).
+- **O5:** at least 80% of the 369 turns load the skill and return a usable reference. A turn has loaded the skill if `skills_read` is among its calls and a call did not fail. This is stricter than the rule of O3, which also counted three turns that only read `AGENTS.md`.
+- **O6:** MCC with the skill (seeds 3 to 5) minus MCC without it (seed 0) is above zero with its whole 95% interval (bootstrap over problems).
+
+**What I expect.** Both hold. In the harness 98% of the 7B's references on these problems could be used, and in the text-only OpenClaw pilot 87.5%. The harness's reading has an MCC of 0.53 and its reference 0.76.
+
+**What will be said.** O3 and O4 are reported first and in full, whatever comes out here. If O5 and O6 hold: inside OpenClaw the skill helps a small model that needs it, once the call that loads it is not left to chance, and the first version failed its test. If O5 fails: too many turns fail for other reasons. If O6 fails: no gain inside OpenClaw is shown.
+
+**Weak points.** The change was made after the first version's turn log had been seen, on the same problems. No score had been seen. The likeliest first word on the held-out problems was looked at too (above), so that the skill gets loaded is close to certain. O5 therefore mostly tests whether the model can work with the skill. The comparison side is shared with O4.
+
+**Order of the runs from now on:** reciting (7B), this run, the agent without the skill, the 14B's cut-off, reasoning with INCORRECT first, DeepSeek's seeds, reciting (14B, DeepSeek).
+
+## 2026-12-30 (17:57): O3 is not confirmed, and as a skill the 7B writes worse references
+
+**Result** (sandbox run 52853672924, opened after O5 and O6 were committed). 233 of 369 turns (63.1%) loaded the skill and gave a usable reference; 80% were needed. **O3 is not confirmed.** By seed 113, 6, 114 usable references. A second program that reads only the raw logs counts the same. O4 waits for the agent without the skill.
+
+**What I did not expect.** The seeds that loaded the skill are worse than the harness too. With seeds 0 and 2 the MCC is 0.57 and 0.59, against 0.76 for the harness's reference with the same seeds. Over all three seeds it is 0.43 against 0.75 (-0.32 [-0.43, -0.21]). Only 64 of 123 references per seed are right, against 98 to 102 in the harness. The instructions are the same.
+
+**Where it shows** (`verifier.analysis.reference_style`, exploratory). As a skill the 7B often writes the whole reference as one expression, such as `return list(dict.fromkeys(numbers))` for a task that asks to drop every number that occurs twice.
+
+| 7B unless named | only one statement | right, if one | right, if more | right |
+|---|---|---|---|---|
+| harness, held-out | 24% [17, 32] | 89% of 88 | 80% of 274 | 82% [76, 88] |
+| OpenClaw skill, held-out | 57% [49, 66] | 47% of 139 | 65% of 103 | 55% [47, 63] |
+| Claude Haiku, OpenClaw skill, held-out | 1% [0, 2] | 100% of 3 | 94% of 364 | 94% [90, 97] |
+| harness, pilot | 18% [8, 31] | 64% of 22 | 85% of 97 | 81% [70, 90] |
+| OpenClaw, prompt in the message, pilot | 21% [8, 34] | 74% of 23 | 86% of 87 | 84% [73, 93] |
+
+(References that could be read. A reference is right if the official solution agrees with it on all its inputs.)
+
+So OpenClaw's runtime alone does not do it: with the prompt in the message the 7B wrote as well as in the harness. It happens when the instructions arrive as a loaded skill, and only with the small model.
+
+**What this means for O5 and O6.** The second version changes only the call that loads the skill. Its references will probably be as short, so O6 may well fail. The expectation that I registered at 17:49 was written before I knew this, and it stays as it is. The run stays too.
+
+**Plan: what causes it** (exploratory, 40 pilot problems, model calls only, `openclaw/packaging_probe.py`). The reply is cut off after `reference`, so nothing is run. Measure: the share of references with one statement. Seed 0 for every line, seeds 1 and 2 as well for the lines that matter.
+
+| | what the 7B gets |
+|---|---|
+| A | exactly what OpenClaw sends after the skill was loaded |
+| B | A without the skill's last line, "Reply with the code block only. Do not run any code." The harness's prompt does not have it |
+| C | A with the user's request repeated after the skill |
+| D | A without OpenClaw's own system prompt |
+| E | the harness's prompt as the user's message, with OpenClaw's system prompt and tools |
+| F | the harness's prompt alone |
+| G | F with the last line of B |
+| H | A with one more sentence in the skill: "Write it in plain steps with loops and named variables, not as a single expression." |
+
+If one change to the skill's text brings the share close to F, a third version of the skill gets it, with predictions of its own and new seeds, after a check on the pilot that the references are also right more often. A change to the skill is preferred to one in the adapter, because it works in any OpenClaw.
+
+## 2026-12-30 (18:31): RESULT (exploratory): the place of the instructions matters, not OpenClaw's prompt; and the rule for a third version
+
+**Result of the plan of 17:57** (40 pilot problems, seed 0, the same problems in every line; the reply is cut off after `reference` and nothing is run).
+
+| | what the 7B gets | only one statement | minus A, points |
+|---|---|---|---|
+| A | as OpenClaw sends it | 48% [32, 62] |  |
+| B | A without the skill's last line | 42% [28, 57] | -5 [-12, 0] |
+| C | A with the request repeated after the skill | 32% [18, 48] | -15 [-30, -2] |
+| D | A without OpenClaw's system prompt | 45% [30, 60] | -2 [-12, 5] |
+| E | the harness's prompt in the message, with OpenClaw's system prompt and tools | 26% [13, 41] | -23 [-36, -10] |
+| F | the harness's prompt alone | 18% [8, 30] | -30 [-45, -15] |
+| G | F with the skill's last line | 20% [8, 32] | -28 [-42, -15] |
+| H | A with a sentence in the skill that asks for plain steps | 8% [0, 18] | -40 [-55, -25] |
+
+- OpenClaw's long system prompt is not the cause (D), and the skill's last line is not either (B, G).
+- The same instructions in the user's message instead of a loaded skill bring the share close to the harness's (E against A, F). Repeating the request after the skill helps by about half as much (C).
+- One sentence in the skill removes nearly all one-statement references (H). Whether they are then right more often is not known yet: with more than one statement, too, the skill's references were right less often than the harness's (65% against 80%).
+
+**Four more versions were added after A to D had been seen,** to separate what is left: I, the skill's text as a second message of the user instead of a tool's answer; J, the problem and the skill's text in one message without anything of OpenClaw; K, an OpenClaw agent of its own without tools, whose `AGENTS.md` holds the skill's words; L, the same agent with these words in the message, as OpenClaw writes a command. K is the natural form for a verifier in a team of agents: OpenClaw puts `AGENTS.md` into every request, so nothing has to be loaded, no adapter is needed, and the agent can do nothing but answer.
+
+**Rule for a third version, written before K to L were looked at and before any of these references was executed.**
+
+1. Two ways are checked on the pilot with whole replies (seeds 0-2, 120 turns each) and scored in the sandbox: H, the skill with the added sentence, and K, the agent of its own, end to end in OpenClaw. The loaded skill as it is (A) is run beside them.
+2. Measure: right references out of all 120 turns, an unusable reply counted as not right. A way goes on only if its share is higher than A's with a 95% interval above zero (paired by problem).
+3. If both pass, the one with the higher share is taken. Within 5 points the agent of its own is taken, because it needs neither an adapter nor a tool call. If none passes, there is no third version.
+4. There is one third version only, on the held-out problems with new seeds 6-8 and with two predictions of its own (O7, O8), registered after the pilot check and before its run. The second version (O5, O6) is run and reported as registered.
+
+## 2026-12-30 (18:51): RESULT (exploratory): a skill's text works less well because it comes in a message of its own after the problem
+
+**The versions that were added at 18:31, and M, which was added at 18:41 after I, K and the first nine problems of J had been seen.** Same 40 pilot problems, seed 0.
+
+| | what the 7B gets | only one statement | minus A, points |
+|---|---|---|---|
+| A | as OpenClaw sends it (from the last entry) | 48% [32, 62] |  |
+| I | A with the skill's text as a second message of the user instead of a tool's answer | 45% [30, 60] | -2 [-8, 0] |
+| J | the problem and the skill's text in one message, nothing of OpenClaw | 20% [8, 32] | -28 [-42, -15] |
+| K | an agent of its own without tools, the skill's text in its `AGENTS.md` | 18% [8, 30] | -30 [-45, -15] |
+| L | the same agent, the skill's text in the message | 20% [8, 32] | -28 [-42, -15] |
+| M | the skill loaded first, then the problem in the next message | 25% [12, 38] | -22 [-38, -10] |
+
+- It does not matter whether a tool or the user brings the skill's text (I is like A).
+- In one message with the problem, the same words give as few one-statement references as the harness does (J and L, against F with 18%), with and without OpenClaw around them.
+- Loading the skill before the problem (25%) or having it in the agent's standing instructions (K, 18%) helps too.
+- So the order "problem first, instructions later in a message of their own" is what costs accuracy. A skill that the model loads on demand always has this order. OpenClaw's own prompt and its tools are not the cause.
+- A related result on conversations: Laban et al. (arXiv:2505.06120) give models the same task in one message or in parts over several turns, and all 15 models do worse with the parts, by 39% on average. There the model also answers after every part, which it does not do here.
+
+**Limits.** One model, 40 problems, one seed, and the measure is only the length of the reference. Whether the references are also right more often is what the pilot check decides, by the rule in the last entry. That rule is unchanged, and M is not one of its two ways.
+
+## 2026-12-30 (19:06): PLAN: two agents in OpenClaw, one writes and one checks (before any of these runs)
+
+**Why.** The project's title is about agents that design algorithms together, but so far only the checker ran in OpenClaw. And the advice that comes out of the results (run the printed examples first, then compare with a reference that passes them itself) rests on saved answers and was found last. It needs a test of its own. One case that matters in practice has not been measured at all: many published systems use one model for every role, so the checker may repeat the writer's mistakes.
+
+**Set-up** (`src/verifier/harness/team.py`, `openclaw/run_coder.py`, `scripts/chains/team_chain.sh`).
+
+- Two agents without tools. Both get the same message, the problem. The coder's standing instructions ask for a program, the verifier's ask for a reference and inputs. Neither sees what the other wrote. A script passes the messages.
+- Team a: the 1.5B writes, the 7B checks. Team b: the 7B does both.
+- An answer is accepted if it passes the examples printed in the problem and agrees with the verifier's reference. The reference is left out if it fails an example itself or does not run.
+- A rejected answer is thrown away and the coder gets the same message again, at most twice. Three starts per problem, each with a reference of its own. Coder at temperature 0.8 as in the corpora, seeds 10 x round + start.
+- Compared on the same answers: the coder alone, the examples alone, both steps, and a perfect check. For the perfect check, wrong answers that the team accepts are asked again too, and the team does not learn of it.
+- The 7B also reads every first answer with the two reading prompts, as a reviewer would. This is descriptive.
+
+**The verifier** is the version that wins the pilot check of the last entries: the agent of its own, or the skill with the added sentence. If neither passes, it is the agent of the first pilot, which got the harness's prompt in the message (84% right references).
+
+**Order.** (1) A rehearsal on the 40 pilot problems, to see that every step works. Its numbers are reported as a rehearsal. (2) Two predictions are registered. (3) The run on the 123 held-out problems, with new references (seeds 6-8) and new answers.
+
+**What will be registered.** Main number: the share of starts that end with an answer that was accepted although it is wrong.
+
+- O9, team a: this share is lower with both steps than with the examples alone.
+- O10, team b: the same for one model in both roles.
+
+Both by the 95% bootstrap interval over the problems. The share of solved problems is reported beside it, but no direction is predicted: the checker cannot make the coder better, it can only ask again.
+
+**Expected.** The saved answers of the 1.5B to the same problems give 15.2% with the examples alone and 8.0% with both steps (-7.2 points [-11.0, -3.7]), so O9 should hold unless OpenClaw changes something. O10 is open. The 7B writes far fewer wrong programs, and its reference may be wrong in the same way. If O10 fails, the report will say that a second agent of the same model was not shown to add anything to the printed examples.
+
+**Limits known now.** The problems are the held-out ones that the advice was found on. New are the answers, the references and the agents, not the problems.
+
+## 2026-12-30 (19:15): CHANGE before any run of the two agents: the 1.5B is not the coder
+
+**What was seen.** Eight turns of the 1.5B as the coder agent on pilot problems. Three gave no answer at all, and two of the others wrote about OpenClaw's own text instead of the problem. OpenClaw's system prompt alone has about 8,000 characters. Such a run would measure how a very small model copes with OpenClaw and not what a second agent adds. Team a of the plan above is therefore dropped, before any of its answers was graded. The 7B is the coder.
+
+**What this leaves open.** With the 7B in both roles the question becomes whether it finds its own mistakes. To plan the size of that run I looked at saved programs: each of the 7B's references for the held-out problems is also a program, graded by the hidden tests. Of 369 such programs 66 are wrong, and 28 of these pass the examples printed in the problem, on 13 problems (examples run on the whole reply). The reference of another seed is itself right in only 12.5% of these cases. So the 7B mostly fails twice on the same problem. That is the old objection to N-version programming (Knight and Leveson, 1986), and it needs a test of its own before the agents run. It can be made with saved programs and references, without a model.
+
+## 2026-12-30 (19:15): PRE-REGISTRATION: who writes and who checks (W1, W2)
+
+**Question.** Does a reference miss the mistakes of its own model more often than the mistakes of other models? Many systems let one model write the code and check it.
+
+**Design** (`src/verifier/analysis/shared_mistakes.py`, `scripts/chains/shared_mistakes_chain.sh`). Five models have three saved references for each of the 123 held-out problems: the 7B, DeepSeek, Claude Haiku, Claude Sonnet and Claude Opus. As programs they were graded before (Section "own program"). Now every program meets the saved references of all five models, always with another seed than its own. The check is the recommended one: the program must pass the printed examples, and then agree with the reference, unless the reference fails an example itself or does not run. No model is called. GitHub executes the programs. The examples are run on the programs again, because 82 of the open models' replies were cut off inside their list of inputs: they do not run as references, but their programs are complete.
+
+**Main number.** Of the wrong programs that pass the examples, the share that the reference stops. This gives a table of five writers by five checkers. *Same minus other* is the mean of its diagonal minus the mean of the other 20 cells. Every model is once in the diagonal as writer and once as checker, and four times each outside it, so how well a model writes or checks cancels out.
+
+**Predictions.** Both are decided by the 95% bootstrap interval over the problems.
+- **W1:** same minus other is below zero on the held-out problems, with the five models.
+- **W2:** the same for the 7B and DeepSeek on the 276 unused MBPP+ problems. This needs DeepSeek's seeds 1 and 2, which are still in the queue, and the grades of those programs.
+
+**What I had seen when writing this.** The 12.5% above. The share of right programs per model on the held-out problems: 7B 82%, DeepSeek 70%, Haiku 80%, Sonnet 88%, Opus 90%. On the 1.5B's code the 7B's checked reference stops about 60% of the wrong programs that pass the examples. On programs that Haiku wrote as solutions, both the 7B's and Opus's references missed most errors. No reference has been run against another model's reference, and I have not looked at whether two models fail on the same problems.
+
+**Expected.** Same model 20 to 25%, other model 40 to 50%, so about 20 points less, and W1 holds. For the Claude models I expect a smaller difference, because many of their "wrong" programs are wrong only by a disputed label. Then every checker agrees with them.
+
+**Also reported, without a prediction.** Right programs that are rejected, wrong programs handed over as a share of all, the pairs of models, and whether another model of the same maker is as good a checker as one of another maker (additive fit).
+
+**What will be said.** If W1 holds: let another model do the check, even one that is no better. If it does not: these data do not show that the checker has to be another model.
+
+**Weak points.** Four of DeepSeek's 369 programs were graded as wrong only because the wrong code block had been taken from the reply (found while preparing this). They fail the examples too, so they do not enter the main number. Writer and checker got the same prompt here, at 0.7 for the open models. A writer with its own instructions may repeat itself less. The two agents will test that. One bootstrap over 123 problems, of which perhaps 30 matter.
+
+**What the two agents will do.** If W1 holds, the 7B writes and there are two checkers with the same instructions, the 7B and DeepSeek, compared on the same answers. If it does not hold, the 7B checks alone. The predictions for that run are registered after its rehearsal on the pilot problems.
+
+## 2026-12-30 (19:22): CHANGE before any run of the agents, and before W1 is known: both models write and both check
+
+The last entry says that, if W1 holds, the 7B writes and two agents check. That compares one writer with two checkers, so a better result for DeepSeek could simply mean that DeepSeek checks better. The run is therefore made symmetrical, like W1: the 7B and DeepSeek both write, and each program is checked by an agent of its own model and by one of the other. If W1 does not hold, the 7B alone takes both roles, as written there.
+
+- **Agents** (`openclaw/run_team.py`, `src/verifier/harness/team.py`): four, all without tools and with the same message, the problem. The two writers have one set of standing instructions (`workspace-coder`), the two checkers another (`workspace-agent`, the skill's text).
+- **DeepSeek as a checker gets 3,072 tokens** instead of 1,536. In the harness 75 of its 369 replies were cut off at 1,536. The 7B keeps 1,536 (7 of 369).
+- **The writer is asked again** until every way of checking has accepted an answer, or three answers exist. So examples alone, same model, other model and a perfect check are compared on the same answers.
+- **Main number:** as in W1, on the first answers. Of the wrong programs that pass the printed examples, the share that the checked reference stops, same model minus other model, averaged over the two writers. It will be registered as O9 after the rehearsal.
+- **Also reported:** what the user is handed at the end (solved, wrong but accepted, none accepted), per writer and for both.
+- **Rehearsal** (`team_chain.sh pilot`): 40 pilot problems with one start each. It shows whether DeepSeek follows the instructions in OpenClaw. The reading reviewer of the first plan is left out.
+
+## 2026-12-30 (21:27): CHANGE before the pilot check is scored: turns that the Mac's sleep broke off are asked again
+
+**What happened.** The laptop's lid was closed from 19:43 to 21:23. The Mac slept and woke up for a few seconds every quarter of an hour. In each of these moments OpenClaw saw that the deadline of its open turns had passed and gave them up with an error. This cost 7 of the 120 turns of the verifier agent of its own (K), all with seed 2. By the rule of the pilot check an unusable reply counts as not right, so K would lose up to 6 points for something that has nothing to do with it. The two other ways (H and A) ask the model server directly. They were not hit, because the server simply goes on after a sleep.
+
+**What I know when writing this.** Nothing about right or wrong references of K, H or A. K's references are in the sandbox, and I have not opened the result.
+
+**Rule, for every OpenClaw run from now on** (`openclaw/lost_turns.py`, `scripts/chains/lib_sleep.sh`). A turn is asked again if it ended in an OpenClaw error **and** the Mac slept between its start and its end, by the Mac's own power log. The rule does not look at replies. Errors without a sleep still count as unusable. The turns that are taken out are kept (`lost_turns.jsonl`), and their number is reported.
+
+**For the pilot check.** The first run of K stays as it is. A second folder (`gen-pilot-mac-x7b-openclaw-agent-awake`) has its other 113 turns and the 7 asked again. The decision uses the second. If it would be another one with the first, I will say so.
+
+**Earlier runs.** I applied the rule to all OpenClaw runs so far. The six errors in the first version of the skill (O3, seed 0, 14:53 to 15:20 today) happened without a sleep, so they stay, and O3 stays as reported: 233 of 369. No other run had errors.
+
+## 2026-12-30 (21:32): RESULT: a model's own reference stops far fewer of its mistakes than another model's (W1, confirmed)
+
+Report: `reports/shared-mistakes/he.md`. The six GitHub jobs ran without a failure, and every program met every reference of another seed.
+
+| Of the wrong programs that pass the printed examples, the share stopped by | expected | found |
+|---|---|---|
+| the checked reference of the same model | 20 to 25% | 10.8% [5.2, 18.2] |
+| that of another model | 40 to 50% | 34.9% [25.5, 44.8] |
+| same minus other | about -20 | **-24.1 [-32.1, -16.5]** |
+
+**W1 holds**, and it survives Holm's correction over the 43 predictions decided so far. A second count from the raw sandbox records, without the project's analysis code, gives the same numbers in all 25 cells and the same difference (-24.1 [-32.2, -16.3]).
+
+| writer (wrong programs that pass) | 7B checks | DeepSeek | Haiku | Sonnet | Opus |
+|---|---|---|---|---|---|
+| 7B (29) | **16%** | 21% | 41% | 62% | 62% |
+| DeepSeek (43) | 53% | **27%** | 69% | 70% | 79% |
+| Haiku (72) | 26% | 26% | **3%** | 19% | 26% |
+| Sonnet (46) | 24% | 23% | 17% | **0%** | 14% |
+| Opus (36) | 19% | 21% | 19% | 6% | **8%** |
+
+**What was reported without a prediction.** Another model also rejects more right programs: 3.6% against 1.3% (-2.2 points [-3.3, -1.3]). Of all programs, 8.2% instead of 11.1% are wrong and handed over (+2.9 points for the same model [1.8, 4.2]). In the additive fit, against a checker of another maker, the same model stops 30 points less [21, 41] and another model of the same maker 20 less [9, 33]. Only the Claude models have a sibling here, so this is about Claude.
+
+**Follow-up questions (exploratory, added after the result was known).**
+- *Why?* When a model's program was wrong, another attempt of its own was right by the hidden tests in 16% of the cases, another model's in 39%. In 80% of the cases the model's own check was wrong as well and said nothing, with another model in 49%. So a model fails on the same problems again and again, and its reference cannot see that.
+- *Is it the disputed labels?* No. Without the 11 problems on which at least one of the three raters disputes a label, the difference is larger: -29 points [-40, -19].
+- *Does it hold for every writer?* All four other models check the programs of DeepSeek, Haiku and Sonnet better than these do themselves, each time clearly. That includes the two small ones: on Haiku's programs the 7B stops 22 points more than Haiku [8, 37], on Sonnet's 24 more than Sonnet [7, 43]. For the 7B's programs DeepSeek, which solves fewer problems, is not clearly better (+5 [-11, 22]), and the Claude models are. For Opus's programs nothing is clear.
+- *At what price?* If a missed bug costs as much as a needless rejection, the two are about level (same minus other +1.0 per 100 programs [-0.0, 2.3]). If it costs twice as much, another model is cheaper by 3.9 per 100 [1.9, 6.4].
+
+**What I had wrong.** Both shares are about 10 points lower than I expected. These programs come from models that solve most of the problems, and what is left over is hard for everybody. I had also seen that another attempt of the 7B is right in only 12.5% of such cases, and still expected 20 to 25%.
+
+**What will be said, as announced:** let another model do the check. The second half of the announced sentence, "even one that is no better", goes too far. In balance it is true, and for the programs of Haiku and Sonnet it holds even for much weaker checkers. But DeepSeek is not clearly a better checker for the 7B.
+
+**Earlier work.** Leu, Oertel and Hebig (ESEM 2026) found no difference between tests by the same and by another model, for code in Elixir. They looked at tests and not at references, their testers saw the code, and they did not balance strong and weak models. Both results can be true.
+
+**Next.** The run with agents in OpenClaw takes its symmetrical form, as fixed at 19:22: the 7B and DeepSeek both write and both check. Its rehearsal comes after the pilot check of the verifier agent.
+
+## 2026-12-30 (21:51): ORDER: the rehearsal of the agents comes right after the pilot check, before its result is known
+
+By the entry of 19:06 the verifier is the version that wins the pilot check, so the rehearsal would have to wait until that check has been scored. The runs are waiting for a charger, and nobody may be there to read a result during the night. So the order is now: the rest of the pilot check, the rehearsal, and then the longer runs.
+
+- **The rehearsal uses the verifier agent of its own (K)** for both checkers, whatever the pilot check says. The 7B's references for it exist (seed 0, none of these turns was lost to the Mac's sleep). It is there to show that the parts work together and that DeepSeek follows its instructions in OpenClaw. It decides nothing.
+- **The registered run (O9) uses the version that wins the pilot check,** or the agent of the first pilot if neither passes, as written at 19:06.
+- K's result is still unopened, and H and A are not finished.
+
+## 2026-12-30 (21:54): CHANGE before any answer of the agents exists: the main number uses every saved reference
+
+**The question.** Is the run with agents (O9) large enough to give a clear answer? I estimated this from W1's saved data, with the programs and references of the 7B and DeepSeek only. There, same minus other is -16 points [-28, -5]. I drew 300 new sets of 123 problems from the old ones and looked how often the interval stays below zero.
+
+| how the first answers are checked | chance of a clear result |
+|---|---|
+| each answer meets one reference of each checker, that of its own start (the plan so far) | 71% |
+| each answer meets several references of each checker (two in W1's data) | 89% |
+
+**The change.** The sandbox runs all three references of a checker on every answer anyway. The main number now counts all of them, and no model is asked more often. Program and reference never share a text here, because writers and checkers have different instructions. The other part of the run, what the user is handed at the end, still uses one reference per start, as it would be in practice.
+
+**What this does not promise.** The estimate assumes that the agents behave like the saved programs. A writer with instructions of its own may repeat itself less, and then the difference is smaller.
+
+## 2026-12-30 (23:49): CHANGE of the set-up: in OpenClaw the 7B now answers four turns at once (no result of the pilot check, O4 to O9 opened yet)
+
+**Why.** The remaining runs need about 34 hours with one request at a time. The model server can answer several at once. I measured it with the pilot's reference prompt:
+
+| requests at once | tokens per second |
+|---|---|
+| 1 | 17.8, and 18.6 when repeated at the end |
+| 2 | 24.9 |
+| 3 | 33.5 |
+| 4 | 39.6 |
+
+**What it changes.** I asked for 40 saved references of the 7B again, with the same prompts and seeds, four at once. 19 replies are the same word for word. The other 21 are the same up to some point (9% to 89% of the text) and then differ, because the server rounds slightly differently when it works on several texts together. So this is another draw from the same model, not another model. But the same seed no longer gives the same reply.
+
+**Where I use it.** Only in OpenClaw, where a turn could never be repeated exactly, because OpenClaw writes the time into every message:
+
+- the last 95 replies of A in the pilot check. K, H and A's first 25 were made one at a time.
+- the third version, if there is one, and the agents that write and check (the 7B's part). DeepSeek keeps one at a time, because its context takes five times as much memory.
+- the second version (O5, O6) and the agent without the skill (O4). Both are registered. Their models, prompts, seeds, files and predictions stay as they are.
+
+**The time limit.** A turn gets 600 seconds instead of 300. With four at once each turn is written at a bit more than half the speed, so the limit allows about as much text as before. The first version (O3) had 300 seconds and stays as reported.
+
+**All other runs** (reciting, reasoning, cut-offs, DeepSeek's seeds) keep one request at a time, so there the same seed still gives the same reply.
+
+**A mistake found on the way.** DeepSeek with a context of 16,384 tokens would have needed about 14 GB, not the 12 GB I had planned for. Its longest turn needs about 5,500 tokens, so the agents' run now uses 6,144.
+
+
+## 2026-12-31 (00:01): CHANGE before any of its answers exists: the reasoning run with INCORRECT first also uses four requests at once
+
+The entry of 23:49 said that this run keeps one request at a time. It needs 1,230 long answers, about 7.5 hours that way and about 2.7 hours with four at once. The run is exploratory and compares averages over 1,230 answers, so another draw from the same model does no harm. Its plan (15:39) stays as it is in everything else. `verifier.harness.verify` got the option `--jobs` for this. With one job it works as before, and a test compares the two. The price is the same as in OpenClaw: the same seed no longer always gives the same reply, and the report will say so.
+
+Reciting, the 14B's cut-offs and DeepSeek's seeds keep one request at a time.
+
+## 2026-12-31 (00:01): PLAN (exploratory, outside the register): the other strategies in OpenClaw too
+
+**Why.** The first objective of the project plan was to package all verification strategies for OpenClaw. Only the reference was. The other four are reading, reasoning, self-written tests and voting.
+
+**What was built** (`openclaw/run_strategies.py`, `openclaw/workspace-strategies/`, `scripts/chains/openclaw_strategies_chain.sh`). Each strategy exists in two forms: a skill that one verifier agent loads, and an agent of its own whose `AGENTS.md` holds the instructions. The instructions are the harness's prompts word for word (tests compare them). Voting is counted from three readings, as in the harness.
+
+**What is run.** The 400 candidates of the 40 pilot problems, whose harness verdicts exist since November: reading with seeds 0 to 2, reasoning with seed 0, and one set of self-written tests per problem and seed. The form that does better in the pilot check of the reference goes first, the other one follows if the time allows.
+
+**What is compared** (`verifier.analysis.openclaw_strategies`). The same candidates and seeds in OpenClaw and in the harness: MCC, incorrect code accepted, correct code rejected, and how many turns gave no verdict or no usable tests. 95% bootstrap over the 40 problems.
+
+**What I expect.** Reading and reasoning put the problem, the code and the question into one message, so an agent of its own should do about as well as the harness. As skills they may lose something, as the reference did. With 40 problems the intervals will be wide: a difference in MCC below about 0.15 cannot be told from noise. So this check can show that a package works or fails badly, not that it is as good as the harness.
+
+**What I have not seen.** None of these packages has been tried with OpenClaw yet.
+
+## 2026-12-31 (00:15): CHANGE of the set-up before these runs start: the number of turns at once is measured first
+
+**What happened.** The entry of 23:49 fixed four turns at once for the 7B. During the last hour the Mac got warm and the same setting gave about 26 tokens per second instead of 40. The night will not be long enough. More turns at once should help: from one to four, each step of the server took about 45 + 14 x (number of turns) milliseconds, so eight should give about 30% more than four.
+
+**The change.** Before the OpenClaw runs, `slots_chain.sh` measures the speed with 4, 6 and 8 turns at once for the 7B and with 1 and 2 for DeepSeek, two minutes in all. The larger number is taken if it is at least 10% faster. All later OpenClaw runs use that number: the third version, the agents (O9), the second version (O5, O6), the agent without the skill (O4) and the packaged strategies. The number is chosen by speed alone, before any of these runs starts.
+
+**The time limit** goes from 600 to 1,200 seconds per turn, because each turn is written more slowly when more run side by side. The limit is there for turns that hang, not to cut replies short.
+
+**What it means for the results** is the same as in the entry of 23:49: another draw from the same model, and no word-for-word repeat.
+
+**The agents' run now refuses to start** as long as O9 is not in the register's code.
+
+The queue is waiting for another job of mine on this Mac that uses the graphics chip.
+
+## 2026-12-31 (00:25): RESULT of the pilot check: the skill with one more sentence passes, the agent of its own does not
+
+**The rule** is the one of 30 December, 18:31, written before any of these references was executed. All four runs were scored by GitHub before I opened one (`verifier.analysis.reference_style`, 40 pilot problems, seeds 0 to 2, 120 turns each).
+
+| | right references out of all turns | minus A, points | could be read | right, of these |
+|---|---|---|---|---|
+| A, the loaded skill as it is | 62% |  | 118 | 64% [52, 75] |
+| H, the skill with one more sentence that asks for plain steps | 73% | +11 [1, 22] | 118 | 75% [63, 85] |
+| K, an agent of its own with the skill's words in `AGENTS.md` | 66% | +3 [-10, 17] | 93 | 85% [75, 94] |
+| K, first run, with the 7 turns that the Mac's sleep broke off | 60% | -2 [-17, 12] | 86 | 84% [73, 93] |
+| harness, for comparison | 80% |  | 119 | 81% [70, 90] |
+
+**Decision.** Only H has an interval above zero, so H becomes the third version. K's first run would have led to the same decision. Against the harness it has 7 points less [-17, 3], and A has 18 less [-30, -5].
+
+**Why K fails.** Its references are the best of the three when they can be used. But in 24 of 120 replies the 7B gave the function the name from the task and not the name `reference`, although the instructions forbid it, and such a reply cannot be used. (Three more replies reached the length limit.) The two repairs help against different faults. I do not combine them now: the rule allows one third version, and it was tested as it is.
+
+**A limit of this check.** H and A were asked with a recorded request, as it stands after the skill was loaded. K ran end to end. The third version runs end to end.
+
+## 2026-12-31 (00:26): PRE-REGISTRATION: the OpenClaw skill with the 7B, third version (O7, O8)
+
+**State when this is written.** No turn of the third version on a held-out problem exists. The second version (O5, O6) has not been run. Of the agent without the skill 4 of 1,230 turns are saved.
+
+**What is changed.** One sentence in the skill, after "Do not repeat the docstring.": "Write it in plain steps with loops and named variables, not as a single expression." (`openclaw/workspace-steps`). The call that loads the skill is the model's likeliest one, as in the second version. Everything else is the same: settings, `AGENTS.md`, message, limits.
+
+**Design** (`openclaw/run_steps.py`, `scripts/chains/openclaw_steps_chain.sh`). The 123 held-out problems with the new seeds 6, 7 and 8: 369 turns. Turns that the Mac's sleep breaks off are asked again, and their number is reported. Every other error counts as a failure.
+
+**Predictions** (`verifier.analysis.openclaw_skill`). With them the register has 51 predictions with a direction.
+
+- **O7:** a turn gives a right reference more often than a turn of the second version (seeds 3 to 5). Every turn counts, and an unusable reply is not right. Decided by the 95% bootstrap interval over the problems.
+- **O8:** a higher MCC than the same model has in OpenClaw when it is only asked for a verdict (seed 0). The other side is the one of O4 and O6.
+
+**Expected.** On the pilot problems the sentence brought 11 points. If it brings as much here, O7 holds with a chance of about 90%. O8 is open. The first version had an MCC of 0.58 where it was loaded, the harness's reading has 0.53, and the third version may reach about 0.65. A gain of 0.1 would be seen in perhaps six of ten cases.
+
+**What will be said.** The first version is reported first and in full, then the second, then this one. If O7 holds: with a small model the wording of a skill matters, and one sentence about the form of the answer gives more right references. If O7 fails: what helped on the pilot problems did not carry over. If O8 holds: the skill helps this model inside OpenClaw. If O8 fails: no gain inside OpenClaw is shown.
+
+**Weak points.** This is the third version on the same 123 problems. It was chosen on the 40 pilot problems, but the first version's results on the held-out problems were known when the sentence was written. The seeds are new, the problems are not.
+
+## 2026-12-31 (00:27): CHANGE before any answer of the two agents exists: the checkers load the third version of the skill, and DeepSeek needs an adapter of its own
+
+By the entry of 30 December, 19:06, the verifier of the two agents' run is the version that wins the pilot check. That is now the skill with the added sentence, for both models. The entry of 21:51 let the rehearsal use the agent of its own (K), because the result was not known yet. It is known now and the rehearsal has not started, so the rehearsal uses the winner as well.
+
+**A problem with DeepSeek.** Its chat template has a place for system, user and assistant messages only. I gave this template to the model server with OpenClaw's recorded request and looked at the text that a model would get (`/apply-template`, no model was asked). The list of tools is missing, and after the skill has been loaded, the skill's text is missing too. The server gives no warning. So DeepSeek could never work with a skill.
+
+**What is done about it** (`openclaw/no_tools_adapter.py`). For DeepSeek the adapter makes the call that loads the named skill, without asking the model, and passes the skill's text on as a message of the user. OpenClaw still runs the call. On the pilot problems it made no difference for the 7B whether the tool or the user brings the text (I against A, 18:51). The 7B loads the skill itself.
+
+**What stays.** The writers have no tools and their own instructions. All agents get the same problem. DeepSeek gets 3,072 tokens as a checker. The 7B's references are those of the third version's registered run (seeds 6 to 8), in the rehearsal those of the pilot check (H, seed 0). DeepSeek's requests are longer with the skill, so its context goes from 6,144 to 7,168 tokens.
+
+**What it means for O9.** Each model is once the checker of its own programs and once of the other's. So a difference between the two checkers, also one that comes from the adapter, cancels out in the main number.
+
+**The packaged strategies** (entry of 00:01): the skill did better in the pilot check, so the skills run first and the agents of their own second.
+
+## 2026-12-31 (00:51): CHANGE of the set-up during the rehearsal: DeepSeek's server guesses repeated text ahead
+
+**The measurement of 00:15** gave 41 tokens per second with four turns of the 7B at once, 58 with six and 87 with eight, so all OpenClaw runs of the 7B use eight. For two turns of DeepSeek there was not enough memory. The script had a fault: it wrote its log line into the file with the number, so the test of the packaged strategies that follows it stopped at once. The number was right. The file and the script are corrected, and the test runs again before the rehearsal goes on.
+
+**What was slow.** DeepSeek is asked with up to 3,072 tokens and often fills them with a long list of inputs. In the harness's saved replies with that limit the mean is 1,155 tokens. At 28 to 31 tokens per second its 369 references for the agents' run would take more than four hours.
+
+**What was tried,** on four of OpenClaw's own requests (one round each, so these are rough numbers): one turn at a time 30 tokens per second; two at once with the context stored in 8 bits instead of 16, 39; one at a time with n-gram guessing, 38, and 65 for a reply that repeats itself; both together 34.
+
+**The change.** `team_chain.sh` starts DeepSeek with llama.cpp's `ngram-simple`. If the last twelve tokens have occurred before, the server guesses that the text goes on as it did then, and the model computes all guessed words in one step. A guess stays only if it is the word that the model draws itself, so the model's distribution does not change. The texts are not word for word those of a run without guessing, because the numbers are rounded differently when several words are computed together. The choice was made by speed alone.
+
+**What it touches.** The rehearsal was stopped at 00:44 after nine of DeepSeek's 40 references and goes on with the new setting. The nine stay. The agents' run (O9) will use the setting from the start, for DeepSeek as writer and as checker. No other run of DeepSeek and none of the 7B's uses it.
+
+## 2026-12-31 (00:53): RESULT (exploratory): the agent of its own fails only because of a name
+
+**Question.** In the pilot check K lost 24 of 120 turns because the 7B gave its reference the name from the task. What are its references worth if that name is accepted?
+
+**What was done.** In these 24 replies the task's name was replaced by `reference` (`openclaw/accept_name.py`), nothing else, and the copy went through the sandbox. No model was asked. The decision of 00:25 stays: by its rule the third version is H, and K did not pass.
+
+| pilot problems, 120 turns each | right references out of all turns | MCC | MCC minus the harness |
+|---|---|---|---|
+| K, an agent of its own | 66% | 0.47 | -0.18 [-0.30, -0.04] |
+| K, the task's name accepted | 82% | 0.61 | -0.04 [-0.16, 0.09] |
+| H, the skill's third version | 73% | 0.53 | -0.11 [-0.28, 0.06] |
+| harness | 80% | 0.64 | |
+
+Against A, the loaded skill as it is, K with the name accepted has 20 points more right references [5, 35], and against the harness 3 more [-5, 10].
+
+**What it means.** On these problems nothing else is lost in OpenClaw when the instructions stand in the agent's own `AGENTS.md`. For a small model an agent of its own looks like the better package than a skill. This was found by looking at K's failures and on the 40 pilot problems only, so it is a lead and not a confirmed result.
+
+## 2026-12-31 (01:06): CHANGE: two faults in the packaged strategies, found in their first test with the real OpenClaw
+
+No run that is measured has started. A few turns of each package were tried with the 7B on the pilot problems (`openclaw/run_strategies.py`), all with eight at once.
+
+| package | first test | after the change |
+|---|---|---|
+| self-tests, as a skill and as an agent | 4 of 4 usable, both | not changed |
+| reading, as an agent | 9 of 9 one verdict line | not changed |
+| reasoning, as an agent | 8 of 9 gave only the verdict line, no reasoning | 4 of 4 reason (285 to 487 tokens) |
+| reading, as a skill | 16 of 16 never loaded the skill: the 7B takes the skill's name `read-verdict` for a tool | 4 of 4 one verdict line |
+| reasoning, as a skill | 2 of 4 the same fault, then stopped | 3 of 4 reason, 1 repeats the skill's text |
+| the reference skill's third version, start to end | 4 of 4 load it and write a reference in plain steps | not changed |
+
+**Reasoning as an agent.** The agent's instructions stand in the system message, before the problem, and the reply starts right after the candidate's code. One sentence was added to its `AGENTS.md`: "Write this reasoning out in your reply, before the verdict." It is the same pattern as with the short references: what the harness says at the end of the prompt has to be said more clearly when it stands further away.
+
+**Skills.** The call that loads the skill is now made by the adapter (`openclaw/given_call.py`). The message names the skill, so nothing is left for the model to decide. The registered runs of the reference skill (O3 to O8) keep their adapter, in which the model writes the call.
+
+(Corrected at 01:15: the table first said 18 of 18. The adapter's log has 16 such turns.)
+
+**One thing to watch.** A reply that repeats the skill's text ends with "VERDICT: INCORRECT", because that is how the text ends, and the harness's rule reads it as that verdict. The rule is not changed. Such replies will be counted.
+
+## 2026-12-31 (01:12): CHANGE of the agents' run before it is registered: a list of inputs that was cut off is closed
+
+**Why.** DeepSeek often writes inputs until the reply reaches its limit. In the plain harness 75 of its 369 held-out references were cut off at 1,536 tokens and still 56 at 3,072. In the rehearsal so far 3 of 17 were cut off at 3,072. Such a reply counts as unusable, although the reference stands complete before the list, and it takes almost two minutes.
+
+**What changes** (`whole` in `src/verifier/harness/team.py`). If the limit cuts a reply off in its list of inputs, the list is closed after the last whole input. Nothing else in the reply is touched: a mistake of the model's own, a reply without a list and a reply that was cut off inside the reference stay as they are. The rule is the same for both checkers, and both now have the harness's limit of 1,536 tokens (DeepSeek had 3,072).
+
+**Tried on** replies to other problems, DeepSeek's references for the unused MBPP+ problems. Of 29 that were cut off, 25 can be used after the repair, 2 could be used before, and 2 have their two functions in separate blocks. Of the three in the rehearsal, two are closed, and the third has a syntax error of its own in the list.
+
+**What it touches.** Only the agents' run (O9, O10), and there only how a saved reply is read. O7 and O8 are about the 7B's replies as they are. The rehearsal keeps the old limit and uses the new rule.
+
+**Also changed:** the two extra readings per program from which voting is counted (packaged strategies) are now a step of their own at the end. They would have taken two hours per package.
+
+
+## 2026-12-31 (01:41): PRE-REGISTRATION: two agents in OpenClaw that write and check (O9, O10)
+
+**Question.** W1 showed on saved programs that a model's own reference stops far fewer of its mistakes than another model's. Does that hold when two agents really work together in OpenClaw, and what does the user get out of it?
+
+**Design** (`src/verifier/harness/team.py`, `openclaw/run_team.py`, `scripts/chains/team_chain.sh he`; plan of 30 December, 19:06, with the changes of 19:15, 19:22, 21:51, 21:54 and of 31 December, 00:15, 00:27, 00:51 and 01:12). 123 held-out problems, three starts each. The 7B and DeepSeek both write and both check. All get the same problem and do not see what the others wrote. Writers: agents without tools, `workspace-coder`, temperature 0.8, 1,024 tokens. Checkers: agents that load the third version of the skill, `workspace-steps`, temperature 0.7, seeds 6 to 8, at most 1,536 tokens. If the limit cuts off the list of inputs, the list is closed after its last whole input (`whole`), for both checkers. The 7B's references are those of O7's run (O7 and O8 take them without this repair). For DeepSeek an adapter loads the skill. The 7B answers eight turns at once, DeepSeek one, with repeated text guessed ahead by the server. A program is accepted if it passes the printed examples and agrees with the checker's reference. A reference that fails an example itself or does not run is left out. A rejected answer is thrown away and the writer gets the same message again, at most twice.
+
+**Predictions.** Both are decided by the 95% bootstrap interval over the problems.
+
+- **O9:** as W1, on the first answers. Of the wrong ones that pass the printed examples, the share that a checked reference stops, same model minus other model, averaged over the two writers, is below zero. Every first answer meets all three references of both checkers.
+- **O10:** the share of starts that end with a wrong answer that was accepted is lower when the other model checks as well than with the printed examples alone, averaged over the two writers.
+
+**Expected,** from the saved programs and references of the same two models: O9 about -15 points, O10 about -2.6 (11.1% with the examples, 8.5% with the other model as well). In 200 simulated runs O9 was clear in 82% and O10 in 99%. The skill's references will be somewhat worse than those saved ones. If only 70 to 90% of them are as useful, O9 is -11 to -15 points and clear in 66 to 78% of the runs, and O10 is -1.5 to -2.2 points and clear in 84 to 98%. All this assumes that the agents write like the saved programs. So O9 may well end without a clear answer.
+
+**What O10 can and cannot show.** A further check can only reject more, so some drop is likely by construction. The open questions are how large it is and what it costs. The report will therefore give the share of starts that end without any accepted answer next to it.
+
+**Reported without a prediction.** The other model against the same model at the end of a start: the saved programs give 1.1 points less with the other model, and such a difference would be clear in only half of the runs. Also the share of solved problems, the number of answers per start, right programs that are rejected, and everything per writer.
+
+**What will be said.** If O9 holds: in this set-up, too, another model should do the check. If its interval includes zero: these two agents did not show the pattern of W1 clearly, which does not mean that it is absent. If only O10 holds: a second agent helps, whichever of the two models it is.
+
+**What I had seen when writing this.** W1 and its details for these two models, and the pilot check of the skill (entry of 00:25). And the rehearsal, up to its first answers and their checks (40 pilot problems, one start). Every step worked with the real OpenClaw and the sandbox. I ended it at 01:33, because its two further rounds would mostly have waited for GitHub. They use the same code with other seeds and have been tried with made-up data only.
+
+| rehearsal, of 40 | the 7B | DeepSeek |
+|---|---|---|
+| right references | 30 | 31 |
+| references that could not be used | 2 | 1 |
+| right first answers | 32 | 34 |
+| wrong first answers that pass the examples | 5 | 2 |
+| of these stopped by a checker of the same model | 4 | 1 |
+| of these stopped by a checker of the other model | 3 | 0 |
+| right first answers that pass the examples but are rejected, same / other model | 2 / 4 | 2 / 1 |
+
+Eight of DeepSeek's lists of inputs were cut off, still at 3,072 tokens, and seven of them could be closed. One of its answers held no program. The rehearsal points against O9: the same model stopped five of the seven wrong answers and the other model three. Those are seven programs on six problems, so the prediction stays as it was planned.
+
+**Weak points.** In W1 all programs were written with the reference's prompt. Here a writer has a prompt of its own, so its program and its model's reference may share fewer mistakes, and O9 may come out smaller than in the simulation. The problems are the ones on which the printed examples and the checked reference were found to work. New are the answers, the references and the agents. Two models are few, and both are small. For the 7B's programs W1 found no clear difference between its own references and DeepSeek's (+5 points [-11, 22]), so the average may rest on DeepSeek's programs.
+
+## 2026-12-31 (03:12): FIRST NUMBERS: the OpenClaw skill's third version (O7 and O8 are still open)
+
+The 369 turns with seeds 6 to 8 are finished and checked (`reports/openclaw-skill/`). O7 needs the second version's run and O8 the run without the skill. Both follow later today. What can be said now is descriptive.
+
+| 7B, 123 held-out problems, three seeds | loaded and usable | right, of all turns | one statement | MCC |
+|---|---|---|---|---|
+| skill, first version (O3) | 63% | 36% | 57% | 0.43 |
+| skill, third version | 96% | 65% | 6% | 0.59 |
+| plain harness | - | 81% | 24% | 0.75 |
+
+- **Loading is solved.** All 369 turns loaded the skill, and 355 returned a reference that can be used.
+- **The short references are gone, the wrong ones are not.** One sentence that asks for plain steps brought the references of a single statement from 57% down to 6%. But the longer ones are right in 67% of the cases, against 80% in the harness. Per turn the skill gives a right reference 16 points less often than the harness [-22, -10], and its MCC is 0.17 lower [-0.26, -0.07].
+- **On the pilot problems it had looked better** (73% right, 7 points below the harness [-17, 3]).
+
+**What the wrong references look like.** On eight problems all three references of the harness are right and none of the skill's. I read six of them. The skill's code is plain and long enough, but it leaves out something that the problem says: the mean is not returned in binary (HumanEval/103), a product of factorials becomes one factorial (HumanEval/139), numbers are cut off and not rounded (HumanEval/99), words are split at a comma and a space, or at spaces, but not at commas alone (HumanEval/101). So the short references were a sign of the fault and not the fault itself: with the skill's text between the problem and the reply, the 7B follows the problem less closely. This is my reading of six problems. A count follows with the agents' run, which runs the examples printed in the problem on these references. The same count exists for the harness.
+
+## 2026-12-31 (03:15): PRE-REGISTRATION: the reference strategy as an OpenClaw agent of its own, with the 7B (O11, O12)
+
+**Question.** As a skill the 7B's reference strategy stays behind the plain harness, also in its third version (entry of 03:12). Is an agent of its own, whose instructions stand in its `AGENTS.md`, the better package?
+
+**Why this one.** In the pilot check of 31 December (entries of 00:25 and 00:53) 82% of its turns gave a right reference if the function name of the task is accepted, against 62% with the first skill, 73% with the third version and 80% in the harness. If that name is not accepted it was 66%, so by the rule of that check the skill's third version went on and not the agent. The names were found by looking at the agent's failures on the pilot problems. This is the test on other problems.
+
+**Design** (`openclaw/run_agent.py`, `scripts/chains/openclaw_agent_chain.sh`). 123 held-out problems, new seeds 9 to 11, 369 turns, eight at once, at most 1,536 tokens. The agent has no tools and no skill. Its `AGENTS.md` and settings are those of the pilot check. Then `openclaw/accept_name.py` changes one thing in the saved replies: if a reply defines a function with the task's name and none called `reference`, that function is taken as the reference. The sandbox only has to know which function is meant, and with one of the two there is no doubt. The instructions forbid the task's name, so the count without this rule will be given too.
+
+**Predictions.** Both are decided by the 95% bootstrap interval over the problems.
+
+- **O11:** a turn gives a right reference more often than a turn of the skill's third version (seeds 6 to 8). Every turn counts, an unusable reply is not right.
+- **O12:** its MCC is higher than that of the 7B asked for a verdict inside OpenClaw (seed 0), as in O4, O6 and O8.
+
+**Expected.** O11 about +15 points if the agent is as good as the harness here too. In 400 simulated runs that was clear in all of them. If it closes half of the gap (+7 points) it is clear in 91%, with a quarter in 35%. O12 about +0.2, as in the harness (+0.22 [0.12, 0.32] for the same seeds).
+
+**Reported without a prediction.** The agent against the harness's reference, and everything without the rule for the name.
+
+**What I had seen.** The third version's references and verdicts on the held-out problems, so one side of O11 is known. No held-out reply of the agent exists. The run without a skill, the other side of O12, does not exist either.
+
+**What will be said.** If O11 holds: for this small model, standing instructions are a better package than a skill that is loaded on demand. If it fails: the lead from the pilot problems did not carry over, and none of the packages for the 7B reaches the harness. If O12 fails: no gain over asking for a verdict is shown inside OpenClaw. The first version of the skill (O3) is still reported first and in full.
+
+**A weak point.** This is the fourth set-up for the 7B in OpenClaw. The more set-ups are tried, the more likely one looks good by chance. Against that: each was chosen on other problems, each has predictions of its own, and all of them stay in the register and in the correction for the number of tests.
+
+Register: 65 entries, 55 with a direction, twelve of them open (N2, N3, O4 to O12, W2).
+
+## 2026-12-31 (03:18): PLAN (exploratory, before any number): a vote across different models
+
+**Why.** The approved plan has the strategy "majority vote across independent verifiers". So far one model voted with itself over three seeds. W1 shows that a model repeats its own mistakes, so a vote of different models should do better. A fresh reader of the report pointed this out. All verdicts are saved, so no model is asked.
+
+**Design** (`src/verifier/analysis/model_vote.py`). A candidate is accepted if at least two of three models accept it. No verdict counts as a reject. Two groups: the open models (7B, 14B, DeepSeek) on the 123 held-out and the 276 unused MBPP+ problems, and the Claude models (Haiku, Sonnet, Opus) on the held-out problems. Seed 0. Each group votes by reading (INCORRECT first; the open models also with CORRECT first), with its references, and with its checked references (the examples, then each model's reference if it passes them).
+
+**Main question.** Do the references of the three open models, voting together, have a higher MCC than those of the 7B alone, on each benchmark? 95% bootstrap over problems.
+
+**Also reported.** The vote against the best of its three members on the same problems (this favours the member, because it is picked afterwards), against the 7B's own vote over three seeds, and against the examples alone.
+
+**Expected.** By reference about +0.05 on both. By reading with INCORRECT first the vote of the open models should be poor on MBPP+, where DeepSeek rejects 85% of correct code. For Claude nothing clear, as there is little left to gain.
+
+**Second, smaller addition.** The advice "ignore a reference that fails an example" saves correct code and lets more bugs through. `checked_reference older` will also give the price of a missed bug, in needless rejections, above which it is cheaper to keep such a reference. By hand it is about 3, from the saved rates.
+
+## 2026-12-31 (03:20): RESULT (exploratory): three different models voting do no better than the best of them
+
+Plan: the entry before this one (e6e7250). `reports/model-vote/`. Cells: MCC, and the difference with its 95% interval over problems.
+
+| the vote of three | 123 held-out problems | 276 unused MBPP+ problems |
+|---|---|---|
+| open models, references | 0.77, against the 7B alone +0.01 [-0.06, 0.09] | 0.62, +0.00 [-0.05, 0.06] |
+| open models, checked references | 0.83, -0.01 [-0.04, 0.02] | 0.76, +0.02 [-0.02, 0.06] |
+| open models, reading, INCORRECT first | 0.71, against its best member (14B) +0.02 [-0.02, 0.07] | 0.52, -0.01 [-0.04, 0.02] |
+| open models, reading, CORRECT first | 0.56, against its best member (14B) -0.07 [-0.12, -0.01] | 0.48, -0.08 [-0.11, -0.05] |
+| Claude models, reading or references | 0.93, against Opus alone +0.00 | - |
+
+**I had expected about +0.05 for the references, and that was wrong.** The answer to the main question is no on both benchmarks. The 7B voting with itself over three seeds did as well (0.80 and 0.62). With CORRECT first, three lenient readers outvote the one that has doubts, as with three seeds of one model. The vote of references is held back by DeepSeek, whose unusable references count as rejects. With the examples as a check on each reference the three are close to each other, and the vote adds nothing clear.
+
+So the fifth strategy of the project plan, a vote of independent verifiers, is now measured in the form in which it was planned.
+
+**The price of a missed bug.** Over all 539 older problems, ignoring a reference of the 7B that fails an example is cheaper while a missed bug costs less than 3.2 needless rejections [1.8, 6.0]. Above that it is cheaper to keep it. The advice in the report gets this condition.
+
+## 2026-12-31 (03:27): an outside record of when each prediction was public
+
+Commit dates come from my own computer, so they prove little. GitHub keeps its own time for every push and every sandbox run. `scripts/registration_times.py` saves both lists (`docs/registration/`, in case GitHub deletes old records) and writes `docs/REGISTRATION_TIMES.md`.
+
+- Every commit that fixed a prediction reached GitHub within 3 seconds of its commit time.
+- For all decided predictions that need a sandbox run, that run started after the push: between 5 seconds (A1) and 46 hours. For C1 and C2 the references of the first 150 problems had run 25 minutes before the push. The register already says so: they had not been read.
+- The first requests to Claude for F1-F3 and for S1-S3, R1 and R2 were sent 5 and 27 seconds after the push (time of sending: the laptop's clock).
+- X5 and X6 are decided by verdicts by reading, which need no sandbox. For these only the laptop's log has the time.
+
+## 2026-12-31, 03:45: corrections after a second examiner-style reading
+
+A fresh copy of Claude Opus read the report as a strict examiner would and listed 30 points. Every number it questioned was worked out again from the logs, and none was wrong. What changed is wording that claimed too much or hid something:
+
+- DeepSeek's gain is clear on MBPP+ only, and only over the weaker prompt. Earlier texts said "over the weaker of two prompts" for both models, without the benchmark.
+- On the first 100 MBPP+ problems Opus led the printed examples narrowly (+0.06 [-0.03, 0.14] by reading, +0.10 [0.02, 0.18] with its reference on the registered seed, less on the other two). "Not clearly better" was true for reading only.
+- Opus's verdicts without hidden reasoning were the ones on easier programs. The 7B also read those better (0.69 instead of 0.53).
+- X2 was not only unconfirmed but reversed: DeepSeek's reference let through 13 points more wrong programs than its stricter prompt [4.5, 22.5]. This was in the register's table and is now in the text as well.
+- For the 7B's programs DeepSeek was no clearly better checker than the 7B itself, and for Opus's no other model was. This was in the appendix and is now beside W1's result.
+- "MBPP+" now says which problems are meant, the first 100 or the 276 unused ones, in every table.
+
+The reading also asked for a vote across different models, for the price at which a checked reference is worth keeping, and for proof of the order of prediction and run. All three are in the entries above.
+
+Two roundings in the entry of 03:12 are wrong by one in the last digit: the third version's MCC is 0.58 (0.585 before rounding), and it is 0.16 below the harness's (0.165), not 0.17. The report uses the saved values.
+
+## 2026-12-31 (03:53): PLAN (exploratory, before any number): how many examples does a problem need?
+
+**Question.** Running the printed examples does as well as a small verifier. But real requirements often print fewer of them, or none. How good is that check if a problem had only one, two or three examples? And how much is then left of the reference that is checked by them?
+
+**Data.** Nothing new is run. The sandbox saved the outcome of every single example, for every candidate and for every reference. Only the held-out problems can answer this: 119 of the 123 statements print an example and many print several, while an MBPP+ statement always has one.
+
+**Method.** For k = 0, 1, 2, 3 and all, each problem keeps k of its examples (all, if it has fewer). Which ones is left to chance: every choice of k examples counts the same, so the share of choices that a candidate passes can be worked out exactly, and no random numbers are needed. FAR, FRR and MCC come from these expected counts, with 95% intervals over problems. Two checks: the examples alone, and the 7B's checked reference (seed 0; the reference must pass the same k examples, otherwise it is ignored). Beside them stand the 7B's reading with INCORRECT first and its plain reference. As a second view, the first k examples in the order of the statement.
+
+**Expected.** One example: MCC about 0.6, already above the 7B's reading (0.53). Two: about 0.7. Three: level with all of them and with the 7B's reference (0.76). The checked reference should lose less: about 0.80 with one example.
+
+**What will be said.** How many examples are enough to match the 7B's reading and its reference, in this set. If one is not clearly better than reading, the advice to ask the author of a requirement for examples gets weaker, and the report says how many are needed.
+
+## 2026-12-31 (03:55): RESULT (exploratory): two examples are enough to match the 7B's reference, with one the reference adds most
+
+`src/verifier/analysis/how_many_examples.py`, `reports/statement-examples/how_many.md`. 123 held-out problems, seed 0. Incorrect code accepted / correct code rejected / MCC:
+
+| examples kept per problem | examples alone | 7B's checked reference | what the reference adds in MCC |
+|---|---|---|---|
+| 1 | 49% / 1% / 0.61 | 14% / 6% / 0.81 | +0.20 [0.12, 0.28] |
+| 2 | 35% / 2% / 0.70 | 13% / 6% / 0.82 | +0.12 [0.05, 0.19] |
+| 3 | 31% / 2% / 0.73 | 12% / 6% / 0.83 | +0.09 [0.03, 0.16] |
+| all (2.7 on average) | 27% / 2% / 0.75 | 11% / 5% / 0.84 | +0.09 [0.02, 0.15] |
+
+The 7B alone: 0.53 by reading, 0.76 with its plain reference.
+
+- **As expected, nearly to the number.** One example is not clearly better than the 7B's reading (+0.08 [-0.03, 0.19]) and clearly worse than its reference (-0.16 [-0.26, -0.04]). Two are clearly better than reading (+0.17 [0.05, 0.28]) and level with the reference (-0.06 [-0.18, 0.05]).
+- **The sentence "running the examples does at least as well as a small verifier" needs a condition:** on these problems it takes two of them. The fewer a problem prints, the more a reference is worth.
+- **Added after these numbers, for the other verifiers:** with one example the checked reference of all three open models adds something clear (14B +0.16 [0.07, 0.25], DeepSeek +0.09 [0.01, 0.17]). With two or more it does so only for the 7B.
+- **MBPP+ is different.** Its statements always have one example, and that one catches 68% of the incorrect code, against 51% for one example here. There the 7B's reference adds nothing (0.00 [-0.06, 0.06]). So it is not only the number that counts but also what an example shows.
+- The same with the first k examples of each statement instead of any k: the same picture (0.63, 0.71, 0.73, 0.75).
+- Checked with a second calculation that draws the examples at random and shares no code with the first: 0.60, 0.70, 0.73, 0.75 and 0.81, 0.82, 0.83, 0.84.
+
+## 2026-12-31 (04:07): AMENDMENT to O9 and O10, before any answer of a writer exists in the long run: a program has to run as it stands
+
+**What was found.** While I planned a worked example, I looked through the rehearsal's saved checks again. The check of the printed examples (harness 2, built for the verifiers' self-written tests) runs the problem's import lines before the program. The benchmark's hidden tests and the comparison with a reference do not. So a program that forgot an import line fails the hidden tests and every reference, but it passes the examples. Of the 7B's five wrong first answers that passed the examples in the rehearsal, three were of this kind (HumanEval/0, /3 and /17: `List` is used and never imported).
+
+**Where it matters.** Checked by parsing, without running anything:
+
+- In the data behind the report it hardly occurs: of the 752 wrong programs that pass the examples, over all six candidate sets, 2 lack such an import (`math`, one on the held-out problems and one on MBPP+). In W1's programs there is none. No reported number depends on it.
+- In the agents' long run it would matter. 19 of the 123 problems have an import line, and in the rehearsal the 7B left it out in four of five such cases, DeepSeek in one of five. Dozens of the 7B's programs would then count as "wrong, but pass the examples", and any check that runs them stops them, whoever wrote the reference. That would blur the difference that O9 measures, and it would make O10 look larger than it is, because a second agent would get the credit for an error that running the examples on the program itself shows at once.
+
+**The amendment.** In step 1 a program must also pass the examples as it stands, without the problem's import lines. For that the same examples are run on the same answers once more with the first version of that check (harness 1), which adds no imports. O9 and O10 are decided with this step 1. Measure, direction, interval, agents, prompts, seeds and references stay as registered. The run itself does not change either: every wrong answer is asked again anyway, because the perfect check needs it, so the answers that the amended rule needs exist.
+
+**What is reported.** Both: the result with the amended step 1, which decides, and next to it the result as first registered at 01:41, with the number of programs that differ.
+
+**State of the run at this moment.** The queue is at DeepSeek's references (seed 7). No writer has been asked in the long run: no folder `team-*-he-*` exists and no branch of one is on GitHub. What is known are the rehearsal's first answers on 40 other problems.
+
+**Expected.** Unchanged: about -15 points for O9 and -2.6 for O10. Those figures came from saved programs in which no import was missing, so they fit the amended rule better than the first one.
+
+**Note, 04:11: the amended step tried on the rehearsal** (`scripts/chains/team_as_it_stands_chain.sh pilot`, GitHub only). It works as intended: four of the 7B's 40 answers and none of DeepSeek's pass the examples only with the problem's import lines, and all four are labelled wrong. The entry above says three. The fourth is HumanEval/115, which uses `math` inside the function, so it fails when it is called and not when it is loaded, and I had only counted the others. So only one of the 7B's five "wrong, but pass the examples" was a real bug. The code (`src/verifier/analysis/team_as_it_stands.py`), its tests, the register's calculation and the second calculation all use the amended step from now on. In the long run still no writer has answered.
+
+**Correction, 04:13.** The amendment says that 2 of the 752 wrong programs in the main data lack such an import. That is wrong, the number is 0. The two programs (HumanEval/99 T0.8-0 and Mbpp/167 T0.8-2) use `math` without importing it, but their statements have no import line, so the check added nothing to them. They pass because the examples never reach that line of the program. This came out when the report's number was recomputed by a second script, which looks only for names from the statement's own import lines. On the rehearsal that script finds the same four answers as the sandbox.
+
+**Rule for the worked example, 04:14, before any writer's answer of the long run exists.** The report will show one start of the two agents step by step. So that I cannot pick a flattering one later, it is the first start, by problem number and then by start, that meets all of these: the 7B writes; its first answer passes the examples as it stands and is labelled wrong; the reference of the same model does not stop it; the reference of the other model stops it; the answer that this start ends with is right. If no start meets this, the same with DeepSeek as the writer, and if there is none either, the same without the last condition. The report says that the example was chosen this way. It also gives, for both writers together, the number of starts that meet the rule and the numbers of the two opposite cases: a right first answer that the other model's reference stops, and a start that ends with a wrong answer although the other model checked it.
+
+**Cost of the second agent, planned at 04:34, before any writer's answer of the long run exists.** Descriptive, no prediction: the output tokens per start for each way of checking. A start costs the writer's answers up to the one that is accepted, or all three, and with a checker the one reference that belongs to the start. The reference is counted even if no answer passes the examples, because the checker gets the problem at the same time as the writer (`src/verifier/analysis/team_cost.py`).
+
+**Two checks of how much O9 and O10 rest on, planned at 04:51, before any writer's answer of the long run exists.** Descriptive, no prediction, both with the amended step 1. (1) O9 and O10 without the problems on which at least one of the three raters disputes a label, as was done for W1. (2) O9 and O10 with each problem left out once: the lowest and the highest value, and the problems without which the interval would reach zero. The report gives both, whatever they show (`src/verifier/analysis/team_robust.py`).
+
+**The recommended rule with the skill inside OpenClaw, planned at 05:05, before the examples' results on its references are here.** Exploratory, no new model turns, no prediction in the register. The report recommends: run the printed examples first, then use the 7B's reference only if it passes them itself. In the harness this reached an MCC of 0.84 against 0.75 for the examples alone. The third version of the skill gives right references less often (64% of turns, harness 81%). A wrong reference that fails an example is ignored, so the rule may repair much of that. On the 123 held-out problems, seeds 6 to 8: (1) the rule with the skill's references minus the examples alone, in MCC (main question: is the interval above zero?), (2) the rule with the skill's references minus the rule with the harness's references of seeds 0 to 2, (3) how many right and wrong references pass the examples, next to the harness's. Unusable references count as ignored, as before. Expected: most of the gap to the harness closes, and the lead over the examples alone is positive, but its interval may include zero. The same three numbers will be given for the agent of its own once its references exist (`src/verifier/analysis/openclaw_checked.py`).
+
+**Result, the recommended rule with the skill inside OpenClaw (05:07).** My expectation was wrong. With the third version's references (seeds 6 to 8) the rule reaches an MCC of 0.74 and accepts 15% of the incorrect candidates, but it also rejects 10% of the correct ones. The examples alone have 0.75, 27% and 2%. The difference is -0.01 [-0.08, 0.06], so inside OpenClaw this skill adds nothing clear to the examples. The harness's references with the same rule over seeds 0 to 2 reach 0.83, +0.07 [0.01, 0.14] over the examples, and OpenClaw's stay clearly below them (-0.08 [-0.14, -0.03]). Of the skill's wrong references that could be used, 32 of 108 pass the examples (harness 20 of 58), and there are nearly twice as many of them. They reject correct code. Right references that fail an example: 12 of 235 (harness 7 of 292), mostly where the statement itself is wrong (HumanEval/47) or on 95 and 148. A second calculation from the raw records gives the same rates (`reports/openclaw-skill/checked.md`). For the report: a user of this skill with the 7B gains nothing over running the examples, although the strategy with the harness's prompt does. The agent of its own is still to come.
+
+**A gap that this showed: the checked reference over three seeds.** The report gave the main result of the checked reference for seed 0 only (+0.09 [0.02, 0.15] on the held-out problems, 0.00 on MBPP+). With all three references per problem it is +0.07 [0.01, 0.14] and -0.02 [-0.07, 0.03]. By seed: +0.09, +0.05, +0.08 and 0.00, -0.05, -0.01. It accepts 11% and 19% of the incorrect candidates (examples 27% and 32%) and rejects 6% and 10% of the correct ones (2% and 0%). The conclusions stay: a clear lead on HumanEval+, none on MBPP+, and about half of the missed bugs caught (59% and 42%). The report now gives both (`reports/checked-reference/three_seeds.md`, added later).
+
+**The same for the skill's first version, planned at 05:08.** Exploratory. The rule above for the references of seeds 0 to 2 (first version), so that the table covers every OpenClaw package. The second version and the agent of its own follow when their runs are finished. Expected: like the third version or lower, because a third of the turns gave no usable reference and the examples then decide alone. A turn without a usable reference costs nothing under this rule, so the first version may lose less than in the plain comparison.
+
+**Result for the skill's first version (05:11).** The rule reaches an MCC of 0.75 with its references, level with the examples alone. It accepts 20% of the incorrect candidates (examples 27%) and rejects 7% of the correct ones (2%). As expected it loses less than in the plain comparison, where it had 0.43, because a turn without a usable reference now costs nothing. So neither of the two versions finished so far adds anything clear to the examples, and both stay below the harness's references with the same rule (0.83). All numbers: `reports/openclaw-skill/checked.md`. A second calculation from the raw records agrees.
+
+**A fourth reader, and five recounts (05:46).** A fresh reader without any of my notes read the main text of the final report as an examiner would (mark 82). Its main complaint: the summaries are kinder than the body. It had also recounted some numbers. I repeated each with code of my own before using it (`reports/reader-checks/reader_checks.md`, `reports/shared-mistakes/he.md`; all descriptive, all after the results):
+
+- *Choosing among a strong writer's programs.* On Haiku's held-out code a random pick is right on 93.3% of the problems and the best possible one on 95.1%. Every check, from the examples to Opus, gives 93.2% to 93.4%. So the gain in choosing (RQ4) was only shown for the weak 1.5B writer.
+- *What the programs of W1 are.* They are the references, written with the prompt that asks for brute force. 71 of the 226 wrong ones that pass the examples are only too slow, 35 of them Haiku's. Without them the result is the same or stronger: same model 10%, other model 37%, -26.4 points [-35.6, -17.5]. The two agents that are running now write with an ordinary prompt.
+- *Haiku's 83 errors* on the held-out problems sit on 13 problems. The share that Opus misses by reading, 76%, has an interval of [50, 93]. The 12% that the examples catch come from a single problem.
+- *Self-tests with a lower bar.* So far a program had to pass all of the 7B's own tests. The bar that is best on the pilot is 80%. With it the self-tests reach an MCC of 0.50 on the held-out problems (all tests: 0.43; reference 0.75, +0.25 [0.13, 0.36]) and 0.58 on the first 100 MBPP+ problems (0.47; reference 0.62, +0.04 [-0.10, 0.18]), three seeds. So on that MBPP+ sample the reference is not clearly ahead of such self-tests. Reading minus self-tests that must all pass is +0.09 [-0.03, 0.22] on the held-out problems, so "reading beat the self-tests" is not clear either.
+- *What a strong verifier's reference still accepts.* 84 of the 98 false accepts of Opus's references lie on three problems: a disputed label (HumanEval/22, 30), a missed input (HumanEval/44, 27) and the rule of this harness that a list equals a tuple (HumanEval/148, 27). So "strong verifiers need better inputs" rests mostly on one problem.
+
+All of this goes into the report.
+
+**The fresh reader's points in the texts (06:14).** The summaries of the final report, the interim report, the paper, the README, the handover and the demo page now say what the body says: most programs were written by a small model; the 7B's gain is given over three seeds (0.75 against 0.53 and 0.59 against 0.50); on 50 newer problems no clear lead was left; a strong writer's mistakes are harder to catch. Added to the recount: Haiku's 30 errors on LiveCodeBench, the obvious bugs that Claude's references accept (27 of 30 to 34 are HumanEval/148), and the choice among Haiku's programs. The last one explains itself: only 7 of the 123 problems had both right and wrong programs, so there was little to choose. The demo page's test now compares its new sentence with the recount.
+
+## 2026-12-31 (08:10): RESULT: two agents in OpenClaw that write and check (O9 confirmed, O10 confirmed)
+
+123 held-out problems, three starts each, the 7B and DeepSeek as writers and as checkers (`reports/team/he_as_it_stands.md`). Decided with step 1 as amended at 04:07, before any writer had answered. As first registered it is in `reports/team/he.md`.
+
+**O9, confirmed.** Of the wrong first answers that pass the examples, a checked reference of the same model stops 26.8% [10.7, 44.2] and one of the other model 40.7% [23.7, 56.8]: -13.9 points [-25.2, -3.4]. By the first rule -9.4 [-19.4, 0.1].
+
+**O10, confirmed.** With the examples alone 10.0% [6.2, 14.4] of the starts end with a wrong answer that was accepted, with the other model as a checker 6.8% [3.9, 10.0]: -3.3 points [-5.8, -1.2]. By the first rule -4.3 [-7.0, -2.0]. **By the first rule the decision would be different: O9 not confirmed, O10 confirmed.** The amendment was written down and pushed before a writer had answered (commit b740be0), but O9 leans on it, and every text says so.
+
+How many first answers pass the examples only with the problem's import lines: 4 of the 7B's 369 (on 4 problems), 7 of DeepSeek's (on 5).
+
+| wrong first answers that pass the examples | how many times checked | stopped by the 7B's reference | stopped by DeepSeek's |
+|---|---|---|---|
+| written by 7B (on 17 problems) | 96 | 28% | 34% |
+| written by DeepSeek (on 20 problems) | 102 | 47% | 25% |
+
+| share of starts, both writers | no check | examples | + same model | + other model | perfect check |
+|---|---|---|---|---|---|
+| right answer accepted | 77.6% [72.0, 83.1] | 80.8% [74.7, 86.3] | 74.3% [67.6, 80.4] | 74.3% [67.6, 80.4] | 84.8% [79.3, 90.0] |
+| wrong answer accepted | 22.4% [16.9, 28.0] | 10.0% [6.2, 14.4] | 7.7% [4.6, 11.4] | 6.8% [3.9, 10.0] | 0.0% [0.0, 0.0] |
+| none accepted | 0.0% [0.0, 0.0] | 9.2% [5.3, 13.8] | 18.0% [12.9, 23.7] | 19.0% [13.8, 24.7] | 15.2% [10.0, 20.7] |
+| answers per start | 1.00 | 1.26 | 1.45 | 1.47 | 1.40 |
+| output tokens per start | 232 | 297 | 904 | 906 | not counted |
+
+**Correction for many tests** (Holm, over the 45 directional predictions that are decided now): O10 survives it, O9 does not. 31 of the 45 are confirmed, 20 of them survive.
+
+**Without a prediction.**
+
+- At the end of a start, the other model minus the same model: wrong and accepted -0.9 points [-2.3, 0.3], right and accepted 0.0 [-0.9, 0.9]. The saved programs had suggested -1.1 and said that this would often not be clear.
+- **The second check throws right answers away.** Right and accepted, the other model as a checker minus the examples alone: -6.5 points [-10.2, -3.5]. I added this number after the run. The planned one, 'solved', asks only whether the last answer is right, accepted or not, as in the repair pipelines (-0.4 [-1.5, 0.5]). Shown alone it would have hidden the price.
+- For every wrong answer that is no longer accepted, 3.0 more starts end without one [1.8, 6.8] (same model 3.8 [2.1, 11.8]; added after the run).
+- As verdicts on the first answers, examples and the other model together against the examples alone, in MCC: 7B writes 0.50 against 0.58 (-0.08 [-0.22, 0.07]), DeepSeek writes 0.69 against 0.72 (-0.03 [-0.14, 0.08]). No gain, as expected from the third version's references (added after the run).
+- Right first answers that the checker rejects: same model 9.3% [5.6, 13.8], other model 9.4% [5.5, 13.9].
+- 7B writes: first answers right 82.4% [76.4, 87.8]. Wrong and accepted: examples 8.7%, same model 6.8%, other model 6.2%.
+- DeepSeek writes: first answers right 72.9% [65.9, 79.7]. Wrong and accepted: examples 11.4%, same model 8.7%, other model 7.3%.
+- Right references: the 7B 64.8%, DeepSeek 67.8%. Cut off at the limit: 4 and 78, of which 4 and 78 could be closed.
+- Why: where a first answer is wrong and passes the examples, the checker's reference is right in 52.5% [34.5, 68.6] of the cases if it comes from the same model and in 58.2% [40.1, 74.4] if it comes from the other.
+- Right here means right on the reference's own inputs, a milder test than the hidden tests in `reports/shared-mistakes/he.md`. By the same test the saved programs of these two models (W1) give 44.5% and 49.8%, so the picture is the same. The other model's stops come from right references in 27.2% of the cases (same model 21.2%) and from references that are wrong in another way in 13.5% (same model 5.6%). Each part alone is borderline. Written after O9 was known, exploratory (`reports/team/he_why.md`).
+
+**What it rests on** (planned at 04:51). Without the 11 problems with a disputed label: O9 -16.2 points [-31.2, -2.2], O10 -2.8 [-5.5, -0.7]. With any one problem left out: O9 between -15.3 (without HumanEval/135) and -10.1 (without HumanEval/41), the interval never reaches zero; O10 between -3.4 (without HumanEval/44) and -2.5 (without HumanEval/83), the interval never reaches zero.
+
+**The worked example** (rule of 04:14): HumanEval/97, start 2. The 7B writes and DeepSeek checks. The first answer takes the last digit of a negative number with `% 10`, the 7B's own reference makes the same mistake, and DeepSeek's reference does not. It is not the usual course: one start of each writer meets the rule, out of 369.
+
+| starts | 7B writes | DeepSeek writes |
+|---|---|---|
+| only the other model stops a wrong first answer, and the start ends right | 1 | 1 |
+| the same, but no right answer in the end | 5 | 10 |
+| only the same model stops a wrong first answer | 5 | 3 |
+| the other model stops a right first answer | 31 | 24 |
+| ends with a wrong answer that the other model let through | 23 | 27 |
+| of these, its reference could not be used | 9 | 13 |
+
+**What it means.** In this set-up, too, another model finds more of the mistakes, less certainly than in W1. A second agent makes wrong accepted answers rarer, but it throws right ones away as well, and at the end of a start it makes no clear difference which model checks. So it pays off only where a wrong program costs more than about three starts without one. By MCC the printed examples alone are as good.
+
+**What nearly went wrong.** The figure and the tables that I had prepared used 'solved' for the right part of each bar. The three parts then added up to more than 100%, and the text would have said that the second agent costs nothing in right answers. A separate count from the raw files gives the numbers above.
+
+## 2026-12-31 (09:07): RESULT: with the 7B in OpenClaw, neither the first nor the third version of the skill clearly beats asking for a verdict (O4, O8 not confirmed)
+
+**What ran.** The same OpenClaw agent without the skill was asked for a verdict on each of the 1,230 candidates (seed 0, up to eight turns at once). It ended at 14:02 UTC. Every turn finished without an error and gave a verdict in the asked form. No turn used a tool. Four of the turns were older than the registration of O8, as noted there.
+
+| 7B on the 123 held-out problems | incorrect accepted | correct rejected | MCC | MCC minus asked for a verdict |
+|---|---|---|---|---|
+| asked for a verdict in OpenClaw (seed 0) | 31.8% | 21.2% | 0.470 | |
+| skill, first version (seeds 0 to 2) | 7.9% | 51.6% | 0.425 | -0.045 [-0.150, 0.065] |
+| skill, third version (seeds 6 to 8) | 20.4% | 20.3% | 0.585 | +0.115 [-0.009, 0.229] |
+
+- **O4 is not confirmed.** The first version loads in only 250 of 369 turns, and a turn without a usable reference rejects every program. That costs as much as the reference gains. By seed the difference is +0.10, -0.38 and +0.12.
+- **O8 is not confirmed.** It just misses: the interval begins at -0.009. By seed the difference is +0.15, +0.09 and +0.10.
+- **What was announced for this case.** For O3 and O4: the skill does not work for this model. For O8: no gain inside OpenClaw is shown. Both are said like that.
+
+**Without a prediction.**
+
+- The third version accepts fewer wrong programs than the model asked for a verdict (20.4% against 31.8%, -11.3 points [-19.6, -2.8]) and rejects about as many right ones (-0.9 points [-9.1, 7.1]).
+- Asked for a verdict, the 7B is stricter in OpenClaw than in the plain harness with the same seed: it accepts 31.8% instead of 47.5% of the wrong programs (-15.7 points [-21.4, -10.2]) and rejects 21.2% instead of 6.0% of the right ones (+15.3 [10.6, 20.3]). The MCC is not clearly different (0.47 against 0.53, -0.06 [-0.13, 0.01]). OpenClaw puts its own system prompt before the task.
+
+**Checks.** `scripts/independent_check.py` gives the same two estimates and intervals within 0.02. Its line for O4 stopped at first, because the two sides named the problems differently; that name is corrected, nothing else. A third count from the raw files alone gives 0.425 against 0.470.
+
+Register: 47 of the 55 predictions with a direction are decided: 31 confirmed, 15 not, P2 met on its estimate only. Holm keeps 20 of the 31. Open: N2, N3, O5, O6, O7, O11, O12, W2.
+
+## 2026-12-31 (11:49): RESULT: as an OpenClaw agent of its own, the 7B judges about as well as in the plain harness (O11 and O12 confirmed)
+
+**What ran.** 369 turns of the agent whose standing instructions (`AGENTS.md`) ask for the reference, 123 problems with the new seeds 9 to 11, between 14:03 and 15:07 UTC. No turn failed. The hashes of all registered files are the registered ones. The references ran on GitHub from 15:07 to 16:39 UTC. That took so long because of a few very slow references. One of them, for HumanEval/60, needed about 45 minutes by itself.
+
+| 7B on the 123 held-out problems | right references per turn | incorrect accepted | correct rejected | MCC |
+|---|---|---|---|---|
+| asked for a verdict in OpenClaw (seed 0) | | 31.8% | 21.2% | 0.470 |
+| skill, first version (seeds 0 to 2) | 36.0% | 7.9% | 51.6% | 0.425 |
+| skill, third version (seeds 6 to 8) | 64.5% | 20.4% | 20.3% | 0.585 |
+| **agent of its own (seeds 9 to 11)** | **75.9%** | **15.3%** | **12.4%** | **0.719** |
+| plain harness (seeds 0 to 2) | 80.8% | 16.0% | 9.3% | 0.750 |
+
+- **O11 is confirmed.** Right references per turn, the agent minus the third version of the skill: +11.4 points [4.9, 17.9]. If the task's function name is not accepted: +10.8 [4.3, 17.3].
+- **O12 is confirmed.** MCC, the agent minus the 7B asked for a verdict in OpenClaw: +0.250 [0.132, 0.364]. It accepts fewer wrong programs (-16.5 points [-24.3, -9.1]) and rejects fewer right ones (-8.8 [-17.1, -0.7]).
+- **What was announced for this case.** For this small model, standing instructions are a better package than a skill that is loaded on demand. The first version of the skill (O3) is still reported first and in full.
+
+**Without a prediction.**
+
+- Against the plain harness: MCC -0.030 [-0.100, 0.047], no clear difference. The agent still writes slightly fewer right references (-4.9 points [-9.8, -0.3]).
+- After the printed examples, the agent's checked reference adds +0.07 to the MCC of the examples alone [0.01, 0.14]. The harness's adds the same with its own three seeds, the first and the third version of the skill add nothing (-0.01 each). So the rule that the report recommends works inside OpenClaw with this model, in this package.
+
+**A correction to what I wrote about the function name.** On the pilot, 24 of 120 replies called the reference like the task. All 24 came from seed 1 (24 of its 40 turns), none from the seeds 0 and 2. On the held-out problems it was 3 of 369, all from seed 11. A seed repeats the same random numbers in every turn, so one unlucky number hits most turns of a run. The skill's first version failed to load for the same reason (seed 1 there, too). So this fault was mostly bad luck in one seed and not a habit of the model, and accepting the name changed almost nothing here.
+
+**Weak points.** This is the fourth set-up for the 7B in OpenClaw. All four were tested on the same 123 problems, each with new seeds and a prediction made before its run, and all four are reported. It was chosen on the pilot problems. One model, one benchmark, one version of OpenClaw.
+
+**Checks.** `scripts/independent_check.py` gives the same two estimates and intervals within 0.02. A third count from the raw files alone gives 0.719 against 0.470 and 280 against 238 right references of 369.
+
+Register: 49 of the 55 predictions with a direction are decided: 33 confirmed, 15 not, P2 met on its estimate only. Holm keeps 22 of the 33, O11 and O12 among them. Open: N2, N3, O5, O6, O7, W2.
+
+**The demo is online.** Sai agreed at 11:28 to put the corrected page and a 3-minute video on the public project page (`gh-pages`, commit 93bbfa2). Sai also agreed to delete the saved files of the four old LiveCodeBench test runs from GitHub, because they held that benchmark's problem text. They were compared byte by byte with the private copies first.
+
+## 2026-12-31 (12:04): PRE-REGISTRATION: do the main results hold for models from three other makers? (V1 to V6, E3 to E5)
+
+**Question.** The open verifiers so far come from two makers: Qwen 7B and 14B (Alibaba) and DeepSeek-Coder-V2-Lite. All three are code models from 2024. Do the main results also hold for small general models from Google, Mistral and Microsoft?
+
+**Models.** Sai agreed at 11:28 to download them. Each file comes from its maker's own page on Hugging Face and has the checksum listed there.
+
+| model | file | size | SHA-256 starts with |
+|---|---|---|---|
+| Gemma 4 12B (Google) | `gemma-4-12b-it-qat-q4_0.gguf` | 7.0 GB | 93567e57a8fe10b2 |
+| Ministral 3 14B (Mistral) | `Ministral-3-14B-Instruct-2512-Q4_K_M.gguf` | 8.2 GB | 824e0f3373e69b84 |
+| Phi-4 (Microsoft) | `phi-4-Q4_K.gguf` | 9.1 GB | 5652b9be0ea4ae28 |
+
+**Design** (`scripts/chains/more_makers_chain.sh`, `src/verifier/analysis/more_makers.py`). The 123 held-out problems and the 1.5B's 1,230 programs. Prompts, settings, parser and scoring are those of the earlier open verifiers: temperature 0.7, at most 1,536 tokens, one request at a time. Reading in both orders of the two answers with seed 0, references with seeds 0 and 1. The printed examples are run on every reference, and every reference on the programs that all three models wrote. Gemma can reason before it answers. That is switched off, because the earlier models cannot do it.
+
+**Predictions.** Each is about the mean over the three models, with the same weight for each. It is decided by the 95% bootstrap interval over the problems, with the same drawn problems for all three.
+
+- **V1 (the main one):** MCC of the reference minus MCC of reading with INCORRECT first is above 0.
+- **V2:** the same against reading with CORRECT first.
+- **V3:** reading accepts more incorrect programs with CORRECT first than with INCORRECT first.
+- **V4:** the printed examples alone have a higher MCC than reading. For each model reading gets the order that is better on these same problems, which favours reading.
+- **V5:** the examples followed by the reference, if it passes them itself, have a higher MCC than the examples alone.
+- **V6:** as W1: of the wrong programs that pass the examples, a model's reference stops a smaller share of its own than of the other two models' programs. Never the same seed.
+- **E3, E4, E5** (Gemma, Ministral, Phi-4; forecasts without a direction): the total error of the reference is within 0.05 of 1 - 0.93 r, where r is the share of right references. The rule is the one of E1 and E2, unchanged.
+
+**Expected.** V1 +0.10, V2 +0.15, V3 +20 points, V4 +0.08, V5 +0.05, V6 -20 points. These models are newer and larger than the 7B, and better readers have gained less: +0.23 for the 7B, +0.06 for the 14B, nothing for Claude. With the spread of the earlier data, V1 comes out clear in 60 to 80% of such tests if the true gain is +0.10, and in about 25% if it is +0.05. V5 is the least certain (about 40% at +0.05), V6 the most (about 90% at -20 points).
+
+**Stop rules.** A model is left out and reported if more than 20% of its reading answers have no verdict, or if fewer than three of five references on pilot problems have the asked form. The mean is then over the others, and V6 is not decided.
+
+**What I had seen.** Replies on pilot problems, to see whether the format works: 18 reading answers and three references from Gemma, four and one from Ministral, none from Phi-4. I looked at their form only. Also the makers' own benchmark scores on their pages (Phi-4 names 82.6 on HumanEval). No answer of any of the three on a held-out problem exists.
+
+**What will be said.**
+
+- V1 holds: the gain from writing a reference is not specific to the earlier models. V1 fails: a gain over the better prompt is shown for the 7B only, and the summary says so.
+- V2 and V3 hold: for small models in general the order of the two answers matters. They fail: it is a habit of some models.
+- V4 holds: with a small model of any of these makers, run the printed examples before asking for an opinion. It fails: newer small models read about as well as the examples, and the advice is limited to the older ones.
+- V5 holds: the rule that the report recommends also works with other models. It fails: its gain is shown for the 7B only.
+- V6 holds: that a model should not check its own code is confirmed on a second group of models. It fails: W1 stands for its five models, but not in general.
+
+Results of single models, of each seed alone and the table of all pairs are descriptive.
+
+**Weak points.** One benchmark, and one that all three makers may have had in their training data, so recall cannot be ruled out. The programs come from one small model. The temperature is the project's and not the one that the makers advise (1.0 for Gemma, below 0.1 for Ministral). Ministral's own template puts its maker's instructions in front of every request, and that was left as it is.
+
+**Checks before the run.** The run script was tried with a fake server: normal case, a restart, a model without verdicts, a server that does not start. The scoring was tried on older models' data under the new names. `scripts/independent_check.py` and a third calculation from the raw files gave the same six estimates.
+
+Register: 74 entries, 61 with a direction, twelve of them open (N2, N3, O5 to O7, W2, V1 to V6), and three open forecasts (E3 to E5).
+
+## 2026-12-31 (12:10): RESULT (exploratory): the 7B's gain is not confined to problems whose statement it can recite
+
+Plan A of 2026-12-30 (15:39), 449 problems, finished at 11:59 (`reports/recite/`). The statement was cut after a quarter, a half and three quarters of its words. Recited: after at least one cut the next ten words were exactly right.
+
+| problems | recited | gain of the reference over reading with INCORRECT first, without the recited ones |
+|---|---|---|
+| held-out HumanEval+ | 44 of 123 (36%) | **+0.32 [0.19, 0.45]** on the other 79 (all 123: +0.23 [0.11, 0.35]) |
+| unused MBPP+ | 4 of 274 (1%) | +0.15 [0.06, 0.23] |
+| LiveCodeBench (control) | 13 of 50 (26%) | |
+
+- **Main number.** On the held-out problems that it cannot recite the gain is clear, and larger than on all of them. On the 44 recited ones it is +0.10 [-0.10, 0.31]. The two groups do not differ clearly (+0.22 [-0.03, 0.46]).
+- Over CORRECT first the gain without the recited problems is +0.41 [0.30, 0.53] on the held-out set and +0.32 [0.23, 0.40] on MBPP+. On problems that are neither recited nor solved with a near-copy it is +0.31 [0.18, 0.43] and +0.11 [0.01, 0.21] over INCORRECT first.
+
+**Two expectations were wrong.**
+
+- *The control.* At most one LiveCodeBench problem was expected to count as recited, because these problems are newer than the model. It was 13. I read those stretches (on this Mac, they are not published). They are mostly worked explanations whose next words follow from the words before, such as sums or the steps of a simulation. So ten exact words are no proof of memory, and the share of 36% is an upper limit. By this test the held-out set does not differ clearly from the control (+10 points [-6, 24]). For the main number this errs on the safe side, because the test takes out too many problems and not too few.
+- *Near-copies.* They were expected to be more common among the recited problems. They were less common (9% against 25%, -16 points [-29, -3]). So they look more like a short style than like memory.
+
+**What this does not show.** A model can know a solution without being able to recite the statement. Memory is not ruled out, only this simple form of it.
+
+In the report: Sections 5.4 and 6.5 and Appendix B.3.
+
+## 2026-12-31 (12:51): RESULT: the skill's second version for the 7B in OpenClaw (O7 confirmed, O5 met on its estimate only, O6 not confirmed)
+
+**What ran.** 369 turns of the skill whose loading call is not sampled, 123 problems with the new seeds 3 to 5. They ran from 15:08:37 to 16:34:53 UTC and none failed. Every turn called `skills_read` once. The registered files are unchanged since their commit (aea7750): `likeliest_call.py` 630745b254ac, `tool_adapter.py` 6f2dffd470da, `openclaw-local-skill.json5` b97bb6618bcb. Sandbox run 53000648423 started at 16:35:01 UTC, 17 hours after O5 and O6 and 11 hours after O7 had been pushed.
+
+| 7B on the 123 held-out problems | right references per turn | incorrect accepted | correct rejected | MCC |
+|---|---|---|---|---|
+| asked for a verdict in OpenClaw (seed 0) |  | 31.8% | 21.2% | 0.470 |
+| skill, first version (seeds 0 to 2) | 36.0% | 7.9% | 51.6% | 0.425 |
+| **skill, second version (seeds 3 to 5)** | **43.9%** | 14.0% | 39.5% | 0.462 |
+| skill, third version (seeds 6 to 8) | 64.5% | 20.4% | 20.3% | 0.585 |
+| agent of its own (seeds 9 to 11) | 75.9% | 15.3% | 12.4% | 0.719 |
+| plain harness (seeds 0 to 2) | 80.8% | 16.0% | 9.3% | 0.750 |
+
+- **O5 is met on its estimate only.** 299 of 369 turns (81.0%) loaded the skill and gave a usable reference, and 80% were asked for. The 95% interval over problems is 77.2% to 84.6%, so a share below 80% is not ruled out. P2, the other limit that only the estimate kept, is not counted as confirmed. I gave O5 the same label after seeing the result. It makes the outcome weaker, not stronger. By seed: seed 3: 123 loaded, 118 usable, 63 right; seed 4: 123, 115, 62; seed 5: 123, 66, 37.
+- **Why seed 5 is so low.** In 50 of its 123 replies the function has the name of the task and not `reference`. With seeds 3 and 4, and with all three seeds of the third version, this never happens. A seed repeats the same random numbers in every turn, so one unlucky number hits many problems. The rule that accepts this name was fixed for the agent of its own only (O11), so here the replies stay unusable.
+- **O6 is not confirmed.** MCC, the second version minus the 7B asked for a verdict in OpenClaw: -0.008 [-0.126, 0.106]. Incorrect programs accepted -17.8 points [-25.8, -10.2], correct ones rejected +18.3 points [10.1, 26.8].
+- **O7 is confirmed.** Right references per turn, the third version minus the second: +20.6 points [14.4, 27.1]. Without seed 5 of the second version it is +13.7 points [7.0, 20.6] (exploratory), so the function name is not the whole difference.
+- **What was announced for this case.** No gain inside OpenClaw is shown with this version. With a small model the wording of a skill matters. One sentence about the form of the answer gives more right references. The first version of the skill (O3) is still reported first and in full.
+
+**Without a prediction.** Against the plain harness's reference: MCC -0.288 [-0.393, -0.182]. After the printed examples, MCC minus the examples alone: the harness +0.074 [0.014, 0.137], first version -0.009 [-0.056, 0.035], second version -0.064 [-0.126, -0.006], third version -0.010 [-0.078, 0.057], the agent of its own +0.072 [0.009, 0.137].
+
+With the second version's references the recommended rule is clearly worse than the examples alone, because it also rejects 11% of correct code (the examples 2%).
+
+**Checks.** `scripts/independent_check.py`, which shares no code with the analysis, gives the same estimates for O6 and O7. A third program that reads only the raw logs counts the same turns (369 loaded, 299 usable, 162 right) and the same MCC.
+
+**Register.** 52 of the 61 predictions with a direction are decided: 34 confirmed, 16 not, P2 and O5 met on their estimates only. Holm keeps 23 of the 34, O7 among them. Open: N2, N3, W2, V1 to V6 and the forecasts E3 to E5. The runs for N2, N3 and W2, the 14B's cut-off, reciting for the 14B and DeepSeek, and votes in OpenClaw are queued for the evening of 1 January.
+
+## 2026-12-31 (14:36): RESULT (first half): reading, reasoning and self-written tests as OpenClaw skills
+
+**Plan:** entry of 00:01, with the changes of 01:06 and 01:12. The 7B on the 400 candidates of the 40 pilot problems, seed 0 for reading and reasoning, one set of self-written tests per problem for each of three seeds. The reference is the pilot check of this morning. Exploratory, outside the register. Sandbox run 53025874015 ran the tests ([table](../reports/openclaw-strategies/openclaw_strategies.md)).
+
+| as a skill: OpenClaw / harness | no verdict | MCC | incorrect accepted | correct rejected | MCC difference |
+|---|---|---|---|---|---|
+| reading | 0% | 0.30 / 0.44 | 14% / 65% | 56% / 3% | -0.14 [-0.36, 0.08] |
+| reasoning | 10% | 0.03 / 0.19 | 74% / 83% | 24% / 5% | -0.17 [-0.43, 0.08] |
+| self-written tests | 5% | 0.35 / 0.38 | 9% / 6% | 56% / 56% | -0.04 [-0.15, 0.07] |
+| reference, third version | 6% | 0.53 / 0.64 | 28% / 27% | 18% / 10% | -0.11 [-0.28, 0.06] |
+
+- **All four packages work:** at least nine in ten turns give a verdict. No difference in MCC is clear, but all four estimates are below the harness. The plan said that 40 problems cannot show more.
+- **What I did not expect: reading turns its errors around.** The words of the prompt are the same. Only their place differs, because the instructions arrive after the code, as the reply of a tool. The 7B then calls 263 of the 400 candidates INCORRECT instead of 55 (130 are). Incorrect code accepted changes by -51 points [-67, -33], correct code rejected by +53 points [39, 67]. In the harness, swapping the two answers in the prompt changes these rates much less (84% to 65%, 0% to 3%). On the held-out problems the 7B also rejected more when it was asked inside OpenClaw without any skill (incorrect accepted 32% against 48%, correct rejected 21% against 6%).
+- **Checked:** the 400 readings were counted again from the raw replies. Each reply is one of the two verdict lines, and the rates are the same.
+- **Limits.** One seed for reading and reasoning. Two more seeds of reading come with the votes on the evening of 1 January.
+
+The same strategies as agents of their own run this evening, after the reasoning run with INCORRECT listed first.
+
+## 2026-12-31 (14:56): PLAN: how the answers of two people about the disputed labels will be scored
+
+**Why.** All raters of the labels so far are Claude models. Two people, the author and one other person, now judge the same failures on a private page. The page and its cases were fixed on 23 December. Neither has answered yet: the page's store was empty at 14:52 today. The scoring is fixed here, before their answers.
+
+**What they see.** The problem's text, one failing call, the value that the benchmark expects and the value that the program gave, with the code on request. The question is whether the text settles that the benchmark is right. "Yes" means a genuine failure. "The text doesn't say", "the text says something else" and "this input isn't allowed" mean contested, the same rule as for the AI raters. They don't see any label, any verdict or each other's answers. The page has every failure that an AI rater disputed in the three main sets (held-out HumanEval+ and the first 100 MBPP+ problems with the 1.5B's code, held-out HumanEval+ with Claude Haiku's code), mixed with some that no rater disputed. How many of each is not written here until both have finished, because they could read it.
+
+**The rules** (`src/verifier/analysis/hand_check.py`, with tests on made-up answers):
+
+- Main rule: a failure is contested if both people say so. Wide rule: if at least one says so. Each person alone is given too, because the author knows the project and some of the problems. The page asks whether a case has been seen before.
+- A case that one of them leaves blank keeps the first AI rater's label and is left out of the counts. Cases that were not on the page keep it as well. None of those is contested.
+- The counts are given again without answers marked "not sure" and without cases marked "seen before".
+- Nobody changes an answer afterwards, and the two do not settle their differences.
+
+**What is computed.** (1) How many of the failures disputed by the first AI rater the people also call contested, and how many of the others, with 95% intervals over problems. (2) How often the two agree with each other, with each AI rater and with the rule that needs no rater. (3) The main comparisons, the contested shares, Haiku's errors and the genuine bugs that each verifier accepted, again with the people's labels.
+
+**What will be said.**
+
+- If both people call at least half of the disputed failures contested, the report says that people confirm that most of these labels are doubtful.
+- If it is fewer than half, it says that the AI raters disputed too many labels. The people's share then stands in the abstract and in the discussion, with the AI raters' share next to it.
+- The two rules become two more rows in the table that repeats the main comparisons under different labelling rules, whatever they show.
+- If only one person finishes, the report gives one person's answers and says so.
+
+**Expected:** the people dispute fewer failures than the first AI rater, because the check without a rater already supported part of those labels, and nearly none of the others. The gain of the 7B's reference on the held-out problems should stay clear under both rules.
+
+**Tried with made-up answers only.** The row for the first AI rater, which the new code computes again from the raw logs, gives the numbers of the report.
+
+(The final report's results chapter was regrouped today. Section numbers in older entries follow the old order.)
+
+## 2026-12-31 (17:31): RESULT (exploratory): reasoning first makes the 7B a worse verifier
+
+Plan B of 30 December (15:39): the reasoning prompt with INCORRECT listed first, 123 held-out problems, 7B, seed 0. 1,230 answers in 2 h 50 min ([results](../reports/reasoning-order/reasoning_order.md)).
+
+| check | incorrect accepted | correct rejected | MCC |
+|---|---|---|---|
+| reasoning, INCORRECT first | 51.7% | 19.9% | 0.30 |
+| reading, INCORRECT first | 47.5% | 6.0% | 0.53 |
+| reading, CORRECT first | 73.9% | 0.5% | 0.40 |
+| reference | 16.5% | 7.8% | 0.76 |
+| examples | 27.5% | 1.9% | 0.75 |
+| examples, then reasoning | 15.7% | 21.0% | 0.62 |
+
+- **Main number:** reference minus reasoning +0.46 [0.34, 0.59].
+- Reasoning minus reading, INCORRECT first: −0.23 [−0.33, −0.13]. After the examples, reasoning made them worse: −0.13 [−0.21, −0.06].
+- Expected was an MCC of about 0.4, below reading. It is lower than expected, and on the same side.
+- 39 answers gave no verdict (13 of them were cut off at 768 tokens). Without them the MCC is 0.31, so they don't explain the loss.
+- A second count from the raw log, with another script, gives the same numbers.
+
+**What goes wrong (looked at after the result was known).** Reasoning changed 328 of the 1,230 verdicts, 226 of them for the worse.
+
+- It rejected 112 correct programs that reading had accepted. I read 30 of these answers, one per problem: 20 name an error that the program doesn't have, 9 ask for something that the statement doesn't, 1 gives no reason ([the thirty](../reports/reasoning-order/thirty_rejections.md)). I expected the second kind to be the main one after the first seven, and it is not.
+- It accepted 94 incorrect programs that reading had rejected. In 46 of these answers (49%) the 7B had first written the program down in a changed version, against 34 of 218 (16%) where it rejected incorrect code. So its verdict may be about its own version. The programs were only parsed, not run, so I don't know how many of the versions are right.
+
+**What it means.** The open question "would step-by-step reasoning have been the fairer baseline?" is answered for the 7B on these problems: no. Reading with INCORRECT first stays the stronger baseline, and it costs 7 tokens instead of 317. Reasoning was tried with each order on one set only (CORRECT first on the pilot, INCORRECT first here).
+
+**Changed in the report:** 5.1.1, 6.5, Chapter 7 and Appendix B.4.

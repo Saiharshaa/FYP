@@ -16,8 +16,8 @@ from verifier.analysis.subtle_review import label_of
 from verifier.harness.verify import load_corpus
 
 
-def seed0(results: str, runs: list[str]) -> dict[str, dict]:
-    out = {READ: {}, REF: {}}
+def seed0(results: str, runs: list[str], read: str = READ) -> dict[str, dict]:
+    out = {read: {}, REF: {}}
     for run in runs:
         v = verdicts(results, run)
         for s in out:
@@ -27,7 +27,7 @@ def seed0(results: str, runs: list[str]) -> dict[str, dict]:
             if {k[0] for k in new} & {k[0] for k in out[s]}:
                 raise ValueError("the runs share problems")
             out[s].update(new)
-    if out[READ].keys() != out[REF].keys():
+    if out[read].keys() != out[REF].keys():
         raise ValueError("the two strategies judged different candidates")
     return out
 
@@ -41,8 +41,8 @@ def contested(results: str, runs: list[str], labels: dict) -> set[tuple]:
     return bad
 
 
-def compare(v: dict, drop: set = frozenset()) -> dict:
-    a, b = ({k: x for k, x in v[s].items() if k[:2] not in drop} for s in (REF, READ))
+def compare(v: dict, drop: set = frozenset(), read: str = READ) -> dict:
+    a, b = ({k: x for k, x in v[s].items() if k[:2] not in drop} for s in (REF, read))
     return {"problems": len({k[0] for k in a}), "candidates": len(a), "reference": counts(a.values()), "reading": counts(b.values()), "difference": paired(a, b)}
 
 

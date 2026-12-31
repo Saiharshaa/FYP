@@ -1,0 +1,320 @@
+{
+  "A": {
+    "what": "as OpenClaw sends it",
+    "seeds": [
+      0
+    ],
+    "replies": 40,
+    "read": 40,
+    "one statement": {
+      "share": 0.475,
+      "ci": [
+        0.325,
+        0.625
+      ],
+      "n": 40
+    },
+    "median statements": 4,
+    "minus A": null
+  },
+  "B": {
+    "what": "A without the skill's last line",
+    "seeds": [
+      0
+    ],
+    "replies": 40,
+    "read": 40,
+    "one statement": {
+      "share": 0.425,
+      "ci": [
+        0.275,
+        0.575
+      ],
+      "n": 40
+    },
+    "median statements": 4,
+    "minus A": {
+      "diff": -0.05,
+      "ci": [
+        -0.125,
+        0.0
+      ],
+      "pairs": 40
+    }
+  },
+  "C": {
+    "what": "A with the request repeated after the skill",
+    "seeds": [
+      0
+    ],
+    "replies": 40,
+    "read": 40,
+    "one statement": {
+      "share": 0.325,
+      "ci": [
+        0.175,
+        0.475
+      ],
+      "n": 40
+    },
+    "median statements": 5,
+    "minus A": {
+      "diff": -0.15,
+      "ci": [
+        -0.3,
+        -0.025
+      ],
+      "pairs": 40
+    }
+  },
+  "D": {
+    "what": "A without OpenClaw's system prompt",
+    "seeds": [
+      0
+    ],
+    "replies": 40,
+    "read": 40,
+    "one statement": {
+      "share": 0.45,
+      "ci": [
+        0.3,
+        0.6
+      ],
+      "n": 40
+    },
+    "median statements": 4,
+    "minus A": {
+      "diff": -0.025,
+      "ci": [
+        -0.125,
+        0.05
+      ],
+      "pairs": 40
+    }
+  },
+  "E": {
+    "what": "harness's prompt in the message, OpenClaw's system prompt and tools",
+    "seeds": [
+      0
+    ],
+    "replies": 40,
+    "read": 39,
+    "one statement": {
+      "share": 0.2564102564102564,
+      "ci": [
+        0.1282051282051282,
+        0.41025641025641024
+      ],
+      "n": 39
+    },
+    "median statements": 6,
+    "minus A": {
+      "diff": -0.23076923076923078,
+      "ci": [
+        -0.358974358974359,
+        -0.10256410256410256
+      ],
+      "pairs": 39
+    }
+  },
+  "F": {
+    "what": "harness's prompt alone",
+    "seeds": [
+      0
+    ],
+    "replies": 40,
+    "read": 40,
+    "one statement": {
+      "share": 0.175,
+      "ci": [
+        0.075,
+        0.3
+      ],
+      "n": 40
+    },
+    "median statements": 6,
+    "minus A": {
+      "diff": -0.3,
+      "ci": [
+        -0.45,
+        -0.15
+      ],
+      "pairs": 40
+    }
+  },
+  "G": {
+    "what": "F with the skill's last line",
+    "seeds": [
+      0
+    ],
+    "replies": 40,
+    "read": 40,
+    "one statement": {
+      "share": 0.2,
+      "ci": [
+        0.075,
+        0.325
+      ],
+      "n": 40
+    },
+    "median statements": 6,
+    "minus A": {
+      "diff": -0.275,
+      "ci": [
+        -0.425,
+        -0.15
+      ],
+      "pairs": 40
+    }
+  },
+  "H": {
+    "what": "A with a sentence that asks for plain steps",
+    "seeds": [
+      0
+    ],
+    "replies": 40,
+    "read": 40,
+    "one statement": {
+      "share": 0.075,
+      "ci": [
+        0.0,
+        0.175
+      ],
+      "n": 40
+    },
+    "median statements": 6,
+    "minus A": {
+      "diff": -0.4,
+      "ci": [
+        -0.55,
+        -0.25
+      ],
+      "pairs": 40
+    }
+  },
+  "I": {
+    "what": "A with the skill's text as a message of the user, not as a tool's answer",
+    "seeds": [
+      0
+    ],
+    "replies": 40,
+    "read": 40,
+    "one statement": {
+      "share": 0.45,
+      "ci": [
+        0.3,
+        0.6
+      ],
+      "n": 40
+    },
+    "median statements": 4,
+    "minus A": {
+      "diff": -0.025,
+      "ci": [
+        -0.075,
+        0.0
+      ],
+      "pairs": 40
+    }
+  },
+  "J": {
+    "what": "the problem and the skill's text in one message, nothing else",
+    "seeds": [
+      0
+    ],
+    "replies": 40,
+    "read": 40,
+    "one statement": {
+      "share": 0.2,
+      "ci": [
+        0.075,
+        0.325
+      ],
+      "n": 40
+    },
+    "median statements": 6,
+    "minus A": {
+      "diff": -0.275,
+      "ci": [
+        -0.425,
+        -0.15
+      ],
+      "pairs": 40
+    }
+  },
+  "K": {
+    "what": "an agent without tools that has the skill's text in AGENTS.md",
+    "seeds": [
+      0
+    ],
+    "replies": 40,
+    "read": 40,
+    "one statement": {
+      "share": 0.175,
+      "ci": [
+        0.075,
+        0.3
+      ],
+      "n": 40
+    },
+    "median statements": 6,
+    "minus A": {
+      "diff": -0.3,
+      "ci": [
+        -0.45,
+        -0.15
+      ],
+      "pairs": 40
+    }
+  },
+  "L": {
+    "what": "an agent without tools that gets the skill's text in the message, as OpenClaw writes a command",
+    "seeds": [
+      0
+    ],
+    "replies": 40,
+    "read": 40,
+    "one statement": {
+      "share": 0.2,
+      "ci": [
+        0.075,
+        0.325
+      ],
+      "n": 40
+    },
+    "median statements": 6,
+    "minus A": {
+      "diff": -0.275,
+      "ci": [
+        -0.425,
+        -0.15
+      ],
+      "pairs": 40
+    }
+  },
+  "M": {
+    "what": "the skill loaded first, then the problem in the next message",
+    "seeds": [
+      0
+    ],
+    "replies": 40,
+    "read": 40,
+    "one statement": {
+      "share": 0.25,
+      "ci": [
+        0.125,
+        0.375
+      ],
+      "n": 40
+    },
+    "median statements": 5,
+    "minus A": {
+      "diff": -0.225,
+      "ci": [
+        -0.375,
+        -0.1
+      ],
+      "pairs": 40
+    }
+  }
+}

@@ -12,6 +12,9 @@ Two comparisons are run: the usual one, in which a list equals a tuple with the 
 it does not, as in the benchmark. The strict prediction comes from the error model with strict verdicts. All intervals are 95% bootstrap intervals
 over problems (2,000 resamples).
 
+A third one was added on 2026-12-30, planned before it was computed: the same official solutions with the benchmark's rule for valid inputs and with EvalPlus's
+own comparison (harness 7, exec_records.contract.jsonl). An input that the rule forbids is skipped, so what is left is a ceiling for a perfect reference with valid inputs.
+
     python -m verifier.analysis.official_check --out reports/error-model
 """
 from __future__ import annotations
@@ -23,8 +26,11 @@ from pathlib import Path
 
 from verifier.analysis.by_category import _ci
 from verifier.analysis.error_model import REFERENCE, RUNS, _jl, _share, add, count, load, model
+from verifier.analysis.late_checks import LATER, UNUSED
 
 OFFICIAL = "diffref-v2-official"
+VALID = "valid inputs only"  # the third comparison, in place of strict=False or True
+ALL = {**{k: [v] for k, v in RUNS.items()}, **UNUSED, **LATER}  # the last two groups were added on 2026-12-28, planned before they were run
 
 
 def official_counts(results, gen: str, rows: dict[str, list[dict]], strict: bool = False) -> dict[str, Counter]:
@@ -32,7 +38,7 @@ def official_counts(results, gen: str, rows: dict[str, list[dict]], strict: bool
     own = {(r["id"], r["seed"]): r for rs in rows.values() for r in rs if r["strategy"] == REFERENCE}
     out, seen = {p: Counter() for p in rows}, set()
     for r in _jl(Path(results) / gen / records(strict)):
-        if r["strategy"] != OFFICIAL + ("-strict" if strict else ""):
+        if r["strategy"] != ("diffref-v2-contract" if strict == VALID else OFFICIAL + ("-strict" if strict else "")):
             continue
         key = ((r["problem_id"], r["candidate_id"]), r["seed"])
         o = own[key]
@@ -62,18 +68,36 @@ def _diff(kind: str):
     return f
 
 
+FAILED = ("wrong", "unusable")
+
+
+def _on_failed(counts):
+    """Total error on the inputs that came with a wrong or unusable reference, minus g + e. Only these judgements can contradict the prediction:
+    where the verifier's reference is right, the official solution repeats its verdicts."""
+    c = add(counts)
+    far, frr = observed(c, FAILED)
+    predicted = model(c).get("error_perfect_references")
+    return None if None in (far, frr, predicted) else far + frr - predicted
+
+
 def _by_state(counts):
     c = add(counts)
     a, b = observed(c, ("wrong",))[0], observed(c, ("right",))[0]
     return None if a is None or b is None else a - b
 
 
-def analyse(results, runs=RUNS, strict: bool = False) -> dict:
+def analyse(results, runs=ALL, strict: bool = False) -> dict:
+    """runs: name -> [(verification run, reference run, corpus), ...]. One problem can be spread over runs with different seeds."""
     out = {}
-    for name, (verify, gen, corpus) in runs.items():
-        rows = load(results, verify, gen, corpus, strict)
-        off = official_counts(results, gen, rows, strict)
-        per = {p: [count(rs) + off[p]] for p, rs in rows.items()}
+    for name, parts in runs.items():
+        merged, odd = {}, set()
+        for verify, gen, corpus in parts:
+            rows = load(results, verify, gen, corpus, strict is True)
+            off = official_counts(results, gen, rows, strict)
+            for p, rs in rows.items():
+                merged[p] = merged.get(p, Counter()) + count(rs) + off[p]
+            odd |= disagrees_with_itself(results, gen, strict)
+        per = {p: [c] for p, c in merged.items()}
         c = add(x[0] for x in per.values())
         far, frr = observed(c)
         d = {"far": far, "frr": frr, "observed": far + frr, "predicted": model(c)["error_perfect_references"],
@@ -83,9 +107,11 @@ def analyse(results, runs=RUNS, strict: bool = False) -> dict:
              "incorrect_accepted_by_state": {s: observed(c, (s,))[0] for s in ("right", "wrong", "unusable")},
              "correct_rejected_by_state": {s: observed(c, (s,))[1] for s in ("right", "wrong", "unusable")},  # added after the results were read
              "wrong_minus_right": _by_state([c]), "wrong_minus_right_ci": _ci(per, _by_state)}
+        far, frr = observed(c, FAILED)  # the deciding figure since 2026-12-29
+        d["failed_references"] = {"judgements": sum(v for k, v in c.items() if k[0] == "off" and k[2] in FAILED), "far": far, "frr": frr, "observed": None if None in (far, frr) else far + frr,
+                                  "minus_predicted": _on_failed([c]), "minus_predicted_ci": _ci(per, _on_failed)}
         for key, kind in (("minus_predicted", "error_perfect_references"), ("minus_reading", "error_reading"), ("minus_own_reference", "error_reference")):
             d[key], d[key + "_ci"] = _diff(kind)([c]), _ci(per, _diff(kind))
-        odd = disagrees_with_itself(results, gen, strict)
         if odd:  # added after the results were read; the numbers above are the planned ones
             rest = {p: x for p, x in per.items() if p not in odd}
             k = add(x[0] for x in rest.values())
@@ -99,12 +125,12 @@ def analyse(results, runs=RUNS, strict: bool = False) -> dict:
 
 def disagrees_with_itself(results, gen: str, strict: bool) -> set[str]:
     """Problems whose official solution returns something that is not even equal to its own second answer (Mbpp/737: a match object)."""
-    f = Path(results) / gen / f"artefact_checks.official{'-strict' if strict else ''}.jsonl"
+    f = Path(results) / gen / records(strict).replace("exec_records", "artefact_checks")
     return {r["problem_id"] for r in _jl(f) if r["canonical_accepted"] is False} if f.exists() else set()
 
 
 def records(strict: bool) -> str:
-    return f"exec_records.official{'-strict' if strict else ''}.jsonl"
+    return "exec_records.contract.jsonl" if strict == VALID else f"exec_records.official{'-strict' if strict else ''}.jsonl"
 
 
 def to_markdown(rep: dict, note: str = "") -> str:
@@ -124,6 +150,9 @@ def to_markdown(rep: dict, note: str = "") -> str:
         if x:
             L += ["", f"{n}: the official solution of {', '.join(x['problems'])} does not equal its own second answer, so it rejects all correct code there. Without it: predicted {x['predicted']:.3f}, observed {x['observed']:.3f}, "
                       f"observed - predicted {iv(x, 'minus_predicted')}, observed - reading {iv(x, 'minus_reading')}."]
+    L += ["", "## Only the inputs that came with a wrong or unusable reference", "", "Where the verifier's reference is right, the official solution repeats its verdicts, so only these judgements can contradict the prediction.", "",
+          "| Verifier | judgements | incorrect accepted | correct rejected | total error | predicted (g + e) | difference |", "|---|---|---|---|---|---|---|",
+          *(f"| {n} | {x['judgements']} of {d['judgements']} | {pc(x['far'])} | {pc(x['frr'])} | {x['observed']:.3f} | {d['predicted']:.3f} | {iv(x, 'minus_predicted')} |" for n, d in rep.items() if (x := d["failed_references"])["observed"] is not None)]
     return "\n".join(L) + "\n"
 
 
@@ -133,13 +162,13 @@ def main(argv=None):
     ap.add_argument("--out", default="reports/error-model")
     a = ap.parse_args(argv)
     out = Path(a.out); out.mkdir(parents=True, exist_ok=True)
-    for strict, name, note in ((False, "official_check", ""), (True, "official_check_strict", ", strict comparison")):
-        ready = {n: r for n, r in RUNS.items() if (Path(a.results) / r[1] / records(strict)).exists()}
+    for strict, name, note in ((False, "official_check", ""), (True, "official_check_strict", ", strict comparison"), (VALID, "official_check_valid", ", valid inputs only")):
+        ready = {n: parts for n, parts in ALL.items() if all((Path(a.results) / gen / records(strict)).exists() for _, gen, _ in parts)}
         rep = analyse(a.results, ready, strict)
         (out / f"{name}.json").write_text(json.dumps(rep, indent=2))
         (out / f"{name}.md").write_text(to_markdown(rep, note))
         print(to_markdown(rep, note))
-        wanted = [n for n in RUNS if not strict or "held-out" in n]
+        wanted = [n for n in RUNS if strict is not True or "held-out" in n]
         print("not run yet:", ", ".join(n for n in wanted if n not in ready) or "none", "\n")
 
 

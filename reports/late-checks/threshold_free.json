@@ -1,0 +1,100 @@
+{
+  "Qwen 7B, held-out": {
+    "problems": 123,
+    "verdicts": 3,
+    "auc_reference": 0.9270647018456714,
+    "auc_reading": 0.7545618149698635,
+    "auc_difference": {
+      "value": 0.17250288687580784,
+      "ci": [
+        0.11469304341643492,
+        0.23052861103022695
+      ]
+    },
+    "far_if_every_reading_accepts": 0.42973523421588594,
+    "majority_minus_single_reference": {
+      "value": -0.04672834521614594,
+      "ci": [
+        -0.08512126737796986,
+        -0.008956710787269003
+      ]
+    },
+    "any_minus_single_reference": {
+      "value": 0.02872452912001039,
+      "ci": [
+        -0.020233226494937098,
+        0.08113805976875219
+      ]
+    }
+  },
+  "Qwen 7B, MBPP+": {
+    "problems": 100,
+    "verdicts": 3,
+    "auc_reference": 0.8562332480818414,
+    "auc_reading": 0.749753452685422,
+    "auc_difference": {
+      "value": 0.10647979539641939,
+      "ci": [
+        0.03796724413157025,
+        0.17398344388251993
+      ]
+    },
+    "far_if_every_reading_accepts": 0.4258823529411765,
+    "majority_minus_single_reference": {
+      "value": -0.017936913895993167,
+      "ci": [
+        -0.060259901778988635,
+        0.02449208593769705
+      ]
+    },
+    "any_minus_single_reference": {
+      "value": -0.03399829497016199,
+      "ci": [
+        -0.09020850713032551,
+        0.020096695897500422
+      ]
+    }
+  },
+  "Qwen 7B, MBPP+ unused": {
+    "problems": 276,
+    "verdicts": 3,
+    "auc_reference": 0.8522577884509004,
+    "auc_reading": 0.7550624117352285,
+    "auc_difference": {
+      "value": 0.09719537671567191,
+      "ci": [
+        0.06089539696267194,
+        0.13551635908521603
+      ]
+    },
+    "far_if_every_reading_accepts": 0.38095238095238093,
+    "majority_minus_single_reference": {
+      "value": -0.030200381368893026,
+      "ci": [
+        -0.058478698485154676,
+        -0.001796490138625024
+      ]
+    },
+    "any_minus_single_reference": {
+      "value": -0.06621240815582752,
+      "ci": [
+        -0.10599193079517871,
+        -0.0255168349752737
+      ]
+    }
+  },
+  "DeepSeek, held-out": {
+    "problems": 123,
+    "verdicts": 2,
+    "auc_reference": 0.8444697381004219,
+    "auc_reading": 0.7542104291316774,
+    "auc_difference": {
+      "value": 0.09025930896874457,
+      "ci": [
+        0.02239579611542538,
+        0.1580003217188036
+      ]
+    },
+    "far_if_every_reading_accepts": 0.048879837067209775
+  }
+}

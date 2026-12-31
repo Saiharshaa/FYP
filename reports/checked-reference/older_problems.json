@@ -1,0 +1,1381 @@
+{
+  "as stated": {
+    "7B, 140 older problems": {
+      "problems": 140,
+      "incorrect candidates": 555,
+      "rates": {
+        "examples": {
+          "far": 0.3261261261261261,
+          "frr": 0.011834319526627219,
+          "mcc": 0.7258490579943732
+        },
+        "reference": {
+          "far": 0.2018018018018018,
+          "frr": 0.13254437869822486,
+          "mcc": 0.6656538194999734
+        },
+        "examples, then reference": {
+          "far": 0.15855855855855855,
+          "frr": 0.14437869822485208,
+          "mcc": 0.6906828026437049
+        },
+        "checked": {
+          "far": 0.1981981981981982,
+          "frr": 0.047337278106508875,
+          "mcc": 0.7755900929811724
+        },
+        "reading, INCORRECT first": {
+          "far": 0.5027027027027027,
+          "frr": 0.06863905325443787,
+          "mcc": 0.49196498202553285
+        },
+        "examples, then reading, INCORRECT first": {
+          "far": 0.26666666666666666,
+          "frr": 0.07455621301775148,
+          "mcc": 0.6823747532476722
+        },
+        "reading, CORRECT first": {
+          "far": 0.7513513513513513,
+          "frr": 0.0035502958579881655,
+          "mcc": 0.39837567945072944
+        },
+        "examples, then reading, CORRECT first": {
+          "far": 0.3045045045045045,
+          "frr": 0.015384615384615385,
+          "mcc": 0.7369721597052332
+        }
+      },
+      "references": {
+        "right": {
+          "all": 103,
+          "pass the examples": 102
+        },
+        "wrong": {
+          "all": 37,
+          "pass the examples": 18
+        }
+      },
+      "cost, checked minus": {
+        "examples": {
+          "diff": -8.0,
+          "ci": [
+            -13.5,
+            -3.0
+          ]
+        },
+        "reference": {
+          "diff": -5.428571428571429,
+          "ci": [
+            -11.0,
+            -0.2857142857142857
+          ]
+        },
+        "examples, then reference": {
+          "diff": -2.7142857142857144,
+          "ci": [
+            -6.857142857142857,
+            1.4285714285714286
+          ]
+        },
+        "reading, INCORRECT first": {
+          "diff": -25.428571428571427,
+          "ci": [
+            -34.07142857142857,
+            -17.071428571428573
+          ]
+        },
+        "examples, then reading, INCORRECT first": {
+          "diff": -7.071428571428571,
+          "ci": [
+            -12.285714285714286,
+            -2.2142857142857144
+          ]
+        },
+        "reading, CORRECT first": {
+          "diff": -41.214285714285715,
+          "ci": [
+            -52.0,
+            -31.0
+          ]
+        },
+        "examples, then reading, CORRECT first": {
+          "diff": -6.5,
+          "ci": [
+            -11.714285714285714,
+            -1.7142857142857142
+          ]
+        }
+      },
+      "mcc, checked minus": {
+        "examples": {
+          "diff": 0.04974103498679927,
+          "ci": [
+            -0.013878711612072974,
+            0.1101649227303413
+          ]
+        },
+        "reference": {
+          "diff": 0.10993627348119905,
+          "ci": [
+            0.025645789056746957,
+            0.19780187292578238
+          ]
+        },
+        "examples, then reference": {
+          "diff": 0.08490729033746758,
+          "ci": [
+            0.01767621352815425,
+            0.15587467117068157
+          ]
+        },
+        "reading, INCORRECT first": {
+          "diff": 0.2836251109556396,
+          "ci": [
+            0.18297862210620489,
+            0.3886945006633166
+          ]
+        },
+        "examples, then reading, INCORRECT first": {
+          "diff": 0.09321533973350027,
+          "ci": [
+            0.017760117783170097,
+            0.1678932699652767
+          ]
+        },
+        "reading, CORRECT first": {
+          "diff": 0.377214413530443,
+          "ci": [
+            0.28407546787212407,
+            0.4676894693874125
+          ]
+        },
+        "examples, then reading, CORRECT first": {
+          "diff": 0.03861793327593921,
+          "ci": [
+            -0.024595999754336094,
+            0.09779225900735443
+          ]
+        }
+      },
+      "costs": {
+        "wrong among accepted": 0.12021857923497267,
+        "against": {
+          "examples": {
+            "cheaper": [
+              [
+                0.44544935907016964,
+                32.0
+              ]
+            ],
+            "clearly": [
+              [
+                1.0594630943592953,
+                32.0
+              ]
+            ],
+            "wrong among accepted": 0.1781496062992126
+          },
+          "examples, then reading, INCORRECT first": {
+            "cheaper": [
+              [
+                0.25,
+                32.0
+              ]
+            ],
+            "clearly": [
+              [
+                0.5297315471796477,
+                32.0
+              ]
+            ],
+            "wrong among accepted": 0.15913978494623657
+          },
+          "examples, then reading, CORRECT first": {
+            "cheaper": [
+              [
+                0.47193715634084676,
+                32.0
+              ]
+            ],
+            "clearly": [
+              [
+                1.3348398541700344,
+                32.0
+              ]
+            ],
+            "wrong among accepted": 0.16883116883116883
+          }
+        },
+        "cheapest of all": [
+          [
+            0.47193715634084676,
+            32.0
+          ]
+        ],
+        "clearly": [
+          [
+            1.3348398541700344,
+            32.0
+          ]
+        ]
+      },
+      "price above which the unchecked rule is cheaper": {
+        "price": 3.727272727272727,
+        "ci": [
+          1.393939393939394,
+          11.0
+        ]
+      }
+    },
+    "14B, 40 pilot problems": {
+      "problems": 40,
+      "incorrect candidates": 130,
+      "rates": {
+        "examples": {
+          "far": 0.3769230769230769,
+          "frr": 0.03333333333333333,
+          "mcc": 0.6614769048245084
+        },
+        "reference": {
+          "far": 0.13846153846153847,
+          "frr": 0.07407407407407407,
+          "mcc": 0.784386513350962
+        },
+        "examples, then reference": {
+          "far": 0.13846153846153847,
+          "frr": 0.10740740740740741,
+          "mcc": 0.7393344528292023
+        },
+        "checked": {
+          "far": 0.14615384615384616,
+          "frr": 0.10740740740740741,
+          "mcc": 0.7329882979721796
+        },
+        "reading, INCORRECT first": {
+          "far": 0.25384615384615383,
+          "frr": 0.17777777777777778,
+          "mcc": 0.5537774287055043
+        },
+        "examples, then reading, INCORRECT first": {
+          "far": 0.2076923076923077,
+          "frr": 0.17777777777777778,
+          "mcc": 0.5937565857035286
+        },
+        "reading, CORRECT first": {
+          "far": 0.6538461538461539,
+          "frr": 0.0962962962962963,
+          "mcc": 0.3062801927950881
+        },
+        "examples, then reading, CORRECT first": {
+          "far": 0.33076923076923076,
+          "frr": 0.0962962962962963,
+          "mcc": 0.5960440297677125
+        }
+      },
+      "references": {
+        "right": {
+          "all": 36,
+          "pass the examples": 35
+        },
+        "wrong": {
+          "all": 4,
+          "pass the examples": 4
+        }
+      },
+      "cost, checked minus": {
+        "examples": {
+          "diff": -10.0,
+          "ci": [
+            -23.506249999999994,
+            2.0
+          ]
+        },
+        "reference": {
+          "diff": 2.75,
+          "ci": [
+            0.0,
+            8.25
+          ]
+        },
+        "examples, then reference": {
+          "diff": 0.5,
+          "ci": [
+            0.0,
+            1.5
+          ]
+        },
+        "reading, INCORRECT first": {
+          "diff": -11.75,
+          "ci": [
+            -25.75,
+            0.75
+          ]
+        },
+        "examples, then reading, INCORRECT first": {
+          "diff": -8.75,
+          "ci": [
+            -21.75,
+            3.5
+          ]
+        },
+        "reading, CORRECT first": {
+          "diff": -32.25,
+          "ci": [
+            -52.0,
+            -13.75
+          ]
+        },
+        "examples, then reading, CORRECT first": {
+          "diff": -11.25,
+          "ci": [
+            -24.75,
+            1.0
+          ]
+        }
+      },
+      "mcc, checked minus": {
+        "examples": {
+          "diff": 0.07151139314767119,
+          "ci": [
+            -0.09900649367410971,
+            0.23605259678435814
+          ]
+        },
+        "reference": {
+          "diff": -0.05139821537878242,
+          "ci": [
+            -0.16460356057673833,
+            0.0
+          ]
+        },
+        "examples, then reference": {
+          "diff": -0.006346154857022723,
+          "ci": [
+            -0.023669740904111513,
+            0.0
+          ]
+        },
+        "reading, INCORRECT first": {
+          "diff": 0.1792108692666753,
+          "ci": [
+            -0.024404496580456132,
+            0.3931953293461472
+          ]
+        },
+        "examples, then reading, INCORRECT first": {
+          "diff": 0.13923171226865094,
+          "ci": [
+            -0.058447912360357596,
+            0.3424869016744203
+          ]
+        },
+        "reading, CORRECT first": {
+          "diff": 0.42670810517709146,
+          "ci": [
+            0.200476315569554,
+            0.6318276667328124
+          ]
+        },
+        "examples, then reading, CORRECT first": {
+          "diff": 0.13694426820446703,
+          "ci": [
+            -0.05171694100359434,
+            0.3277991997984963
+          ]
+        }
+      },
+      "costs": {
+        "wrong among accepted": 0.07307692307692308,
+        "against": {
+          "examples": {
+            "cheaper": [
+              [
+                0.6674199270850172,
+                32.0
+              ]
+            ],
+            "clearly": [
+              [
+                2.6696797083400687,
+                32.0
+              ]
+            ],
+            "wrong among accepted": 0.15806451612903225
+          },
+          "examples, then reading, INCORRECT first": {
+            "cheaper": [
+              [
+                0.25,
+                32.0
+              ]
+            ],
+            "clearly": [],
+            "wrong among accepted": 0.10843373493975904
+          },
+          "examples, then reading, CORRECT first": {
+            "cheaper": [
+              [
+                0.25,
+                32.0
+              ]
+            ],
+            "clearly": [
+              [
+                2.5198420997897464,
+                32.0
+              ]
+            ],
+            "wrong among accepted": 0.14982578397212543
+          }
+        },
+        "cheapest of all": [
+          [
+            0.6674199270850172,
+            32.0
+          ]
+        ],
+        "clearly": []
+      },
+      "price above which the unchecked rule is cheaper": null
+    },
+    "7B, all 539 problems": {
+      "problems": 539,
+      "incorrect candidates": 2180,
+      "rates": {
+        "examples": {
+          "far": 0.31146788990825686,
+          "frr": 0.008722741433021807,
+          "mcc": 0.7401406631829749
+        },
+        "reference": {
+          "far": 0.18990825688073396,
+          "frr": 0.1454828660436137,
+          "mcc": 0.662163516098081
+        },
+        "examples, then reference": {
+          "far": 0.1243119266055046,
+          "frr": 0.15202492211838006,
+          "mcc": 0.7147099801648977
+        },
+        "checked": {
+          "far": 0.1610091743119266,
+          "frr": 0.07227414330218068,
+          "mcc": 0.7743187617827019
+        },
+        "reading, INCORRECT first": {
+          "far": 0.4669724770642202,
+          "frr": 0.08660436137071652,
+          "mcc": 0.495162432729476
+        },
+        "examples, then reading, INCORRECT first": {
+          "far": 0.21926605504587157,
+          "frr": 0.09314641744548287,
+          "mcc": 0.6984726810384705
+        },
+        "reading, CORRECT first": {
+          "far": 0.7678899082568807,
+          "frr": 0.013707165109034268,
+          "mcc": 0.35410755373728003
+        },
+        "examples, then reading, CORRECT first": {
+          "far": 0.28073394495412846,
+          "frr": 0.022429906542056073,
+          "mcc": 0.7433166771627777
+        }
+      },
+      "references": {
+        "right": {
+          "all": 375,
+          "pass the examples": 370
+        },
+        "wrong": {
+          "all": 160,
+          "pass the examples": 89
+        }
+      },
+      "cost, checked minus": {
+        "examples": {
+          "diff": -8.385899814471243,
+          "ci": [
+            -11.63265306122449,
+            -5.2690166975881265
+          ]
+        },
+        "reference": {
+          "diff": -6.6975881261595545,
+          "ci": [
+            -9.795918367346939,
+            -3.728664192949914
+          ]
+        },
+        "examples, then reference": {
+          "diff": -1.7810760667903525,
+          "ci": [
+            -3.8589981447124306,
+            0.3339517625231911
+          ]
+        },
+        "reading, INCORRECT first": {
+          "diff": -25.602968460111317,
+          "ci": [
+            -30.222634508348794,
+            -21.150278293135436
+          ]
+        },
+        "examples, then reading, INCORRECT first": {
+          "diff": -5.955473098330241,
+          "ci": [
+            -8.719851576994435,
+            -3.2467532467532467
+          ]
+        },
+        "reading, CORRECT first": {
+          "diff": -45.60296846011132,
+          "ci": [
+            -51.391465677179966,
+            -39.888682745825605
+          ]
+        },
+        "examples, then reading, CORRECT first": {
+          "diff": -6.716141001855288,
+          "ci": [
+            -9.74025974025974,
+            -3.8404452690166977
+          ]
+        }
+      },
+      "mcc, checked minus": {
+        "examples": {
+          "diff": 0.03417809859972698,
+          "ci": [
+            -0.0036568593824034294,
+            0.07117639901199609
+          ]
+        },
+        "reference": {
+          "diff": 0.11215524568462087,
+          "ci": [
+            0.06982792098446838,
+            0.15562978410708975
+          ]
+        },
+        "examples, then reference": {
+          "diff": 0.05960878161780414,
+          "ci": [
+            0.027666636900951,
+            0.09235338087198877
+          ]
+        },
+        "reading, INCORRECT first": {
+          "diff": 0.27915632905322585,
+          "ci": [
+            0.22464498500292016,
+            0.3338939132722918
+          ]
+        },
+        "examples, then reading, INCORRECT first": {
+          "diff": 0.07584608074423138,
+          "ci": [
+            0.034758439088656355,
+            0.11671928679852853
+          ]
+        },
+        "reading, CORRECT first": {
+          "diff": 0.42021120804542184,
+          "ci": [
+            0.36834248555770577,
+            0.4733699054742707
+          ]
+        },
+        "examples, then reading, CORRECT first": {
+          "diff": 0.031002084619924153,
+          "ci": [
+            -0.0070171505999557515,
+            0.06804663442215496
+          ]
+        }
+      },
+      "costs": {
+        "wrong among accepted": 0.10543706818864523,
+        "against": {
+          "examples": {
+            "cheaper": [
+              [
+                0.6299605249474366,
+                32.0
+              ]
+            ],
+            "clearly": [
+              [
+                0.9438743126816935,
+                32.0
+              ]
+            ],
+            "wrong among accepted": 0.17586117586117586
+          },
+          "examples, then reading, INCORRECT first": {
+            "cheaper": [
+              [
+                0.25,
+                32.0
+              ]
+            ],
+            "clearly": [
+              [
+                0.25,
+                32.0
+              ]
+            ],
+            "wrong among accepted": 0.14104455591619947
+          },
+          "examples, then reading, CORRECT first": {
+            "cheaper": [
+              [
+                0.6299605249474366,
+                32.0
+              ]
+            ],
+            "clearly": [
+              [
+                1.0594630943592953,
+                32.0
+              ]
+            ],
+            "wrong among accepted": 0.1632
+          }
+        },
+        "cheapest of all": [
+          [
+            0.6299605249474366,
+            32.0
+          ]
+        ],
+        "clearly": [
+          [
+            1.0594630943592953,
+            32.0
+          ]
+        ]
+      },
+      "price above which the unchecked rule is cheaper": {
+        "price": 3.2,
+        "ci": [
+          1.841121495327103,
+          6.0
+        ]
+      }
+    }
+  },
+  "without wrong examples": {
+    "7B, 140 older problems": {
+      "problems": 140,
+      "incorrect candidates": 555,
+      "rates": {
+        "examples": {
+          "far": 0.3261261261261261,
+          "frr": 0.001183431952662722,
+          "mcc": 0.7430405863409066
+        },
+        "reference": {
+          "far": 0.2018018018018018,
+          "frr": 0.13254437869822486,
+          "mcc": 0.6656538194999734
+        },
+        "examples, then reference": {
+          "far": 0.15855855855855855,
+          "frr": 0.13372781065088757,
+          "mcc": 0.702767199631882
+        },
+        "checked": {
+          "far": 0.1963963963963964,
+          "frr": 0.036686390532544376,
+          "mcc": 0.7915225486165544
+        },
+        "reading, INCORRECT first": {
+          "far": 0.5027027027027027,
+          "frr": 0.06863905325443787,
+          "mcc": 0.49196498202553285
+        },
+        "examples, then reading, INCORRECT first": {
+          "far": 0.26666666666666666,
+          "frr": 0.06982248520710059,
+          "mcc": 0.6887418572304439
+        },
+        "reading, CORRECT first": {
+          "far": 0.7513513513513513,
+          "frr": 0.0035502958579881655,
+          "mcc": 0.39837567945072944
+        },
+        "examples, then reading, CORRECT first": {
+          "far": 0.3045045045045045,
+          "frr": 0.004733727810650888,
+          "mcc": 0.7537201881094271
+        }
+      },
+      "references": {
+        "right": {
+          "all": 102,
+          "pass the examples": 102
+        },
+        "wrong": {
+          "all": 37,
+          "pass the examples": 18
+        }
+      },
+      "cost, checked minus": {
+        "examples": {
+          "diff": -8.142857142857142,
+          "ci": [
+            -13.642857142857142,
+            -3.2142857142857144
+          ]
+        },
+        "reference": {
+          "diff": -6.214285714285714,
+          "ci": [
+            -11.571428571428571,
+            -1.3571428571428572
+          ]
+        },
+        "examples, then reference": {
+          "diff": -2.857142857142857,
+          "ci": [
+            -7.0,
+            1.2857142857142858
+          ]
+        },
+        "reading, INCORRECT first": {
+          "diff": -26.214285714285715,
+          "ci": [
+            -34.785714285714285,
+            -17.785714285714285
+          ]
+        },
+        "examples, then reading, INCORRECT first": {
+          "diff": -7.571428571428571,
+          "ci": [
+            -12.857142857142858,
+            -2.5714285714285716
+          ]
+        },
+        "reading, CORRECT first": {
+          "diff": -42.0,
+          "ci": [
+            -52.57142857142857,
+            -32.0
+          ]
+        },
+        "examples, then reading, CORRECT first": {
+          "diff": -6.642857142857143,
+          "ci": [
+            -11.928571428571429,
+            -1.8571428571428572
+          ]
+        }
+      },
+      "mcc, checked minus": {
+        "examples": {
+          "diff": 0.048481962275647716,
+          "ci": [
+            -0.014948693769624136,
+            0.10861251143313166
+          ]
+        },
+        "reference": {
+          "diff": 0.12586872911658098,
+          "ci": [
+            0.04862910323165892,
+            0.2086613017678138
+          ]
+        },
+        "examples, then reference": {
+          "diff": 0.08875534898467241,
+          "ci": [
+            0.020942682230963006,
+            0.1598327138538886
+          ]
+        },
+        "reading, INCORRECT first": {
+          "diff": 0.2995575665910215,
+          "ci": [
+            0.19695859442293362,
+            0.40469250494510156
+          ]
+        },
+        "examples, then reading, INCORRECT first": {
+          "diff": 0.10278069138611046,
+          "ci": [
+            0.024542237348566184,
+            0.18090785037787482
+          ]
+        },
+        "reading, CORRECT first": {
+          "diff": 0.3931468691658249,
+          "ci": [
+            0.30538010889603723,
+            0.4793312836055806
+          ]
+        },
+        "examples, then reading, CORRECT first": {
+          "diff": 0.037802360507127264,
+          "ci": [
+            -0.025339061976776937,
+            0.09687931928607472
+          ]
+        }
+      },
+      "costs": {
+        "wrong among accepted": 0.1180931744312026,
+        "against": {
+          "examples": {
+            "cheaper": [
+              [
+                0.42044820762685725,
+                32.0
+              ]
+            ],
+            "clearly": [
+              [
+                1.0594630943592953,
+                32.0
+              ]
+            ],
+            "wrong among accepted": 0.17658536585365853
+          },
+          "examples, then reading, INCORRECT first": {
+            "cheaper": [
+              [
+                0.25,
+                32.0
+              ]
+            ],
+            "clearly": [
+              [
+                0.3535533905932738,
+                32.0
+              ]
+            ],
+            "wrong among accepted": 0.15845824411134904
+          },
+          "examples, then reading, CORRECT first": {
+            "cheaper": [
+              [
+                0.47193715634084676,
+                32.0
+              ]
+            ],
+            "clearly": [
+              [
+                1.2599210498948732,
+                32.0
+              ]
+            ],
+            "wrong among accepted": 0.16732673267326734
+          }
+        },
+        "cheapest of all": [
+          [
+            0.47193715634084676,
+            32.0
+          ]
+        ],
+        "clearly": [
+          [
+            1.2599210498948732,
+            32.0
+          ]
+        ]
+      },
+      "price above which the unchecked rule is cheaper": {
+        "price": 3.9047619047619047,
+        "ci": [
+          1.4444444444444444,
+          12.375
+        ]
+      }
+    },
+    "14B, 40 pilot problems": {
+      "problems": 40,
+      "incorrect candidates": 130,
+      "rates": {
+        "examples": {
+          "far": 0.3769230769230769,
+          "frr": 0.0,
+          "mcc": 0.7262018882801092
+        },
+        "reference": {
+          "far": 0.13846153846153847,
+          "frr": 0.07407407407407407,
+          "mcc": 0.784386513350962
+        },
+        "examples, then reference": {
+          "far": 0.13846153846153847,
+          "frr": 0.07407407407407407,
+          "mcc": 0.784386513350962
+        },
+        "checked": {
+          "far": 0.13846153846153847,
+          "frr": 0.07407407407407407,
+          "mcc": 0.784386513350962
+        },
+        "reading, INCORRECT first": {
+          "far": 0.25384615384615383,
+          "frr": 0.17777777777777778,
+          "mcc": 0.5537774287055043
+        },
+        "examples, then reading, INCORRECT first": {
+          "far": 0.2076923076923077,
+          "frr": 0.17777777777777778,
+          "mcc": 0.5937565857035286
+        },
+        "reading, CORRECT first": {
+          "far": 0.6538461538461539,
+          "frr": 0.0962962962962963,
+          "mcc": 0.3062801927950881
+        },
+        "examples, then reading, CORRECT first": {
+          "far": 0.33076923076923076,
+          "frr": 0.0962962962962963,
+          "mcc": 0.5960440297677125
+        }
+      },
+      "references": {
+        "right": {
+          "all": 35,
+          "pass the examples": 35
+        },
+        "wrong": {
+          "all": 4,
+          "pass the examples": 4
+        }
+      },
+      "cost, checked minus": {
+        "examples": {
+          "diff": -10.5,
+          "ci": [
+            -24.0,
+            1.5
+          ]
+        },
+        "reference": {
+          "diff": 0.0,
+          "ci": [
+            0.0,
+            0.0
+          ]
+        },
+        "examples, then reference": {
+          "diff": 0.0,
+          "ci": [
+            0.0,
+            0.0
+          ]
+        },
+        "reading, INCORRECT first": {
+          "diff": -14.5,
+          "ci": [
+            -28.75,
+            -1.25
+          ]
+        },
+        "examples, then reading, INCORRECT first": {
+          "diff": -11.5,
+          "ci": [
+            -25.0,
+            1.0
+          ]
+        },
+        "reading, CORRECT first": {
+          "diff": -35.0,
+          "ci": [
+            -54.5,
+            -16.25
+          ]
+        },
+        "examples, then reading, CORRECT first": {
+          "diff": -14.0,
+          "ci": [
+            -28.0,
+            -1.25
+          ]
+        }
+      },
+      "mcc, checked minus": {
+        "examples": {
+          "diff": 0.05818462507085276,
+          "ci": [
+            -0.11292495673954493,
+            0.22066680371627279
+          ]
+        },
+        "reference": {
+          "diff": 0.0,
+          "ci": [
+            0.0,
+            0.0
+          ]
+        },
+        "examples, then reference": {
+          "diff": 0.0,
+          "ci": [
+            0.0,
+            0.0
+          ]
+        },
+        "reading, INCORRECT first": {
+          "diff": 0.2306090846454577,
+          "ci": [
+            0.009627808208563663,
+            0.4553962879354264
+          ]
+        },
+        "examples, then reading, INCORRECT first": {
+          "diff": 0.19062992764743336,
+          "ci": [
+            -0.023564828511831018,
+            0.40854123564210354
+          ]
+        },
+        "reading, CORRECT first": {
+          "diff": 0.4781063205558739,
+          "ci": [
+            0.23108278251921593,
+            0.706236775743133
+          ]
+        },
+        "examples, then reading, CORRECT first": {
+          "diff": 0.18834248358324945,
+          "ci": [
+            -0.020865958590903753,
+            0.4013744855686532
+          ]
+        }
+      },
+      "costs": {
+        "wrong among accepted": 0.06716417910447761,
+        "against": {
+          "examples": {
+            "cheaper": [
+              [
+                0.6674199270850172,
+                32.0
+              ]
+            ],
+            "clearly": [
+              [
+                2.378414230005442,
+                32.0
+              ]
+            ],
+            "wrong among accepted": 0.1536050156739812
+          },
+          "examples, then reading, INCORRECT first": {
+            "cheaper": [
+              [
+                0.25,
+                32.0
+              ]
+            ],
+            "clearly": [],
+            "wrong among accepted": 0.10843373493975904
+          },
+          "examples, then reading, CORRECT first": {
+            "cheaper": [
+              [
+                0.25,
+                32.0
+              ]
+            ],
+            "clearly": [
+              [
+                1.5874010519681994,
+                32.0
+              ]
+            ],
+            "wrong among accepted": 0.14982578397212543
+          }
+        },
+        "cheapest of all": [
+          [
+            0.6674199270850172,
+            32.0
+          ]
+        ],
+        "clearly": []
+      },
+      "price above which the unchecked rule is cheaper": null
+    },
+    "7B, all 539 problems": {
+      "problems": 539,
+      "incorrect candidates": 2180,
+      "rates": {
+        "examples": {
+          "far": 0.3119266055045872,
+          "frr": 0.002803738317757009,
+          "mcc": 0.7490758976337221
+        },
+        "reference": {
+          "far": 0.18990825688073396,
+          "frr": 0.1454828660436137,
+          "mcc": 0.662163516098081
+        },
+        "examples, then reference": {
+          "far": 0.12477064220183487,
+          "frr": 0.14610591900311526,
+          "mcc": 0.7207218120604633
+        },
+        "checked": {
+          "far": 0.1610091743119266,
+          "frr": 0.06635514018691589,
+          "mcc": 0.7816906771654198
+        },
+        "reading, INCORRECT first": {
+          "far": 0.4669724770642202,
+          "frr": 0.08660436137071652,
+          "mcc": 0.495162432729476
+        },
+        "examples, then reading, INCORRECT first": {
+          "far": 0.21972477064220183,
+          "frr": 0.08878504672897196,
+          "mcc": 0.7035296151898202
+        },
+        "reading, CORRECT first": {
+          "far": 0.7678899082568807,
+          "frr": 0.013707165109034268,
+          "mcc": 0.35410755373728003
+        },
+        "examples, then reading, CORRECT first": {
+          "far": 0.2811926605504587,
+          "frr": 0.016510903426791276,
+          "mcc": 0.7517493220577446
+        }
+      },
+      "references": {
+        "right": {
+          "all": 374,
+          "pass the examples": 372
+        },
+        "wrong": {
+          "all": 160,
+          "pass the examples": 89
+        }
+      },
+      "cost, checked minus": {
+        "examples": {
+          "diff": -8.42300556586271,
+          "ci": [
+            -11.669758812615955,
+            -5.324211502782938
+          ]
+        },
+        "reference": {
+          "diff": -7.050092764378479,
+          "ci": [
+            -10.092764378478664,
+            -4.137291280148423
+          ]
+        },
+        "examples, then reference": {
+          "diff": -1.8181818181818181,
+          "ci": [
+            -3.914656771799629,
+            0.29684601113172543
+          ]
+        },
+        "reading, INCORRECT first": {
+          "diff": -25.95547309833024,
+          "ci": [
+            -30.500927643784788,
+            -21.484230055658628
+          ]
+        },
+        "examples, then reading, INCORRECT first": {
+          "diff": -6.085343228200371,
+          "ci": [
+            -8.850185528756956,
+            -3.37615955473099
+          ]
+        },
+        "reading, CORRECT first": {
+          "diff": -45.95547309833024,
+          "ci": [
+            -51.70686456400742,
+            -40.25974025974026
+          ]
+        },
+        "examples, then reading, CORRECT first": {
+          "diff": -6.753246753246753,
+          "ci": [
+            -9.777365491651206,
+            -3.8589981447124306
+          ]
+        }
+      },
+      "mcc, checked minus": {
+        "examples": {
+          "diff": 0.03261477953169778,
+          "ci": [
+            -0.005208654383784785,
+            0.06946274673256499
+          ]
+        },
+        "reference": {
+          "diff": 0.11952716106733885,
+          "ci": [
+            0.07868661165665597,
+            0.16128377403968383
+          ]
+        },
+        "examples, then reference": {
+          "diff": 0.06096886510495658,
+          "ci": [
+            0.028972859972432576,
+            0.09399449314089038
+          ]
+        },
+        "reading, INCORRECT first": {
+          "diff": 0.2865282444359438,
+          "ci": [
+            0.2321174912501001,
+            0.34096470250543287
+          ]
+        },
+        "examples, then reading, INCORRECT first": {
+          "diff": 0.07816106197559969,
+          "ci": [
+            0.03673706538581064,
+            0.11973677809863954
+          ]
+        },
+        "reading, CORRECT first": {
+          "diff": 0.4275831234281398,
+          "ci": [
+            0.37682660949612495,
+            0.4790658546536743
+          ]
+        },
+        "examples, then reading, CORRECT first": {
+          "diff": 0.02994135510767526,
+          "ci": [
+            -0.008108559724368223,
+            0.06712101414121927
+          ]
+        }
+      },
+      "costs": {
+        "wrong among accepted": 0.10483870967741936,
+        "against": {
+          "examples": {
+            "cheaper": [
+              [
+                0.6299605249474366,
+                32.0
+              ]
+            ],
+            "clearly": [
+              [
+                0.9438743126816935,
+                32.0
+              ]
+            ],
+            "wrong among accepted": 0.17521257407884566
+          },
+          "examples, then reading, INCORRECT first": {
+            "cheaper": [
+              [
+                0.25,
+                32.0
+              ]
+            ],
+            "clearly": [
+              [
+                0.25,
+                32.0
+              ]
+            ],
+            "wrong among accepted": 0.14071680376028203
+          },
+          "examples, then reading, CORRECT first": {
+            "cheaper": [
+              [
+                0.6299605249474366,
+                32.0
+              ]
+            ],
+            "clearly": [
+              [
+                1.0,
+                32.0
+              ]
+            ],
+            "wrong among accepted": 0.16259946949602122
+          }
+        },
+        "cheapest of all": [
+          [
+            0.6299605249474366,
+            32.0
+          ]
+        ],
+        "clearly": [
+          [
+            1.0,
+            32.0
+          ]
+        ]
+      },
+      "price above which the unchecked rule is cheaper": {
+        "price": 3.240506329113924,
+        "ci": [
+          1.853932584269663,
+          6.1395348837209305
+        ]
+      }
+    }
+  },
+  "first MBPP+ sample": {
+    "examples": {
+      "far": 0.31058823529411766,
+      "frr": 0.0017391304347826088,
+      "mcc": 0.7461636938294051
+    },
+    "7B, checked": {
+      "far": 0.19294117647058823,
+      "frr": 0.04,
+      "mcc": 0.7871760747011265
+    },
+    "Opus, reading": {
+      "far": 0.15058823529411763,
+      "frr": 0.05565217391304348,
+      "mcc": 0.8033906119192049
+    },
+    "7B, checked, minus examples": {
+      "diff": 0.04101238087172143,
+      "ci": [
+        -0.03358799089529052,
+        0.113711174551946
+      ]
+    },
+    "Opus, reading, minus 7B, checked": {
+      "diff": 0.016214537218078418,
+      "ci": [
+        -0.07616360470788396,
+        0.10492852737788064
+      ]
+    },
+    "cost, Opus, reading, minus examples": {
+      "diff": -10.5,
+      "ci": [
+        -18.3,
+        -3.4
+      ]
+    },
+    "cost, 7B, checked, minus examples": {
+      "diff": -7.8,
+      "ci": [
+        -14.8,
+        -1.9
+      ]
+    }
+  }
+}

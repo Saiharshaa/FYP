@@ -36,12 +36,16 @@ button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:va
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:clamp(14px,2.5vw,24px)}
 .truth{display:inline-block;font-weight:600;padding:3px 10px;border-radius:8px;border:1.5px solid var(--ink)}
 .truth.bad{border-color:var(--red);color:var(--red)}
-.calls{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}
+.calls{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:12px}
+@media(max-width:1000px){.calls{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:600px){.calls{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .call{border:1px solid var(--line);border-radius:10px;padding:8px 10px}
 .call b{display:block;font-size:13px;color:var(--mute);font-weight:500}
 .call .v{font-weight:600}
 .call.wrong{border-color:var(--red)}.call.wrong .v{color:var(--red)}
+.calls.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:600px){.calls.three{grid-template-columns:minmax(0,1fr)}}
+.verdict{font-weight:600;margin:10px 0 0}
 .note{font-size:14px;color:var(--mute)}
 pre{overflow-x:auto;margin:0;background:var(--code);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font:13px/1.5 "JetBrains Mono",ui-monospace,monospace;white-space:pre;max-height:340px}
 details summary{cursor:pointer;color:var(--mute);margin:12px 0 6px}
@@ -66,6 +70,7 @@ tr.diff td{color:var(--red)}
 .track{background:var(--code);border:1px solid var(--line);border-radius:8px;height:26px;position:relative;overflow:hidden}
 .fill{position:absolute;inset:0 auto 0 0;background:var(--mute);border-radius:7px}
 .fill.best{background:var(--ink)}
+#writers{max-width:560px}#writers td:first-child{white-space:nowrap}#writers .own{outline:1.5px solid var(--ink);outline-offset:-3px;border-radius:8px;font-weight:600}
 .bar span{font-size:14px;text-align:right;font-variant-numeric:tabular-nums}
 [hidden]{display:none!important}
 </style>
@@ -73,9 +78,10 @@ tr.diff td{color:var(--red)}
 <body>
 <div class="wrap">
   <h1>Can an LLM tell whether code is correct?</h1>
-  <p class="lede">Real cases from an NTU final-year project on LLM code verifiers. Each candidate solution was written by a small model, labelled correct or incorrect by EvalPlus's extended hidden tests, then judged by a 7B verifier using four strategies. Pick a case to see who got it right and why, and re-run the verifier's own brute-force reference in your browser. The code, the reports and the lab notebook are <a href="https://github.com/Saiharshaa/FYP">on GitHub</a>.</p>
+  <p class="lede">Real cases from an NTU final-year project on LLM code verifiers. Each candidate solution was written by a small model, labelled correct or incorrect by EvalPlus's extended hidden tests, then judged by the examples that the problem prints and by a 7B verifier using four strategies. Pick a case to see who got it right and why, and re-run the verifier's own brute-force reference in your browser. <a href="https://saiharshaa.github.io/FYP/demo.mp4">A 3-minute video</a> walks you through it. The code, the reports and the lab notebook are <a href="https://github.com/Saiharshaa/FYP">on GitHub</a>.</p>
   <div class="tabs" role="tablist">
     <button role="tab" id="t-cases" aria-selected="true">Cases</button>
+    <button role="tab" id="t-team" aria-selected="false">Two agents</button>
     <button role="tab" id="t-results" aria-selected="false">Results</button>
   </div>
 
@@ -86,48 +92,100 @@ tr.diff td{color:var(--red)}
     </div>
   </section>
 
+  <section id="p-team" hidden>
+    <div class="card" style="margin-bottom:18px">
+      <h2>Two agents write and check each other's code.</h2>
+      <p class="note">These are real runs in OpenClaw, a program that runs AI agents. One agent writes a program, and the sandbox tries the examples printed in the problem. A second agent never sees that program. It writes a simple solution of its own and a set of inputs, and the sandbox compares the two. If something does not fit, the program is thrown away and the writer starts again, at most twice.</p>
+      <h3>Runs that end with a wrong program, accepted</h3>
+      <div class="bars" id="bars-team"></div>
+      <p class="note">__TEAMNOTE__</p>
+    </div>
+    <div class="grid">
+      <nav class="list" id="runs" aria-label="Runs of two agents"></nav>
+      <article class="card" id="run"></article>
+    </div>
+  </section>
+
   <section id="p-results" hidden>
     <div class="kpis">
       <div class="kpi"><div class="n">47% → 16%</div><div class="l">of incorrect code accepted by a 7B verifier on 123 unseen problems: by reading, then with its own reference (registered in advance)</div></div>
       <div class="kpi"><div class="n">0.93 → 0.93</div><div class="l">MCC of Claude Opus on the same problems: a reference adds nothing for a verifier that already reads well</div></div>
-      <div class="kpi"><div class="n">46%</div><div class="l">of too-slow solutions still accepted by the 7B's reference: the blind spot of every strategy</div></div>
+      <div class="kpi"><div class="n" id="kpi-examples">0.75</div><div class="l">MCC of just running the examples that these problems print, with no model at all: as good as the 7B's reference (0.76)</div></div>
     </div>
     <div class="card">
-      <h2>The 7B needs a reference. A frontier verifier can read.</h2>
-      <p class="note">MCC: 1 is perfect, 0 is no better than chance. Grey is reading the code (INCORRECT listed first); solid is the brute-force reference.</p>
+      <h2>The better a model reads, the less a reference adds.</h2>
+      <p class="note">MCC: 1 is perfect, 0 is no better than chance. The programs were written by a small model (1.5B). Grey is reading the code (INCORRECT listed first unless noted); solid is the brute-force reference.</p>
       <div class="bars" id="bars"></div>
-      <p class="note">Every pair is a comparison registered before its result was known. The gain is confirmed for the 7B on both benchmarks. For DeepSeek, a verifier from another model family, it is not (95% interval −0.05 to 0.25). For the three Claude models every interval includes zero.</p>
-      <p class="note">A reference helps only if it is right often enough. On newer LeetCode problems just a third of the 7B's references were right, and its advantage disappeared.</p>
+      <p class="note">Every pair is a comparison registered before its result was known. The order of the two answers in the reading prompt changes how strict a model is, so the open models were asked both ways. The 7B's gain holds for both orders on both benchmarks. For the 14B and for DeepSeek, a verifier from another model family, it is confirmed only against the order that reads worse. For the three Claude models every interval includes zero.</p>
+      <p class="note">A reference helps only if it is right often enough. On newer LeetCode problems just a third of the 7B's references were right, and no advantage was left once a stronger model's code was added.</p>
+    </div>
+    <div class="card" style="margin-top:14px">
+      <h2>Run the printed examples first. They cost nothing.</h2>
+      <p class="note">Nearly every problem prints an example with its result. Rejecting code that fails one needs no model, and did at least as well as each of the three small verifiers above. Grey is the examples alone; solid adds the 7B's reference.</p>
+      <div class="bars" id="bars-examples"></div>
+      <p class="note">The examples can also show that the 7B's reference is wrong. A reference that fails one is ignored. Checked in this way, over all 539 problems of the two benchmarks, it cuts the wrong programs let through from 31% to 16%. The price: 7% instead of 1% of the right programs are rejected. A stronger author's mistakes are harder to catch: of Claude Haiku's 83 on HumanEval+ the examples caught 12%, and Claude Opus caught 24% by reading. They come from 13 problems, and some of these labels are disputed. These results were not registered in advance.</p>
+    </div>
+    <div class="card" style="margin-top:14px">
+      <h2>A model should not check its own code.</h2>
+      <p class="note">Five models wrote solutions to the 123 unseen problems, and every solution was checked with the references of all five. The bars show how many of the wrong solutions that pass the printed examples the check caught (registered in advance).</p>
+      <div class="bars" id="bars-writers"></div>
+      <p class="note">A model that got a problem wrong mostly gets it wrong again, so its own reference repeats the mistake. Even the 7B caught more of Claude Haiku's and Claude Sonnet's mistakes than they caught themselves. The price: another model also rejects more right solutions, 3.6% instead of 1.3%. The solutions were written to be simple, not fast, and almost a third of the wrong ones above are only too slow. Without those the gap is as large.</p>
+      <h3>An example</h3>
+      <p class="note">The task (HumanEval/97): multiply the last digits of two numbers. In all three attempts the 7B wrote</p>
+      <pre>return (a % 10) * (b % 10)</pre>
+      <p class="note">In Python -15 % 10 is 5, so the printed example with -15 passes. But -14 % 10 is 6 and not 4, so other negative numbers go wrong. Checked by itself, the 7B found nothing. Only the other four models stopped it: they take the absolute value first.</p>
+      <h3>Wrong solutions caught, by writer and checker</h3>
+      <div class="scroll"><table id="writers"></table></div>
+      <p class="note">In the framed cells a model checks its own code.</p>
     </div>
   </section>
 </div>
 <script type="application/json" id="data">__DATA__</script>
+<script type="application/json" id="team-data">__TEAM__</script>
 <script>
 {
   const cases = JSON.parse(document.getElementById('data').textContent);
-  const NAMES = {direct: 'Reading', 'direct-swapped': 'Reading (INCORRECT first)', 'selftest-v2': 'Self-written tests', 'diffref-v2': 'Brute-force reference'};
+  const NAMES = {examples: 'Printed examples, no model', direct: 'Reading (CORRECT first)', 'direct-swapped': 'Reading (INCORRECT first)', 'selftest-v2': 'Self-written tests', 'diffref-v2': 'Brute-force reference'};
   const BUCKETS = {'reading-fooled': 'Reading fooled, reference caught it', 'tests-too-strict': 'Self-tests reject correct code', 'reference-wrong': 'The reference itself was wrong', 'slow-slips-through': 'Too-slow code slips through', 'everyone-fooled': 'Every strategy fooled', 'all-agree-correct': 'Correct, and everyone agrees'};
   const el = (tag, props = {}, kids = []) => { const e = document.createElement(tag); Object.assign(e, props); for (const k of [].concat(kids)) e.append(k); return e; };
   const verdictText = v => v === true ? 'CORRECT' : v === false ? 'INCORRECT' : 'no verdict';
 
   // tabs
-  const tabs = {cases: document.getElementById('t-cases'), results: document.getElementById('t-results')};
+  const tabs = {cases: document.getElementById('t-cases'), team: document.getElementById('t-team'), results: document.getElementById('t-results')};
   const show = name => { for (const [k, b] of Object.entries(tabs)) { b.setAttribute('aria-selected', String(k === name)); document.getElementById('p-' + k).hidden = k !== name; } };
-  tabs.cases.addEventListener('click', () => show('cases'));
-  tabs.results.addEventListener('click', () => show('results'));
+  for (const k of Object.keys(tabs)) tabs[k].addEventListener('click', () => show(k));
 
   // results bars: MCC of reading and of the reference (tests/test_demo.py checks them against the reports)
   const SETTINGS = [
-    ['Qwen 7B, HumanEval+', 0.53, 0.76], ['Qwen 7B, MBPP+', 0.48, 0.62], ['DeepSeek, HumanEval+', 0.37, 0.47],
+    ['Qwen 7B, HumanEval+', 0.53, 0.76], ['Qwen 7B, MBPP+', 0.48, 0.62], ['Qwen 7B, MBPP+, CORRECT first', 0.31, 0.62],
+    ['Qwen 14B, HumanEval+', 0.69, 0.74], ['Qwen 14B, HumanEval+, CORRECT first', 0.63, 0.74], ['Qwen 14B, MBPP+', 0.53, 0.63], ['Qwen 14B, MBPP+, CORRECT first', 0.56, 0.63],
+    ['DeepSeek, HumanEval+', 0.37, 0.47], ['DeepSeek, MBPP+', 0.18, 0.50], ['DeepSeek, MBPP+, CORRECT first', 0.45, 0.50],
     ['Claude Haiku, HumanEval+', 0.89, 0.86], ['Claude Sonnet, HumanEval+', 0.92, 0.93], ['Claude Opus, HumanEval+', 0.93, 0.93]];
-  const bars = document.getElementById('bars');
-  for (const [label, swapped, diffref] of SETTINGS) {
-    for (const [name, val, best] of [['direct-swapped', swapped, false], ['diffref-v2', diffref, true]]) {
-      const fill = el('div', {className: 'fill' + (best ? ' best' : '')}); fill.style.width = Math.max(0, val) * 100 + '%';
-      const tr = el('div', {className: 'track'}, fill), value = el('span', {textContent: val.toFixed(2)});
-      bars.append(el('div', {className: 'bar'}, [best ? el('div', {className: 'note', textContent: 'with a reference'}) : el('div', {textContent: label}), tr, value]));
+  // the examples alone, and with the 7B's reference after them
+  const EXAMPLES = [['No model, HumanEval+', 0.75, 0.84], ['No model, MBPP+', 0.74, 0.75]];
+  for (const [id, rows, second] of [['bars', SETTINGS, 'with a reference'], ['bars-examples', EXAMPLES, 'with the 7B’s reference']]) {
+    for (const [label, first, then] of rows) {
+      for (const [val, best] of [[first, false], [then, true]]) {
+        const fill = el('div', {className: 'fill' + (best ? ' best' : '')}); fill.style.width = Math.max(0, val) * 100 + '%';
+        const tr = el('div', {className: 'track'}, fill), value = el('span', {textContent: val.toFixed(2)});
+        document.getElementById(id).append(el('div', {className: 'bar'}, [best ? el('div', {className: 'note', textContent: second}) : el('div', {textContent: label}), tr, value]));
+      }
     }
   }
+
+  // who checks whose code: of the wrong solutions that pass the examples, the share (%) that a checked reference stops
+  const MODELS = ['Qwen 7B', 'DeepSeek', 'Claude Haiku', 'Claude Sonnet', 'Claude Opus'];
+  const STOPPED = [[16, 21, 41, 62, 62], [53, 27, 69, 70, 79], [26, 26, 3, 19, 26], [24, 23, 17, 0, 14], [19, 21, 19, 6, 8]];
+  for (const [label, val, best] of [['By the same model', 11, false], ['By another model', 35, true]]) {
+    const fill = el('div', {className: 'fill' + (best ? ' best' : '')}); fill.style.width = val + '%';
+    document.getElementById('bars-writers').append(el('div', {className: 'bar'}, [el('div', {textContent: label}), el('div', {className: 'track'}, fill), el('span', {textContent: val + '%'})]));
+  }
+  document.getElementById('writers').append(
+    el('thead', {}, [el('tr', {}, [el('th'), el('th', {colSpan: 5, textContent: 'Checked by'})]), el('tr', {}, [el('th', {textContent: 'Written by'}), ...MODELS.map(m => el('th', {className: 'num', textContent: m.replace('Claude ', '')}))])]),
+    el('tbody', {}, STOPPED.map((row, i) => el('tr', {}, [el('td', {textContent: MODELS[i]}), ...row.map((v, j) => el('td', {className: 'num' + (i === j ? ' own' : ''), textContent: v + '%'}))]))));
+
+  // two agents: the share (%) of runs that end with a wrong program that was accepted, both writers together
+  const TEAM = __TEAMBARS__;
 
   // case list
   const list = document.getElementById('list');
@@ -144,8 +202,9 @@ tr.diff td{color:var(--red)}
     caseEl.replaceChildren();
     caseEl.append(el('h2', {textContent: 'Case ' + (i + 1) + '. ' + c.problem_id + ': ' + c.entry_point}));
     const truth = el('span', {className: 'truth' + (c.correct ? '' : ' bad'),
-      textContent: c.correct ? 'Actually correct' : 'Actually incorrect' + (c.failure_category ? ' (' + c.failure_category.replace('_', ' ') + ')' : '')});
+      textContent: c.label_note ? 'Labelled correct, but the label is wrong' : c.correct ? 'Actually correct' : 'Actually incorrect' + (c.failure_category ? ' (' + c.failure_category.replace('_', ' ') + ')' : '')});
     caseEl.append(el('p', {className: 'note'}, ['Ground truth from EvalPlus hidden tests: ', truth]));
+    if (c.label_note) caseEl.append(el('p', {className: 'note', textContent: c.label_note}));
     const calls = el('div', {className: 'calls'});
     for (const s of Object.keys(NAMES)) {
       const v = c.verdicts[s], right = (v === true) === c.correct && v !== null;
@@ -158,7 +217,7 @@ tr.diff td{color:var(--red)}
     const st = c.selftest_result || {};
     const stNote = st.status === 'ok' ? `${st.passed} of ${st.n} of its own tests passed in the sandbox` : 'Sandbox: ' + (st.status || 'no result') + (st.why ? ' (' + st.why + ')' : '');
     const dr = c.diffref_result || {};
-    const drNote = dr.status === 'ok' ? `Sandbox: ${dr.mismatches} mismatches on ${dr.n_valid} inputs` : 'Sandbox: ' + (dr.status || 'no result') + (dr.why ? ' (' + dr.why + ')' : '');
+    const drNote = dr.status === 'ok' ? `Sandbox: ${dr.mismatches} mismatch${dr.mismatches === 1 ? '' : 'es'} on ${dr.n_valid} inputs` : 'Sandbox: ' + (dr.status || 'no result') + (dr.why ? ' (' + dr.why + ')' : '');
     caseEl.append(el('div', {className: 'two'}, [
       el('div', {}, [el('h3', {textContent: 'Tests the verifier wrote'}), el('pre', {textContent: c.selftest_code || '(none)'}), el('p', {className: 'note', textContent: stNote})]),
       el('div', {}, [el('h3', {textContent: 'Reference the verifier wrote'}), el('pre', {textContent: c.reference_code || '(none)'}), el('p', {className: 'note', textContent: drNote})])]));
@@ -168,6 +227,44 @@ tr.diff td{color:var(--red)}
     btn.addEventListener('click', () => runCase(c, btn, status, out));
     caseEl.append(el('div', {className: 'runrow'}, [btn, status]), out);
     if (history.replaceState) try { history.replaceState(null, '', '#case-' + (i + 1)); } catch (e) {}
+  }
+
+  // two agents: one run at a time, answer by answer
+  const runs = JSON.parse(document.getElementById('team-data').textContent);
+  const MODEL = {x7b: 'Qwen 7B', xds: 'DeepSeek'};
+  const GROUPS = {caught: 'The second agent finds a bug that the examples miss', examples: 'The examples stop a wrong program', 'at once': 'Right at the first try', missed: 'A wrong program gets through',
+    'thrown away': 'A right program is thrown away', none: 'No program is accepted'};
+  const ENDS = {right: 'The run ends with a right program.', wrong: 'The run ends with a wrong program, and nobody noticed.', none: 'After three answers nothing was accepted.'};
+  const runList = document.getElementById('runs'), runEl = document.getElementById('run');
+  runs.forEach((r, i) => {
+    const b = el('button', {type: 'button'}, [GROUPS[r.group], el('small', {textContent: r.problem_id + ' · ' + r.entry_point + ' · ' + MODEL[r.writer] + ' writes'})]);
+    b.addEventListener('click', () => showRun(i));
+    runList.append(b);
+  });
+  function showRun(i) {
+    [...runList.children].forEach((b, j) => b.setAttribute('aria-selected', String(i === j)));
+    const r = runs[i], times = n => n + ' input' + (n === 1 ? '' : 's');
+    runEl.replaceChildren(el('h2', {textContent: GROUPS[r.group]}), el('p', {className: 'note', textContent: `${r.problem_id}: ${r.entry_point}. ${MODEL[r.writer]} writes, ${MODEL[r.checker]} checks. ${ENDS[r.end]}`}),
+      el('details', {}, [el('summary', {textContent: 'Problem'}), el('pre', {textContent: r.prompt})]),
+      el('details', {}, [el('summary', {textContent: 'The solution that the second agent wrote for itself'}), el('pre', {textContent: r.reference})]));
+    r.steps.forEach((s, n) => {
+      const said = !s.examples ? 'not needed' : s.checker === true ? 'same results on ' + times(s.inputs) : s.checker === false ? (s.differ ? `differs on ${s.differ} of ${times(s.inputs)}` : 'the program fails or takes too long') : 'of no use here, so left out';
+      const box = (name, text, bad) => el('div', {className: 'call' + (bad ? ' wrong' : '')}, [el('b', {textContent: name}), el('span', {className: 'v', textContent: text})]);
+      const accepted = s.examples && s.checker !== false;
+      runEl.append(el('h3', {textContent: 'Answer ' + (n + 1)}), el('pre', {textContent: s.code}),
+        el('div', {className: 'calls three'}, [box('Printed examples', s.examples ? 'passed' : 'failed', !s.examples), box('Second agent’s solution', said, s.examples && s.checker === false), box('Hidden tests, which no agent sees', s.right ? 'right' : 'wrong', !s.right)]),
+        el('p', {className: 'verdict', textContent: accepted ? 'Accepted.' : 'Thrown away. ' + (n < 2 ? 'The writer gets the same task again.' : 'The writer has used its three answers.')}));
+      if (!s.examples) return;
+      const out = el('div', {className: 'scroll'}), status = el('span', {className: 'note', textContent: 'Runs both programs on the second agent’s inputs, inside your browser.'});
+      const btn = el('button', {type: 'button', className: 'run', textContent: 'Compare in your browser'});
+      btn.addEventListener('click', () => runCase({reference_code: r.reference, candidate: s.code, entry_point: r.entry_point}, btn, status, out));
+      runEl.append(el('div', {className: 'runrow'}, [btn, status]), out);
+    });
+  }
+  showRun(0);
+  for (const [label, val, best] of TEAM) {
+    const fill = el('div', {className: 'fill' + (best ? ' best' : '')}); fill.style.width = 100 * val / Math.max(...TEAM.map(t => t[1])) + '%';
+    document.getElementById('bars-team').append(el('div', {className: 'bar'}, [el('div', {textContent: label}), el('div', {className: 'track'}, fill), el('span', {textContent: val.toFixed(0) + '%'})]));
   }
 
   // Pyodide in a worker, killed after 60 s so a hanging candidate cannot freeze the page
@@ -219,7 +316,7 @@ json.dumps(rows)
       clearTimeout(timer); w.terminate(); btn.disabled = false;
       if (!e.data.ok) { status.textContent = 'Could not run: ' + e.data.error; return; }
       const rows = e.data.rows, bad = rows.filter(r => r[3] === false).length, valid = rows.filter(r => r[3] !== null).length;
-      status.textContent = bad ? `${bad} of ${valid} inputs disagree: the reference strategy says INCORRECT.` : `All ${valid} inputs agree: the reference strategy says CORRECT.`;
+      status.textContent = bad ? `${bad} of ${valid} inputs disagree${bad === 1 ? 's' : ''}: the reference strategy says INCORRECT.` : `All ${valid} inputs agree: the reference strategy says CORRECT.`;
       const tb = el('tbody');
       for (const [args, exp, got, ok] of rows)
         tb.append(el('tr', {className: ok === false ? 'diff' : ''}, [el('td', {}, el('code', {textContent: args})), el('td', {}, el('code', {textContent: exp})), el('td', {}, el('code', {textContent: got})), el('td', {className: 'num', textContent: ok === null ? 'skipped' : ok ? 'match' : 'differs'})]));

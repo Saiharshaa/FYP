@@ -58,10 +58,16 @@ def test_parser_v2_adds_boxed_only(text, v1, v2):
 
 
 def test_strategies_registered():
-    assert set(STRATEGIES) == {"direct", "direct-swapped", "reason"}
+    assert set(STRATEGIES) == {"direct", "direct-swapped", "reason", "reason-swapped"}
     assert DIRECT.max_tokens < REASON.max_tokens == 768
     assert len({DIRECT.template_sha256, DIRECT_SWAPPED.template_sha256,
                 REASON.template_sha256}) == 3
+
+
+def test_reason_swapped_changes_only_the_order():
+    a, b = STRATEGIES["reason"].template, STRATEGIES["reason-swapped"].template
+    assert a != b and sorted(a.splitlines()) == sorted(b.splitlines()) and b.endswith("VERDICT: INCORRECT\nor\nVERDICT: CORRECT\n")
+    assert STRATEGIES["reason-swapped"].max_tokens == STRATEGIES["reason"].max_tokens == 768
 
 
 def test_swapped_control_differs_only_in_answer_order(problems):
