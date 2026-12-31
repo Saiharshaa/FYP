@@ -22,7 +22,7 @@ from pathlib import Path
 import numpy as np
 
 from verifier.analysis.metrics import Item
-from verifier.analysis.shared_mistakes import COUNTS, resample, span, summary, tally
+from verifier.analysis.shared_mistakes import COUNTS, balance, resample, span, summary, tally
 from verifier.harness.team import CUT, MODELS, REFERENCE, ROUNDS, SETS, WAYS, follow, history, jsonl, judged, run_name, whole
 
 NAMES = {"x7b": "7B", "xds": "DeepSeek"}
@@ -42,6 +42,26 @@ def first_answers(answers: dict[str, dict]) -> np.ndarray:
     return x
 
 
+WHY = ("the checker's reference is right", "stopped by a right reference", "stopped by a wrong one")
+
+
+def why(root: Path, key: str, answers: dict[str, dict]) -> dict:
+    """Exploratory: of the wrong first answers that pass the examples, how often is the checker's reference right, and which references stop them?
+    A reference is right if it agrees with the official solution on its own inputs (the sandbox's `canonical_accepted`)."""
+    right = {(m, x["problem_id"], x["seed"]): x["canonical_accepted"] is True for w in MODELS for m in MODELS for x in jsonl(root / f"gen-{run_name(w, key, 0)}-{m}" / "artefact_checks.jsonl") if x["strategy"] == REFERENCE}
+    row = {p: n for n, p in enumerate(sorted({p for h in answers.values() for p, _ in h}))}
+    x = np.zeros((len(row), len(MODELS), len(MODELS), 1 + len(WHY)))
+    for i, w in enumerate(MODELS):
+        for (p, _), c in answers[w].items():
+            for j, m in enumerate(MODELS if c["examples"] and not c["ok"] else ()):
+                for seed, verdict in c["same" if i == j else "other"].items():
+                    ok = right[m, p, seed]
+                    x[row[p], i, j] += (1, ok, ok and verdict is False, not ok and verdict is False)
+    s, draws = x.sum(axis=0), resample(x)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        return {what: balance(s[..., n] / s[..., 0], draws[..., n] / draws[..., 0]) for n, what in enumerate(WHY, 1)}
+
+
 def mean(v: np.ndarray) -> dict:
     return {"value": float(v.mean()), "ci": span(resample(v) / len(v))}
 
@@ -59,7 +79,8 @@ def build(key: str, results: str = "results") -> dict:
     runs = {w: history(root, w, key) for w in MODELS}
     if len({frozenset(h) for h in runs.values()}) != 1:
         raise ValueError("the writers have different starts")
-    d = {"first answers": summary([NAMES[w] for w in runs], first_answers({w: judged(root, w, key, 0) for w in MODELS})), "references of each checker": len(SETS[key]["seeds"]), "writers": {}, "references": {}}
+    first = {w: judged(root, w, key, 0) for w in MODELS}
+    d = {"first answers": summary([NAMES[w] for w in runs], first_answers(first)), "why": why(root, key, first), "references of each checker": len(SETS[key]["seeds"]), "writers": {}, "references": {}}
     per = {w: ends(h) for w, h in runs.items()}
     for w, h in runs.items():
         items = {way: [Item(p, f"s{s}", a[0]["ok"], bool(WAYS[way](a[0]))) for (p, s), a in h.items()] for way in ("examples", "same model checks", "other model checks")}
@@ -88,6 +109,7 @@ def markdown(d: dict, key: str) -> str:
          "## First answers: wrong programs that pass the printed examples, share stopped by the checked reference", "", f"Every first answer meets all saved references of each checker ({d['references of each checker']} per problem).", "", "| writer | such programs, on problems | " + " | ".join(f"checked by {m}" for m in names) + " |", "|" + "---|" * (len(names) + 2)]
     L += [f"| {m} | {f['counts'][COUNTS[0]][i][0] // d['references of each checker']}, {f['problems with a wrong program that passes the examples'][i]} | " + " | ".join(f"{100 * v:.0f}%" for v in f["shares"]["stopped"][i]) + " |" for i, m in enumerate(names)]
     L += ["", "| | same model | other model | same minus other, points |", "|---|---|---|---|"] + [f"| {what} | {p(c['same model'])} | {p(c['other model'])} | {pts(c['same minus other'])} |" for what, c in f["contrasts"].items()]
+    L += ["", "Why (exploratory): of the same wrong first answers,", "", "| | same model | other model | same minus other, points |", "|---|---|---|---|"] + [f"| {what} | {p(c['same model'])} | {p(c['other model'])} | {pts(c['same minus other'])} |" for what, c in d["why"].items()]
     table = lambda ways: ["| what checks the answers | solved | wrong but accepted | none accepted | answers per start |", "|---|---|---|---|---|"] + [f"| {way} | {p(v['solved'])} | {p(v['wrong but accepted'])} | {p(v['none accepted'])} | {v['answers']['value']:.2f} |" for way, v in ways.items()]
     L += ["", "## What the user is handed, both writers together", "", *table(d["both writers"]["ways"]), "", "| difference, points | solved | wrong but accepted |", "|---|---|---|"]
     L += [f"| {k} | {pts(v['solved'])} | {pts(v['wrong but accepted'])} |" for k, v in d["both writers"]["differences"].items()]

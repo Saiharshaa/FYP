@@ -89,6 +89,8 @@ def test_the_tables_count_what_the_user_is_handed(tmp_path):
     assert w["first answers"]["examples"]["far"] == 3 / 9 and w["first answers"]["other model checks"]["far"] == 1 / 9
     x = d["both writers"]["differences"]["other model checks minus same model checks"]
     assert round(x["wrong but accepted"]["value"], 4) == round(-2 / 18, 4) and x["solved"]["value"] == 0 and d["references"]["7B"] == {"references": 18, "right": 15 / 18, "usable": 1.0, "cut off": 0, "closed": 0}
+    y = {what: [round(c[k]["value"], 4) for k in ("same model", "other model")] for what, c in d["why"].items()}  # in this world every reference for problem 3 is right
+    assert y == {"the checker's reference is right": [1, 1], "stopped by a right reference": [0, round(2 / 3, 4)], "stopped by a wrong one": [0, 0]}
     text = an.markdown(d, "he")
     assert "(O9: confirmed, O10: not confirmed)" in text and "| 7B | 3, 1 | 0% | 67% |" in text
 
