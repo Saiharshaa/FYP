@@ -35,7 +35,7 @@ Three choices decide how good a verifier looks:
 | DeepSeek-Coder-V2-Lite | | 0.50 | 0.18 | **+0.32 [0.21, 0.42]** | 0.45 | +0.06 [-0.03, 0.16] | 0.71 |
 
 *Matthews correlation with the true labels: 1 is perfect, 0 is no better than chance. Gains are reference minus reading with 95% intervals, bold if the interval excludes zero. In the last column bold means clearly better than the examples alone. Registered seed.
-Every gain is a pre-registered comparison except the two marked †. The examples and the last column came at the end and are exploratory. Over three seeds the 7B's gain on MBPP+ is smaller, +0.09 [0.02, 0.17].*
+Every gain is a pre-registered comparison except the two marked †. The examples and the last column came at the end and are exploratory. Over three seeds the 7B's gain on MBPP+ is smaller, +0.09 [0.02, 0.17], and its checked reference differs from the examples by +0.07 [0.01, 0.14] on HumanEval+ and -0.02 [-0.07, 0.03] on MBPP+.*
 
 What else was found:
 
@@ -48,7 +48,7 @@ What else was found:
 - **Opus reads well without hidden reasoning.** It gave 64% of its verdicts without any, on the easier programs, and there it reached 0.95, against 0.69 for the 7B ([results](reports/silent-verdicts/silent_verdicts.md), exploratory).
 - **A stronger model is better used to write the program.** Keeping its reference as the answer did as well as using it to pick one of ten candidates, or better, in eleven of twelve runs ([results](reports/own-program/own_program.md)).
 - **A weak coder can hardly use a rejection.** When the 1.5B's rejected answers went back to it, 58% of the wrong ones came back as the same program. The pipeline solved 57.2% of 399 problems without a verifier, 58.5% with the 7B's reading and 59.6% with its reference. Throwing them away and asking again would have solved 66.2% with the reference and 67.7% with the printed examples alone. With the checked reference that is 68.3%, no clear gain, but wrong answers passed on as good fall from 16% of all runs to 9% ([results](reports/repair-pipeline/repair_pipeline.md)).
-- **A skill that works for one model can fail for another.** Packaged as an OpenClaw skill, the reference strategy worked as planned with Claude Haiku. With the 7B it failed its pre-registered test: 63% of the runs gave a usable reference where 80% were asked for. Of the readable ones only 55% were right, against 82% without OpenClaw ([results](reports/openclaw-skill/openclaw_skill.md)). A third version, which asks for plain steps in one more sentence, loaded every time and gave a usable reference in 96% of the runs, but only 65% of the readable ones were right. More tests are running.
+- **A skill that works for one model can fail for another.** Packaged as an OpenClaw skill, the reference strategy worked as planned with Claude Haiku. With the 7B it failed its pre-registered test: 63% of the runs gave a usable reference where 80% were asked for. Of the readable ones only 55% were right, against 82% without OpenClaw ([results](reports/openclaw-skill/openclaw_skill.md)). A third version, which asks for plain steps in one more sentence, loaded every time and gave a usable reference in 96% of the runs, but only 65% of the readable ones were right. Even checked on the printed examples, its references add nothing to running the examples ([results](reports/openclaw-skill/checked.md)). More tests are running.
 - **The labels of correct programs hold up.** About 1% were found to be wrong ([results](reports/label-audit/label_audit.md)).
 
 ## How it works

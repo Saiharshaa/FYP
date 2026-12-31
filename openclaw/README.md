@@ -62,6 +62,9 @@ Small models do not call tools the way OpenClaw expects. Each adapter is a small
   (`run_steps.py`). An agent of its own without tools (`run_agent.py`) did not pass.
 - **On the held-out problems this third version** loaded the skill in all 369 turns, and 96% gave a usable reference. But only 65% of the readable ones were
   right. Its registered comparisons (O7, O8) wait for two other runs, the second version and the same agent without the skill.
+- **After the printed examples the skill adds nothing with the 7B** (exploratory, planned before the numbers). If the examples run first and also check the
+  reference, versions 1 and 3 stay level with the examples alone (MCC 0.75 and 0.74 against 0.75), while the same rule reaches 0.83 in the plain harness.
+  So with this model run the examples, and call the strategy directly if you want more (`reports/openclaw-skill/checked.md`).
 - **What held the agent of its own back was a name** (exploratory): in 24 of 120 replies the 7B names the function after the task and not `reference`.
   With that name accepted, 82% of its turns give a right reference, as many as in the plain harness. Its test on the held-out problems is O11 and O12.
 - **The other strategies, first try:** with an agent of its own the 7B skipped the reasoning in 8 of 9 turns, until one more sentence told it to write the
