@@ -3743,3 +3743,25 @@ Results of single models, of each seed alone and the table of all pairs are desc
 **Checks before the run.** The run script was tried with a fake server: normal case, a restart, a model without verdicts, a server that does not start. The scoring was tried on older models' data under the new names. `scripts/independent_check.py` and a third calculation from the raw files gave the same six estimates.
 
 Register: 74 entries, 61 with a direction, twelve of them open (N2, N3, O5 to O7, W2, V1 to V6), and three open forecasts (E3 to E5).
+
+## 2026-12-31 (12:10): RESULT (exploratory): the 7B's gain is not confined to problems whose statement it can recite
+
+Plan A of 2026-12-30 (15:39), 449 problems, finished at 11:59 (`reports/recite/`). The statement was cut after a quarter, a half and three quarters of its words. Recited: after at least one cut the next ten words were exactly right.
+
+| problems | recited | gain of the reference over reading with INCORRECT first, without the recited ones |
+|---|---|---|
+| held-out HumanEval+ | 44 of 123 (36%) | **+0.32 [0.19, 0.45]** on the other 79 (all 123: +0.23 [0.11, 0.35]) |
+| unused MBPP+ | 4 of 274 (1%) | +0.15 [0.06, 0.23] |
+| LiveCodeBench (control) | 13 of 50 (26%) | |
+
+- **Main number.** On the held-out problems that it cannot recite the gain is clear, and larger than on all of them. On the 44 recited ones it is +0.10 [-0.10, 0.31]. The two groups do not differ clearly (+0.22 [-0.03, 0.46]).
+- Over CORRECT first the gain without the recited problems is +0.41 [0.30, 0.53] on the held-out set and +0.32 [0.23, 0.40] on MBPP+. On problems that are neither recited nor solved with a near-copy it is +0.31 [0.18, 0.43] and +0.11 [0.01, 0.21] over INCORRECT first.
+
+**Two expectations were wrong.**
+
+- *The control.* At most one LiveCodeBench problem was expected to count as recited, because these problems are newer than the model. It was 13. I read those stretches (on this Mac, they are not published). They are mostly worked explanations whose next words follow from the words before, such as sums or the steps of a simulation. So ten exact words are no proof of memory, and the share of 36% is an upper limit. By this test the held-out set does not differ clearly from the control (+10 points [-6, 24]). For the main number this errs on the safe side, because the test takes out too many problems and not too few.
+- *Near-copies.* They were expected to be more common among the recited problems. They were less common (9% against 25%, -16 points [-29, -3]). So they look more like a short style than like memory.
+
+**What this does not show.** A model can know a solution without being able to recite the statement. Memory is not ruled out, only this simple form of it.
+
+In the report: Sections 5.4 and 6.5 and Appendix B.3.
