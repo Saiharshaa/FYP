@@ -6,7 +6,9 @@ all saved references of each checker, not only that of its own start. This costs
 
 O9 (held-out problems): same minus other < 0, by the 95% bootstrap interval over the problems.
 
-Everything else is descriptive. Above all: what is the user handed at the end? A start ends with an answer that was accepted, or with none after three answers.
+What is the user handed at the end? A start ends with an answer that was accepted, or with none after three answers.
+O10 (held-out problems): the share of starts that end with a wrong answer that was accepted is lower when the other model checks as well than with the
+printed examples alone, averaged over the two writers. Everything else is descriptive.
 
     python -m verifier.analysis.team he --out reports/team
     python -m verifier.analysis.team pilot                      # the rehearsal on the 40 pilot problems, not a test
@@ -69,7 +71,8 @@ def build(key: str, results: str = "results") -> dict:
     both = lambda way, name: np.mean([per[w][way][name] for w in runs], axis=0)
     d["both writers"] = {"ways": {way: {name: mean(both(way, name)) for name in ENDS} for way in WAYS}, "differences": {f"{a} minus {b}": {name: mean(both(a, name) - both(b, name)) for name in ("solved", "wrong but accepted")} for a, b in PAIRS}}
     if key == "he":
-        d["O9"] = "confirmed" if d["first answers"]["contrasts"]["stopped"]["same minus other"]["ci"][1] < 0 else "not confirmed"
+        below = lambda x: "confirmed" if x["ci"][1] < 0 else "not confirmed"
+        d["O9"], d["O10"] = below(d["first answers"]["contrasts"]["stopped"]["same minus other"]), below(d["both writers"]["differences"]["other model checks minus examples"]["wrong but accepted"])
     return d
 
 
@@ -77,7 +80,7 @@ def markdown(d: dict, key: str) -> str:
     p = lambda s: f"{100 * s['value']:.1f}% [{100 * s['ci'][0]:.1f}, {100 * s['ci'][1]:.1f}]"
     pts = lambda s: f"{100 * s['value']:+.1f} [{100 * s['ci'][0]:.1f}, {100 * s['ci'][1]:.1f}]"
     f, names = d["first answers"], d["first answers"]["models"]
-    L = ["# Agents that write and agents that check in OpenClaw" + (f" (O9: {d['O9']})" if "O9" in d else ""), "",
+    L = ["# Agents that write and agents that check in OpenClaw" + (f" (O9: {d['O9']}, O10: {d['O10']})" if "O9" in d else ""), "",
          f"{'Held-out HumanEval+' if key == 'he' else 'Pilot problems (a rehearsal, not a test)'}: {f['problems']} problems, at most {ROUNDS} answers per start. 95% bootstrap over problems.", "",
          "References: " + "; ".join(f"{m} {100 * v['right']:.0f}% of {v['references']} right" for m, v in d["references"].items()) + ".", "",
          "## First answers: wrong programs that pass the printed examples, share stopped by the checked reference", "", f"Every first answer meets all saved references of each checker ({d['references of each checker']} per problem).", "", "| writer | such programs, on problems | " + " | ".join(f"checked by {m}" for m in names) + " |", "|" + "---|" * (len(names) + 2)]

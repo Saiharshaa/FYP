@@ -90,7 +90,7 @@ def test_the_tables_count_what_the_user_is_handed(tmp_path):
     x = d["both writers"]["differences"]["other model checks minus same model checks"]
     assert round(x["wrong but accepted"]["value"], 4) == round(-2 / 18, 4) and x["solved"]["value"] == 0 and d["references"]["7B"] == {"references": 18, "right": 15 / 18}
     text = an.markdown(d, "he")
-    assert "(O9: confirmed)" in text and "| 7B | 3, 1 | 0% | 67% |" in text
+    assert "(O9: confirmed, O10: not confirmed)" in text and "| 7B | 3, 1 | 0% | 67% |" in text
 
 
 def test_the_rehearsal_has_one_start_and_no_verdict(tmp_path):
