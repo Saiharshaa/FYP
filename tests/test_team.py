@@ -225,3 +225,20 @@ def test_only_the_second_version_of_the_check_hides_a_missing_import(harness, st
     from verifier.strategies.exec_based import build_script, parse_result
     code = build_script("selftest", "def f(x: List[int]) -> int:\n    return len(x)\n", "assert f([1]) == 1\n", "f", "@@n@@", harness=harness, imports="from typing import List")
     assert parse_result(subprocess.run([sys.executable, "-I", "-c", code], capture_output=True, text=True, timeout=30).stdout, "@@n@@")["status"] == status
+
+
+def test_the_worked_example_is_the_first_start_that_meets_the_rule():
+    """The rule was fixed before the answers existed. The number of a problem counts, not its text (HumanEval/9 comes before HumanEval/10)."""
+    from verifier.analysis import team_example as ex
+    a = lambda ok, examples=True, same=None, other=None: {"ok": ok, "examples": examples, "same": same, "other": other}
+    caught, right = a(False, same=True, other=False), a(True, same=True, other=True)
+    seven = {("HumanEval/10", 0): [caught, right], ("HumanEval/9", 1): [caught, a(True, other=False), right], ("HumanEval/9", 0): [caught, a(False, other=True)],  # ends wrong
+             ("HumanEval/1", 0): [a(False, same=False, other=False), right], ("HumanEval/2", 0): [a(False, examples=False, other=False), right], ("HumanEval/3", 0): [right]}
+    deep = {("HumanEval/0", 0): [caught, right], ("HumanEval/4", 0): [a(True, other=False), a(True, other=False), a(True, other=False)]}
+    assert ex.choose({"x7b": seven, "xds": deep}) == ("x7b", "HumanEval/9", 1)
+    assert ex.choose({"x7b": {k: seven[k] for k in [("HumanEval/9", 0), ("HumanEval/3", 0)]}, "xds": deep}) == ("xds", "HumanEval/0", 0)  # the 7B's start ends wrong
+    assert ex.choose({"x7b": {("HumanEval/9", 0): seven["HumanEval/9", 0]}, "xds": {("HumanEval/4", 0): deep["HumanEval/4", 0]}}) == ("x7b", "HumanEval/9", 0)  # without the last condition
+    assert ex.choose({"x7b": {("HumanEval/3", 0): [right]}, "xds": {}}) is None
+    n = ex.counts({"x7b": seven, "xds": deep})
+    assert n["starts"] == {"7B": 6, "DeepSeek": 2} and n["meet the rule"] == {"7B": 2, "DeepSeek": 1} and n["right first answer stopped by the other model"] == {"7B": 0, "DeepSeek": 1}
+    assert n["ends with a wrong answer that the other model let through"] == {"7B": 1, "DeepSeek": 0} == n["stopped only by the other model, without a right answer in the end"]

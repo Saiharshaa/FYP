@@ -23,5 +23,8 @@ for run in $RUNS; do
     cp "$tmp/artefact_checks.jsonl" "$tmp/exec_records.jsonl" "results/$g/"
   fi
 done
-if [ "$KEY" = he ]; then $PY -m verifier.analysis.team_as_it_stands "$KEY" --out reports/team; fi
+if [ "$KEY" = he ]; then
+  $PY -m verifier.analysis.team_as_it_stands "$KEY" --out reports/team
+  $PY -m verifier.analysis.team_example "$KEY" --out reports/team >/dev/null  # the worked example, picked by the rule in the notebook
+fi
 say "AMENDED STEP DONE ($KEY)"
