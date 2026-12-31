@@ -8,6 +8,7 @@ set -euo pipefail
 cd /Users/saiharshav/FYP/.claude/worktrees/mac-7b-verifier
 PY=.venv/bin/python; C=heldout-mac-q15b; ALL="xgemma xministral xphi"
 export PYTHONPATH=src VERIFIER_BASE_URL=http://127.0.0.1:8080/v1
+export VERIFIER_PAUSE_BELOW=25   # without a charger the run waits at 25% battery (src/verifier/harness/power.py)
 export LLAMA_ARG_REASONING=off   # Gemma can reason before it answers. The earlier open verifiers cannot, so it is switched off. The other two have no such mode.
 say() { echo "[$(date '+%m-%d %H:%M:%S')] $*"; }
 . scripts/chains/lib_push.sh
