@@ -112,6 +112,10 @@ tr.diff td{color:var(--red)}
       <p class="note">Five models wrote solutions to the 123 unseen problems, and every solution was checked with the references of all five. The bars show how many of the wrong solutions that pass the printed examples the check caught (registered in advance).</p>
       <div class="bars" id="bars-writers"></div>
       <p class="note">A model that got a problem wrong mostly gets it wrong again, so its own reference repeats the mistake. Even the 7B caught more of Claude Haiku's and Claude Sonnet's mistakes than they caught themselves. The price: another model also rejects more right solutions, 3.6% instead of 1.3%.</p>
+      <h3>An example</h3>
+      <p class="note">The task (HumanEval/97): multiply the last digits of two numbers. In all three attempts the 7B wrote</p>
+      <pre>return (a % 10) * (b % 10)</pre>
+      <p class="note">In Python -15 % 10 is 5, so the printed example with -15 passes. But -14 % 10 is 6 and not 4, so other negative numbers go wrong. Checked by itself, the 7B found nothing. Only the other four models stopped it: they take the absolute value first.</p>
       <h3>Wrong solutions caught, by writer and checker</h3>
       <div class="scroll"><table id="writers"></table></div>
       <p class="note">In the framed cells a model checks its own code.</p>

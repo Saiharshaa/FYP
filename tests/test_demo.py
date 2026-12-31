@@ -75,3 +75,10 @@ def test_who_checks_whose_code_matches_the_report():
     assert f"rejects more right solutions, {a:.1f}% instead of {b:.1f}%" in html
     assert [m.split()[-1] for m in re.findall(r"'([^']*)'", re.search(r"const MODELS = \[(.*?)\];", html)[1])] == d["models"]
 
+
+
+def test_the_example_of_a_repeated_mistake_is_true():
+    f = lambda a, b: (a % 10) * (b % 10)
+    assert [f(148, 412), f(19, 28), f(2020, 1851), f(14, -15)] == [16, 72, 0, 20]  # the printed examples pass
+    assert -15 % 10 == 5 and -14 % 10 == 6 and f(3, -14) != 3 * 4
+    assert "return (a % 10) * (b % 10)" in (ROOT / "web/index.html").read_text(encoding="utf-8")
