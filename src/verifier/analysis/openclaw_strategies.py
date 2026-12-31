@@ -1,8 +1,9 @@
-"""Reading, reasoning, self-written tests and voting in OpenClaw against the same prompts in the harness (exploratory; the 7B on the 40 pilot problems).
+"""The five strategies in OpenClaw against the same prompts in the harness (exploratory; the 7B on the 40 pilot problems).
 
 Each strategy's text comes word for word from the harness. OpenClaw gives it to the 7B as a skill that the agent loads, or as the AGENTS.md of an agent of
 its own (openclaw/run_strategies.py). Same candidates and seeds as in the harness, so the two are compared in pairs (95% bootstrap over problems). Voting is the
-majority of three readings, in OpenClaw as in the harness. A turn without a verdict counts as a rejection, as everywhere.
+majority of three readings, in OpenClaw as in the harness. A turn without a verdict counts as a rejection, as everywhere. The references are those of the pilot
+check of 31 December, whose sandbox run compared them with all candidates: the skill's third version, asked with a recorded request, and the agent of its own.
 
     python -m verifier.analysis.openclaw_strategies --out reports/openclaw-strategies
 """
@@ -14,14 +15,26 @@ import json
 from collections import defaultdict
 from pathlib import Path
 
-from verifier.analysis.compare import load_items, paired
+from verifier.analysis.compare import Item, load_items, paired
 from verifier.analysis.late_checks import slim
 
 HARNESS, RUN = "verify-pilot-mac-x7b", "verify-pilot-mac-x7b-openclaw-{}"
 #             the harness's strategy, its name in OpenClaw, seeds
 STRATEGIES = {"reading": ("direct-swapped", "direct-swapped-openclaw-{}", [0, 1, 2]), "voting": ("direct-swapped", "direct-swapped-openclaw-{}", [0, 1, 2]),
               "reasoning": ("reason", "reason-openclaw-{}", [0]), "self-written tests": ("selftest-v2", "selftest-openclaw-{}", [0, 1, 2])}
+REFERENCE = {"skill": ("gen-pilot-mac-x7b-openclaw-steps", "diffref-openclaw-skill"), "agent": ("gen-pilot-mac-x7b-openclaw-agent-awake", "diffref-openclaw-agent")}
 WAYS = {"skill": "a skill that the agent loads", "agent": "an agent of its own"}
+
+
+def references(results: str, run: str, strategy: str) -> list:
+    """What each reference said about each candidate, from the sandbox's own file."""
+    d = Path(results) / run
+    corpus = json.loads((d / "verify_meta.json").read_text())["corpus_run"]
+    right = {(r["problem_id"], r["candidate_id"]): r["correct"] for r in map(json.loads, open(Path(results) / corpus / "corpus.jsonl"))}
+    rows = [r for r in map(json.loads, open(d / "exec_records.jsonl")) if r["strategy"] == strategy]
+    if len(rows) % len(right) or not rows:
+        raise ValueError(f"{run}: {len(rows)} verdicts for {len(right)} candidates")
+    return [Item(f"{corpus}:{r['problem_id']}", f"{r['candidate_id']}#s{r['seed']}", bool(right[r["problem_id"], r["candidate_id"]]), r["verdict"]) for r in rows]
 
 
 def vote(items: list) -> list:
@@ -35,11 +48,8 @@ def vote(items: list) -> list:
 def build(results: str = "results") -> dict:
     out = {}
     for way in WAYS:
-        run = RUN.format(way)
-        if not (Path(results) / run / "log.jsonl").exists():
-            continue
-        out[way] = {}
-        for name, (harness, ours, seeds) in STRATEGIES.items():
+        run, out[way] = RUN.format(way), {}
+        for name, (harness, ours, seeds) in STRATEGIES.items() if (Path(results) / run / "log.jsonl").exists() else ():
             try:
                 a = load_items(results, run, ours.format(way), seeds)
             except ValueError:  # not finished
@@ -49,11 +59,14 @@ def build(results: str = "results") -> dict:
             if name == "voting":
                 a, b = vote(a), vote(b)
             out[way][name] = {**slim(paired(a, b)), "no verdict": silent, "seeds": seeds}
-    return out
+        if (Path(results) / REFERENCE[way][0] / "exec_records.jsonl").exists():
+            a, b = references(results, *REFERENCE[way]), load_items(results, HARNESS, "diffref-v2", [0, 1, 2])
+            out[way]["reference"] = {**slim(paired(a, b)), "no verdict": sum(x.verdict is None for x in a) / len(a), "seeds": [0, 1, 2]}
+    return {way: rows for way, rows in out.items() if rows}
 
 
 def markdown(d: dict) -> str:
-    L = ["# The harness's strategies in OpenClaw (exploratory)", "", "Qwen2.5-Coder 7B, 40 pilot problems, 400 candidates. OpenClaw / harness, same candidates and seeds. The references have their own analysis (`../openclaw-skill`).", ""]
+    L = ["# The harness's strategies in OpenClaw (exploratory)", "", "Qwen2.5-Coder 7B, 40 pilot problems, 400 candidates. OpenClaw / harness, same candidates and seeds. The reference as a skill is the third version, asked with a recorded request (`../openclaw-skill/reference_style.md`).", ""]
     for way, table in d.items():
         L += [f"## As {WAYS[way]}", "", "| strategy | seeds | no verdict | MCC | FAR | FRR | MCC difference [95% CI] |", "|---|---|---|---|---|---|---|"]
         L += [f"| {k} | {len(v['seeds'])} | {v['no verdict']:.1%} | " + " | ".join(f"{v[m]['reference']:.2f} / {v[m]['reading']:.2f}" for m in ("mcc", "far", "frr"))

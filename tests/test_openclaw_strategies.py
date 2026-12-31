@@ -37,3 +37,19 @@ def test_voting_takes_the_majority_and_an_unfinished_strategy_is_left_out(tmp_pa
     assert v["judgements"] == 8 and v["far"]["reference"] == 0 and v["frr"]["reference"] == 0 and v["far"]["reading"] == 1.0  # good on problem 0: two of three accept
     assert d["agent"]["reasoning"]["mcc"]["diff"] == 0
     assert "| voting | 3 | 8.3% |" in oc.markdown(d)
+
+
+def test_the_references_verdicts_come_from_the_sandbox_file(tmp_path):
+    (tmp_path / "c").mkdir()
+    (tmp_path / "c/corpus.jsonl").write_text("".join(json.dumps({"problem_id": p, "candidate_id": c, "correct": ok, "solution": "x", "failure_category": None}) + "\n" for p, c, ok in CANDIDATES))
+    (tmp_path / "c/corpus_meta.json").write_text("{}")
+    run(tmp_path, oc.HARNESS, [("diffref-v2", s, p, c, "VERDICT: CORRECT") for s in range(3) for p, c, _ in CANDIDATES])
+    name, strategy = oc.REFERENCE["skill"]
+    (tmp_path / name).mkdir()
+    (tmp_path / name / "verify_meta.json").write_text(json.dumps({"corpus_run": "c"}))
+    rows = [{"problem_id": p, "candidate_id": c, "seed": s, "strategy": strategy, "verdict": None if (s, p) == (0, PROBLEMS[0]) else ok} for s in range(3) for p, c, ok in CANDIDATES]
+    (tmp_path / name / "exec_records.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows))
+    d = oc.build(str(tmp_path))
+    r = d["skill"]["reference"]
+    assert list(d) == ["skill"] and list(d["skill"]) == ["reference"]
+    assert r["no verdict"] == 2 / 24 and r["frr"]["reference"] == 1 / 12 and r["far"]["reference"] == 0 and r["far"]["reading"] == 1.0  # no verdict counts as a rejection
