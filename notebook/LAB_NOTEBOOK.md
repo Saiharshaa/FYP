@@ -3133,7 +3133,7 @@ The last entry says that, if W1 holds, the 7B writes and two agents check. That 
 - **Also reported:** what the user is handed at the end (solved, wrong but accepted, none accepted), per writer and for both.
 - **Rehearsal** (`team_chain.sh pilot`): 40 pilot problems with one start each. It shows whether DeepSeek follows the instructions in OpenClaw. The reading reviewer of the first plan is left out.
 
-## 2026-12-30 (21:30): CHANGE before the pilot check is scored: turns that the Mac's sleep broke off are asked again
+## 2026-12-30 (21:27): CHANGE before the pilot check is scored: turns that the Mac's sleep broke off are asked again
 
 **What happened.** The laptop's lid was closed from 19:43 to 21:23. The Mac slept and woke up for a few seconds every quarter of an hour. In each of these moments OpenClaw saw that the deadline of its open turns had passed and gave them up with an error. This cost 7 of the 120 turns of the verifier agent of its own (K), all with seed 2. By the rule of the pilot check an unusable reply counts as not right, so K would lose up to 6 points for something that has nothing to do with it. The two other ways (H and A) ask the model server directly. They were not hit, because the server simply goes on after a sleep.
 
@@ -3145,7 +3145,7 @@ The last entry says that, if W1 holds, the 7B writes and two agents check. That 
 
 **Earlier runs.** I applied the rule to all OpenClaw runs so far. The six errors in the first version of the skill (O3, seed 0, 14:53 to 15:20 today) happened without a sleep, so they stay, and O3 stays as reported: 233 of 369. No other run had errors.
 
-## 2026-12-30 (21:45): RESULT: a model's own reference stops far fewer of its mistakes than another model's (W1, confirmed)
+## 2026-12-30 (21:32): RESULT: a model's own reference stops far fewer of its mistakes than another model's (W1, confirmed)
 
 Report: `reports/shared-mistakes/he.md`. The six GitHub jobs ran without a failure, and every program met every reference of another seed.
 
