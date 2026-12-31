@@ -37,6 +37,7 @@ SETS = {  # examples on the references: run -> where the examples come from; mod
         "DeepSeek": ("own-mbpp276-xds", ["gen-mbpp150-unseen-xds", "gen-mbpp150-unseen-xds-s12", "gen-mbpp126-rest-xds", "gen-mbpp126-rest-xds-s12"])}},
 }
 REGISTERED = {"he": "W1", "mbpp": "W2"}
+WEAK = {"he": (["heldout-mac-q15b"], {"7B": ["verify-heldout-mac-x7b"], "DeepSeek": ["verify-heldout-mac-xds"], "Haiku": ["verify-heldout-claude-haiku"], "Sonnet": ["verify-heldout-claude-sonnet"], "Opus": ["verify-heldout-claude"]})}
 COUNTS = ("wrong, pass the examples", "stopped", "right, pass the examples", "rejected", "programs", "handed over wrong")
 
 
@@ -91,7 +92,7 @@ def counts(root: Path, key: str) -> tuple[list[str], list[str], np.ndarray]:
     setup, own = SETS[key], programs(root, key)
     shown, on_refs = passed(str(root), [f"writers-{key}"]), passed(str(root), setup["examples"])  # problem -> program or reference -> passes every example
     tag = {(p, m, s): next((on_refs[p][f"{run}-s{s}"] for run in setup["models"][m][1] if f"{run}-s{s}" in on_refs[p]), None) if p in on_refs else True for p, m, s in own}
-    if shown.keys() != on_refs.keys() or (unknown := [k for k, v in tag.items() if v is None]):
+    if shown.keys() != on_refs.keys() or not shown.keys() <= {k[0] for k in own} or (unknown := [k for k, v in tag.items() if v is None]):
         raise KeyError("some programs or references were not run on the examples")
     models, names = sorted({k[0] for k in own}), list(setup["models"])
     x = np.zeros((len(models), len(names), len(names), len(COUNTS)))
@@ -151,6 +152,29 @@ def summary(names: list[str], x: np.ndarray) -> dict:
             "contrasts": {what: {"same model": one(lambda m: m[..., k].mean(-1), what), "other model": one(lambda m: m[..., ~k].mean(-1), what), "same minus other": one(same_minus_other, what)} for what in total}}
 
 
+def weak_writer(root: Path, key: str) -> dict:
+    """For comparison, outside the registered number: the same references against the solutions of the 1.5B, which is not one of the checkers. Saved verdicts."""
+    from verifier.analysis.checked_reference import split
+    from verifier.analysis.compare import load_items
+    from verifier.analysis.statement_examples import passed
+    corpora, runs = WEAK[key]
+    shown, on_refs = passed(str(root), corpora), passed(str(root), SETS[key]["examples"])
+    out = {}
+    for m, verify in runs.items():
+        per: dict[str, np.ndarray] = {}
+        for t in SEEDS:
+            for i in load_items(str(root), verify, REF, t):
+                p, c = split(i)
+                ok = p not in on_refs or next(on_refs[p][r] for run in SETS[key]["models"][m][1] if (r := f"{run}-s{t}") in on_refs[p])
+                per[p] = per.get(p, np.zeros(len(COUNTS))) + tally(p not in shown or shown[p][c], i.correct, i.verdict is False and ok)
+        if not shown.keys() <= per.keys():
+            raise KeyError(f"{m}: the examples belong to other problems")
+        x = np.array(list(per.values()))
+        out[m] = {what: {"value": float(v), "ci": span(d)} for (what, v), d in zip(cells(x.sum(axis=0)).items(), cells(resample(x)).values())}
+        out[m]["wrong, pass the examples"] = int(x[:, 0].sum()) // len(SEEDS)
+    return out
+
+
 def score(root: Path, key: str) -> dict:
     _, names, x = counts(root, key)
     out = summary(names, x)
@@ -160,6 +184,8 @@ def score(root: Path, key: str) -> dict:
         fit = {n: {"value": float(makers(total["stopped"], names)[q]), "ci": span(makers(draws["stopped"], names)[..., q])} for q, n in enumerate(("same model", "another model of the same maker"))}
         out["against another maker's model (additive fit)"] = fit
         out["pairs"] = {f"{names[a]} and {names[b]}": one(lambda m: same_minus_other(m[..., [[a], [b]], [a, b]]), "stopped") for a in range(len(names)) for b in range(a + 1, len(names))}
+    if key in WEAK and all((root / r).exists() for runs in WEAK[key][1].values() for r in runs):
+        out["the 1.5B writes"] = weak_writer(root, key)
     out[REGISTERED[key]] = "confirmed" if out["contrasts"]["stopped"]["same minus other"]["ci"][1] < 0 else "not confirmed"
     return out
 
@@ -174,6 +200,8 @@ def markdown(d: dict, key: str) -> str:
          "| writer | such programs, on problems | " + " | ".join(f"checked by {m}" for m in names) + " |", "|" + "---|" * (len(names) + 2)]
     half = len(SEEDS) - 1  # every program meets two references
     L += [f"| {m} | {n[COUNTS[0]][i][0] // half}, {d['problems with a wrong program that passes the examples'][i]} | " + " | ".join(("**" if i == j else "") + pc(v) + ("**" if i == j else "") for j, v in enumerate(d["shares"]["stopped"][i])) + " |" for i, m in enumerate(names)]
+    if "the 1.5B writes" in d:
+        L += [f"| the 1.5B's solutions (for comparison) | {next(iter(d['the 1.5B writes'].values()))[COUNTS[0]]} | " + " | ".join(pc(d["the 1.5B writes"][m]["stopped"]["value"]) for m in names) + " |"]
     L += ["", "## Same model against another model, writers and checkers in balance", "", "| | same model | other model | same minus other, points |", "|---|---|---|---|"]
     L += [f"| {what} | {lv(c['same model'])} | {lv(c['other model'])} | {pts(c['same minus other'])} |" for what, c in d["contrasts"].items()]
     if "pairs" in d:

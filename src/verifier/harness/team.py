@@ -72,8 +72,10 @@ def outcomes(root: Path, writer: str, key: str, r: int) -> dict[tuple[str, int],
     passes = {(x["problem_id"], x["candidate_id"]): x["verdict"] is True for x in jsonl(root / f"gen-examples-{run}" / "exec_records.jsonl")}
     good = {(x["problem_id"], x["candidate_id"]): x["verdict"] is True for x in jsonl(root / f"gen-examples-refs-team-{key}" / "exec_records.jsonl")}
     said = {(m, x["problem_id"], x["candidate_id"], x["seed"]): x["verdict"] for m in MODELS for x in jsonl(root / f"gen-{run}-{m}" / "exec_records.jsonl")}
-    out = {}
-    for x in jsonl(root / run / "corpus.jsonl"):
+    out, rows = {}, jsonl(root / run / "corpus.jsonl")
+    if {p for p, _ in passes} != {x["problem_id"] for x in rows} & shown:
+        raise ValueError(f"{run}: the examples were run on other problems")
+    for x in rows:
         p, c = x["problem_id"], x["candidate_id"]
         seed = v["seeds"][int(c[1:])]
         verdict = {m: said[m, p, c, seed] if p not in shown or good[p, f"{m}-s{seed}"] else None for m in MODELS}
