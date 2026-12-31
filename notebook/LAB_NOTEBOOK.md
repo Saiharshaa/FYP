@@ -3483,3 +3483,12 @@ Plan: the entry before this one (e6e7250). `reports/model-vote/`. Cells: MCC, an
 So the fifth strategy of the project plan, a vote of independent verifiers, is now measured in the form in which it was planned.
 
 **The price of a missed bug.** Over all 539 older problems, ignoring a reference of the 7B that fails an example is cheaper while a missed bug costs less than 3.2 needless rejections [1.8, 6.0]. Above that it is cheaper to keep it. The advice in the report gets this condition.
+
+## 2026-12-31 (03:27): an outside record of when each prediction was public
+
+Commit dates come from my own computer, so they prove little. GitHub keeps its own time for every push and every sandbox run. `scripts/registration_times.py` saves both lists (`docs/registration/`, in case GitHub deletes old records) and writes `docs/REGISTRATION_TIMES.md`.
+
+- Every commit that fixed a prediction reached GitHub within 3 seconds of its commit time.
+- For all decided predictions that need a sandbox run, that run started after the push: between 5 seconds (A1) and 46 hours. For C1 and C2 the references of the first 150 problems had run 25 minutes before the push. The register already says so: they had not been read.
+- The first requests to Claude for F1-F3 and for S1-S3, R1 and R2 were sent 5 and 27 seconds after the push (time of sending: the laptop's clock).
+- X5 and X6 are decided by verdicts by reading, which need no sandbox. For these only the laptop's log has the time.
