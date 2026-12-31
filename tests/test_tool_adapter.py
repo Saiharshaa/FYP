@@ -150,6 +150,23 @@ def test_the_model_without_tools_is_asked_only_once_the_skill_is_there(monkeypat
         ask(messages=[NAMED])
 
 
+def test_for_the_packaged_strategies_the_call_is_made_and_every_later_request_is_passed_on_unchanged(monkeypatch):
+    monkeypatch.setitem(sys.modules, "tool_adapter", ad)
+    monkeypatch.syspath_prepend(str(Path(__file__).parents[1] / "openclaw"))
+    monkeypatch.delitem(sys.modules, "no_tools_adapter", raising=False)
+    monkeypatch.delitem(sys.modules, "given_call", raising=False)
+    import given_call as gc
+    monkeypatch.setattr(ad, "handler", gc.handler)
+    named = {"role": "user", "content": f"{ad.NAMED} Read each skill's SKILL.md before acting:\n- read-verdict\n\nUser request:\n/read-verdict Problem: x"}
+    loaded = [named, {"role": "assistant", "content": None}, {"role": "tool", "content": "text of the skill"}]
+    seen, _ = ask(messages=loaded)
+    assert seen["messages"] == loaded and seen["tools"]  # the model sees the loaded skill in its own form for tools
+    with pytest.raises(IndexError):  # the first request of a turn never reaches the model
+        ask(messages=[named])
+    call = gc.no_tools_adapter.load_skill({"messages": [named]})["choices"][0]["message"]["tool_calls"][0]["function"]
+    assert (call["name"], json.loads(call["arguments"])) == ("skills_read", {"name": "read-verdict"})
+
+
 def test_the_third_version_differs_from_the_first_by_one_sentence():
     folder = Path(__file__).parents[1] / "openclaw"
     old, new = ((folder / w / "skills/diffref-oracle/SKILL.md").read_text() for w in ("workspace-local", "workspace-steps"))

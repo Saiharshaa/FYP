@@ -49,11 +49,13 @@ def test_the_skills_say_what_the_harness_says():
 
 def test_every_skill_has_its_name_and_a_description_and_an_agent_with_the_same_text():
     note = (OPENCLAW / "workspace-local/AGENTS.md").read_text().split("\n\n", 1)[1]
+    more = {"reasoning": "Write this reasoning out in your reply, before the verdict. "}  # without it the 7B gave only the verdict in 8 of 9 turns: its instructions stand before the problem
     for strategy, (skill, *_) in rs.STRATEGIES.items():
         head = (rs.SKILLS / "skills" / skill / "SKILL.md").read_text().split("---\n", 2)[1]
         assert re.search(rf"^name: {skill}$", head, re.M) and re.search(r"^description: .{40,}$", head, re.M)
         agents = (OPENCLAW / rs.AGENTS[strategy] / "AGENTS.md").read_text()
-        assert words(agents) == words(f"# Verifier agent {body(skill)} {note}") and not (OPENCLAW / rs.AGENTS[strategy] / "skills").exists()
+        assert agents.count(more.get(strategy, "# Verifier agent")) == 1
+        assert words(agents.replace(more.get(strategy, "\0"), "")) == words(f"# Verifier agent {body(skill)} {note}") and not (OPENCLAW / rs.AGENTS[strategy] / "skills").exists()
 
 
 @pytest.mark.parametrize("strategy", list(rs.STRATEGIES))

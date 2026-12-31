@@ -2,7 +2,7 @@
 # The harness's strategies in OpenClaw with the 7B (exploratory; the first objective of the approved plan, notebook 2026-12-31): 40 pilot problems with 400
 # candidates, the same as in the harness's saved run. Reading with three seeds (voting is counted from them), reasoning with one, self-written tests with three.
 # The references are those of openclaw_agent_pilot_chain.sh. Saved turns are skipped. Model-written code runs in CI only.
-#   openclaw_strategies_chain.sh skill [fetch]    each strategy loaded as a skill (openclaw/likeliest_call.py)
+#   openclaw_strategies_chain.sh skill [fetch]    each strategy loaded as a skill (openclaw/given_call.py)
 #   openclaw_strategies_chain.sh agent [fetch]    each strategy as an agent of its own, without tools
 set -euo pipefail
 cd /Users/saiharshav/FYP/.claude/worktrees/mac-7b-verifier
@@ -21,7 +21,7 @@ if [ "$(count "$V" "direct-swapped-openclaw-$WAY")" != 1200 ] || [ "$(count "$V"
   trap 'bash scripts/serve_mac.sh stop >/dev/null 2>&1 || true' EXIT
   mkdir -p "results/$V" "results/$G"
   if [ "$WAY" = skill ]; then
-    $PY openclaw/likeliest_call.py --log "results/$V/adapter.jsonl" & ADAPTER=$!
+    $PY openclaw/given_call.py --log "results/$V/adapter.jsonl" & ADAPTER=$!
     trap 'kill $ADAPTER 2>/dev/null || true; bash scripts/serve_mac.sh stop >/dev/null 2>&1 || true' EXIT
     sleep 2
   fi

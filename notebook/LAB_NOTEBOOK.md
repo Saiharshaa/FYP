@@ -3341,3 +3341,22 @@ By the entry of 30 December, 19:06, the verifier of the two agents' run is the v
 Against A, the loaded skill as it is, K with the name accepted has 20 points more right references [5, 35], and against the harness 3 more [-5, 10].
 
 **What it means.** On these problems nothing else is lost in OpenClaw when the instructions stand in the agent's own `AGENTS.md`. For a small model an agent of its own looks like the better package than a skill. This was found by looking at K's failures and on the 40 pilot problems only, so it is a lead and not a confirmed result.
+
+## 2026-12-31 (01:06): CHANGE: two faults in the packaged strategies, found in their first test with the real OpenClaw
+
+No run that is measured has started. A few turns of each package were tried with the 7B on the pilot problems (`openclaw/run_strategies.py`), all with eight at once.
+
+| package | first test | after the change |
+|---|---|---|
+| self-tests, as a skill and as an agent | 4 of 4 usable, both | not changed |
+| reading, as an agent | 9 of 9 one verdict line | not changed |
+| reasoning, as an agent | 8 of 9 gave only the verdict line, no reasoning | 4 of 4 reason (285 to 487 tokens) |
+| reading, as a skill | 18 of 18 never loaded the skill: the 7B takes the skill's name `read-verdict` for a tool | 4 of 4 one verdict line |
+| reasoning, as a skill | not finished | 3 of 4 reason, 1 repeats the skill's text |
+| the reference skill's third version, start to end | 4 of 4 load it and write a reference in plain steps | not changed |
+
+**Reasoning as an agent.** The agent's instructions stand in the system message, before the problem, and the reply starts right after the candidate's code. One sentence was added to its `AGENTS.md`: "Write this reasoning out in your reply, before the verdict." It is the same pattern as with the short references: what the harness says at the end of the prompt has to be said more clearly when it stands further away.
+
+**Skills.** The call that loads the skill is now made by the adapter (`openclaw/given_call.py`). The message names the skill, so nothing is left for the model to decide. The registered runs of the reference skill (O3 to O8) keep their adapter, in which the model writes the call.
+
+**One thing to watch.** A reply that repeats the skill's text ends with "VERDICT: INCORRECT", because that is how the text ends, and the harness's rule reads it as that verdict. The rule is not changed. Such replies will be counted.
