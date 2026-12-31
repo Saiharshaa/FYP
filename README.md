@@ -66,8 +66,8 @@ Every prompt, reply and setting is logged, and verdicts are always worked out fr
 
 ## Predictions made in advance
 
-59 predictions, with their tests and settings, were committed here before the results that decide them. 49 predicted a direction, and 43 of these have been decided: 29 were confirmed, 13 were not,
-and one was met only on its point estimate. The other 6 wait for runs that are under way. Nineteen of the 29 survive a correction for the number of tests ([details](reports/multiplicity/multiplicity.md)). The [lab notebook](notebook/LAB_NOTEBOOK.md) has every plan, result and correction with its date, including two faults found in the harness and what they changed.
+63 predictions, with their tests and settings, were committed here before the results that decide them. 53 predicted a direction, and 43 of these have been decided: 29 were confirmed, 13 were not,
+and one was met only on its point estimate. The other 10 wait for runs that are under way. Nineteen of the 29 survive a correction for the number of tests ([details](reports/multiplicity/multiplicity.md)). The [lab notebook](notebook/LAB_NOTEBOOK.md) has every plan, result and correction with its date, including two faults found in the harness and what they changed.
 
 ## Repository
 

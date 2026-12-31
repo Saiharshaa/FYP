@@ -1,4 +1,7 @@
 """Correction for the number of tests: Holm by hand, and the statistic for total errors."""
+import subprocess
+import sys
+
 import numpy as np
 import pytest
 
@@ -26,3 +29,9 @@ def test_total_error_reference_minus_reading():
 def test_a_share_is_measured_from_its_own_limit():
     turns = np.array([[17, 20]], dtype=float)
     assert STATS["share"](turns)[0] == pytest.approx(-0.05) and STATS["share 80"](turns)[0] == pytest.approx(0.05)
+
+
+@pytest.mark.parametrize("name", ["statement_examples", "multiplicity", "shared_mistakes", "team"])
+def test_the_modules_around_the_register_can_be_imported_first(name):
+    """The register's module reads the results of these, and some of them use its helpers. Each must still work when it is the first one to be imported."""
+    assert subprocess.run([sys.executable, "-c", f"import verifier.analysis.{name}"], capture_output=True).returncode == 0

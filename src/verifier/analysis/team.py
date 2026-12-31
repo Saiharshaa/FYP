@@ -23,7 +23,6 @@ import numpy as np
 
 from verifier.analysis.metrics import Item
 from verifier.analysis.shared_mistakes import COUNTS, resample, span, summary, tally
-from verifier.analysis.statement_examples import rates
 from verifier.harness.team import CUT, MODELS, REFERENCE, ROUNDS, SETS, WAYS, follow, history, jsonl, judged, run_name, whole
 
 NAMES = {"x7b": "7B", "xds": "DeepSeek"}
@@ -55,6 +54,7 @@ def ends(h: dict[tuple[str, int], list[dict]]) -> dict[str, dict[str, np.ndarray
 
 
 def build(key: str, results: str = "results") -> dict:
+    from verifier.analysis.statement_examples import rates  # here, because it imports the register's module, which imports this one
     root = Path(results)
     runs = {w: history(root, w, key) for w in MODELS}
     if len({frozenset(h) for h in runs.values()}) != 1:
