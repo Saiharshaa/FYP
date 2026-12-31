@@ -114,7 +114,7 @@ def test_the_files_for_the_sandbox_hold_this_round_only(tmp_path, monkeypatch):
         tm.parts("team-x14b-he-r0")
 
 
-def test_all_agents_get_the_same_message(tmp_path, monkeypatch):
+def test_all_agents_get_the_same_problem(tmp_path, monkeypatch):
     import importlib
     import sys
     from pathlib import Path
@@ -131,11 +131,13 @@ def test_all_agents_get_the_same_message(tmp_path, monkeypatch):
     q = runner.settings(11)["agents"]["defaults"]; params = q["models"][q["model"]["primary"]]["params"]
     assert q["model"]["primary"] == "fyp-llamacpp/deepseek-coder-v2-lite-instruct-q4km" and params["extra_body"]["seed"] == 11 and (params["temperature"], params["maxTokens"]) == (0.8, 1024)
     assert runner.STRATEGY == {"skill": "generate"} and runner.LOCAL_WORKSPACE.name == "workspace-coder" and args[:5] == ["skill", "--corpus", "heldout-mac-q15b", "--run-id", "team-xds-he-r1"]
-    role, args = agents.prepare("gen-heldout-mac-xds-openclaw-agent", str(root))
+    role, args = agents.prepare("gen-heldout-mac-xds-openclaw-steps", str(root))
     refs = runner.turns("skill", [], problems, [])
-    assert role == "checker" and len(refs) == 18 and {(t[0], t[2]) for t in refs} == {(s, "*") for s in (6, 7, 8)} and refs[0][3] == turns[0][3] and runner.STRATEGY == {"skill": tm.REFERENCE} and args[-3:] == ["6", "7", "8"]
-    assert runner.LOCAL_WORKSPACE.name == "workspace-agent" and runner.MAX_TOKENS == 3072 and runner.server_up.__defaults__ == ("http://127.0.0.1:8080/health",)
-    text = runner.CONFIG.read_text()
-    assert all(f'id: "{m}"' in text for m in tm.MODELS.values()) and "supportsTools: true" not in text
-    last = [(runner.HERE / f"workspace-{x}" / "AGENTS.md").read_text().splitlines()[-1] for x in ("coder", "agent")]
+    assert role == "checker" and len(refs) == 18 and {(t[0], t[2]) for t in refs} == {(s, "*") for s in (6, 7, 8)} and refs[0][3] == runner.NAMED_SKILL + "/diffref-oracle " + turns[0][3] and runner.STRATEGY == {"skill": tm.REFERENCE} and args[-3:] == ["6", "7", "8"]
+    assert runner.LOCAL_WORKSPACE.name == "workspace-steps" and runner.MAX_TOKENS == 3072 and runner.server_up.__defaults__ == ("http://127.0.0.1:8081/health",)
+    writes, checks = ((runner.HERE / f"openclaw-team{x}.json5").read_text() for x in ("", "-checker"))
+    assert all(f'id: "{m}"' in text for m in tm.MODELS.values() for text in (writes, checks)) and "supportsTools: true" not in writes and "supportsTools: false" not in checks
+    rules = lambda text: text[text.index("  tools: {"):]
+    assert rules(checks) == rules((runner.HERE / "openclaw-local-skill.json5").read_text())  # a checker may do what the 7B may do in the registered tests
+    last = [(runner.HERE / f"workspace-{x}" / "AGENTS.md").read_text().splitlines()[-1] for x in ("coder", "steps")]
     assert last[0] == last[1] and "reference" not in (runner.HERE / "workspace-coder" / "AGENTS.md").read_text()

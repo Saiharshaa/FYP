@@ -11,8 +11,8 @@ A reference can be used if it gives a verdict on the benchmark's official soluti
 O5 and O6 are the same two questions for the second version, in which the call that loads the skill is not sampled (openclaw/likeliest_call.py), with the new
 seeds 3-5. There a turn has loaded the skill only if `skills_read` is among its calls and one call was made without a failure.
 
-O7 and O8 are about an agent of its own without tools, which has the skill's words in its AGENTS.md (openclaw/run_agent.py), with the new seeds 6-8.
-O7: a turn gives a right reference more often than a turn of the skill's second version (every turn counts, an unusable reply is not right).
+O7 and O8 are about the third version, in which one more sentence of the skill asks for plain steps (openclaw/run_steps.py), with the new seeds 6-8.
+O7: a turn gives a right reference more often than a turn of the second version (every turn counts, an unusable reply is not right).
 O8: as O4 and O6, a higher MCC than the 7B asked for a verdict in OpenClaw (seed 0).
 
     python -m verifier.analysis.openclaw_skill --out reports/openclaw-skill
@@ -30,7 +30,7 @@ from verifier.analysis.reference_style import difference, rows
 GEN, RUN, HARNESS = "gen-heldout-mac-x7b-openclaw-skill", "verify-heldout-mac-x7b-openclaw", "verify-heldout-mac-x7b"
 SKILL, ASKED, S3 = "diffref-openclaw-skill", "direct-openclaw", [0, 1, 2]
 GEN2, RUN2, NEW3 = "gen-heldout-mac-x7b-openclaw-skill2", "verify-heldout-mac-x7b-openclaw2", [3, 4, 5]
-AGENT, GEN3, RUN3, LAST3 = "diffref-openclaw-agent", "gen-heldout-mac-x7b-openclaw-agent", "verify-heldout-mac-x7b-openclaw3", [6, 7, 8]
+GEN3, RUN3, LAST3 = "gen-heldout-mac-x7b-openclaw-steps", "verify-heldout-mac-x7b-openclaw3", [6, 7, 8]
 
 
 def lines(path: Path) -> list[dict]:
@@ -39,9 +39,9 @@ def lines(path: Path) -> list[dict]:
 
 def states(results: str, gen: str = GEN, strict: bool = False) -> dict[tuple[str, int], tuple[bool, bool | None]]:
     """(problem, seed) -> whether the turn loaded the skill, and whether its reference was right (None: it could not be used). The registered rule of O3
-    takes any tool call that did not fail; `strict` also asks for a call of `skills_read`. The agent of its own has its instructions in every request."""
+    takes any tool call that did not fail; `strict` also asks for a call of `skills_read`."""
     d = Path(results) / gen
-    loaded = {(t["problem_id"], t["seed"]): True for t in lines(d / "turns.jsonl")} if gen == GEN3 else {(t["problem_id"], t["seed"]): bool(t["tools"]) and t["tools"]["calls"] > t["tools"]["failures"] and (not strict or "skills_read" in t["tools"]["tools"]) for t in lines(d / "turns.jsonl")}
+    loaded = {(t["problem_id"], t["seed"]): bool(t["tools"]) and t["tools"]["calls"] > t["tools"]["failures"] and (not strict or "skills_read" in t["tools"]["tools"]) for t in lines(d / "turns.jsonl")}
     state = {(c["problem_id"], c["seed"]): c["canonical_accepted"] for c in lines(d / "artefact_checks.jsonl")}
     return {k: (loaded.get(k, False), state.get(k)) for k in ((r["problem_id"], r["seed"]) for r in lines(d / "log.jsonl"))}
 
@@ -67,11 +67,11 @@ def without_skill(results: str) -> list | None:
         return None
 
 
-def one_version(results: str, gen: str, run: str, seeds: list[int], strict: bool, strategy: str = SKILL) -> dict:
+def one_version(results: str, gen: str, run: str, seeds: list[int], strict: bool) -> dict:
     get = lambda r, s, k: load_items(results, r, s, k)
-    skill, asked = get(run, strategy, seeds), without_skill(results)
+    skill, asked = get(run, SKILL, seeds), without_skill(results)
     against = lambda items: {"skill_vs_asked": slim(paired(items, asked))} if asked else {}
-    by_seed = {k: {"turns": turns(results, gen, True, k), **against(get(run, strategy, k))} for k in seeds}  # descriptive: a seed is one draw for the choice of the tool
+    by_seed = {k: {"turns": turns(results, gen, True, k), **against(get(run, SKILL, k))} for k in seeds}  # descriptive: a seed is one draw for the choice of the tool
     return {"turns": turns(results, gen, strict), **against(skill), "skill_vs_harness_reading": slim(paired(skill, get(HARNESS, "direct-swapped", S3))),
             "skill_vs_harness_reference": slim(paired(skill, get(HARNESS, "diffref-v2", S3))), "by_seed": by_seed}
 
@@ -88,13 +88,13 @@ def build(results: str = "results") -> dict:
         out["second version"] = two = one_version(results, GEN2, RUN2, NEW3, strict=True)
         two["O5"], two["O6"] = verdicts(two)
     if done(RUN3):
-        out["agent of its own"] = own = one_version(results, GEN3, RUN3, LAST3, strict=False, strategy=AGENT)
-        own["O8"] = verdicts(own)[1]
+        out["third version"] = three = one_version(results, GEN3, RUN3, LAST3, strict=True)
+        three["O8"] = verdicts(three)[1]
         if (Path(results) / GEN2 / "artefact_checks.jsonl").exists():
-            own["right references per turn"] = x = difference(rows(results, GEN3, AGENT, every=True), rows(results, GEN2, SKILL, every=True))
-            own["O7"] = "confirmed" if x["ci"][0] > 0 else "not confirmed"
+            three["right references per turn"] = x = difference(rows(results, GEN3, SKILL, every=True), rows(results, GEN2, SKILL, every=True))
+            three["O7"] = "confirmed" if x["ci"][0] > 0 else "not confirmed"
         else:
-            own["O7"] = "open"
+            three["O7"] = "open"
     return out
 
 
@@ -110,10 +110,10 @@ def markdown(d: dict) -> str:
         f"{m.upper()} {c[m]['reference']:.3f} / {c[m]['reading']:.3f}, {c[m]['diff']:+.3f} [{c[m]['ci'][0]:.3f}, {c[m]['ci'][1]:.3f}]" for m in ("mcc", "far", "frr")) + ". Why: `reference_style.md`."]
     if "second version" in d:
         L += ["", "## Second version: the call that loads the skill is the model's likeliest one (new seeds)", ""] + section(d["second version"], "O5", "O6")
-    if own := d.get("agent of its own"):
-        x = own.get("right references per turn")
-        L += ["", "## An agent of its own, without tools, with the skill's text in AGENTS.md (new seeds)", "", f"- O7 ({own['O7']}): right references per turn, minus those of the skill's second version: "
-              + (f"{x['a']:.1%} against {x['b']:.1%}, {100 * x['diff']:+.1f} points [{100 * x['ci'][0]:.1f}, {100 * x['ci'][1]:.1f}]." if x else "the second version is not finished.")] + section(own, "usable references", "O8")
+    if three := d.get("third version"):
+        x = three.get("right references per turn")
+        L += ["", "## Third version: one more sentence in the skill asks for plain steps (new seeds)", "", f"- O7 ({three['O7']}): right references per turn, minus those of the second version: "
+              + (f"{x['a']:.1%} against {x['b']:.1%}, {100 * x['diff']:+.1f} points [{100 * x['ci'][0]:.1f}, {100 * x['ci'][1]:.1f}]." if x else "the second version is not finished.")] + section(three, "usable references", "O8")
     return "\n".join(L) + "\n"
 
 

@@ -1,0 +1,46 @@
+// OpenClaw configuration for the agents that check in the run with two agents (run_team.py, pinned openclaw@2026.12.11).
+// As openclaw-local-skill.json5: the agent can read its workspace and load one skill from it, and nothing else. The only difference is that two models
+// can be named. Both are reached through an adapter on port 8081: likeliest_call.py for the 7B, no_tools_adapter.py for DeepSeek.
+{
+  agents: {
+    defaults: {
+      workspace: "WORKSPACE_DIR",
+      model: { primary: "fyp-llamacpp/qwen2.5-coder-7b-instruct-q4km" },
+      models: { "fyp-llamacpp/qwen2.5-coder-7b-instruct-q4km": { params: { temperature: 0.7, maxTokens: 1536 } } },
+      sandbox: { mode: "off" },
+      skills: ["diffref-oracle"],
+    },
+  },
+  models: {
+    mode: "replace",
+    providers: {
+      "fyp-llamacpp": {
+        baseUrl: "http://127.0.0.1:8081/v1",
+        apiKey: "llamacpp-no-key",
+        api: "openai-completions",
+        timeoutSeconds: 600,
+        models: [{
+          id: "qwen2.5-coder-7b-instruct-q4km",
+          name: "Qwen2.5-Coder-7B-Instruct q4_k_m (llama-server behind likeliest_call.py)",
+          contextWindow: 16384, maxTokens: 3072,
+          compat: { supportsTools: true },
+        }, {
+          id: "deepseek-coder-v2-lite-instruct-q4km",
+          name: "DeepSeek-Coder-V2-Lite-Instruct q4_k_m (llama-server behind no_tools_adapter.py)",
+          contextWindow: 16384, maxTokens: 3072,
+          compat: { supportsTools: true },
+        }],
+      },
+    },
+  },
+  tools: {
+    toolSearch: false,
+    profile: "coding",
+    allow: ["read"],
+    deny: ["group:runtime", "group:web", "group:ui", "group:automation", "group:sessions", "group:nodes",
+           "group:media", "group:plugins", "write", "edit", "apply_patch", "sessions_spawn", "sessions_send"],
+    fs: { workspaceOnly: true },
+    exec: { security: "deny" },
+    elevated: { enabled: false },
+  },
+}

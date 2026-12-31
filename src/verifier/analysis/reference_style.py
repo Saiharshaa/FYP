@@ -29,13 +29,13 @@ RUNS = {  # name: (run with the references, strategy, and the file with the chec
     "7B, OpenClaw after the skill is loaded, plain steps asked for, pilot": ("gen-pilot-mac-x7b-openclaw-steps", "diffref-openclaw-skill"),
     "7B, OpenClaw agent with AGENTS.md, pilot": ("gen-pilot-mac-x7b-openclaw-agent-awake", "diffref-openclaw-agent"),  # the first run, with the turns asked again that were lost while the Mac slept
     "7B, OpenClaw agent with AGENTS.md, pilot, first run": ("gen-pilot-mac-x7b-openclaw-agent", "diffref-openclaw-agent"),
-    "7B, OpenClaw agent with AGENTS.md, held-out": ("gen-heldout-mac-x7b-openclaw-agent", "diffref-openclaw-agent"),
+    "7B, OpenClaw skill, third version, held-out": ("gen-heldout-mac-x7b-openclaw-steps", "diffref-openclaw-skill"),
 }
 PAIR = ("7B, harness, held-out", "7B, OpenClaw skill, held-out")
 COMPARE = [("7B, OpenClaw agent with AGENTS.md, pilot", "7B, OpenClaw after the skill is loaded, pilot"), ("7B, OpenClaw agent with AGENTS.md, pilot, first run", "7B, OpenClaw after the skill is loaded, pilot"),
            ("7B, OpenClaw agent with AGENTS.md, pilot", "7B, harness, pilot"),
-           ("7B, OpenClaw after the skill is loaded, plain steps asked for, pilot", "7B, OpenClaw after the skill is loaded, pilot"), ("7B, OpenClaw after the skill is loaded, pilot", "7B, harness, pilot"),
-           ("7B, OpenClaw agent with AGENTS.md, held-out", "7B, OpenClaw skill, second version, held-out"), ("7B, OpenClaw agent with AGENTS.md, held-out", "7B, harness, held-out")]
+           ("7B, OpenClaw after the skill is loaded, plain steps asked for, pilot", "7B, OpenClaw after the skill is loaded, pilot"), ("7B, OpenClaw after the skill is loaded, plain steps asked for, pilot", "7B, harness, pilot"), ("7B, OpenClaw after the skill is loaded, pilot", "7B, harness, pilot"),
+           ("7B, OpenClaw skill, third version, held-out", "7B, OpenClaw skill, second version, held-out"), ("7B, OpenClaw skill, third version, held-out", "7B, harness, held-out")]
 
 
 def statements(response: str) -> int | None:

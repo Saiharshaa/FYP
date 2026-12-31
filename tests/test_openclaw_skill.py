@@ -77,17 +77,16 @@ def later(results, gen, run, shift, change=lambda x: x):
     shutil.copy(results / oc.RUN / "verify_meta.json", results / run)
 
 
-def test_the_agent_of_its_own_has_nothing_to_load_and_is_compared_with_the_second_version(results):
-    def agent(x):  # no tools, its own strategy, and a right reference in every turn
-        x = {**x, "strategy": oc.AGENT} if x.get("strategy") == oc.SKILL else x
-        return {**x, **({"tools": None} if "tools" in x else {}), **({"canonical_accepted": True} if "canonical_accepted" in x else {})}
-    later(results, oc.GEN3, oc.RUN3, 6, agent)
-    d = oc.build(str(results)); own = d["agent of its own"]
+def test_the_third_version_is_compared_with_the_second_one(results):
+    def better(x):  # the skill was loaded and the reference is right in every turn
+        return {**x, **({"tools": {"calls": 1, "tools": ["skills_read"], "failures": 0}} if "tools" in x else {}), **({"canonical_accepted": True} if "canonical_accepted" in x else {})}
+    later(results, oc.GEN3, oc.RUN3, 6, better)
+    d = oc.build(str(results)); own = d["third version"]
     assert own["O7"] == "open" and "the second version is not finished" in oc.markdown(d) and own["turns"]["loaded"] == own["turns"]["turns"] == 12 and "O5" not in own
     assert own["O8"] == d["O4"] and own["skill_vs_asked"] == d["skill_vs_asked"] and list(own["by_seed"]) == oc.LAST3
     later(results, oc.GEN2, oc.RUN2, 3)
-    d = oc.build(str(results)); x = d["agent of its own"]["right references per turn"]
-    assert (x["a"], x["b"], x["diff"], x["turns"]) == (1, 0.5, 0.5, [12, 12]) and d["agent of its own"]["O7"] == ("confirmed" if x["ci"][0] > 0 else "not confirmed") and "O7 (" in oc.markdown(d)
+    d = oc.build(str(results)); x = d["third version"]["right references per turn"]
+    assert (x["a"], x["b"], x["diff"], x["turns"]) == (1, 0.5, 0.5, [12, 12]) and d["third version"]["O7"] == ("confirmed" if x["ci"][0] > 0 else "not confirmed") and "O7 (" in oc.markdown(d)
 
 
 def test_the_runner_asks_each_problem_or_each_candidate_once_per_seed():

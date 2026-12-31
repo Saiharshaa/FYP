@@ -34,7 +34,7 @@ Candidate code never runs on the Mac (the sandbox refuses on macOS).
 | `openclaw_skill_v2_chain.sh` | its second version, in which the call that loads the skill is not sampled (`openclaw/likeliest_call.py`), O5–O6 |
 | `openclaw_agent_pilot_chain.sh`, `openclaw_agent_pilot_again_chain.sh` | Pilot check of two repairs of the skill, whole replies on the 40 pilot problems, seeds 0-2; then again the turns that were broken off when the Mac slept |
 | `lib_sleep.sh` | `ask`: repeats the turns that `openclaw/lost_turns.py` finds broken off by the Mac's sleep, by its power log |
-| `openclaw_agent_chain.sh` | Third set-up for the 7B in OpenClaw: a verifier agent of its own, without tools, whose `AGENTS.md` holds the skill's instructions. Held-out problems, seeds 6-8 |
+| `openclaw_steps_chain.sh` | Third version of the skill with the 7B in OpenClaw: one more sentence asks for plain steps. Held-out problems, new seeds 6-8 (O7, O8). Starts only once O7 is registered |
 | `team_chain.sh pilot`, `he` | Agents that write and agents that check in OpenClaw (O9): the 7B and DeepSeek write, the printed examples and both models' references check, and a rejected answer is asked again at most twice |
 | `openclaw_strategies_chain.sh skill`, `agent` | The harness's other strategies in OpenClaw with the 7B, as skills or as agents of their own, on the 40 pilot problems (exploratory) |
 | `slots_chain.sh` | Two minutes before the OpenClaw runs: how many requests at once pay on this Mac, for each of the two models |

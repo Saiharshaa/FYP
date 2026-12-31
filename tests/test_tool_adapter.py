@@ -121,3 +121,37 @@ def test_the_second_version_samples_every_other_reply(monkeypatch, messages):
 
 def test_the_registered_start_is_unchanged():
     assert ad.START == '{"name": "'
+
+
+def test_for_a_model_without_tools_the_adapter_loads_the_skill_and_passes_its_text_on(monkeypatch):
+    monkeypatch.syspath_prepend(str(Path(__file__).parents[1] / "openclaw"))
+    import no_tools_adapter as nt
+    named = {"role": "user", "content": [{"type": "text", "text": f"[Tue] {ad.NAMED} Read each skill's SKILL.md before acting:\n- diffref-oracle\n\nUser request:\n/diffref-oracle Function name: f\n- not-a-skill"}]}
+    first = {"model": "m", "messages": [{"role": "system", "content": "s"}, named, {"role": "user", "content": "note"}], "tools": [{"type": "function", "function": {"name": "skills_read"}}], "tool_choice": "auto", "seed": 5}
+    assert nt.skill_due(first)
+    made = nt.load_skill(first)["choices"][0]
+    calls = made["message"]["tool_calls"]
+    assert [(c["function"]["name"], json.loads(c["function"]["arguments"])) for c in calls] == [("skills_read", {"name": "diffref-oracle"})] and made["finish_reason"] == "tool_calls"
+    assert json.loads(nt.as_stream(nt.load_skill(first)).split(b"\n\n")[0][6:])["choices"][0]["delta"]["tool_calls"][0]["index"] == 0
+    later = {**first, "messages": first["messages"] + [{"role": "assistant", "content": "", "tool_calls": calls}, {"role": "tool", "tool_call_id": calls[0]["id"], "content": "the skill's text"}]}
+    q = nt.plain(later)
+    assert not nt.skill_due(later) and [m["role"] for m in q["messages"]] == ["system", "user", "user", "user"] and q["messages"][-1]["content"] == "the skill's text" and q["seed"] == 5
+    assert "tools" not in q and "tool_choice" not in q and all(set(m) == {"role", "content"} and isinstance(m["content"], str) for m in q["messages"])
+
+
+def test_the_model_without_tools_is_asked_only_once_the_skill_is_there(monkeypatch):
+    monkeypatch.syspath_prepend(str(Path(__file__).parents[1] / "openclaw"))
+    import no_tools_adapter as nt
+    monkeypatch.setattr(ad, "handler", nt.handler)
+    answered = [NAMED, {"role": "assistant", "content": "", "tool_calls": [{"id": "a"}]}, {"role": "tool", "content": "text of the skill"}]
+    seen, events = ask(messages=answered)
+    assert [m["role"] for m in seen["messages"]] == ["user", "user"] and "tools" not in seen and events[0]["choices"][0]["delta"]["content"] == json.dumps(READ)
+    with pytest.raises(IndexError):  # the first request of a turn never reaches the model
+        ask(messages=[NAMED])
+
+
+def test_the_third_version_differs_from_the_first_by_one_sentence():
+    folder = Path(__file__).parents[1] / "openclaw"
+    old, new = ((folder / w / "skills/diffref-oracle/SKILL.md").read_text() for w in ("workspace-local", "workspace-steps"))
+    sentence = " Write it in plain steps with loops and named variables, not as a single expression."
+    assert new.replace(sentence, "") == old != new and new.count(sentence) == 1 and (folder / "workspace-local/AGENTS.md").read_bytes() == (folder / "workspace-steps/AGENTS.md").read_bytes()

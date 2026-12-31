@@ -3261,3 +3261,54 @@ Reciting, the 14B's cut-offs and DeepSeek's seeds keep one request at a time.
 **The agents' run now refuses to start** as long as O9 is not in the register's code.
 
 The queue is waiting for another job of mine on this Mac that uses the graphics chip.
+
+## 2026-12-31 (00:25): RESULT of the pilot check: the skill with one more sentence passes, the agent of its own does not
+
+**The rule** is the one of 30 December, 18:31, written before any of these references was executed. All four runs were scored by GitHub before I opened one (`verifier.analysis.reference_style`, 40 pilot problems, seeds 0 to 2, 120 turns each).
+
+| | right references out of all turns | minus A, points | could be read | right, of these |
+|---|---|---|---|---|
+| A, the loaded skill as it is | 62% |  | 118 | 64% [52, 75] |
+| H, the skill with one more sentence that asks for plain steps | 73% | +11 [1, 22] | 118 | 75% [63, 85] |
+| K, an agent of its own with the skill's words in `AGENTS.md` | 66% | +3 [-10, 17] | 93 | 85% [75, 94] |
+| K, first run, with the 7 turns that the Mac's sleep broke off | 60% | -2 [-17, 12] | 86 | 84% [73, 93] |
+| harness, for comparison | 80% |  | 119 | 81% [70, 90] |
+
+**Decision.** Only H has an interval above zero, so H becomes the third version. K's first run would have led to the same decision. Against the harness it has 7 points less [-17, 3], and A has 18 less [-30, -5].
+
+**Why K fails.** Its references are the best of the three when they can be used. But in 24 of 120 replies the 7B gave the function the name from the task and not the name `reference`, although the instructions forbid it, and such a reply cannot be used. (Three more replies reached the length limit.) The two repairs help against different faults. I do not combine them now: the rule allows one third version, and it was tested as it is.
+
+**A limit of this check.** H and A were asked with a recorded request, as it stands after the skill was loaded. K ran end to end. The third version runs end to end.
+
+## 2026-12-31 (00:26): PRE-REGISTRATION: the OpenClaw skill with the 7B, third version (O7, O8)
+
+**State when this is written.** No turn of the third version on a held-out problem exists. The second version (O5, O6) has not been run. Of the agent without the skill 4 of 1,230 turns are saved.
+
+**What is changed.** One sentence in the skill, after "Do not repeat the docstring.": "Write it in plain steps with loops and named variables, not as a single expression." (`openclaw/workspace-steps`). The call that loads the skill is the model's likeliest one, as in the second version. Everything else is the same: settings, `AGENTS.md`, message, limits.
+
+**Design** (`openclaw/run_steps.py`, `scripts/chains/openclaw_steps_chain.sh`). The 123 held-out problems with the new seeds 6, 7 and 8: 369 turns. Turns that the Mac's sleep breaks off are asked again, and their number is reported. Every other error counts as a failure.
+
+**Predictions** (`verifier.analysis.openclaw_skill`). With them the register has 51 predictions with a direction.
+
+- **O7:** a turn gives a right reference more often than a turn of the second version (seeds 3 to 5). Every turn counts, and an unusable reply is not right. Decided by the 95% bootstrap interval over the problems.
+- **O8:** a higher MCC than the same model has in OpenClaw when it is only asked for a verdict (seed 0). The other side is the one of O4 and O6.
+
+**Expected.** On the pilot problems the sentence brought 11 points. If it brings as much here, O7 holds with a chance of about 90%. O8 is open. The first version had an MCC of 0.58 where it was loaded, the harness's reading has 0.53, and the third version may reach about 0.65. A gain of 0.1 would be seen in perhaps six of ten cases.
+
+**What will be said.** The first version is reported first and in full, then the second, then this one. If O7 holds: with a small model the wording of a skill matters, and one sentence about the form of the answer gives more right references. If O7 fails: what helped on the pilot problems did not carry over. If O8 holds: the skill helps this model inside OpenClaw. If O8 fails: no gain inside OpenClaw is shown.
+
+**Weak points.** This is the third version on the same 123 problems. It was chosen on the 40 pilot problems, but the first version's results on the held-out problems were known when the sentence was written. The seeds are new, the problems are not.
+
+## 2026-12-31 (00:27): CHANGE before any answer of the two agents exists: the checkers load the third version of the skill, and DeepSeek needs an adapter of its own
+
+By the entry of 30 December, 19:06, the verifier of the two agents' run is the version that wins the pilot check. That is now the skill with the added sentence, for both models. The entry of 21:51 let the rehearsal use the agent of its own (K), because the result was not known yet. It is known now and the rehearsal has not started, so the rehearsal uses the winner as well.
+
+**A problem with DeepSeek.** Its chat template has a place for system, user and assistant messages only. I gave this template to the model server with OpenClaw's recorded request and looked at the text that a model would get (`/apply-template`, no model was asked). The list of tools is missing, and after the skill has been loaded, the skill's text is missing too. The server gives no warning. So DeepSeek could never work with a skill.
+
+**What is done about it** (`openclaw/no_tools_adapter.py`). For DeepSeek the adapter makes the call that loads the named skill, without asking the model, and passes the skill's text on as a message of the user. OpenClaw still runs the call. On the pilot problems it made no difference for the 7B whether the tool or the user brings the text (I against A, 18:51). The 7B loads the skill itself.
+
+**What stays.** The writers have no tools and their own instructions. All agents get the same problem. DeepSeek gets 3,072 tokens as a checker. The 7B's references are those of the third version's registered run (seeds 6 to 8), in the rehearsal those of the pilot check (H, seed 0). DeepSeek's requests are longer with the skill, so its context goes from 6,144 to 7,168 tokens.
+
+**What it means for O9.** Each model is once the checker of its own programs and once of the other's. So a difference between the two checkers, also one that comes from the adapter, cancels out in the main number.
+
+**The packaged strategies** (entry of 00:01): the skill did better in the pilot check, so the skills run first and the agents of their own second.

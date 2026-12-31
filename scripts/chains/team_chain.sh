@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Agents that write and agents that check in OpenClaw (O9; src/verifier/harness/team.py). The 7B and DeepSeek write, the printed examples and the saved
 # references of both check, and a rejected answer is asked again, at most twice. While GitHub checks one writer's answers, the other one writes.
-#   team_chain.sh pilot    the rehearsal: 40 pilot problems, one start (the 7B's references come from openclaw_agent_pilot_chain.sh), about 1 h
-#   team_chain.sh he       the 123 held-out problems, three starts (the 7B's references come from openclaw_agent_chain.sh), about 5 h
-# Needs 12 GB for DeepSeek. Saved answers and finished GitHub runs are skipped, so it can be started again at any time. Model-written code runs in CI only.
+#   team_chain.sh pilot    the rehearsal: 40 pilot problems, one start (the 7B's references come from openclaw_agent_pilot_chain.sh)
+#   team_chain.sh he       the 123 held-out problems, three starts (the 7B's references come from openclaw_steps_chain.sh)
+# DeepSeek's chat format has no place for tools, so openclaw/no_tools_adapter.py loads the skill for it. Needs 12 GB for DeepSeek. Saved answers and finished GitHub runs are skipped, so it can be started again at any time. Model-written code runs in CI only.
 set -euo pipefail
 cd /Users/saiharshav/FYP/.claude/worktrees/mac-7b-verifier
 PY=.venv/bin/python
@@ -21,7 +21,7 @@ there() { git ls-remote --exit-code origin "refs/heads/$1" >/dev/null; }
 serve() {  # serve MODEL, with as many turns at once as slots_chain.sh found best (DeepSeek at most two: a turn's context takes five times as much memory)
   case $1 in
     x7b) export FILE=qwen2.5-coder-7b-instruct-q4_k_m.gguf ALIAS=qwen2.5-coder-7b-instruct-q4km SLOTS=$(cat results/slots/x7b 2>/dev/null || echo 4); CTX=$((SLOTS * 8192)) JOBS=$SLOTS ;;
-    xds) export FILE=DeepSeek-Coder-V2-Lite-Instruct-Q4_K_M.gguf ALIAS=deepseek-coder-v2-lite-instruct-q4km SLOTS=$(cat results/slots/xds 2>/dev/null || echo 1); CTX=$((SLOTS * 6144)) JOBS=$((SLOTS + 1)) ;;
+    xds) export FILE=DeepSeek-Coder-V2-Lite-Instruct-Q4_K_M.gguf ALIAS=deepseek-coder-v2-lite-instruct-q4km SLOTS=$(cat results/slots/xds 2>/dev/null || echo 1); CTX=$((SLOTS * 7168)) JOBS=$((SLOTS + 1)) ;;
   esac
   export SLOTS CTX
   if ! curl -fs http://127.0.0.1:8080/v1/models 2>/dev/null | grep -q "\"$ALIAS\""; then
@@ -68,10 +68,14 @@ check() {  # check MODEL ROUND: labels, then the two steps with both checkers
 
 if [ -s "reports/team/$KEY.json" ]; then say "finished before"; exit 0; fi
 if [ "$KEY" = he ] && ! grep -q '"O9"' src/verifier/analysis/multiplicity.py; then say "O9 is not registered yet, so this run does not start"; exit 1; fi
-R=refs-team-$KEY; DS=gen-$S-mac-xds-openclaw-agent
-trap 'bash scripts/serve_mac.sh stop >/dev/null 2>&1 || true' EXIT
+R=refs-team-$KEY; DS=gen-$S-mac-xds-openclaw-steps
+trap 'kill ${ADAPTER:-} 2>/dev/null || true; bash scripts/serve_mac.sh stop >/dev/null 2>&1 || true' EXIT
 if ! $PY -m verifier.harness.team references "$KEY" >/dev/null 2>&1; then
-  say "DeepSeek's references"; serve xds; ask "$DS" $PY openclaw/run_team.py "$DS" --jobs $JOBS --timeout 1200
+  say "DeepSeek's references"; serve xds; mkdir -p "results/$DS"
+  $PY openclaw/no_tools_adapter.py --log "results/$DS/adapter.jsonl" & ADAPTER=$!
+  sleep 2
+  ask "$DS" $PY openclaw/run_team.py "$DS" --jobs $JOBS --timeout 1200
+  kill $ADAPTER 2>/dev/null || true
   $PY -m verifier.harness.team references "$KEY"  # stops here if a reference is missing, the 7B's included
 fi
 send "gen-examples-$R" "$R"

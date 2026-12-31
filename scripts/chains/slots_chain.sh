@@ -14,4 +14,4 @@ one() {  # one NAME FILE ALIAS CONTEXT-PER-SLOT SLOTS TOKENS WIDTH ...
 }
 trap 'bash scripts/serve_mac.sh stop >/dev/null 2>&1 || true' EXIT
 one x7b qwen2.5-coder-7b-instruct-q4_k_m.gguf qwen2.5-coder-7b-instruct-q4km 8192 8 90 4 6 8
-if ~/mem-watch/memwatch.sh room 14 | grep -q YES; then one xds DeepSeek-Coder-V2-Lite-Instruct-Q4_K_M.gguf deepseek-coder-v2-lite-instruct-q4km 6144 2 150 1 2; else echo "no room for two slots of DeepSeek"; fi
+if ~/mem-watch/memwatch.sh room 15 | grep -q YES; then one xds DeepSeek-Coder-V2-Lite-Instruct-Q4_K_M.gguf deepseek-coder-v2-lite-instruct-q4km 7168 2 150 1 2; else echo "no room for two slots of DeepSeek"; fi

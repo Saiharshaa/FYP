@@ -1,9 +1,8 @@
 """Agents in OpenClaw work on the same problem: a writer writes a program, and a checker writes a reference to compare it with.
 
 Two models take both roles, Qwen 7B and DeepSeek. So every writer is checked by an agent of its own model, as in many published systems, and by an agent of
-the other model. All agents get the same message, the problem. The writers differ from the checkers only in their standing instructions
-(openclaw/workspace-coder and openclaw/workspace-agent). They have no tools, and none sees what another wrote. This script passes the messages and checks
-every answer in two steps:
+the other model. All agents get the same problem. The writers have their instructions in AGENTS.md (openclaw/workspace-coder), the checkers load the verifier
+skill in its third version (openclaw/workspace-steps). None of them sees what another wrote. This script passes the messages and checks every answer in two steps:
 
     1. it must pass the examples printed in the problem
     2. it must agree with the checker's reference on the checker's inputs, but only if the reference passes the examples itself
@@ -31,10 +30,10 @@ from pathlib import Path
 
 from verifier.strategies.exec_based import extract_code
 
-ROUNDS, REFERENCE = 3, "diffref-openclaw-agent"
+ROUNDS, REFERENCE = 3, "diffref-openclaw-skill"
 MODELS = {"x7b": "qwen2.5-coder-7b-instruct-q4km", "xds": "deepseek-coder-v2-lite-instruct-q4km"}
-SETS = {"pilot": {"corpus": "pilot-mac-q15b", "config": "configs/pilot_local.toml", "references": "gen-pilot-mac-{}-openclaw-agent", "seeds": [0]},  # a rehearsal: one start per problem
-        "he": {"corpus": "heldout-mac-q15b", "config": "configs/heldout_local.toml", "references": "gen-heldout-mac-{}-openclaw-agent", "seeds": [6, 7, 8]}}  # one seed per start
+SETS = {"pilot": {"corpus": "pilot-mac-q15b", "config": "configs/pilot_local.toml", "references": "gen-pilot-mac-{}-openclaw-steps", "seeds": [0]},  # a rehearsal: one start per problem
+        "he": {"corpus": "heldout-mac-q15b", "config": "configs/heldout_local.toml", "references": "gen-heldout-mac-{}-openclaw-steps", "seeds": [6, 7, 8]}}  # one seed per start
 WAYS = {  # when an answer is accepted, given the outcomes of its checks
     "writer alone": lambda c: True,
     "examples": lambda c: c["examples"],
