@@ -168,7 +168,8 @@ def right_per_turn(gen: str) -> dict[str, list[int]]:
 def agents(key: str = "he", seeds: tuple = (6, 7, 8), corpus: str = "heldout-mac-q15b", rounds: int = 3) -> tuple[dict, dict]:
     """O9: problem -> for every pair (writer, checker): stopped, wrong first answers met. O10: problem -> [starts, a half per writer, that end with a wrong
     accepted answer if the other model checks as well, the same with the examples alone]. A start gets the reference with its own number, O9 uses all of them.
-    With rounds=1 only the first answers are read (the rehearsal), and the second part stays empty."""
+    With rounds=1 only the first answers are read (the rehearsal), and the second part stays empty.
+    An answer passes the examples only if it also does so without the problem's import lines (amended before the run)."""
     rows = lambda name, file="exec_records.jsonl": [json.loads(x) for x in open(R / name / file)] if (R / name / file).exists() else []
     if not (R / f"team-xds-{key}-r{rounds - 1}" / "corpus.jsonl").exists() or not (R / f"team-x7b-{key}-r{rounds - 1}" / "corpus.jsonl").exists():
         raise FileNotFoundError("the agents have not finished")
@@ -179,7 +180,9 @@ def agents(key: str = "he", seeds: tuple = (6, 7, 8), corpus: str = "heldout-mac
         path = defaultdict(list)  # (problem, start) -> for every answer: right, passes the examples, rejected by the other model's reference
         for r in range(rounds):
             run = f"team-{w}-{key}-r{r}"
-            passed = {(d["problem_id"], d["candidate_id"]) for d in rows(f"gen-examples-{run}") if d["verdict"] is True}
+            if rows(f"gen-examples-{run}") and not rows(f"gen-examples-asis-{run}"):
+                raise FileNotFoundError("the examples have not been run again without the problem's import lines")
+            passed = set.intersection(*({(d["problem_id"], d["candidate_id"]) for d in rows(name) if d["verdict"] is True} for name in (f"gen-examples-{run}", f"gen-examples-asis-{run}")))
             no = {(m, d["problem_id"], d["candidate_id"], d["seed"]) for m, v in AGENTS.items() for d in rows(f"gen-{run}-{v}") if d["verdict"] is False}
             stops = lambda m, p, c, s: (m, p, c, s) in no and (p not in with_examples or (p, f"{AGENTS[m]}-s{s}") in honest)
             for c in rows(run, "corpus.jsonl"):

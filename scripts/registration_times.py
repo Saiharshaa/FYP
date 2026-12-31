@@ -53,7 +53,7 @@ REGISTER = [
     ("O4", ["5572821"], None, "Open."),
     ("O5, O6", ["aea7750"], None, "Open."),
     ("O7, O8", ["ca43313"], "exec-ocskill/gen-heldout-mac-x7b-openclaw-steps", "Open: the runs of the version it is compared with are not finished."),
-    ("O9, O10", ["514d834"], None, "Open."),
+    ("O9, O10", ["514d834", "b740be0"], None, "Open. The second commit amends the first step, before a writer had answered."),
     ("O11, O12", ["5535472"], None, "Open."),
     ("W2", ["2b81ac8"], None, "Open."),
 ]

@@ -10,6 +10,8 @@ What is the user handed at the end? A start ends with an answer that was accepte
 O10 (held-out problems): the share of starts that end with a wrong answer that was accepted is lower when the other model checks as well than with the
 printed examples alone, averaged over the two writers. Everything else is descriptive.
 
+Both were amended before a writer had answered: a program must pass the examples as it stands (team_as_it_stands). This module keeps them as first registered.
+
     python -m verifier.analysis.team he --out reports/team
     python -m verifier.analysis.team pilot                      # the rehearsal on the 40 pilot problems, not a test
 """
@@ -73,7 +75,8 @@ def ends(h: dict[tuple[str, int], list[dict]]) -> dict[str, dict[str, np.ndarray
     return {way: {name: np.array([np.mean([value(e) for (q, _), e in path.items() if q == p]) for p in problems], float) for name, value in ENDS.items()} for way, path in paths.items()}
 
 
-def build(key: str, results: str = "results") -> dict:
+def build(key: str, results: str = "results", judged=judged, history=history) -> dict:
+    """judged, history: how the saved checks are read. team_as_it_stands hands over its own, with the amended first step."""
     from verifier.analysis.statement_examples import rates  # here, because it imports the register's module, which imports this one
     root = Path(results)
     runs = {w: history(root, w, key) for w in MODELS}

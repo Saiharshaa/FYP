@@ -35,6 +35,6 @@ All times are UTC, in 2026, and come from GitHub's own clock: the push that firs
 | O4 | 5572821 | 29 Dec 06:03:14 | - | - | Open. |
 | O5, O6 | aea7750 | 30 Dec 22:50:01 | - | - | Open. |
 | O7, O8 | ca43313 | 31 Dec 05:26:39 | [31 Dec 07:44:22](https://github.com/Saiharshaa/FYP/actions/runs/52925687755) | 2 h | Open: the runs of the version it is compared with are not finished. |
-| O9, O10 | 514d834 | 31 Dec 06:43:34 | - | - | Open. |
+| O9, O10 | 514d834, b740be0 | 31 Dec 09:07:10 | - | - | Open. The second commit amends the first step, before a writer had answered. |
 | O11, O12 | 5535472 | 31 Dec 08:16:14 | - | - | Open. |
 | W2 | 2b81ac8 | 31 Dec 00:17:30 | - | - | Open. |

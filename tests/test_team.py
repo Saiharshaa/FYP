@@ -3,7 +3,7 @@ import json
 
 import pytest
 
-from verifier.analysis import team as an
+from verifier.analysis import team as an, team_as_it_stands as asis
 from verifier.harness import team as tm
 
 N = 6  # problems; the last one has no example in its statement
@@ -170,3 +170,58 @@ def test_all_agents_get_the_same_problem(tmp_path, monkeypatch):
     assert rules(checks) == rules((runner.HERE / "openclaw-local-skill.json5").read_text())  # a checker may do what the 7B may do in the registered tests
     last = [(runner.HERE / f"workspace-{x}" / "AGENTS.md").read_text().splitlines()[-1] for x in ("coder", "steps")]
     assert last[0] == last[1] and "reference" not in (runner.HERE / "workspace-coder" / "AGENTS.md").read_text()
+
+
+def again(root, forgot):
+    """The examples once more without the problem's import lines. forgot: (writer, round, problem, start) of the answers that need them."""
+    for w in tm.MODELS:
+        for r in range(tm.ROUNDS):
+            run = tm.run_name(w, "he", r)
+            rows = [json.loads(x) for x in (root / f"gen-examples-{run}" / "exec_records.jsonl").read_text().splitlines()]
+            write(root / f"gen-examples-asis-{run}" / "exec_records.jsonl", [{**x, "verdict": x["verdict"] and (w, r, x["problem_id"], x["candidate_id"]) not in forgot} for x in rows])
+
+
+def test_a_program_that_forgot_an_import_does_not_pass_the_examples(tmp_path):
+    root = world(tmp_path)
+    again(root, {("x7b", 0, PID(3), "s0")})
+    d = asis.build("he", str(root)); f = d["first answers"]
+    assert f["counts"]["wrong, pass the examples"] == [[6, 6], [9, 9]] and f["counts"]["stopped"] == [[0, 4], [6, 0]]  # one program less of the 7B
+    assert d["answers that need the problem's imports, by round"] == {"7B": [{"answers": 1, "problems": 1}, *[{"answers": 0, "problems": 0}] * 2], "DeepSeek": [{"answers": 0, "problems": 0}] * 3}
+    assert d["as first registered"] == an.build("he", str(root)) and d["as first registered"]["first answers"]["counts"]["wrong, pass the examples"] == [[9, 9], [9, 9]]
+    one = lambda x: x["writers"]["7B"]["ways"]["examples"]["answers"]["value"]
+    assert one(d) - one(d["as first registered"]) == pytest.approx(1 / 18)  # the examples send it back, and the next answer is the one that counts
+    text = asis.markdown(d, "he")
+    assert "pass the examples only with them, by round: 7B 1, 0, 0; DeepSeek 0, 0, 0." in text and "| stopped, same minus other model (O9) | -66.7 " in text
+
+
+def test_the_amended_step_needs_its_own_run_and_never_fails_a_right_answer(tmp_path):
+    root = world(tmp_path)
+    with pytest.raises(FileNotFoundError):
+        asis.build("he", str(root))
+    again(root, {("xds", 0, PID(0), "s1")})  # a right answer cannot need the imports, since the hidden tests do not add them
+    with pytest.raises(ValueError, match="right, but it does not run|a round is missing"):
+        asis.build("he", str(root))
+    f = root / "gen-examples-asis-team-x7b-he-r0" / "exec_records.jsonl"
+    f.write_text("".join(f.read_text().splitlines(keepends=True)[1:]))
+    with pytest.raises(ValueError, match="not run again on these answers"):
+        asis.judged(root, "x7b", "he", 0)
+
+
+def test_the_examples_are_run_again_with_the_check_that_adds_nothing(tmp_path):
+    d = tmp_path / "gen-examples-team-xds-he-r1"
+    write(d / "log.jsonl", [{"run_id": d.name, "problem_id": PID(3), "response": "```python\nassert f(1) == 1\n```"}])
+    (d / "verify_meta.json").write_text(json.dumps({"corpus_run": "team-xds-he-r1", "run_id": d.name})); (d / "verifier_config.txt").write_text("configs/examples.toml\n")
+    assert asis.prepare(tmp_path, "he") == ["team-xds-he-r1"]
+    new = tmp_path / "gen-examples-asis-team-xds-he-r1"
+    assert (new / "exec_args.txt").read_text() == "--strategies selftest\n" and json.loads((new / "verify_meta.json").read_text()) == {"corpus_run": "team-xds-he-r1", "run_id": new.name}
+    assert [json.loads(x)["run_id"] for x in (new / "log.jsonl").read_text().splitlines()] == [new.name] and (new / "verifier_config.txt").read_text() == "configs/examples.toml\n"
+
+
+@pytest.mark.parametrize("harness, status", [(1, "candidate_error"), (2, "ok")])
+def test_only_the_second_version_of_the_check_hides_a_missing_import(harness, status):
+    """The scripts themselves, on a snippet of our own."""
+    import subprocess
+    import sys
+    from verifier.strategies.exec_based import build_script, parse_result
+    code = build_script("selftest", "def f(x: List[int]) -> int:\n    return len(x)\n", "assert f([1]) == 1\n", "f", "@@n@@", harness=harness, imports="from typing import List")
+    assert parse_result(subprocess.run([sys.executable, "-I", "-c", code], capture_output=True, text=True, timeout=30).stdout, "@@n@@")["status"] == status

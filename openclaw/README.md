@@ -36,6 +36,10 @@ asked again, at most twice. Both models, the 7B and DeepSeek-Coder-V2-Lite, take
 token limit cuts it off. Such a list is closed after its last whole input, for both checkers. The rules are in `src/verifier/harness/team.py`, the whole run
 in `scripts/chains/team_chain.sh`, the analysis in `src/verifier/analysis/team.py`.
 
+The usual check of the examples gives every program the problem's import lines. A program that forgot one then passes the examples and fails everything
+else. This was found in the rehearsal. Before a writer had answered in the long run, the rule was changed: a program has to pass the examples as it stands
+(`src/verifier/analysis/team_as_it_stands.py`, `scripts/chains/team_as_it_stands_chain.sh`). The result by the first rule is reported next to it.
+
 ## Why there are adapters
 
 Small models do not call tools the way OpenClaw expects. Each adapter is a small server between the two and changes only what is listed.

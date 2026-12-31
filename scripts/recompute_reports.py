@@ -130,6 +130,8 @@ def tasks(o):
     for key, last in (("pilot", "team-xds-pilot-r2"), ("he", "team-xds-he-r2")):  # the two agents, once their last round is there
         if (Path("results") / last / "corpus.jsonl").exists():
             add("team", key, "--out", f"{o}/team")
+            if key == "he":
+                add("team_as_it_stands", key, "--out", f"{o}/team")
     add("repair_pipeline", "--out", f"{o}/repair-pipeline")
     add("multiplicity", "--out", f"{o}/multiplicity")
     add("late_checks", "--out", f"{o}/late-checks")

@@ -16,7 +16,7 @@ from pathlib import Path
 
 import numpy as np
 
-from verifier.analysis import openclaw_skill, reference_style, repair_pipeline, shared_mistakes, team
+from verifier.analysis import openclaw_skill, reference_style, repair_pipeline, shared_mistakes, team, team_as_it_stands
 from verifier.analysis.agreement import load as load_agreement
 from verifier.analysis.compare import load_items
 from verifier.analysis.fallback import NEW as FALLBACK_SET, SETS as FALLBACK_RUNS, load as load_fallback, rules as fallback_rules
@@ -188,12 +188,12 @@ def tests(results: str) -> dict[str, tuple[int, str, np.ndarray]]:
             raise ValueError("the two packages cover different problems")
         return 1, "mean pair", table({p: [a[p], b[p], 1] for p in a}, 3)[1]
 
-    def agents():  # the first answers of the agents, as W1
-        x = team.first_answers({w: team.judged(Path(results), w, "he", 0) for w in team.MODELS})
+    def agents():  # the first answers of the agents, as W1, with the first step as amended before the run
+        x = team.first_answers({w: team_as_it_stands.judged(Path(results), w, "he", 0) for w in team.MODELS})
         return -1, "same minus other", x[..., :2].reshape(len(x), -1)
 
     def handed_over():  # starts that end with a wrong accepted answer: the other model checks as well, then the examples alone
-        e = [team.ends(team.history(Path(results), w, "he")) for w in team.MODELS]
+        e = [team.ends(team_as_it_stands.history(Path(results), w, "he")) for w in team.MODELS]
         a, b = (np.mean([x[way]["wrong but accepted"] for x in e], axis=0) for way in ("other model checks", "examples"))
         return -1, "mean pair", table({i: [a[i], b[i], 1] for i in range(len(a))}, 3)[1]
 
