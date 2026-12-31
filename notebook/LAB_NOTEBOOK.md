@@ -3451,3 +3451,17 @@ The 369 turns with seeds 6 to 8 are finished and checked (`reports/openclaw-skil
 **A weak point.** This is the fourth set-up for the 7B in OpenClaw. The more set-ups are tried, the more likely one looks good by chance. Against that: each was chosen on other problems, each has predictions of its own, and all of them stay in the register and in the correction for the number of tests.
 
 Register: 65 entries, 55 with a direction, twelve of them open (N2, N3, O4 to O12, W2).
+
+## 2026-12-31 (03:18): PLAN (exploratory, before any number): a vote across different models
+
+**Why.** The approved plan has the strategy "majority vote across independent verifiers". So far one model voted with itself over three seeds. W1 shows that a model repeats its own mistakes, so a vote of different models should do better. A fresh reader of the report pointed this out. All verdicts are saved, so no model is asked.
+
+**Design** (`src/verifier/analysis/model_vote.py`). A candidate is accepted if at least two of three models accept it. No verdict counts as a reject. Two groups: the open models (7B, 14B, DeepSeek) on the 123 held-out and the 276 unused MBPP+ problems, and the Claude models (Haiku, Sonnet, Opus) on the held-out problems. Seed 0. Each group votes by reading (INCORRECT first; the open models also with CORRECT first), with its references, and with its checked references (the examples, then each model's reference if it passes them).
+
+**Main question.** Do the references of the three open models, voting together, have a higher MCC than those of the 7B alone, on each benchmark? 95% bootstrap over problems.
+
+**Also reported.** The vote against the best of its three members on the same problems (this favours the member, because it is picked afterwards), against the 7B's own vote over three seeds, and against the examples alone.
+
+**Expected.** By reference about +0.05 on both. By reading with INCORRECT first the vote of the open models should be poor on MBPP+, where DeepSeek rejects 85% of correct code. For Claude nothing clear, as there is little left to gain.
+
+**Second, smaller addition.** The advice "ignore a reference that fails an example" saves correct code and lets more bugs through. `checked_reference older` will also give the price of a missed bug, in needless rejections, above which it is cheaper to keep such a reference. By hand it is about 3, from the saved rates.
