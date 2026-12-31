@@ -3644,7 +3644,7 @@ How many first answers pass the examples only with the problem's import lines: 4
 
 **What nearly went wrong.** The figure and the tables that I had prepared used 'solved' for the right part of each bar. The three parts then added up to more than 100%, and the text would have said that the second agent costs nothing in right answers. A separate count from the raw files gives the numbers above.
 
-## 2026-12-31 (09:15): RESULT: with the 7B in OpenClaw, neither the first nor the third version of the skill clearly beats asking for a verdict (O4, O8 not confirmed)
+## 2026-12-31 (09:07): RESULT: with the 7B in OpenClaw, neither the first nor the third version of the skill clearly beats asking for a verdict (O4, O8 not confirmed)
 
 **What ran.** The same OpenClaw agent without the skill was asked for a verdict on each of the 1,230 candidates (seed 0, up to eight turns at once). It ended at 14:02 UTC. Every turn finished without an error and gave a verdict in the asked form. No turn used a tool. Four of the turns were older than the registration of O8, as noted there.
 
@@ -3666,3 +3666,34 @@ How many first answers pass the examples only with the problem's import lines: 4
 **Checks.** `scripts/independent_check.py` gives the same two estimates and intervals within 0.02. Its line for O4 stopped at first, because the two sides named the problems differently; that name is corrected, nothing else. A third count from the raw files alone gives 0.425 against 0.470.
 
 Register: 47 of the 55 predictions with a direction are decided: 31 confirmed, 15 not, P2 met on its estimate only. Holm keeps 20 of the 31. Open: N2, N3, O5, O6, O7, O11, O12, W2.
+
+## 2026-12-31 (11:49): RESULT: as an OpenClaw agent of its own, the 7B judges about as well as in the plain harness (O11 and O12 confirmed)
+
+**What ran.** 369 turns of the agent whose standing instructions (`AGENTS.md`) ask for the reference, 123 problems with the new seeds 9 to 11, between 14:03 and 15:07 UTC. No turn failed. The hashes of all registered files are the registered ones. The references ran on GitHub from 15:07 to 16:39 UTC. That took so long because of a few very slow references. One of them, for HumanEval/60, needed about 45 minutes by itself.
+
+| 7B on the 123 held-out problems | right references per turn | incorrect accepted | correct rejected | MCC |
+|---|---|---|---|---|
+| asked for a verdict in OpenClaw (seed 0) | | 31.8% | 21.2% | 0.470 |
+| skill, first version (seeds 0 to 2) | 36.0% | 7.9% | 51.6% | 0.425 |
+| skill, third version (seeds 6 to 8) | 64.5% | 20.4% | 20.3% | 0.585 |
+| **agent of its own (seeds 9 to 11)** | **75.9%** | **15.3%** | **12.4%** | **0.719** |
+| plain harness (seeds 0 to 2) | 80.8% | 16.0% | 9.3% | 0.750 |
+
+- **O11 is confirmed.** Right references per turn, the agent minus the third version of the skill: +11.4 points [4.9, 17.9]. If the task's function name is not accepted: +10.8 [4.3, 17.3].
+- **O12 is confirmed.** MCC, the agent minus the 7B asked for a verdict in OpenClaw: +0.250 [0.132, 0.364]. It accepts fewer wrong programs (-16.5 points [-24.3, -9.1]) and rejects fewer right ones (-8.8 [-17.1, -0.7]).
+- **What was announced for this case.** For this small model, standing instructions are a better package than a skill that is loaded on demand. The first version of the skill (O3) is still reported first and in full.
+
+**Without a prediction.**
+
+- Against the plain harness: MCC -0.030 [-0.100, 0.047], no clear difference. The agent still writes slightly fewer right references (-4.9 points [-9.8, -0.3]).
+- After the printed examples, the agent's checked reference adds +0.07 to the MCC of the examples alone [0.01, 0.14]. The harness's adds the same with its own three seeds, the first and the third version of the skill add nothing (-0.01 each). So the rule that the report recommends works inside OpenClaw with this model, in this package.
+
+**A correction to what I wrote about the function name.** On the pilot, 24 of 120 replies called the reference like the task. All 24 came from seed 1 (24 of its 40 turns), none from the seeds 0 and 2. On the held-out problems it was 3 of 369, all from seed 11. A seed repeats the same random numbers in every turn, so one unlucky number hits most turns of a run. The skill's first version failed to load for the same reason (seed 1 there, too). So this fault was mostly bad luck in one seed and not a habit of the model, and accepting the name changed almost nothing here.
+
+**Weak points.** This is the fourth set-up for the 7B in OpenClaw. All four were tested on the same 123 problems, each with new seeds and a prediction made before its run, and all four are reported. It was chosen on the pilot problems. One model, one benchmark, one version of OpenClaw.
+
+**Checks.** `scripts/independent_check.py` gives the same two estimates and intervals within 0.02. A third count from the raw files alone gives 0.719 against 0.470 and 280 against 238 right references of 369.
+
+Register: 49 of the 55 predictions with a direction are decided: 33 confirmed, 15 not, P2 met on its estimate only. Holm keeps 22 of the 33, O11 and O12 among them. Open: N2, N3, O5, O6, O7, W2.
+
+**The demo is online.** Sai agreed at 11:28 to put the corrected page and a 3-minute video on the public project page (`gh-pages`, commit 93bbfa2). Sai also agreed to delete the saved files of the four old LiveCodeBench test runs from GitHub, because they held that benchmark's problem text. They were compared byte by byte with the private copies first.

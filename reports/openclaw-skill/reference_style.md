@@ -15,6 +15,7 @@ Statements in the body of `reference`. Right: the official solution agrees with 
 | 7B, OpenClaw agent with AGENTS.md, pilot, first run | 86 | 5.5 | 23% [10, 38] of 86 | 85% [62, 100] of 20 | 83% [70, 95] of 66 | 84% [73, 93] of 86 | 86 and 72 of 120 |
 | 7B, OpenClaw agent with AGENTS.md, pilot, the task's function name accepted | 117 | 6 | 21% [9, 34] of 117 | 88% [67, 100] of 25 | 84% [73, 92] of 92 | 85% [76, 92] of 117 | 117 and 99 of 120 |
 | 7B, OpenClaw skill, third version, held-out | 365 | 5 | 6% [3, 9] of 365 | 38% [16, 65] of 21 | 67% [59, 74] of 344 | 65% [58, 72] of 365 | 355 and 238 of 369 |
+| 7B, OpenClaw agent with AGENTS.md, held-out | 355 | 5 | 23% [16, 31] of 355 | 81% [67, 92] of 83 | 78% [71, 85] of 272 | 79% [73, 85] of 355 | 344 and 280 of 369 |
 
 The same problem and seed: 7B, harness, held-out, then 7B, OpenClaw skill, held-out (seeds 0 and 2).
 
@@ -39,3 +40,5 @@ Right references out of all turns, an unusable reply counted as not right.
 | 7B, OpenClaw after the skill is loaded, plain steps asked for, pilot | 7B, harness, pilot | 73% | 80% | -7 points [-17, 3] |
 | 7B, OpenClaw after the skill is loaded, pilot | 7B, harness, pilot | 62% | 80% | -18 points [-30, -5] |
 | 7B, OpenClaw skill, third version, held-out | 7B, harness, held-out | 64% | 81% | -16 points [-22, -10] |
+| 7B, OpenClaw agent with AGENTS.md, held-out | 7B, OpenClaw skill, third version, held-out | 76% | 64% | +11 points [5, 18] |
+| 7B, OpenClaw agent with AGENTS.md, held-out | 7B, harness, held-out | 76% | 81% | -5 points [-10, -0] |

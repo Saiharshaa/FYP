@@ -170,11 +170,14 @@ def section(d: dict, share: str, gain: str) -> list[str]:
           f"- {gain} ({d[gain]}): MCC with the skill minus MCC without it, inside OpenClaw: " + (
               f"{d['skill_vs_asked']['mcc']['diff']:+.3f} [{d['skill_vs_asked']['mcc']['ci'][0]:.3f}, {d['skill_vs_asked']['mcc']['ci'][1]:.3f}]." if "skill_vs_asked" in d else "the run without the skill is not finished."), "",
           "| comparison (first minus second) | MCC | FAR | FRR | MCC difference [95% CI] |", "|---|---|---|---|---|", *comparisons(d)]
+    extra = t["loaded"] - sum(v["turns"]["loaded"] for v in d["by_seed"].values())  # the registered rule takes any tool call, the table only `skills_read`
     L += ["", "| seed | skill loaded | usable | right | MCC, skill / asked | difference [95% CI] |", "|---|---|---|---|---|---|"]
     for k, v in d["by_seed"].items():
         c = v.get("skill_vs_asked", {}).get("mcc")
         L.append(f"| {k} | {v['turns']['loaded']} of {v['turns']['turns']} | {v['turns']['usable']} | {v['turns']['right']} | "
                  + (f"{c['reference']:.3f} / {c['reading']:.3f} | {c['diff']:+.3f} [{c['ci'][0]:.3f}, {c['ci'][1]:.3f}] |" if c else "open | open |"))
+    if extra:
+        L += ["", f"The table counts the turns that read the skill itself (`skills_read`). By the registered rule, which takes any tool call that did not fail, {extra} more turns count as loaded."]
     return L
 
 

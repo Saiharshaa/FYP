@@ -3,7 +3,7 @@
 Final year project CCDS26-0044 (SC4079), College of Computing and Data Science, NTU, AY2026/27.
 Supervisor: A/P Chee Wei Tan. Registered title: *Agentic Engineering for Collaborative Algorithm Design in OpenClaw*.
 
-**[Live demo](https://saiharshaa.github.io/FYP/)** · [Results](reports/) · [Lab notebook](notebook/LAB_NOTEBOOK.md) · [Full setup and reproduction](docs/HANDOVER.md)
+**[Live demo](https://saiharshaa.github.io/FYP/)** · [3-minute video](https://saiharshaa.github.io/FYP/demo.mp4) · [Results](reports/) · [Lab notebook](notebook/LAB_NOTEBOOK.md) · [Full setup and reproduction](docs/HANDOVER.md)
 
 Coding agents often let one model write code and another approve it. This project measures how often that approval is wrong.
 Programs whose correctness is known from strong hidden tests are shown to a *verifier* model, and every verdict is compared with the label.

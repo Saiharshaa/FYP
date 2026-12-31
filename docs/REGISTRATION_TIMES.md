@@ -36,5 +36,5 @@ All times are UTC, in 2026, and come from GitHub's own clock: the push that firs
 | N2, N3 | ee41d0f | 29 Dec 05:24:05 | - | - | Open. |
 | O5, O6 | aea7750 | 30 Dec 22:50:01 | - | - | Open. |
 | O7 | ca43313 | 31 Dec 05:26:39 | [31 Dec 07:44:22](https://github.com/Saiharshaa/FYP/actions/runs/52925687755) | 2 h | Open: the second version's run is not finished. |
-| O11, O12 | 5535472 | 31 Dec 08:16:14 | - | - | Open. |
+| O11, O12 | 5535472 | 31 Dec 08:16:14 | [31 Dec 15:06:50](https://github.com/Saiharshaa/FYP/actions/runs/52987468491) | 6 h | The other side of O12, the 7B's verdicts without the skill, is the one of O4, and that of O11 is the skill's third version (O7, O8). |
 | W2 | 2b81ac8 | 31 Dec 00:17:30 | - | - | Open. |

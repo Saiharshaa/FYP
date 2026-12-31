@@ -54,7 +54,7 @@ REGISTER = [
     ("N2, N3", ["ee41d0f"], None, "Open."),
     ("O5, O6", ["aea7750"], None, "Open."),
     ("O7", ["ca43313"], "exec-ocskill/gen-heldout-mac-x7b-openclaw-steps", "Open: the second version's run is not finished."),
-    ("O11, O12", ["5535472"], None, "Open."),
+    ("O11, O12", ["5535472"], "exec-ocskill/gen-heldout-mac-x7b-openclaw-agent-renamed", "The other side of O12, the 7B's verdicts without the skill, is the one of O4, and that of O11 is the skill's third version (O7, O8)."),
     ("W2", ["2b81ac8"], None, "Open."),
 ]
 

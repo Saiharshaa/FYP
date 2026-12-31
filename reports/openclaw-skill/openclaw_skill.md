@@ -18,6 +18,8 @@
 | 1 | 6 of 123 | 6 | 5 | 0.095 / 0.470 | -0.375 [-0.565, -0.215] |
 | 2 | 123 of 123 | 114 | 64 | 0.588 / 0.470 | +0.118 [-0.012, 0.252] |
 
+The table counts the turns that read the skill itself (`skills_read`). By the registered rule, which takes any tool call that did not fail, 3 more turns count as loaded.
+
 Only seeds 0 and 2, which loaded the skill, against the harness's reference with the same seeds (exploratory): MCC 0.579 / 0.760, -0.181 [-0.301, -0.051], FAR 0.109 / 0.170, -0.061 [-0.151, 0.024], FRR 0.302 / 0.078, +0.224 [0.132, 0.312]. Why: `reference_style.md`.
 
 ## Third version: one more sentence in the skill asks for plain steps (new seeds)
@@ -37,3 +39,21 @@ Only seeds 0 and 2, which loaded the skill, against the harness's reference with
 | 6 | 123 of 123 | 120 | 81 | 0.623 / 0.470 | +0.154 [0.013, 0.288] |
 | 7 | 123 of 123 | 117 | 76 | 0.563 / 0.470 | +0.093 [-0.046, 0.229] |
 | 8 | 123 of 123 | 118 | 81 | 0.570 / 0.470 | +0.100 [-0.043, 0.239] |
+
+## An agent of its own: the instructions stand in AGENTS.md, and the function name of the task is accepted (new seeds)
+
+- O11 (confirmed): right references per turn, minus those of the skill's third version: 75.9% against 64.5%, +11.4 points [4.9, 17.9].
+- 344 of 369 references were usable, 280 were right. 3 had the function name of the task. If that name is not accepted: 342 usable, 278 right, 75.3% against 64.5%, +10.8 points [4.3, 17.3].
+- O12 (confirmed): MCC minus that of the 7B asked for a verdict, inside OpenClaw: +0.250 [0.132, 0.364].
+
+| comparison (first minus second) | MCC | FAR | FRR | MCC difference [95% CI] |
+|---|---|---|---|---|
+| agent, against the 7B asked for a verdict in OpenClaw | 0.719 / 0.470 | 0.153 / 0.318 | 0.124 / 0.212 | +0.250 [0.132, 0.364] |
+| agent, against reading in the harness | 0.719 / 0.526 | 0.153 / 0.489 | 0.124 / 0.054 | +0.193 [0.080, 0.300] |
+| agent, against the harness's reference | 0.719 / 0.750 | 0.153 / 0.160 | 0.124 / 0.093 | -0.030 [-0.100, 0.047] |
+
+| seed | usable | right |
+|---|---|---|
+| 9 | 115 of 123 | 91 |
+| 10 | 112 of 123 | 94 |
+| 11 | 117 of 123 | 95 |

@@ -488,3 +488,8 @@ time,workflow,branch,result,run,commit
 2026-12-31T12:45:11Z,exec-verify,exec-team/gen-team-x7b-he-r2-xds,success,52967016207,181f2e1008d4e39c38399d3c3226a7fcb970cf3d
 2026-12-31T12:45:21Z,exec-verify,exec-team/gen-examples-asis-team-x7b-he-r2,success,52967039634,d68c3c627aadc493d57f59209e926f335f93cc7c
 2026-12-31T13:21:13Z,ci,mbpp-14b-reference,success,52972111034,b8d4f49e7d9206aa479ff1b009c15cf92881b3c3
+2026-12-31T14:07:35Z,ci,mbpp-14b-reference,success,52978752793,51a71b73a7831c63dc91bb2e2db7c23048e1e193
+2026-12-31T15:06:50Z,exec-verify,exec-ocskill/gen-heldout-mac-x7b-openclaw-agent-renamed,success,52987468491,2dd7ee852f5fa2bb9bd28b9a3bebe936093afaa0
+2026-12-31T15:10:57Z,exec-verify,exec-examples/gen-examples-refs-agent-he,success,52988089190,22ce91775081087067c1ba3485e9e61b5bd365e8
+2026-12-31T16:30:54Z,pages-build-deployment,gh-pages,success,53000025711,93bbfa25f8dce80408c658ec92dc8f22fbfd4c24
+2026-12-31T16:35:01Z,exec-verify,exec-ocskill/gen-heldout-mac-x7b-openclaw-skill2,,53000648423,f78e291f26662a4cebdb45ab980306185d715c88
