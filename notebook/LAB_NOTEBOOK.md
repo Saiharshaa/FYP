@@ -3410,3 +3410,19 @@ No run that is measured has started. A few turns of each package were tried with
 Eight of DeepSeek's lists of inputs were cut off, still at 3,072 tokens, and seven of them could be closed. One of its answers held no program. The rehearsal points against O9: the same model stopped five of the seven wrong answers and the other model three. Those are seven programs on six problems, so the prediction stays as it was planned.
 
 **Weak points.** In W1 all programs were written with the reference's prompt. Here a writer has a prompt of its own, so its program and its model's reference may share fewer mistakes, and O9 may come out smaller than in the simulation. The problems are the ones on which the printed examples and the checked reference were found to work. New are the answers, the references and the agents. Two models are few, and both are small. For the 7B's programs W1 found no clear difference between its own references and DeepSeek's (+5 points [-11, 22]), so the average may rest on DeepSeek's programs.
+
+## 2026-12-31 (03:20): FIRST NUMBERS: the OpenClaw skill's third version (O7 and O8 are still open)
+
+The 369 turns with seeds 6 to 8 are finished and checked (`reports/openclaw-skill/`). O7 needs the second version's run and O8 the run without the skill. Both follow later today. What can be said now is descriptive.
+
+| 7B, 123 held-out problems, three seeds | loaded and usable | right, of all turns | one statement | MCC |
+|---|---|---|---|---|
+| skill, first version (O3) | 63% | 36% | 57% | 0.43 |
+| skill, third version | 96% | 65% | 6% | 0.59 |
+| plain harness | - | 81% | 24% | 0.75 |
+
+- **Loading is solved.** All 369 turns loaded the skill, and 355 returned a reference that can be used.
+- **The short references are gone, the wrong ones are not.** One sentence that asks for plain steps brought the references of a single statement from 57% down to 6%. But the longer ones are right in 67% of the cases, against 80% in the harness. Per turn the skill gives a right reference 16 points less often than the harness [-22, -10], and its MCC is 0.17 lower [-0.26, -0.07].
+- **On the pilot problems it had looked better** (73% right, 7 points below the harness [-17, 3]).
+
+**What the wrong references look like.** On eight problems all three references of the harness are right and none of the skill's. I read six of them. The skill's code is plain and long enough, but it leaves out something that the problem says: the mean is not returned in binary (HumanEval/103), a product of factorials becomes one factorial (HumanEval/139), numbers are cut off and not rounded (HumanEval/99), words are split at a comma and a space, or at spaces, but not at commas alone (HumanEval/101). So the short references were a sign of the fault and not the fault itself: with the skill's text between the problem and the reply, the 7B follows the problem less closely. This is my reading of six problems. A count follows with the agents' run, which runs the examples printed in the problem on these references. The same count exists for the harness.

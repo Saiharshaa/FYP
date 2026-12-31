@@ -17,3 +17,20 @@
 | 2 | 123 of 123 | 114 | 64 | open | open |
 
 Only seeds 0 and 2, which loaded the skill, against the harness's reference with the same seeds (exploratory): MCC 0.579 / 0.760, -0.181 [-0.301, -0.051], FAR 0.109 / 0.170, -0.061 [-0.151, 0.024], FRR 0.302 / 0.078, +0.224 [0.132, 0.312]. Why: `reference_style.md`.
+
+## Third version: one more sentence in the skill asks for plain steps (new seeds)
+
+- O7 (open): right references per turn, minus those of the second version: the second version is not finished.
+- usable references: 355 of 369 turns (96.2%) loaded the skill and returned a usable reference; 369 loaded it, 355 were usable, 238 were right.
+- O8 (open): MCC with the skill minus MCC without it, inside OpenClaw: the run without the skill is not finished.
+
+| comparison (first minus second) | MCC | FAR | FRR | MCC difference [95% CI] |
+|---|---|---|---|---|
+| skill, against reading in the harness | 0.585 / 0.526 | 0.204 / 0.489 | 0.203 / 0.054 | +0.059 [-0.058, 0.165] |
+| skill, against the harness's reference | 0.585 / 0.750 | 0.204 / 0.160 | 0.203 / 0.093 | -0.165 [-0.258, -0.068] |
+
+| seed | skill loaded | usable | right | MCC, skill / asked | difference [95% CI] |
+|---|---|---|---|---|---|
+| 6 | 123 of 123 | 120 | 81 | open | open |
+| 7 | 123 of 123 | 117 | 76 | open | open |
+| 8 | 123 of 123 | 118 | 81 | open | open |
