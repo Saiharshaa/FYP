@@ -20,7 +20,7 @@ from verifier.analysis.late_checks import slim
 
 HARNESS, RUN = "verify-pilot-mac-x7b", "verify-pilot-mac-x7b-openclaw-{}"
 #             the harness's strategy, its name in OpenClaw, seeds
-STRATEGIES = {"reading": ("direct-swapped", "direct-swapped-openclaw-{}", [0, 1, 2]), "voting": ("direct-swapped", "direct-swapped-openclaw-{}", [0, 1, 2]),
+STRATEGIES = {"reading": ("direct-swapped", "direct-swapped-openclaw-{}", [0]), "voting": ("direct-swapped", "direct-swapped-openclaw-{}", [0, 1, 2]),
               "reasoning": ("reason", "reason-openclaw-{}", [0]), "self-written tests": ("selftest-v2", "selftest-openclaw-{}", [0, 1, 2])}
 REFERENCE = {"skill": ("gen-pilot-mac-x7b-openclaw-steps", "diffref-openclaw-skill"), "agent": ("gen-pilot-mac-x7b-openclaw-agent-awake", "diffref-openclaw-agent")}
 WAYS = {"skill": "a skill that the agent loads", "agent": "an agent of its own"}

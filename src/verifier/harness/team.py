@@ -7,7 +7,8 @@ skill in its third version (openclaw/workspace-steps). None of them sees what an
     1. it must pass the examples printed in the problem
     2. it must agree with the checker's reference on the checker's inputs, but only if the reference passes the examples itself
 
-A rejected answer is thrown away and the writer gets the same message again, at most twice. Every start has one reference of each checker, which serves all
+A checker's reply may have at most 1,536 tokens, as in the harness. DeepSeek often fills them with inputs. Such a list is closed after its last whole input
+(`whole`), because the reference before it is complete. A rejected answer is thrown away and the writer gets the same message again, at most twice. Every start has one reference of each checker, which serves all
 its rounds. The writer is asked until every way of checking has accepted an answer or three answers exist, so all ways are compared on the same answers.
 For a perfect check (the hidden tests) a wrong answer that both checkers accept is asked again as well. The agents do not learn of it.
 
@@ -24,8 +25,11 @@ Nothing that a model wrote is executed here.
 from __future__ import annotations
 
 import argparse
+import ast
+import io
 import json
 import re
+import tokenize
 from pathlib import Path
 
 from verifier.strategies.exec_based import extract_code
@@ -136,14 +140,49 @@ def examples_for(root: Path, key: str, corpus: str, problems: set[str]) -> None:
               (source / "exec_args.txt").read_text().strip(), (source / "verifier_config.txt").read_text())
 
 
+CUT = "\n\u26a0\ufe0f Reply truncated at the model's output token limit"  # OpenClaw's note under a reply that ran into the limit
+
+
+def whole(reply: str) -> str:
+    """The same reply, but if it was cut off in its list of inputs, the list is closed after the last whole input. Everything before is the model's own. A
+    reply that was cut off anywhere else stays as it is and cannot be used."""
+    if CUT not in reply:
+        return reply
+    before, fence, code = reply.split(CUT)[0].partition("```python\n")
+    lines, opened, end, closer = code.splitlines(keepends=True), [], (0, 0), ""
+    try:
+        for t in tokenize.generate_tokens(io.StringIO(code).readline):
+            if t.type == tokenize.NEWLINE:
+                end, closer = t.start, ""  # a whole statement
+            elif t.type == tokenize.OP and t.string in "([{":
+                opened.append({"(": ")", "[": "]", "{": "}"}[t.string])
+            elif t.type == tokenize.OP and t.string in ")]}":
+                opened.pop()
+            elif t.string == "," and len(opened) == 1:
+                end, closer = t.start, opened[0]  # a whole entry of a list that is still open
+    except (tokenize.TokenError, SyntaxError, IndexError):
+        pass  # the place where the reply was cut off
+    code = "".join(lines[:max(end[0] - 1, 0)]) + (lines[end[0] - 1][:end[1]] if end[0] else "") + closer + "\n"
+    try:
+        f = next(n for n in ast.parse(code).body if isinstance(n, ast.FunctionDef) and n.name == "gen_inputs")
+        if not any(isinstance(n, ast.Return) for n in ast.walk(f)):  # the list has a name, and the line that returns it was cut off
+            last = f.body[-1]
+            name = last.targets[0].id if isinstance(last, ast.Assign) else last.value.func.value.id
+            code += " " * last.col_offset + f"return {name}\n"
+            ast.parse(code)
+    except (SyntaxError, StopIteration, AttributeError):
+        return reply
+    return f"{before}{fence}{code}```"
+
+
 def written(root: Path, model: str, key: str) -> list[dict]:
-    """A checker's replies for the seeds of this problem set, one per problem and seed."""
+    """A checker's replies for the seeds of this problem set, one per problem and seed. A list of inputs that was cut off is closed (`whole`)."""
     run, seeds = SETS[key]["references"].format(model), SETS[key]["seeds"]
     log = [x for x in jsonl(root / run / "log.jsonl") if x["strategy"] == REFERENCE and x["seed"] in seeds]
     have, want = {(x["problem_id"], x["seed"]) for x in log}, {(p, seeds[s]) for p, s in todo(root, model, key, 0)}
     if have != want or len(log) != len(want):
         raise ValueError(f"{run}: {len(log)} replies for {len(want)} turns")
-    return log
+    return [{**x, "response": whole(x["response"])} for x in log]
 
 
 def references(root: Path, key: str) -> str:

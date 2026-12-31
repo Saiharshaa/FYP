@@ -33,7 +33,7 @@ def test_voting_takes_the_majority_and_an_unfinished_strategy_is_left_out(tmp_pa
     d = oc.build(str(tmp_path))
     assert list(d) == ["agent"] and list(d["agent"]) == ["reading", "voting", "reasoning"]  # the tests have not been run yet
     r, v = d["agent"]["reading"], d["agent"]["voting"]
-    assert r["no verdict"] == 2 / 24 and r["far"]["reference"] == 4 / 12 and r["far"]["reading"] == 1.0 and r["frr"]["reference"] == 1 / 12
+    assert v["no verdict"] == 2 / 24 and r["no verdict"] == 0 and r["far"]["reference"] == 1.0 == r["far"]["reading"] and r["frr"]["reference"] == 0  # reading: seed 0 only
     assert v["judgements"] == 8 and v["far"]["reference"] == 0 and v["frr"]["reference"] == 0 and v["far"]["reading"] == 1.0  # good on problem 0: two of three accept
     assert d["agent"]["reasoning"]["mcc"]["diff"] == 0
     assert "| voting | 3 | 8.3% |" in oc.markdown(d)

@@ -24,7 +24,7 @@ import numpy as np
 from verifier.analysis.metrics import Item
 from verifier.analysis.shared_mistakes import COUNTS, resample, span, summary, tally
 from verifier.analysis.statement_examples import rates
-from verifier.harness.team import MODELS, REFERENCE, ROUNDS, SETS, WAYS, follow, history, jsonl, judged, run_name
+from verifier.harness.team import CUT, MODELS, REFERENCE, ROUNDS, SETS, WAYS, follow, history, jsonl, judged, run_name, whole
 
 NAMES = {"x7b": "7B", "xds": "DeepSeek"}
 PAIRS = [("other model checks", "same model checks"), ("same model checks", "examples"), ("other model checks", "examples"), ("perfect check", "other model checks")]
@@ -67,7 +67,9 @@ def build(key: str, results: str = "results") -> dict:
                                   "ways": {way: {name: mean(v) for name, v in e.items()} for way, e in per[w].items()}, "first answers": {way: rates(x) for way, x in items.items()}}
     for m in MODELS:  # how good the references are, from the first round, where every one is used
         refs = [x for x in jsonl(root / f"gen-{run_name(m, key, 0)}-{m}" / "artefact_checks.jsonl") if x["strategy"] == REFERENCE]
-        d["references"][NAMES[m]] = {"references": len(refs), "right": float(np.mean([x["canonical_accepted"] is True for x in refs]))}
+        cut = [x["response"] for x in jsonl(root / SETS[key]["references"].format(m) / "log.jsonl") if CUT in x["response"]]
+        d["references"][NAMES[m]] = {"references": len(refs), "right": float(np.mean([x["canonical_accepted"] is True for x in refs])), "usable": float(np.mean([x["canonical_accepted"] is not None for x in refs])),
+                                     "cut off": len(cut), "closed": sum(whole(x) != x for x in cut)}
     both = lambda way, name: np.mean([per[w][way][name] for w in runs], axis=0)
     d["both writers"] = {"ways": {way: {name: mean(both(way, name)) for name in ENDS} for way in WAYS}, "differences": {f"{a} minus {b}": {name: mean(both(a, name) - both(b, name)) for name in ("solved", "wrong but accepted")} for a, b in PAIRS}}
     if key == "he":
@@ -82,7 +84,7 @@ def markdown(d: dict, key: str) -> str:
     f, names = d["first answers"], d["first answers"]["models"]
     L = ["# Agents that write and agents that check in OpenClaw" + (f" (O9: {d['O9']}, O10: {d['O10']})" if "O9" in d else ""), "",
          f"{'Held-out HumanEval+' if key == 'he' else 'Pilot problems (a rehearsal, not a test)'}: {f['problems']} problems, at most {ROUNDS} answers per start. 95% bootstrap over problems.", "",
-         "References: " + "; ".join(f"{m} {100 * v['right']:.0f}% of {v['references']} right" for m, v in d["references"].items()) + ".", "",
+         "References: " + "; ".join(f"{m} {100 * v['right']:.0f}% of {v['references']} right, {100 * v['usable']:.0f}% usable, {v['cut off']} cut off by the limit and {v['closed']} of these closed" for m, v in d["references"].items()) + ".", "",
          "## First answers: wrong programs that pass the printed examples, share stopped by the checked reference", "", f"Every first answer meets all saved references of each checker ({d['references of each checker']} per problem).", "", "| writer | such programs, on problems | " + " | ".join(f"checked by {m}" for m in names) + " |", "|" + "---|" * (len(names) + 2)]
     L += [f"| {m} | {f['counts'][COUNTS[0]][i][0] // d['references of each checker']}, {f['problems with a wrong program that passes the examples'][i]} | " + " | ".join(f"{100 * v:.0f}%" for v in f["shares"]["stopped"][i]) + " |" for i, m in enumerate(names)]
     L += ["", "| | same model | other model | same minus other, points |", "|---|---|---|---|"] + [f"| {what} | {p(c['same model'])} | {p(c['other model'])} | {pts(c['same minus other'])} |" for what, c in f["contrasts"].items()]

@@ -38,7 +38,7 @@ def prepare(run: str, results: str = "results", port: int | None = None) -> tupl
     checks = {v["references"].format(m): (m, key) for key, v in team.SETS.items() for m in team.MODELS}
     if run in checks:
         role, (model, key) = "checker", checks[run]
-        seeds, limits, strategy = team.SETS[key]["seeds"], (0.7, 3072), team.REFERENCE
+        seeds, limits, strategy = team.SETS[key]["seeds"], (0.7, 1536), team.REFERENCE
         turns = lambda problems: [(seeds[s], p, "*", runner.NAMED_SKILL + runner.skill_message(problems[p])) for p, s in team.todo(Path(results), model, key, 0)]
     else:
         role, (model, key, r) = "writer", team.parts(run)

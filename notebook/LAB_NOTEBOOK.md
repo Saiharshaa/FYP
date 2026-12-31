@@ -3360,3 +3360,15 @@ No run that is measured has started. A few turns of each package were tried with
 **Skills.** The call that loads the skill is now made by the adapter (`openclaw/given_call.py`). The message names the skill, so nothing is left for the model to decide. The registered runs of the reference skill (O3 to O8) keep their adapter, in which the model writes the call.
 
 **One thing to watch.** A reply that repeats the skill's text ends with "VERDICT: INCORRECT", because that is how the text ends, and the harness's rule reads it as that verdict. The rule is not changed. Such replies will be counted.
+
+## 2026-12-31 (01:14): CHANGE of the agents' run before it is registered: a list of inputs that was cut off is closed
+
+**Why.** DeepSeek often writes inputs until the reply reaches its limit. In the plain harness 75 of its 369 held-out references were cut off at 1,536 tokens and still 56 at 3,072. In the rehearsal so far 3 of 17 were cut off at 3,072. Such a reply counts as unusable, although the reference stands complete before the list, and it takes almost two minutes.
+
+**What changes** (`whole` in `src/verifier/harness/team.py`). If the limit cuts a reply off in its list of inputs, the list is closed after the last whole input. Nothing else in the reply is touched: a mistake of the model's own, a reply without a list and a reply that was cut off inside the reference stay as they are. The rule is the same for both checkers, and both now have the harness's limit of 1,536 tokens (DeepSeek had 3,072).
+
+**Tried on** replies to other problems, DeepSeek's references for the unused MBPP+ problems. Of 29 that were cut off, 25 can be used after the repair, 2 could be used before, and 2 have their two functions in separate blocks. Of the three in the rehearsal, two are closed, and the third has a syntax error of its own in the list.
+
+**What it touches.** Only the agents' run (O9, O10), and there only how a saved reply is read. O7 and O8 are about the 7B's replies as they are. The rehearsal keeps the old limit and uses the new rule.
+
+**Also changed:** the two extra readings per program from which voting is counted (packaged strategies) are now a step of their own at the end. They would have taken two hours per package.

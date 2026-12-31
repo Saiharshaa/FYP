@@ -88,9 +88,36 @@ def test_the_tables_count_what_the_user_is_handed(tmp_path):
     assert s("perfect check", "wrong but accepted") == 0 and s("perfect check", "solved") == round(4 / 6, 4)
     assert w["first answers"]["examples"]["far"] == 3 / 9 and w["first answers"]["other model checks"]["far"] == 1 / 9
     x = d["both writers"]["differences"]["other model checks minus same model checks"]
-    assert round(x["wrong but accepted"]["value"], 4) == round(-2 / 18, 4) and x["solved"]["value"] == 0 and d["references"]["7B"] == {"references": 18, "right": 15 / 18}
+    assert round(x["wrong but accepted"]["value"], 4) == round(-2 / 18, 4) and x["solved"]["value"] == 0 and d["references"]["7B"] == {"references": 18, "right": 15 / 18, "usable": 1.0, "cut off": 0, "closed": 0}
     text = an.markdown(d, "he")
     assert "(O9: confirmed, O10: not confirmed)" in text and "| 7B | 3, 1 | 0% | 67% |" in text
+
+
+def cut(code: str) -> str:
+    return f"```python\n{code}{tm.CUT}. The text above is partial."
+
+
+REF = "def reference(s):\n    return s.count('(')\n\ndef gen_inputs():\n"
+
+
+@pytest.mark.parametrize("written, whole", [
+    ("    return [\n        ('a, (b',),  # one, two\n        ('c',),\n        ('d", "    return [\n        ('a, (b',),  # one, two\n        ('c',)]\n"),  # in the middle of an input
+    ("    return [('a',), ('b',), ('c", "    return [('a',), ('b',)]\n"),  # all on one line
+    ("    inputs = [\n        ('a', [1, 2]),\n        ('b', [3,", "    inputs = [\n        ('a', [1, 2])]\n    return inputs\n"),  # the list has a name
+    ("    inputs = []\n    inputs.append(('a',))\n    inputs.append(('b'", "    inputs = []\n    inputs.append(('a',))\n    return inputs\n"),  # one line per input
+])
+def test_a_list_of_inputs_that_was_cut_off_is_closed(written, whole):
+    assert tm.whole(cut(REF + written)) == f"```python\n{REF}{whole}```"
+
+
+@pytest.mark.parametrize("reply", [
+    f"```python\n{REF}    return [('a',)]\n```",  # not cut off
+    cut("def reference(s):\n    x = [1, 2,"), cut(REF.split("def gen")[0] + "def gen_inputs():\n"),  # no list of inputs yet
+    cut(REF + "    return [\n        ('No 'x' in it',),\n        ('b',),\n        ('c"),  # the model's own mistake is not repaired
+    "OPENCLAW ERROR: timeout",
+])
+def test_any_other_reply_stays_as_it_is(reply):
+    assert tm.whole(reply) == reply
 
 
 def test_the_rehearsal_has_one_start_and_no_verdict(tmp_path):
@@ -134,7 +161,7 @@ def test_all_agents_get_the_same_problem(tmp_path, monkeypatch):
     role, args = agents.prepare("gen-heldout-mac-xds-openclaw-steps", str(root))
     refs = runner.turns("skill", [], problems, [])
     assert role == "checker" and len(refs) == 18 and {(t[0], t[2]) for t in refs} == {(s, "*") for s in (6, 7, 8)} and refs[0][3] == runner.NAMED_SKILL + "/diffref-oracle " + turns[0][3] and runner.STRATEGY == {"skill": tm.REFERENCE} and args[-3:] == ["6", "7", "8"]
-    assert runner.LOCAL_WORKSPACE.name == "workspace-steps" and runner.MAX_TOKENS == 3072 and runner.server_up.__defaults__ == ("http://127.0.0.1:8081/health",)
+    assert runner.LOCAL_WORKSPACE.name == "workspace-steps" and runner.MAX_TOKENS == 1536 and runner.server_up.__defaults__ == ("http://127.0.0.1:8081/health",)
     writes, checks = ((runner.HERE / f"openclaw-team{x}.json5").read_text() for x in ("", "-checker"))
     assert all(f'id: "{m}"' in text for m in tm.MODELS.values() for text in (writes, checks)) and "supportsTools: true" not in writes and "supportsTools: false" not in checks
     rules = lambda text: text[text.index("  tools: {"):]
