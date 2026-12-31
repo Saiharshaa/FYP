@@ -35,6 +35,11 @@ MAKERS = {  # who writes, who checks: test -> (runs with the examples on the pro
                                                   "Sonnet": ("own-heldout-sonnet", ("gen-heldout-claude-sonnet",)), "Opus": ("own-heldout-opus", ("gen-heldout-claude",))}),
     "W2": ("mbpp", ("gen-examples-refs-mbpp150", "gen-examples-refs-mbpp126"), {m: (f"own-mbpp276-{v}", tuple(f"gen-{r}-{v}{e}" for r in ("mbpp150-unseen", "mbpp126-rest") for e in ("", "-s12"))) for m, v in (("7B", "x7b"), ("DeepSeek", "xds"))}),
 }
+SKILL, ASKED = "diffref-openclaw-skill", ("verify-heldout-mac-x7b-openclaw", "direct-openclaw", (0,))
+VERSIONS = {  # the 7B in OpenClaw with a skill, against the same model there without one: test -> run with the references, and its seeds
+    "O4": ("gen-heldout-mac-x7b-openclaw-skill", (0, 1, 2)), "O6": ("gen-heldout-mac-x7b-openclaw-skill2", (3, 4, 5)), "O8": ("gen-heldout-mac-x7b-openclaw-steps", (6, 7, 8)),
+}
+AGENTS = {"7B": "x7b", "DeepSeek": "xds"}  # O9 and O10: who writes and who checks
 
 
 def accepted(reply: str) -> bool:
@@ -115,6 +120,13 @@ def who_checks(test: str, n: int = 2000) -> tuple[float, float, float]:
                     box[0] += all(own) and (p, f"{writer}-s{seed}", other) in rejects
                     box[1] += 1
 
+    return same_minus_other(found, n)
+
+
+def same_minus_other(found: dict[str, dict], n: int = 2000) -> tuple[float, float, float]:
+    """problem -> pair -> [stopped, met]: the mean share stopped in the pairs of one model with itself minus that of the other pairs, with its interval."""
+    pairs = list(next(iter(found.values())))
+
     def contrast(problems):
         share = {q: (sum(found[p][q][0] for p in problems), sum(found[p][q][1] for p in problems)) for q in pairs}
         if not all(met for _, met in share.values()):
@@ -129,6 +141,65 @@ def who_checks(test: str, n: int = 2000) -> tuple[float, float, float]:
         draws += [d] if d is not None else []
     draws.sort()
     return contrast(all_problems), draws[int(0.025 * n)], draws[int(0.975 * n) - 1]
+
+
+def with_skill(refs: str, seeds: tuple) -> dict[str, list[int]]:
+    """As `counts`, for a skill: its verdicts come from the sandbox's records of the programs run against its references. No verdict means reject."""
+    rows = lambda name, file: [json.loads(x) for x in open(R / name / file)]
+    says = {(d["problem_id"], d["candidate_id"], d["seed"]): d["verdict"] is True for d in rows(refs, "exec_records.jsonl") if d["strategy"] == SKILL}
+    out = defaultdict(lambda: [0, 0, 0, 0])
+    for c in rows("heldout-mac-q15b", "corpus.jsonl"):
+        for s in seeds:
+            out["he" + c["problem_id"]][(0 if c["correct"] else 2) + (0 if says[c["problem_id"], c["candidate_id"], s] else 1)] += 1
+    return dict(out)
+
+
+def right_per_turn(gen: str) -> dict[str, list[int]]:
+    """O7: problem -> [right references, turns]"""
+    out = defaultdict(lambda: [0, 0])
+    for x in open(R / gen / "artefact_checks.jsonl"):
+        d = json.loads(x)
+        out[d["problem_id"]][0] += d["canonical_accepted"] is True
+        out[d["problem_id"]][1] += 1
+    return dict(out)
+
+
+def agents(key: str = "he", seeds: tuple = (6, 7, 8), corpus: str = "heldout-mac-q15b") -> tuple[dict, dict]:
+    """O9: problem -> for every pair (writer, checker): stopped, wrong first answers met. O10: problem -> [starts, a half per writer, that end with a wrong
+    accepted answer if the other model checks as well, the same with the examples alone]. A start gets the reference with its own number, O9 uses all of them."""
+    rows = lambda name, file="exec_records.jsonl": [json.loads(x) for x in open(R / name / file)] if (R / name / file).exists() else []
+    if not (R / f"team-xds-{key}-r2" / "corpus.jsonl").exists() or not (R / f"team-x7b-{key}-r2" / "corpus.jsonl").exists():
+        raise FileNotFoundError("the agents have not finished")
+    with_examples = {d["problem_id"] for d in rows(f"gen-examples-{corpus}")}
+    honest = {(d["problem_id"], d["candidate_id"]) for d in rows(f"gen-examples-refs-team-{key}") if d["verdict"] is True}
+    first, ends, pairs = {}, {}, [(a, b) for a in AGENTS for b in AGENTS]
+    for writer, w in AGENTS.items():
+        path = defaultdict(list)  # (problem, start) -> for every answer: right, passes the examples, rejected by the other model's reference
+        for r in range(3):
+            run = f"team-{w}-{key}-r{r}"
+            passed = {(d["problem_id"], d["candidate_id"]) for d in rows(f"gen-examples-{run}") if d["verdict"] is True}
+            no = {(m, d["problem_id"], d["candidate_id"], d["seed"]) for m, v in AGENTS.items() for d in rows(f"gen-{run}-{v}") if d["verdict"] is False}
+            stops = lambda m, p, c, s: (m, p, c, s) in no and (p not in with_examples or (p, f"{AGENTS[m]}-s{s}") in honest)
+            for c in rows(run, "corpus.jsonl"):
+                p, name, start = c["problem_id"], c["candidate_id"], int(c["candidate_id"][1:])
+                ok, shown = c["correct"], p not in with_examples or (p, name) in passed
+                other = next(m for m in AGENTS if m != writer)
+                assert len(path[p, start]) == r, "an answer without the one before"
+                path[p, start].append((ok, shown, stops(other, p, name, seeds[start])))
+                if r == 0:
+                    box = first.setdefault(p, {q: [0, 0] for q in pairs})
+                    for m in AGENTS:
+                        for s in seeds:
+                            if not ok and shown:
+                                box[writer, m][0] += stops(m, p, name, s)
+                                box[writer, m][1] += 1
+        for (p, start), answers in path.items():
+            x = ends.setdefault(p, [0, 0])
+            for side, accepts in enumerate((lambda a: a[1] and not a[2], lambda a: a[1])):
+                taken = next((a for a in answers if accepts(a)), None)
+                assert taken or len(answers) == 3, "a start that ended too early"
+                x[side] += (taken is not None and not taken[0]) / (len(AGENTS) * len(seeds))
+    return first, ends
 
 
 def measure(name: str, t: list[int]) -> float:
@@ -155,12 +226,20 @@ def main() -> int:
     bad = 0
     print("| test | second calculation | the project's analysis | largest difference |\n|---|---|---|---|")
     pipes = pipelines()
-    for k in [*TESTS, *pipes, *MAKERS]:
+    for k in [*TESTS, *pipes, *MAKERS, *VERSIONS, "O7", "O9", "O10"]:
         try:
             if k in pipes:
                 d, lo, hi = compare("solved", *({p: [x[side], 1] for p, x in pipes[k].items()} for side in (0, 1)))
             elif k in MAKERS:
                 d, lo, hi = who_checks(k)
+            elif k in VERSIONS:
+                d, lo, hi = compare("mcc", with_skill(*VERSIONS[k]), counts(ASKED[:1], *ASKED[1:]))
+            elif k == "O7":
+                d, lo, hi = compare("solved", *(right_per_turn(f"gen-heldout-mac-x7b-openclaw-{v}") for v in ("steps", "skill2")))
+            elif k == "O9":
+                d, lo, hi = same_minus_other(agents()[0])
+            elif k == "O10":
+                d, lo, hi = compare("solved", *({p: [x[side], 1] for p, x in agents()[1].items()} for side in (0, 1)))
             else:
                 name, runs, method, other_runs, other, seeds = TESTS[k]
                 d, lo, hi = compare(name, counts(runs, method, seeds), counts(other_runs or runs, other, seeds))
