@@ -16,6 +16,14 @@ def test_a_reference_that_fails_the_examples_is_ignored():
     assert [i.verdict for i in cr.checked(x, OK, {"P/1": True, "P/2": False})] == [False, True, False, True, False, True, False]
 
 
+def test_the_price_at_which_two_rules_cost_the_same():
+    a, b = items(0, (True, True, False), (True, False)), items(0, (False, False, False), (False, False))  # b misses one bug less and rejects two right programs more
+    s = cr.switch_price(a, b)
+    assert s["price"] == 2 and s["ci"][0] <= 2 <= s["ci"][1]
+    assert cr.cost_at(a, b, 1.9)["diff"] < 0 < cr.cost_at(a, b, 2.1)["diff"]
+    assert cr.switch_price(b, a) is None and cr.switch_price(a, a) is None
+
+
 def test_no_usable_verdict_means_the_examples_decide():
     x = items(0, (None, None, None), (True, True), (None, None))
     assert [i.verdict for i in cr.checked(x, OK, {"P/1": True, "P/2": True})] == [True, True, False, True, False, True, True]

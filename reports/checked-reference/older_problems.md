@@ -17,6 +17,8 @@ Main question: is the 7B's checked reference cheaper than the examples alone on 
 | reading, CORRECT first | 75% / 0% / 0.40 | -41.2 [-52.0, -31.0] | +0.38 [+0.28, +0.47] |
 | examples, then reading, CORRECT first | 30% / 2% / 0.74 | -6.5 [-11.7, -1.7] | +0.04 [-0.02, +0.10] |
 
+Ignoring a reference that fails an example is cheaper than keeping it while a missed bug costs less than 3.7 needless rejections [1.4, 11.0].
+
 ## 14B, 40 pilot problems
 
 40 problems, 130 incorrect candidates. References that pass the examples: 35 of 36 right ones, 4 of 4 wrong ones. Clearly cheaper than the examples for k = 2.7 to 32.
@@ -47,6 +49,8 @@ Main question: is the 7B's checked reference cheaper than the examples alone on 
 | reading, CORRECT first | 77% / 1% / 0.35 | -45.6 [-51.4, -39.9] | +0.42 [+0.37, +0.47] |
 | examples, then reading, CORRECT first | 28% / 2% / 0.74 | -6.7 [-9.7, -3.8] | +0.03 [-0.01, +0.07] |
 
+Ignoring a reference that fails an example is cheaper than keeping it while a missed bug costs less than 3.2 needless rejections [1.8, 6.0].
+
 # Without the examples that the official solution fails
 
 ## 7B, 140 older problems
@@ -63,6 +67,8 @@ Main question: is the 7B's checked reference cheaper than the examples alone on 
 | examples, then reading, INCORRECT first | 27% / 7% / 0.69 | -7.6 [-12.9, -2.6] | +0.10 [+0.02, +0.18] |
 | reading, CORRECT first | 75% / 0% / 0.40 | -42.0 [-52.6, -32.0] | +0.39 [+0.31, +0.48] |
 | examples, then reading, CORRECT first | 30% / 0% / 0.75 | -6.6 [-11.9, -1.9] | +0.04 [-0.03, +0.10] |
+
+Ignoring a reference that fails an example is cheaper than keeping it while a missed bug costs less than 3.9 needless rejections [1.4, 12.4].
 
 ## 14B, 40 pilot problems
 
@@ -93,6 +99,8 @@ Main question: is the 7B's checked reference cheaper than the examples alone on 
 | examples, then reading, INCORRECT first | 22% / 9% / 0.70 | -6.1 [-8.9, -3.4] | +0.08 [+0.04, +0.12] |
 | reading, CORRECT first | 77% / 1% / 0.35 | -46.0 [-51.7, -40.3] | +0.43 [+0.38, +0.48] |
 | examples, then reading, CORRECT first | 28% / 2% / 0.75 | -6.8 [-9.8, -3.9] | +0.03 [-0.01, +0.07] |
+
+Ignoring a reference that fails an example is cheaper than keeping it while a missed bug costs less than 3.2 needless rejections [1.9, 6.1].
 
 # The first MBPP+ sample, 100 problems, with Claude Opus (added last)
 

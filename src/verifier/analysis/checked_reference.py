@@ -151,12 +151,14 @@ def cost_at(a: list[Item], b: list[Item], k: float = PRICE) -> dict:
     return {"diff": float(100 * d.sum() / n.sum()), "ci": [float(q) for q in np.percentile(100 * (w @ d) / (w @ n), [2.5, 97.5])]}
 
 
-def switch_price(a: list[Item], b: list[Item]) -> dict:
+def switch_price(a: list[Item], b: list[Item]) -> dict | None:
     """The price k of a missed bug, in needless rejections, at which rules a and b cost the same, where a rejects less correct code and b misses fewer bugs.
-    Below it a is cheaper, above it b. With the 95% interval over problems."""
+    Below it a is cheaper, above it b. With the 95% interval over problems. None if the two rules do not differ in this way."""
     x = both(confusion(a), confusion(b))
     w = np.random.default_rng(2026).multinomial(len(x), np.full(len(x), 1 / len(x)), size=BOOT)
     d = errors(x[:, :4]) - errors(x[:, 4:])  # false accepts, false rejects
+    if not (d.sum(0)[0] > 0 > d.sum(0)[1]):
+        return None
     price = lambda t: -t[..., 1] / t[..., 0]
     t = w @ d
     with np.errstate(divide="ignore", invalid="ignore"):
@@ -211,8 +213,8 @@ def older_markdown(r: dict) -> str:
                "| rule | incorrect accepted / correct rejected / MCC | cost, checked minus this rule [95% CI] | MCC, checked minus this rule |", "|---|---|---|---|"]
         for k, x in d["rates"].items():
             md.append(f"| {k} | {q(x)} | " + ("- | - |" if k == "checked" else f"{c(d['cost, checked minus'][k], '+.1f')} | {c(d['mcc, checked minus'][k], '+.2f')} |"))
-        s = d["price above which the unchecked rule is cheaper"]
-        md += ["", f"Ignoring a reference that fails an example is cheaper than keeping it while a missed bug costs less than {s['price']:.1f} needless rejections [{s['ci'][0]:.1f}, {s['ci'][1]:.1f}]."]
+        if s := d["price above which the unchecked rule is cheaper"]:
+            md += ["", f"Ignoring a reference that fails an example is cheaper than keeping it while a missed bug costs less than {s['price']:.1f} needless rejections [{s['ci'][0]:.1f}, {s['ci'][1]:.1f}]."]
     return "\n".join(md) + "\n"
 
 

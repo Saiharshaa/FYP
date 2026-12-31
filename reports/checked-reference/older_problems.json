@@ -218,6 +218,13 @@
             32.0
           ]
         ]
+      },
+      "price above which the unchecked rule is cheaper": {
+        "price": 3.727272727272727,
+        "ci": [
+          1.3939123376623377,
+          11.0
+        ]
       }
     },
     "14B, 40 pilot problems": {
@@ -428,7 +435,8 @@
           ]
         ],
         "clearly": []
-      }
+      },
+      "price above which the unchecked rule is cheaper": null
     },
     "7B, all 539 problems": {
       "problems": 539,
@@ -647,6 +655,13 @@
             1.0594630943592953,
             32.0
           ]
+        ]
+      },
+      "price above which the unchecked rule is cheaper": {
+        "price": 3.2,
+        "ci": [
+          1.8410611998794093,
+          6.0
         ]
       }
     }
@@ -870,6 +885,13 @@
             32.0
           ]
         ]
+      },
+      "price above which the unchecked rule is cheaper": {
+        "price": 3.9047619047619047,
+        "ci": [
+          1.444308943089431,
+          12.37562499999999
+        ]
       }
     },
     "14B, 40 pilot problems": {
@@ -1080,7 +1102,8 @@
           ]
         ],
         "clearly": []
-      }
+      },
+      "price above which the unchecked rule is cheaper": null
     },
     "7B, all 539 problems": {
       "problems": 539,
@@ -1299,6 +1322,13 @@
             1.0,
             32.0
           ]
+        ]
+      },
+      "price above which the unchecked rule is cheaper": {
+        "price": 3.240506329113924,
+        "ci": [
+          1.8539257330775556,
+          6.139546511627907
         ]
       }
     }

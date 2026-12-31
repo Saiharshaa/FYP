@@ -14,7 +14,7 @@ import argparse
 import json
 from pathlib import Path
 
-from verifier.analysis.checked_reference import CANDIDATES, WHERE, checked
+from verifier.analysis.checked_reference import CANDIDATES, WHERE, checked, seeds_of
 from verifier.analysis.compare import load_items
 from verifier.analysis.metrics import Item
 from verifier.analysis.open_models import HE, MB, PLAIN, REF, RUNS, SWAPPED
@@ -62,7 +62,7 @@ def build(results: str = "results") -> dict:
             d["ways"][way] = {"members": r, "vote": rates(v), "best member": best, "vote minus best member": versus(v, members[best]), "vote minus examples": versus(v, E),
                               **{f"vote minus {m}": versus(v, members[m]) for m in models}}
         if group == "open models":  # the same model three times
-            mine = vote([get("7B", REF, k) for k in (0, 1, 2)])
+            mine = vote([load_items(results, r, REF, k) for k, r in enumerate(seeds_of(results, "7B", b, runs["7B"]))])
             d["7B, vote over three seeds"] = {"reference": rates(mine), "three models minus three seeds": versus(vote(list(ways["reference"].values())), mine)}
         out[f"{group}, {b}"] = d
     return out

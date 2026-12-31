@@ -3465,3 +3465,21 @@ Register: 65 entries, 55 with a direction, twelve of them open (N2, N3, O4 to O1
 **Expected.** By reference about +0.05 on both. By reading with INCORRECT first the vote of the open models should be poor on MBPP+, where DeepSeek rejects 85% of correct code. For Claude nothing clear, as there is little left to gain.
 
 **Second, smaller addition.** The advice "ignore a reference that fails an example" saves correct code and lets more bugs through. `checked_reference older` will also give the price of a missed bug, in needless rejections, above which it is cheaper to keep such a reference. By hand it is about 3, from the saved rates.
+
+## 2026-12-31 (03:20): RESULT (exploratory): three different models voting do no better than the best of them
+
+Plan: the entry before this one (e6e7250). `reports/model-vote/`. Cells: MCC, and the difference with its 95% interval over problems.
+
+| the vote of three | 123 held-out problems | 276 unused MBPP+ problems |
+|---|---|---|
+| open models, references | 0.77, against the 7B alone +0.01 [-0.06, 0.09] | 0.62, +0.00 [-0.05, 0.06] |
+| open models, checked references | 0.83, -0.01 [-0.04, 0.02] | 0.76, +0.02 [-0.02, 0.06] |
+| open models, reading, INCORRECT first | 0.71, against its best member (14B) +0.02 [-0.02, 0.07] | 0.52, -0.01 [-0.04, 0.02] |
+| open models, reading, CORRECT first | 0.56, against its best member (14B) -0.07 [-0.12, -0.01] | 0.48, -0.08 [-0.11, -0.05] |
+| Claude models, reading or references | 0.93, against Opus alone +0.00 | - |
+
+**I had expected about +0.05 for the references, and that was wrong.** The answer to the main question is no on both benchmarks. The 7B voting with itself over three seeds did as well (0.80 and 0.62). With CORRECT first, three lenient readers outvote the one that has doubts, as with three seeds of one model. The vote of references is held back by DeepSeek, whose unusable references count as rejects. With the examples as a check on each reference the three are close to each other, and the vote adds nothing clear.
+
+So the fifth strategy of the project plan, a vote of independent verifiers, is now measured in the form in which it was planned.
+
+**The price of a missed bug.** Over all 539 older problems, ignoring a reference of the 7B that fails an example is cheaper while a missed bug costs less than 3.2 needless rejections [1.8, 6.0]. Above that it is cheaper to keep it. The advice in the report gets this condition.
