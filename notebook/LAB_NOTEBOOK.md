@@ -3227,3 +3227,23 @@ By the entry of 19:06 the verifier is the version that wins the pilot check, so 
 
 **A mistake found on the way.** DeepSeek with a context of 16,384 tokens would have needed about 14 GB, not the 12 GB I had planned for. Its longest turn needs about 5,500 tokens, so the agents' run now uses 6,144.
 
+
+## 2026-12-31 (00:01): CHANGE before any of its answers exists: the reasoning run with INCORRECT first also uses four requests at once
+
+The entry of 23:49 said that this run keeps one request at a time. It needs 1,230 long answers, about 7.5 hours that way and about 2.7 hours with four at once. The run is exploratory and compares averages over 1,230 answers, so another draw from the same model does no harm. Its plan (15:39) stays as it is in everything else. `verifier.harness.verify` got the option `--jobs` for this. With one job it works as before, and a test compares the two. The price is the same as in OpenClaw: the same seed no longer always gives the same reply, and the report will say so.
+
+Reciting, the 14B's cut-offs and DeepSeek's seeds keep one request at a time.
+
+## 2026-12-31 (00:01): PLAN (exploratory, outside the register): the other strategies in OpenClaw too
+
+**Why.** The first objective of the project plan was to package all verification strategies for OpenClaw. Only the reference was. The other four are reading, reasoning, self-written tests and voting.
+
+**What was built** (`openclaw/run_strategies.py`, `openclaw/workspace-strategies/`, `scripts/chains/openclaw_strategies_chain.sh`). Each strategy exists in two forms: a skill that one verifier agent loads, and an agent of its own whose `AGENTS.md` holds the instructions. The instructions are the harness's prompts word for word (tests compare them). Voting is counted from three readings, as in the harness.
+
+**What is run.** The 400 candidates of the 40 pilot problems, whose harness verdicts exist since November: reading with seeds 0 to 2, reasoning with seed 0, and one set of self-written tests per problem and seed. The form that does better in the pilot check of the reference goes first, the other one follows if the time allows.
+
+**What is compared** (`verifier.analysis.openclaw_strategies`). The same candidates and seeds in OpenClaw and in the harness: MCC, incorrect code accepted, correct code rejected, and how many turns gave no verdict or no usable tests. 95% bootstrap over the 40 problems.
+
+**What I expect.** Reading and reasoning put the problem, the code and the question into one message, so an agent of its own should do about as well as the harness. As skills they may lose something, as the reference did. With 40 problems the intervals will be wide: a difference in MCC below about 0.15 cannot be told from noise. So this check can show that a package works or fails badly, not that it is as good as the harness.
+
+**What I have not seen.** None of these packages has been tried with OpenClaw yet.
