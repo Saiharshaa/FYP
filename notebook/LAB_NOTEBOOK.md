@@ -3643,3 +3643,26 @@ How many first answers pass the examples only with the problem's import lines: 4
 **What it means.** In this set-up, too, another model finds more of the mistakes, less certainly than in W1. A second agent makes wrong accepted answers rarer, but it throws right ones away as well, and at the end of a start it makes no clear difference which model checks. So it pays off only where a wrong program costs more than about three starts without one. By MCC the printed examples alone are as good.
 
 **What nearly went wrong.** The figure and the tables that I had prepared used 'solved' for the right part of each bar. The three parts then added up to more than 100%, and the text would have said that the second agent costs nothing in right answers. A separate count from the raw files gives the numbers above.
+
+## 2026-12-31 (09:15): RESULT: with the 7B in OpenClaw, neither the first nor the third version of the skill clearly beats asking for a verdict (O4, O8 not confirmed)
+
+**What ran.** The same OpenClaw agent without the skill was asked for a verdict on each of the 1,230 candidates (seed 0, up to eight turns at once). It ended at 14:02 UTC. Every turn finished without an error and gave a verdict in the asked form. No turn used a tool. Four of the turns were older than the registration of O8, as noted there.
+
+| 7B on the 123 held-out problems | incorrect accepted | correct rejected | MCC | MCC minus asked for a verdict |
+|---|---|---|---|---|
+| asked for a verdict in OpenClaw (seed 0) | 31.8% | 21.2% | 0.470 | |
+| skill, first version (seeds 0 to 2) | 7.9% | 51.6% | 0.425 | -0.045 [-0.150, 0.065] |
+| skill, third version (seeds 6 to 8) | 20.4% | 20.3% | 0.585 | +0.115 [-0.009, 0.229] |
+
+- **O4 is not confirmed.** The first version loads in only 250 of 369 turns, and a turn without a usable reference rejects every program. That costs as much as the reference gains. By seed the difference is +0.10, -0.38 and +0.12.
+- **O8 is not confirmed.** It just misses: the interval begins at -0.009. By seed the difference is +0.15, +0.09 and +0.10.
+- **What was announced for this case.** For O3 and O4: the skill does not work for this model. For O8: no gain inside OpenClaw is shown. Both are said like that.
+
+**Without a prediction.**
+
+- The third version accepts fewer wrong programs than the model asked for a verdict (20.4% against 31.8%, -11.3 points [-19.6, -2.8]) and rejects about as many right ones (-0.9 points [-9.1, 7.1]).
+- Asked for a verdict, the 7B is stricter in OpenClaw than in the plain harness with the same seed: it accepts 31.8% instead of 47.5% of the wrong programs (-15.7 points [-21.4, -10.2]) and rejects 21.2% instead of 6.0% of the right ones (+15.3 [10.6, 20.3]). The MCC is not clearly different (0.47 against 0.53, -0.06 [-0.13, 0.01]). OpenClaw puts its own system prompt before the task.
+
+**Checks.** `scripts/independent_check.py` gives the same two estimates and intervals within 0.02. Its line for O4 stopped at first, because the two sides named the problems differently; that name is corrected, nothing else. A third count from the raw files alone gives 0.425 against 0.470.
+
+Register: 47 of the 55 predictions with a direction are decided: 31 confirmed, 15 not, P2 met on its estimate only. Holm keeps 20 of the 31. Open: N2, N3, O5, O6, O7, O11, O12, W2.

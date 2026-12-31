@@ -162,7 +162,7 @@ def with_skill(refs: str, seeds: tuple) -> dict[str, list[int]]:
     out = defaultdict(lambda: [0, 0, 0, 0])
     for c in rows("heldout-mac-q15b", "corpus.jsonl"):
         for s in seeds:
-            out["he" + c["problem_id"]][(0 if c["correct"] else 2) + (0 if says[c["problem_id"], c["candidate_id"], s] else 1)] += 1
+            out["heldout" + c["problem_id"]][(0 if c["correct"] else 2) + (0 if says[c["problem_id"], c["candidate_id"], s] else 1)] += 1  # the names of `counts`
     return dict(out)
 
 

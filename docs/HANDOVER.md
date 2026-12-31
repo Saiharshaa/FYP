@@ -147,7 +147,7 @@ All are dated in the notebook; this list is the index.
 
 ## 5. Open items
 
-- Predictions N2, N3, O4 to O8, O11, O12 and W2: runs under way or queued. `scripts/chains/registered_runs.sh` does them one after the other and skips what is saved.
+- Predictions N2, N3, O5, O6, O7, O11, O12 and W2: runs under way or queued. `scripts/chains/registered_runs.sh` does them one after the other and skips what is saved.
 - Final report: a full draft exists outside the repository. The student rewrites it in their own voice, then adds acknowledgements and the NTU AI-use declaration.
 - Oral presentation: the Verifier Lab demo is in `web/` (`python web/build_data.py > web/data.json`, then open
   `web/index.html`). Publishing it on GitHub Pages is approved; it contains HumanEval data only, never LCB text.

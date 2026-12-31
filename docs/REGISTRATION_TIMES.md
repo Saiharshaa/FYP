@@ -26,15 +26,15 @@ All times are UTC, in 2026, and come from GitHub's own clock: the push that firs
 | K1 | 3d1e878 | 29 Dec 05:09:10 | [29 Dec 05:55:13](https://github.com/Saiharshaa/FYP/actions/runs/52460153984) | 46 min |  |
 | K2 | 3d1e878 | 29 Dec 05:09:10 | [30 Dec 14:39:15](https://github.com/Saiharshaa/FYP/actions/runs/52772039002) | 33 h |  |
 | N1 | ee41d0f | 29 Dec 05:24:05 | [29 Dec 05:55:13](https://github.com/Saiharshaa/FYP/actions/runs/52460153984) | 31 min |  |
-| O3 | 5572821 | 29 Dec 06:03:14 | [30 Dec 22:31:52](https://github.com/Saiharshaa/FYP/actions/runs/52853672924) | 40 h |  |
+| O3, O4 | 5572821 | 29 Dec 06:03:14 | [30 Dec 22:31:52](https://github.com/Saiharshaa/FYP/actions/runs/52853672924) | 40 h | O4 also needs the 7B's verdicts without the skill, which take no sandbox. They were asked from 22:31 UTC on 30 December on. |
 | L5, L6, L7 | 10d2818 | 29 Dec 06:25:34 | [30 Dec 08:52:57](https://github.com/Saiharshaa/FYP/actions/runs/52715698542) | 26 h | The run that labels the first repairs. |
 | X5, X6 | 3495c2e | 29 Dec 07:21:04 | - | - | Decided by verdicts by reading, which need no sandbox. Only the laptop's log has their times. |
 | X7 | 3495c2e | 29 Dec 07:21:04 | [30 Dec 14:39:15](https://github.com/Saiharshaa/FYP/actions/runs/52772039002) | 31 h |  |
 | W1 | 2b81ac8 | 31 Dec 00:17:30 | [31 Dec 00:17:52](https://github.com/Saiharshaa/FYP/actions/runs/52869153764) | 22 s |  |
 | O9, O10 | 514d834, b740be0 | 31 Dec 09:07:10 | [31 Dec 10:39:18](https://github.com/Saiharshaa/FYP/actions/runs/52949638264) | 92 min | The run that labels the first answers of the first writer. The second commit amends the first step, before a writer had answered. |
+| O8 | ca43313 | 31 Dec 05:26:39 | [31 Dec 07:44:22](https://github.com/Saiharshaa/FYP/actions/runs/52925687755) | 2 h | The other side, the 7B's verdicts without the skill, is the one of O4. Four of its 1,230 turns were made before the push, as the registration says. |
 | N2, N3 | ee41d0f | 29 Dec 05:24:05 | - | - | Open. |
-| O4 | 5572821 | 29 Dec 06:03:14 | - | - | Open. |
 | O5, O6 | aea7750 | 30 Dec 22:50:01 | - | - | Open. |
-| O7, O8 | ca43313 | 31 Dec 05:26:39 | [31 Dec 07:44:22](https://github.com/Saiharshaa/FYP/actions/runs/52925687755) | 2 h | Open: the runs of the version it is compared with are not finished. |
+| O7 | ca43313 | 31 Dec 05:26:39 | [31 Dec 07:44:22](https://github.com/Saiharshaa/FYP/actions/runs/52925687755) | 2 h | Open: the second version's run is not finished. |
 | O11, O12 | 5535472 | 31 Dec 08:16:14 | - | - | Open. |
 | W2 | 2b81ac8 | 31 Dec 00:17:30 | - | - | Open. |
