@@ -34,6 +34,11 @@
     0.8763736263736264
    ],
    "n": 362
+  },
+  "turns": {
+   "turns": 369,
+   "usable": 362,
+   "right": 298
   }
  },
  "7B, OpenClaw skill, held-out": {
@@ -71,6 +76,11 @@
     0.6307053941908713
    ],
    "n": 242
+  },
+  "turns": {
+   "turns": 369,
+   "usable": 233,
+   "right": 133
   }
  },
  "Haiku, OpenClaw skill, held-out": {
@@ -108,6 +118,11 @@
     0.9728260869565217
    ],
    "n": 367
+  },
+  "turns": {
+   "turns": 369,
+   "usable": 367,
+   "right": 345
   }
  },
  "7B, harness, pilot": {
@@ -145,6 +160,11 @@
     0.8991596638655462
    ],
    "n": 119
+  },
+  "turns": {
+   "turns": 120,
+   "usable": 118,
+   "right": 96
   }
  },
  "7B, OpenClaw with the prompt in the message, pilot": {
@@ -182,6 +202,11 @@
     0.9252336448598131
    ],
    "n": 110
+  },
+  "turns": {
+   "turns": 120,
+   "usable": 105,
+   "right": 92
   }
  },
  "7B, OpenClaw after the skill is loaded, pilot": {
@@ -219,6 +244,11 @@
     0.7478991596638656
    ],
    "n": 118
+  },
+  "turns": {
+   "turns": 120,
+   "usable": 118,
+   "right": 75
   }
  },
  "7B, OpenClaw after the skill is loaded, plain steps asked for, pilot": {
@@ -256,6 +286,11 @@
     0.8534795903330381
    ],
    "n": 118
+  },
+  "turns": {
+   "turns": 120,
+   "usable": 113,
+   "right": 88
   }
  },
  "7B, OpenClaw agent with AGENTS.md, pilot": {
@@ -293,6 +328,11 @@
     0.9418604651162791
    ],
    "n": 93
+  },
+  "turns": {
+   "turns": 120,
+   "usable": 93,
+   "right": 79
   }
  },
  "7B, OpenClaw agent with AGENTS.md, pilot, first run": {
@@ -330,6 +370,11 @@
     0.9347896668548842
    ],
    "n": 86
+  },
+  "turns": {
+   "turns": 120,
+   "usable": 86,
+   "right": 72
   }
  },
  "7B, OpenClaw agent with AGENTS.md, pilot, the task's function name accepted": {
@@ -367,6 +412,11 @@
     0.923728813559322
    ],
    "n": 117
+  },
+  "turns": {
+   "turns": 120,
+   "usable": 117,
+   "right": 99
   }
  },
  "7B, OpenClaw skill, third version, held-out": {
@@ -404,6 +454,11 @@
     0.7240437158469946
    ],
    "n": 365
+  },
+  "turns": {
+   "turns": 369,
+   "usable": 355,
+   "right": 238
   }
  },
  "same problem and seed": {

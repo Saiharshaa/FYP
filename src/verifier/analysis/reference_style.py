@@ -121,9 +121,10 @@ def build(results: str = "results") -> dict:
         if not (Path(results) / where[0] / "artefact_checks.jsonl").exists():
             continue
         read[name] = x = rows(results, *where)
-        one, more = (lambda r: r["statements"] == 1), (lambda r: r["statements"] > 1)
+        one, more, every = (lambda r: r["statements"] == 1), (lambda r: r["statements"] > 1), rows(results, *where, every=True)
         out[name] = {"references": len(x), "median": median(r["statements"] for r in x), "mean": mean(r["statements"] for r in x), "one statement": share(x, one),
-                     "right, one statement": share(x, lambda r: r["right"] is True, one), "right, more": share(x, lambda r: r["right"] is True, more), "right": share(x, lambda r: r["right"] is True)}
+                     "right, one statement": share(x, lambda r: r["right"] is True, one), "right, more": share(x, lambda r: r["right"] is True, more), "right": share(x, lambda r: r["right"] is True),
+                     "turns": {"turns": len(every), "usable": sum(r["right"] is not None for r in every), "right": sum(r["right"] is True for r in every)}}
     if PAIR[0] in read and PAIR[1] in read:  # seed 1 of the first version hardly ever loaded the skill
         out["same problem and seed"] = pairs(read[PAIR[0]], [r for r in read[PAIR[1]] if r["seed"] != 1])
     if ready := [(a, b) for a, b in COMPARE if a in read and b in read]:
@@ -135,8 +136,8 @@ def markdown(d: dict) -> str:
     both, turns, d = d.get("same problem and seed"), d.get("right, of all turns"), {k: v for k, v in d.items() if k not in ("same problem and seed", "right, of all turns")}
     p = lambda s: "-" if s["share"] is None else f"{s['share']:.0%} [{100 * s['ci'][0]:.0f}, {100 * s['ci'][1]:.0f}] of {s['n']}"
     L = ["# How short are the references, and are the short ones right? (exploratory)", "", "Statements in the body of `reference`. Right: the official solution agrees with it on all its inputs. 95% bootstrap over problems.", "",
-         "| run | references read | median statements | only one statement | right, if one statement | right, if more | right |", "|---|---|---|---|---|---|---|"]
-    L += [f"| {k} | {v['references']} | {v['median']:g} | {p(v['one statement'])} | {p(v['right, one statement'])} | {p(v['right, more'])} | {p(v['right'])} |" for k, v in d.items()]
+         "| run | references read | median statements | only one statement | right, if one statement | right, if more | right | usable and right, of all turns |", "|---|---|---|---|---|---|---|---|"]
+    L += [f"| {k} | {v['references']} | {v['median']:g} | {p(v['one statement'])} | {p(v['right, one statement'])} | {p(v['right, more'])} | {p(v['right'])} | {v['turns']['usable']} and {v['turns']['right']} of {v['turns']['turns']} |" for k, v in d.items()]
     if both:
         L += ["", f"The same problem and seed: {PAIR[0]}, then {PAIR[1]} (seeds 0 and 2).", "", "| statements | references | right in the first | right in the second | lost |", "|---|---|---|---|---|"]
         L += [f"| {k} | {v['references']} | {v['right in the first']} | {v['right in the second']} | {v['lost']} |" for k, v in both.items()]
