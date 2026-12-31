@@ -18,11 +18,12 @@ say() { echo "[$(date '+%m-%d %H:%M:%S')] $*"; }
 . scripts/chains/lib_push.sh
 . scripts/chains/lib_sleep.sh
 there() { git ls-remote --exit-code origin "refs/heads/$1" >/dev/null; }
-serve() {  # serve MODEL: the 7B answers four turns at once, DeepSeek one, because a turn's context takes five times as much memory (1.6 GB for 6,144 tokens)
+serve() {  # serve MODEL, with as many turns at once as slots_chain.sh found best (DeepSeek at most two: a turn's context takes five times as much memory)
   case $1 in
-    x7b) export FILE=qwen2.5-coder-7b-instruct-q4_k_m.gguf ALIAS=qwen2.5-coder-7b-instruct-q4km CTX=32768 SLOTS=4 JOBS=4 ;;
-    xds) export FILE=DeepSeek-Coder-V2-Lite-Instruct-Q4_K_M.gguf ALIAS=deepseek-coder-v2-lite-instruct-q4km CTX=6144 SLOTS=1 JOBS=2 ;;
+    x7b) export FILE=qwen2.5-coder-7b-instruct-q4_k_m.gguf ALIAS=qwen2.5-coder-7b-instruct-q4km SLOTS=$(cat results/slots/x7b 2>/dev/null || echo 4); CTX=$((SLOTS * 8192)) JOBS=$SLOTS ;;
+    xds) export FILE=DeepSeek-Coder-V2-Lite-Instruct-Q4_K_M.gguf ALIAS=deepseek-coder-v2-lite-instruct-q4km SLOTS=$(cat results/slots/xds 2>/dev/null || echo 1); CTX=$((SLOTS * 6144)) JOBS=$((SLOTS + 1)) ;;
   esac
+  export SLOTS CTX
   if ! curl -fs http://127.0.0.1:8080/v1/models 2>/dev/null | grep -q "\"$ALIAS\""; then
     bash scripts/serve_mac.sh stop >/dev/null 2>&1 || true; sleep 2
     bash scripts/serve_mac.sh start
@@ -45,7 +46,7 @@ write() {  # write MODEL ROUND: a writer's answers, sent to be labelled
   local run=team-$1-$KEY-r$2 g
   if [ ! -e "results/$run/corpus.jsonl" ] && ! there "data-team/$run"; then
     say "$run: $($PY -m verifier.harness.team todo "$run")"
-    serve "$1"; ask "$run" $PY openclaw/run_team.py "$run" --jobs $JOBS
+    serve "$1"; ask "$run" $PY openclaw/run_team.py "$run" --jobs $JOBS --timeout 1200
     if [ -s "results/$run/log.jsonl" ]; then
       echo "$VERIFIER_CONFIG" > "results/$run/verifier_config.txt"
       push_files "data-team/$run" "Data: $run (answers of a writer agent)" "results/$run/log.jsonl" "results/$run/verifier_config.txt"
@@ -66,10 +67,11 @@ check() {  # check MODEL ROUND: labels, then the two steps with both checkers
 }
 
 if [ -s "reports/team/$KEY.json" ]; then say "finished before"; exit 0; fi
+if [ "$KEY" = he ] && ! grep -q '"O9"' src/verifier/analysis/multiplicity.py; then say "O9 is not registered yet, so this run does not start"; exit 1; fi
 R=refs-team-$KEY; DS=gen-$S-mac-xds-openclaw-agent
 trap 'bash scripts/serve_mac.sh stop >/dev/null 2>&1 || true' EXIT
 if ! $PY -m verifier.harness.team references "$KEY" >/dev/null 2>&1; then
-  say "DeepSeek's references"; serve xds; ask "$DS" $PY openclaw/run_team.py "$DS" --jobs $JOBS
+  say "DeepSeek's references"; serve xds; ask "$DS" $PY openclaw/run_team.py "$DS" --jobs $JOBS --timeout 1200
   $PY -m verifier.harness.team references "$KEY"  # stops here if a reference is missing, the 7B's included
 fi
 send "gen-examples-$R" "$R"

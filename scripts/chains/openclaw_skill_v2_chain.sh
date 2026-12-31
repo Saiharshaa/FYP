@@ -7,7 +7,8 @@
 set -euo pipefail
 cd /Users/saiharshav/FYP/.claude/worktrees/mac-7b-verifier
 PY=.venv/bin/python
-export VERIFIER_CONFIG=configs/heldout_local.toml CTX=32768 SLOTS=4 FILE=qwen2.5-coder-7b-instruct-q4_k_m.gguf ALIAS=qwen2.5-coder-7b-instruct-q4km
+export VERIFIER_CONFIG=configs/heldout_local.toml FILE=qwen2.5-coder-7b-instruct-q4_k_m.gguf ALIAS=qwen2.5-coder-7b-instruct-q4km
+SLOTS=$(cat results/slots/x7b 2>/dev/null || echo 4); export SLOTS CTX=$((SLOTS * 8192))  # slots_chain.sh
 say() { echo "[$(date '+%m-%d %H:%M:%S')] $*"; }
 . scripts/chains/lib_push.sh
 . scripts/chains/lib_sleep.sh
@@ -22,7 +23,7 @@ if [ "${have:-0}" -lt 369 ]; then
   trap 'kill $ADAPTER 2>/dev/null || true' EXIT
   sleep 2
   echo "openclaw/likeliest_call.py $(shasum -a 256 openclaw/likeliest_call.py | cut -d' ' -f1): the reply that loads the skill at temperature 0" > "results/$G/adapter_version.txt"
-  say "the skill, second version, seeds 3-5"; ask "$G" $PY openclaw/run_local_skill.py skill --corpus "$C" --run-id "$G" --seeds 3 4 5 --jobs $SLOTS --timeout 600
+  say "the skill, second version, seeds 3-5"; ask "$G" $PY openclaw/run_local_skill.py skill --corpus "$C" --run-id "$G" --seeds 3 4 5 --jobs $SLOTS --timeout 1200
   bash scripts/serve_mac.sh stop || true
 fi
 if [ ! -s "results/$G/exec_records.jsonl" ] && ! git ls-remote --exit-code origin "refs/heads/exec-ocskill/$G" >/dev/null; then

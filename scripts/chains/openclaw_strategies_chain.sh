@@ -7,13 +7,14 @@
 set -euo pipefail
 cd /Users/saiharshav/FYP/.claude/worktrees/mac-7b-verifier
 PY=.venv/bin/python; WAY=$1
-export PYTHONPATH=src VERIFIER_CONFIG=configs/pilot_local.toml CTX=32768 SLOTS=4 FILE=qwen2.5-coder-7b-instruct-q4_k_m.gguf ALIAS=qwen2.5-coder-7b-instruct-q4km
+export PYTHONPATH=src VERIFIER_CONFIG=configs/pilot_local.toml FILE=qwen2.5-coder-7b-instruct-q4_k_m.gguf ALIAS=qwen2.5-coder-7b-instruct-q4km
+SLOTS=$(cat results/slots/x7b 2>/dev/null || echo 4); export SLOTS CTX=$((SLOTS * 8192))  # slots_chain.sh
 say() { echo "[$(date '+%m-%d %H:%M:%S')] $*"; }
 . scripts/chains/lib_push.sh
 . scripts/chains/lib_sleep.sh
 C=pilot-mac-q15b; V=verify-pilot-mac-x7b-openclaw-$WAY; G=gen-pilot-mac-x7b-openclaw-$WAY-tests; T=selftest-openclaw-$WAY
 count() { grep -c "\"strategy\": \"$2\"" "results/$1/log.jsonl" 2>/dev/null || true; }
-turns() { local s=$1 run=$2; shift 2; ask "$run" $PY openclaw/run_strategies.py "$s" --as "$WAY" --corpus "$C" --run-id "$run" --jobs $SLOTS --timeout 600 --seeds "$@"; }
+turns() { local s=$1 run=$2; shift 2; ask "$run" $PY openclaw/run_strategies.py "$s" --as "$WAY" --corpus "$C" --run-id "$run" --jobs $SLOTS --timeout 1200 --seeds "$@"; }
 if [ "$(count "$V" "direct-swapped-openclaw-$WAY")" != 1200 ] || [ "$(count "$V" "reason-openclaw-$WAY")" != 400 ] || [ "$(count "$G" "$T")" != 120 ]; then
   bash scripts/serve_mac.sh stop >/dev/null 2>&1 || true; sleep 2
   bash scripts/serve_mac.sh start

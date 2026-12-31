@@ -36,6 +36,8 @@ Candidate code never runs on the Mac (the sandbox refuses on macOS).
 | `lib_sleep.sh` | `ask`: repeats the turns that `openclaw/lost_turns.py` finds broken off by the Mac's sleep, by its power log |
 | `openclaw_agent_chain.sh` | Third set-up for the 7B in OpenClaw: a verifier agent of its own, without tools, whose `AGENTS.md` holds the skill's instructions. Held-out problems, seeds 6-8 |
 | `team_chain.sh pilot`, `he` | Agents that write and agents that check in OpenClaw (O9): the 7B and DeepSeek write, the printed examples and both models' references check, and a rejected answer is asked again at most twice |
+| `openclaw_strategies_chain.sh skill`, `agent` | The harness's other strategies in OpenClaw with the 7B, as skills or as agents of their own, on the 40 pilot problems (exploratory) |
+| `slots_chain.sh` | Two minutes before the OpenClaw runs: how many requests at once pay on this Mac, for each of the two models |
 | `shared_mistakes_chain.sh he`, `mbpp` | Who writes, who checks (W1, W2): each model's saved references against the saved programs of all models. GitHub only, no model calls |
 | `claude_chain.sh`, `claude_more.sh` | Claude as verifier F1–F3, S1–S3, R1–R2 (`reports/heldout-claude*`, `reports/mbpp100-claude`, `reports/lcb50-claude`) |
 | `gen_haiku_chain.sh`, `loop_chain.sh` | code by Claude Haiku G1–G3, repair loop L1–L4 (`reports/haiku-generator`, `reports/repair-loop`) |

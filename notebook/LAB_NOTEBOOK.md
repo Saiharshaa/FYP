@@ -3247,3 +3247,17 @@ Reciting, the 14B's cut-offs and DeepSeek's seeds keep one request at a time.
 **What I expect.** Reading and reasoning put the problem, the code and the question into one message, so an agent of its own should do about as well as the harness. As skills they may lose something, as the reference did. With 40 problems the intervals will be wide: a difference in MCC below about 0.15 cannot be told from noise. So this check can show that a package works or fails badly, not that it is as good as the harness.
 
 **What I have not seen.** None of these packages has been tried with OpenClaw yet.
+
+## 2026-12-31 (00:15): CHANGE of the set-up before these runs start: the number of turns at once is measured first
+
+**What happened.** The entry of 23:49 fixed four turns at once for the 7B. During the last hour the Mac got warm and the same setting gave about 26 tokens per second instead of 40. The night will not be long enough. More turns at once should help: from one to four, each step of the server took about 45 + 14 x (number of turns) milliseconds, so eight should give about 30% more than four.
+
+**The change.** Before the OpenClaw runs, `slots_chain.sh` measures the speed with 4, 6 and 8 turns at once for the 7B and with 1 and 2 for DeepSeek, two minutes in all. The larger number is taken if it is at least 10% faster. All later OpenClaw runs use that number: the third version, the agents (O9), the second version (O5, O6), the agent without the skill (O4) and the packaged strategies. The number is chosen by speed alone, before any of these runs starts.
+
+**The time limit** goes from 600 to 1,200 seconds per turn, because each turn is written more slowly when more run side by side. The limit is there for turns that hang, not to cut replies short.
+
+**What it means for the results** is the same as in the entry of 23:49: another draw from the same model, and no word-for-word repeat.
+
+**The agents' run now refuses to start** as long as O9 is not in the register's code.
+
+The queue is waiting for another job of mine on this Mac that uses the graphics chip.
