@@ -129,7 +129,7 @@ def tasks(o):
     add("openclaw_strategies", "--out", f"{o}/openclaw-strategies")
     add("shared_mistakes", "score", "he", "--out", f"{o}/shared-mistakes")
     if (Path("results/gen-examples-refs-team-he") / "exec_records.jsonl").exists():
-        add("openclaw_checked", "--out", f"{o}/openclaw-skill")
+        add("openclaw_checked", "score", "--out", f"{o}/openclaw-skill")
     for key, last in (("pilot", "team-xds-pilot-r2"), ("he", "team-xds-he-r2")):  # the two agents, once their last round is there
         if (Path("results") / last / "corpus.jsonl").exists():
             add("team", key, "--out", f"{o}/team")
