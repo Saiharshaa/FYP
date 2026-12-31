@@ -3183,9 +3183,9 @@ Report: `reports/shared-mistakes/he.md`. The six GitHub jobs ran without a failu
 
 ## 2026-12-30 (21:51): ORDER: the rehearsal of the agents comes right after the pilot check, before its result is known
 
-The entry of 19:22 leaves open which verifier agent the rehearsal uses, and the last entry puts it after the pilot check has been scored. The runs are waiting for a charger, and nobody may be there to read a result during the night. So the order is now: the rest of the pilot check, the rehearsal, and then the longer runs.
+By the entry of 19:06 the verifier is the version that wins the pilot check, so the rehearsal would have to wait until that check has been scored. The runs are waiting for a charger, and nobody may be there to read a result during the night. So the order is now: the rest of the pilot check, the rehearsal, and then the longer runs.
 
 - **The rehearsal uses the verifier agent of its own (K)** for both checkers, whatever the pilot check says. The 7B's references for it exist (seed 0, none of these turns was lost to the Mac's sleep). It is there to show that the parts work together and that DeepSeek follows its instructions in OpenClaw. It decides nothing.
-- **The registered run (O9) uses the verifier agent that wins the pilot check,** as written at 19:15 and 19:22.
+- **The registered run (O9) uses the version that wins the pilot check,** or the agent of the first pilot if neither passes, as written at 19:06.
 - K's result is still unopened, and H and A are not finished.
 
