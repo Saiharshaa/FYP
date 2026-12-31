@@ -115,6 +115,7 @@ def tasks(o):
     add("statement_examples", "score", "--out", f"{o}/statement-examples")
     add("checked_reference", "score", "--out", f"{o}/checked-reference")
     add("checked_reference", "older", "--out", f"{o}/checked-reference")
+    add("model_vote", "--out", f"{o}/model-vote")
     add("recite_split", "--out", f"{o}/recite")
     add("reasoning_order", "--out", f"{o}/reasoning-order")
     add("seed_draws", "--out", f"{o}/best-cutoff")

@@ -3492,3 +3492,16 @@ Commit dates come from my own computer, so they prove little. GitHub keeps its o
 - For all decided predictions that need a sandbox run, that run started after the push: between 5 seconds (A1) and 46 hours. For C1 and C2 the references of the first 150 problems had run 25 minutes before the push. The register already says so: they had not been read.
 - The first requests to Claude for F1-F3 and for S1-S3, R1 and R2 were sent 5 and 27 seconds after the push (time of sending: the laptop's clock).
 - X5 and X6 are decided by verdicts by reading, which need no sandbox. For these only the laptop's log has the time.
+
+## 2026-12-31, 03:45: corrections after a second examiner-style reading
+
+A fresh copy of Claude Opus read the report as a strict examiner would and listed 30 points. Every number it questioned was worked out again from the logs, and none was wrong. What changed is wording that claimed too much or hid something:
+
+- DeepSeek's gain is clear on MBPP+ only, and only over the weaker prompt. Earlier texts said "over the weaker of two prompts" for both models, without the benchmark.
+- On the first 100 MBPP+ problems Opus led the printed examples narrowly (+0.06 [-0.03, 0.14] by reading, +0.10 [0.02, 0.18] with its reference on the registered seed, less on the other two). "Not clearly better" was true for reading only.
+- Opus's verdicts without hidden reasoning were the ones on easier programs. The 7B also read those better (0.69 instead of 0.53).
+- X2 was not only unconfirmed but reversed: DeepSeek's reference let through 13 points more wrong programs than its stricter prompt [4.5, 22.5]. This was in the register's table and is now in the text as well.
+- For the 7B's programs DeepSeek was no clearly better checker than the 7B itself, and for Opus's no other model was. This was in the appendix and is now beside W1's result.
+- "MBPP+" now says which problems are meant, the first 100 or the 276 unused ones, in every table.
+
+The reading also asked for a vote across different models, for the price at which a checked reference is worth keeping, and for proof of the order of prediction and run. All three are in the entries above.
