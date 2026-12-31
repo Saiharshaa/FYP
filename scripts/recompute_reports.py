@@ -113,6 +113,7 @@ def tasks(o):
     add("error_costs", "--out", f"{o}/error-costs")
     add("recall_similarity", "--out", f"{o}/recall-similarity")
     add("statement_examples", "score", "--out", f"{o}/statement-examples")
+    add("how_many_examples", "--out", f"{o}/statement-examples")
     add("checked_reference", "score", "--out", f"{o}/checked-reference")
     add("checked_reference", "older", "--out", f"{o}/checked-reference")
     add("model_vote", "--out", f"{o}/model-vote")

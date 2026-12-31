@@ -3519,3 +3519,23 @@ Two roundings in the entry of 03:12 are wrong by one in the last digit: the thir
 **Expected.** One example: MCC about 0.6, already above the 7B's reading (0.53). Two: about 0.7. Three: level with all of them and with the 7B's reference (0.76). The checked reference should lose less: about 0.80 with one example.
 
 **What will be said.** How many examples are enough to match the 7B's reading and its reference, in this set. If one is not clearly better than reading, the advice to ask the author of a requirement for examples gets weaker, and the report says how many are needed.
+
+## 2026-12-31 (03:55): RESULT (exploratory): two examples are enough to match the 7B's reference, with one the reference adds most
+
+`src/verifier/analysis/how_many_examples.py`, `reports/statement-examples/how_many.md`. 123 held-out problems, seed 0. Incorrect code accepted / correct code rejected / MCC:
+
+| examples kept per problem | examples alone | 7B's checked reference | what the reference adds in MCC |
+|---|---|---|---|
+| 1 | 49% / 1% / 0.61 | 14% / 6% / 0.81 | +0.20 [0.12, 0.28] |
+| 2 | 35% / 2% / 0.70 | 13% / 6% / 0.82 | +0.12 [0.05, 0.19] |
+| 3 | 31% / 2% / 0.73 | 12% / 6% / 0.83 | +0.09 [0.03, 0.16] |
+| all (2.7 on average) | 27% / 2% / 0.75 | 11% / 5% / 0.84 | +0.09 [0.02, 0.15] |
+
+The 7B alone: 0.53 by reading, 0.76 with its plain reference.
+
+- **As expected, nearly to the number.** One example is not clearly better than the 7B's reading (+0.08 [-0.03, 0.19]) and clearly worse than its reference (-0.16 [-0.26, -0.04]). Two are clearly better than reading (+0.17 [0.05, 0.28]) and level with the reference (-0.06 [-0.18, 0.05]).
+- **The sentence "running the examples does at least as well as a small verifier" needs a condition:** on these problems it takes two of them. The fewer a problem prints, the more a reference is worth.
+- **Added after these numbers, for the other verifiers:** with one example the checked reference of all three open models adds something clear (14B +0.16 [0.07, 0.25], DeepSeek +0.09 [0.01, 0.17]). With two or more it does so only for the 7B.
+- **MBPP+ is different.** Its statements always have one example, and that one catches 68% of the incorrect code, against 51% for one example here. There the 7B's reference adds nothing (0.00 [-0.06, 0.06]). So it is not only the number that counts but also what an example shows.
+- The same with the first k examples of each statement instead of any k: the same picture (0.63, 0.71, 0.73, 0.75).
+- Checked with a second calculation that draws the examples at random and shares no code with the first: 0.60, 0.70, 0.73, 0.75 and 0.81, 0.82, 0.83, 0.84.
