@@ -3810,3 +3810,31 @@ With the second version's references the recommended rule is clearly worse than 
 - **Limits.** One seed for reading and reasoning. Two more seeds of reading come with the votes on the evening of 1 January.
 
 The same strategies as agents of their own run this evening, after the reasoning run with INCORRECT listed first.
+
+## 2026-12-31 (14:56): PLAN: how the answers of two people about the disputed labels will be scored
+
+**Why.** All raters of the labels so far are Claude models. Two people, the author and one other person, now judge the same failures on a private page. The page and its cases were fixed on 23 December. Neither has answered yet: the page's store was empty at 14:52 today. The scoring is fixed here, before their answers.
+
+**What they see.** The problem's text, one failing call, the value that the benchmark expects and the value that the program gave, with the code on request. The question is whether the text settles that the benchmark is right. "Yes" means a genuine failure. "The text doesn't say", "the text says something else" and "this input isn't allowed" mean contested, the same rule as for the AI raters. They don't see any label, any verdict or each other's answers. The page has every failure that an AI rater disputed in the three main sets (held-out HumanEval+ and the first 100 MBPP+ problems with the 1.5B's code, held-out HumanEval+ with Claude Haiku's code), mixed with some that no rater disputed. How many of each is not written here until both have finished, because they could read it.
+
+**The rules** (`src/verifier/analysis/hand_check.py`, with tests on made-up answers):
+
+- Main rule: a failure is contested if both people say so. Wide rule: if at least one says so. Each person alone is given too, because the author knows the project and some of the problems. The page asks whether a case has been seen before.
+- A case that one of them leaves blank keeps the first AI rater's label and is left out of the counts. Cases that were not on the page keep it as well. None of those is contested.
+- The counts are given again without answers marked "not sure" and without cases marked "seen before".
+- Nobody changes an answer afterwards, and the two do not settle their differences.
+
+**What is computed.** (1) How many of the failures disputed by the first AI rater the people also call contested, and how many of the others, with 95% intervals over problems. (2) How often the two agree with each other, with each AI rater and with the rule that needs no rater. (3) The main comparisons, the contested shares, Haiku's errors and the genuine bugs that each verifier accepted, again with the people's labels.
+
+**What will be said.**
+
+- If both people call at least half of the disputed failures contested, the report says that people confirm that most of these labels are doubtful.
+- If it is fewer than half, it says that the AI raters disputed too many labels. The people's share then stands in the abstract and in the discussion, with the AI raters' share next to it.
+- The two rules become two more rows in the table that repeats the main comparisons under different labelling rules, whatever they show.
+- If only one person finishes, the report gives one person's answers and says so.
+
+**Expected:** the people dispute fewer failures than the first AI rater, because the check without a rater already supported part of those labels, and nearly none of the others. The gain of the 7B's reference on the held-out problems should stay clear under both rules.
+
+**Tried with made-up answers only.** The row for the first AI rater, which the new code computes again from the raw logs, gives the numbers of the report.
+
+(The final report's results chapter was regrouped today. Section numbers in older entries follow the old order.)

@@ -1,6 +1,6 @@
 """Why does the other model's check stop more, with the two agents and with the saved programs (W1)? Exploratory, written on 2026-12-31 after O9 was known.
 
-Section 5.14 calls a checker's own program right if it passes the hidden tests. The agents' references were never run on those. They were only compared with the
+The report's section on who writes and who checks calls a checker's own program right if it passes the hidden tests. The agents' references were never run on those. They were only compared with the
 official solution on their own inputs, which is a milder test. Here both experiments are counted by the milder one, for the same two models:
 
     right             the checker's reference agrees with the official solution on its own inputs
