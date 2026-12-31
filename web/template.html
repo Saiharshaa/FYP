@@ -67,6 +67,7 @@ tr.diff td{color:var(--red)}
 .track{background:var(--code);border:1px solid var(--line);border-radius:8px;height:26px;position:relative;overflow:hidden}
 .fill{position:absolute;inset:0 auto 0 0;background:var(--mute);border-radius:7px}
 .fill.best{background:var(--ink)}
+#writers{max-width:560px}#writers td:first-child{white-space:nowrap}#writers .own{outline:1.5px solid var(--ink);outline-offset:-3px;border-radius:8px;font-weight:600}
 .bar span{font-size:14px;text-align:right;font-variant-numeric:tabular-nums}
 [hidden]{display:none!important}
 </style>
@@ -106,6 +107,15 @@ tr.diff td{color:var(--red)}
       <div class="bars" id="bars-examples"></div>
       <p class="note">The examples can also show that the 7B's reference is wrong. A reference that fails one is ignored. Checked in this way, over all 539 problems of the two benchmarks, it cuts the wrong programs let through from 31% to 16%. The price: 7% instead of 1% of the right programs are rejected. A stronger author's mistakes mostly pass the examples: they caught only 12% of Claude Haiku's. These results were not registered in advance.</p>
     </div>
+    <div class="card" style="margin-top:14px">
+      <h2>A model should not check its own code.</h2>
+      <p class="note">Five models wrote solutions to the 123 unseen problems, and every solution was checked with the references of all five. The bars show how many of the wrong solutions that pass the printed examples the check caught (registered in advance).</p>
+      <div class="bars" id="bars-writers"></div>
+      <p class="note">A model that got a problem wrong mostly gets it wrong again, so its own reference repeats the mistake. Even the 7B caught more of Claude Haiku's and Claude Sonnet's mistakes than they caught themselves. The price: another model also rejects more right solutions, 3.6% instead of 1.3%.</p>
+      <h3>Wrong solutions caught, by writer and checker</h3>
+      <div class="scroll"><table id="writers"></table></div>
+      <p class="note">In the framed cells a model checks its own code.</p>
+    </div>
   </section>
 </div>
 <script type="application/json" id="data">__DATA__</script>
@@ -140,6 +150,17 @@ tr.diff td{color:var(--red)}
       }
     }
   }
+
+  // who checks whose code: of the wrong solutions that pass the examples, the share (%) that a checked reference stops
+  const MODELS = ['Qwen 7B', 'DeepSeek', 'Claude Haiku', 'Claude Sonnet', 'Claude Opus'];
+  const STOPPED = [[16, 21, 41, 62, 62], [53, 27, 69, 70, 79], [26, 26, 3, 19, 26], [24, 23, 17, 0, 14], [19, 21, 19, 6, 8]];
+  for (const [label, val, best] of [['By the same model', 11, false], ['By another model', 35, true]]) {
+    const fill = el('div', {className: 'fill' + (best ? ' best' : '')}); fill.style.width = val + '%';
+    document.getElementById('bars-writers').append(el('div', {className: 'bar'}, [el('div', {textContent: label}), el('div', {className: 'track'}, fill), el('span', {textContent: val + '%'})]));
+  }
+  document.getElementById('writers').append(
+    el('thead', {}, [el('tr', {}, [el('th'), el('th', {colSpan: 5, textContent: 'Checked by'})]), el('tr', {}, [el('th', {textContent: 'Written by'}), ...MODELS.map(m => el('th', {className: 'num', textContent: m.replace('Claude ', '')}))])]),
+    el('tbody', {}, STOPPED.map((row, i) => el('tr', {}, [el('td', {textContent: MODELS[i]}), ...row.map((v, j) => el('td', {className: 'num' + (i === j ? ' own' : ''), textContent: v + '%'}))]))));
 
   // case list
   const list = document.getElementById('list');

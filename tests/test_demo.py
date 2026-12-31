@@ -63,3 +63,15 @@ def test_the_text_on_the_examples_matches_the_reports():
     assert f"only {p(1 - c[chr(55) + 'B, Haiku' + chr(39) + 's code, held-out']['examples']['far'])} of Claude Haiku's" in html
     b = c["7B, HumanEval+ held-out"]
     assert f'id="kpi-examples">{b["examples"]["mcc"]:.2f}<' in html and f"as good as the 7B's reference ({b['reference']['mcc']:.2f})" in html
+
+
+def test_who_checks_whose_code_matches_the_report():
+    html = (ROOT / "web/template.html").read_text(encoding="utf-8")
+    d = json.loads((ROOT / "reports/shared-mistakes/he.json").read_text(encoding="utf-8"))
+    pct = lambda x: round(100 * x)
+    assert json.loads(re.search(r"const STOPPED = (\[\[.*?\]\]);", html)[1]) == [[pct(v) for v in row] for row in d["shares"]["stopped"]]
+    assert re.findall(r"\['By [a-z ]*model', (\d+),", html) == [str(pct(d["contrasts"]["stopped"][k]["value"])) for k in ("same model", "other model")]
+    a, b = (100 * d["contrasts"]["right but rejected"][k]["value"] for k in ("other model", "same model"))
+    assert f"rejects more right solutions, {a:.1f}% instead of {b:.1f}%" in html
+    assert [m.split()[-1] for m in re.findall(r"'([^']*)'", re.search(r"const MODELS = \[(.*?)\];", html)[1])] == d["models"]
+
