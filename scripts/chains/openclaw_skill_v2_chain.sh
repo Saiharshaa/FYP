@@ -10,7 +10,9 @@ PY=.venv/bin/python
 export VERIFIER_CONFIG=configs/heldout_local.toml CTX=16384 FILE=qwen2.5-coder-7b-instruct-q4_k_m.gguf ALIAS=qwen2.5-coder-7b-instruct-q4km
 say() { echo "[$(date '+%m-%d %H:%M:%S')] $*"; }
 . scripts/chains/lib_push.sh
+. scripts/chains/lib_sleep.sh
 C=heldout-mac-q15b; G=gen-heldout-mac-x7b-openclaw-skill2; V=verify-heldout-mac-x7b-openclaw2
+git ls-remote --exit-code origin "refs/heads/exec-ocskill/$G" >/dev/null || lost "$G" >/dev/null  # before the push only
 have=$(grep -c '"strategy": "diffref-openclaw-skill"' "results/$G/log.jsonl" 2>/dev/null || true)
 mkdir -p "results/$G" "results/$V"
 if [ "${have:-0}" -lt 369 ]; then
@@ -20,7 +22,7 @@ if [ "${have:-0}" -lt 369 ]; then
   trap 'kill $ADAPTER 2>/dev/null || true' EXIT
   sleep 2
   echo "openclaw/likeliest_call.py $(shasum -a 256 openclaw/likeliest_call.py | cut -d' ' -f1): the reply that loads the skill at temperature 0" > "results/$G/adapter_version.txt"
-  say "the skill, second version, seeds 3-5"; $PY openclaw/run_local_skill.py skill --corpus "$C" --run-id "$G" --seeds 3 4 5
+  say "the skill, second version, seeds 3-5"; ask "$G" $PY openclaw/run_local_skill.py skill --corpus "$C" --run-id "$G" --seeds 3 4 5
   bash scripts/serve_mac.sh stop || true
 fi
 if [ ! -s "results/$G/exec_records.jsonl" ] && ! git ls-remote --exit-code origin "refs/heads/exec-ocskill/$G" >/dev/null; then

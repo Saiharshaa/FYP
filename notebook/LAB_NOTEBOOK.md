@@ -3132,3 +3132,15 @@ The last entry says that, if W1 holds, the 7B writes and two agents check. That 
 - **Main number:** as in W1, on the first answers. Of the wrong programs that pass the printed examples, the share that the checked reference stops, same model minus other model, averaged over the two writers. It will be registered as O9 after the rehearsal.
 - **Also reported:** what the user is handed at the end (solved, wrong but accepted, none accepted), per writer and for both.
 - **Rehearsal** (`team_chain.sh pilot`): 40 pilot problems with one start each. It shows whether DeepSeek follows the instructions in OpenClaw. The reading reviewer of the first plan is left out.
+
+## 2026-12-30 (21:30): CHANGE before the pilot check is scored: turns that the Mac's sleep broke off are asked again
+
+**What happened.** The laptop's lid was closed from 19:43 to 21:23. The Mac slept and woke up for a few seconds every quarter of an hour. In each of these moments OpenClaw saw that the deadline of its open turns had passed and gave them up with an error. This cost 7 of the 120 turns of the verifier agent of its own (K), all with seed 2. By the rule of the pilot check an unusable reply counts as not right, so K would lose up to 6 points for something that has nothing to do with it. The two other ways (H and A) ask the model server directly. They were not hit, because the server simply goes on after a sleep.
+
+**What I know when writing this.** Nothing about right or wrong references of K, H or A. K's references are in the sandbox, and I have not opened the result.
+
+**Rule, for every OpenClaw run from now on** (`openclaw/lost_turns.py`, `scripts/chains/lib_sleep.sh`). A turn is asked again if it ended in an OpenClaw error **and** the Mac slept between its start and its end, by the Mac's own power log. The rule does not look at replies. Errors without a sleep still count as unusable. The turns that are taken out are kept (`lost_turns.jsonl`), and their number is reported.
+
+**For the pilot check.** The first run of K stays as it is. A second folder (`gen-pilot-mac-x7b-openclaw-agent-awake`) has its other 113 turns and the 7 asked again. The decision uses the second. If it would be another one with the first, I will say so.
+
+**Earlier runs.** I applied the rule to all OpenClaw runs so far. The six errors in the first version of the skill (O3, seed 0, 14:53 to 15:20 today) happened without a sleep, so they stay, and O3 stays as reported: 233 of 369. No other run had errors.

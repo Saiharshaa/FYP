@@ -8,9 +8,11 @@ PY=.venv/bin/python
 export VERIFIER_CONFIG=configs/heldout_local.toml CTX=16384 FILE=qwen2.5-coder-7b-instruct-q4_k_m.gguf ALIAS=qwen2.5-coder-7b-instruct-q4km
 say() { echo "[$(date '+%m-%d %H:%M:%S')] $*"; }
 . scripts/chains/lib_push.sh
+. scripts/chains/lib_sleep.sh
 C=heldout-mac-q15b; G=gen-heldout-mac-x7b-openclaw-skill; V=verify-heldout-mac-x7b-openclaw
 turns() { if [ -s "results/$1/log.jsonl" ]; then grep -c "\"strategy\": \"$2\"" "results/$1/log.jsonl" || true; else echo 0; fi; }
 mkdir -p "results/$G"
+lost "$V" >/dev/null
 if [ "$(turns "$G" diffref-openclaw-skill)" -lt 369 ] || [ "$(turns "$V" direct-openclaw)" -lt 1230 ]; then
   bash scripts/serve_mac.sh stop >/dev/null 2>&1 || true; sleep 2
   bash scripts/serve_mac.sh start
@@ -24,7 +26,7 @@ if [ ! -s "results/$G/exec_records.jsonl" ] && ! git ls-remote --exit-code origi
   push_files "exec-ocskill/$G" "Data: $G references" "results/$G/log.jsonl" "results/$G/verify_meta.json" "results/$G/exec_args.txt" "results/$G/verifier_config.txt" "results/$C/corpus.jsonl"
 fi
 if [ "$(turns "$V" direct-openclaw)" -lt 1230 ]; then
-  say "the same agent without the skill, seed 0"; $PY openclaw/run_local_skill.py reading --corpus "$C" --run-id "$V" --seeds 0
+  say "the same agent without the skill, seed 0"; ask "$V" $PY openclaw/run_local_skill.py reading --corpus "$C" --run-id "$V" --seeds 0
 fi
 bash scripts/serve_mac.sh stop || true
 if [ ! -s "results/$G/exec_records.jsonl" ]; then

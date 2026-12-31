@@ -32,6 +32,8 @@ Candidate code never runs on the Mac (the sandbox refuses on macOS).
 | `openclaw_chain.sh`, `openclaw_skill_chain.sh`, `openclaw_skill_finish.sh` | OpenClaw pilot with the 7B, skill with Claude Haiku O1–O2 (`reports/heldout-claude-haiku`) |
 | `openclaw_local_skill_chain.sh` | the OpenClaw skill with the 7B through `openclaw/tool_adapter.py`, O3–O4 (`reports/openclaw-skill`) |
 | `openclaw_skill_v2_chain.sh` | its second version, in which the call that loads the skill is not sampled (`openclaw/likeliest_call.py`), O5–O6 |
+| `openclaw_agent_pilot_chain.sh`, `openclaw_agent_pilot_again_chain.sh` | Pilot check of two repairs of the skill, whole replies on the 40 pilot problems, seeds 0-2; then again the turns that were broken off when the Mac slept |
+| `lib_sleep.sh` | `ask`: repeats the turns that `openclaw/lost_turns.py` finds broken off by the Mac's sleep, by its power log |
 | `openclaw_agent_chain.sh` | Third set-up for the 7B in OpenClaw: a verifier agent of its own, without tools, whose `AGENTS.md` holds the skill's instructions. Held-out problems, seeds 6-8 |
 | `team_chain.sh pilot`, `he` | Agents that write and agents that check in OpenClaw (O9): the 7B and DeepSeek write, the printed examples and both models' references check, and a rejected answer is asked again at most twice |
 | `shared_mistakes_chain.sh he`, `mbpp` | Who writes, who checks (W1, W2): each model's saved references against the saved programs of all models. GitHub only, no model calls |

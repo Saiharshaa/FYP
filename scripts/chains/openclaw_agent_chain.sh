@@ -10,7 +10,9 @@ PY=.venv/bin/python
 export VERIFIER_CONFIG=configs/heldout_local.toml CTX=16384 FILE=qwen2.5-coder-7b-instruct-q4_k_m.gguf ALIAS=qwen2.5-coder-7b-instruct-q4km
 say() { echo "[$(date '+%m-%d %H:%M:%S')] $*"; }
 . scripts/chains/lib_push.sh
+. scripts/chains/lib_sleep.sh
 S=diffref-openclaw-agent; C=heldout-mac-q15b; G=gen-heldout-mac-x7b-openclaw-agent; V=verify-heldout-mac-x7b-openclaw3
+git ls-remote --exit-code origin "refs/heads/exec-ocskill/$G" >/dev/null || lost "$G" >/dev/null  # before the push only
 have=$(grep -c "\"strategy\": \"$S\"" "results/$G/log.jsonl" 2>/dev/null || true)
 mkdir -p "results/$G" "results/$V"
 if [ "${have:-0}" -lt 369 ]; then
@@ -18,7 +20,7 @@ if [ "${have:-0}" -lt 369 ]; then
   bash scripts/serve_mac.sh start
   trap 'bash scripts/serve_mac.sh stop >/dev/null 2>&1 || true' EXIT
   shasum -a 256 openclaw/run_agent.py openclaw/openclaw.json5 openclaw/workspace-agent/AGENTS.md > "results/$G/agent_version.txt"
-  say "the agent of its own, seeds 6-8"; $PY openclaw/run_agent.py skill --corpus "$C" --run-id "$G" --seeds 6 7 8
+  say "the agent of its own, seeds 6-8"; ask "$G" $PY openclaw/run_agent.py skill --corpus "$C" --run-id "$G" --seeds 6 7 8
 fi
 if [ ! -s "results/$G/exec_records.jsonl" ] && ! git ls-remote --exit-code origin "refs/heads/exec-ocskill/$G" >/dev/null; then
   echo "--strategies $S" > "results/$G/exec_args.txt"; echo "$VERIFIER_CONFIG" > "results/$G/verifier_config.txt"
