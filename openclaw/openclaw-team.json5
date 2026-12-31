@@ -1,10 +1,11 @@
-// OpenClaw configuration for the coder in the two-agent runs (pinned openclaw@2026.12.11, run_coder.py).
-// Text-only, like the verifier (openclaw.json5): no tools at all. The model, the temperature and the seed are set per turn.
+// OpenClaw configuration for the agents that write and check together (run_team.py, pinned openclaw@2026.12.11).
+// As in openclaw.json5 an agent gets no tools at all; the only difference is that two models can be named.
 {
   agents: {
     defaults: {
       workspace: "WORKSPACE_DIR",
       model: { primary: "fyp-llamacpp/qwen2.5-coder-7b-instruct-q4km" },
+      models: { "fyp-llamacpp/qwen2.5-coder-7b-instruct-q4km": { params: { temperature: 0.7, maxTokens: 1536 } } },
       sandbox: { mode: "off" },
     },
   },
@@ -19,12 +20,12 @@
         models: [{
           id: "qwen2.5-coder-7b-instruct-q4km",
           name: "Qwen2.5-Coder-7B-Instruct q4_k_m (llama-server)",
-          contextWindow: 16384, maxTokens: 1024,
+          contextWindow: 16384, maxTokens: 3072,
           compat: { supportsTools: false },
         }, {
-          id: "qwen2.5-coder-1.5b-instruct-q4km",
-          name: "Qwen2.5-Coder-1.5B-Instruct q4_k_m (llama-server)",
-          contextWindow: 16384, maxTokens: 1024,
+          id: "deepseek-coder-v2-lite-instruct-q4km",
+          name: "DeepSeek-Coder-V2-Lite-Instruct q4_k_m (llama-server)",
+          contextWindow: 16384, maxTokens: 3072,
           compat: { supportsTools: false },
         }],
       },

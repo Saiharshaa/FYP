@@ -1,14 +1,14 @@
-"""Is the second agent worth having? A coder and a verifier in OpenClaw, against the coder with nothing but the printed examples.
+"""Agents that write and agents that check in OpenClaw: is another model the better checker? (rounds and checks: verifier.harness.team)
 
-The runs and the two steps of the check are described in verifier.harness.team. Every start ends with an answer that was accepted, or with none after three
-answers (the last one then counts). An answer that is accepted although it is wrong is what the user would be handed as good.
+Two models write, and both check both. Main number, as for W1 and W2 (shared_mistakes), on the first answers: of the wrong programs that pass the printed
+examples, the share that the checked reference stops, same model minus other model. How well a model writes or checks cancels out.
 
-O9  team a (coder 1.5B, verifier 7B): such answers are fewer with both steps than with the examples alone.
-O10 team b (the 7B in both roles): the same. Its reference may repeat the mistakes of its own programs, so this is the harder case.
-Decided by the 95% bootstrap interval over the 123 held-out problems, each with three starts. Everything else is descriptive.
+O9 (held-out problems): same minus other < 0, by the 95% bootstrap interval over the problems.
+
+Everything else is descriptive. Above all: what is the user handed at the end? A start ends with an answer that was accepted, or with none after three answers.
 
     python -m verifier.analysis.team he --out reports/team
-    python -m verifier.analysis.team pilot              # the rehearsal on the 40 pilot problems, not a test
+    python -m verifier.analysis.team pilot                      # the rehearsal on the 40 pilot problems, not a test
 """
 from __future__ import annotations
 
@@ -19,85 +19,75 @@ from pathlib import Path
 import numpy as np
 
 from verifier.analysis.metrics import Item
-from verifier.analysis.statement_examples import rates, versus
-from verifier.harness.team import CODERS, ROUNDS, WAYS, follow, history, run_name
-from verifier.strategies.judge import parse_verdict
+from verifier.analysis.shared_mistakes import COUNTS, resample, span, summary, tally
+from verifier.analysis.statement_examples import rates
+from verifier.harness.team import MODELS, REFERENCE, ROUNDS, WAYS, follow, history, jsonl, run_name
 
-REGISTERED = {"a": "O9", "b": "O10"}
-WHO = {"a": "coder 1.5B, verifier 7B", "b": "the 7B in both roles"}
-FIRST = {"examples": lambda c: c["examples"], "reference": lambda c: c["plain"] is True, "examples, then checked reference": WAYS["team"],
-         "reading": lambda c: c["read"]["direct-swapped"] is True, "examples, then reading": lambda c: c["examples"] and c["read"]["direct-swapped"] is True,
-         "reading, CORRECT first": lambda c: c["read"]["direct"] is True, "examples, then reading, CORRECT first": lambda c: c["examples"] and c["read"]["direct"] is True}
-PAIRS = [("team", "examples"), ("team", "coder alone"), ("examples", "coder alone"), ("perfect check", "team")]
-BOOT = 10_000
+NAMES = {"x7b": "7B", "xds": "DeepSeek"}
+PAIRS = [("other model checks", "same model checks"), ("same model checks", "examples"), ("other model checks", "examples"), ("perfect check", "other model checks")]
+ENDS = {"solved": lambda e: e["right"], "wrong but accepted": lambda e: e["accepted"] and not e["right"], "none accepted": lambda e: not e["accepted"], "answers": lambda e: e["answers"]}
 
 
-def share(top: np.ndarray, of: np.ndarray | None = None, seed: int = 0) -> dict:
-    """The mean of a number per problem, or the share of one number in another, with its 95% bootstrap interval over problems."""
-    n = len(top)
-    of = np.ones(n) if of is None else of
-    w = np.random.default_rng(seed).integers(0, n, (BOOT, n))
-    a, b = top[w].sum(axis=1), of[w].sum(axis=1)
-    return {"share": float(top.sum() / of.sum()), "ci": [float(x) for x in np.percentile(a[b > 0] / b[b > 0], [2.5, 97.5])]}
+def first_answers(runs: dict[str, dict]) -> np.ndarray:
+    """problems x writers x checkers x COUNTS, from the first answer of every start."""
+    row = {p: n for n, p in enumerate(sorted({p for h in runs.values() for p, _ in h}))}
+    x = np.zeros((len(row), len(runs), len(runs), len(COUNTS)))
+    for i, h in enumerate(runs.values()):
+        for (p, _), answers in h.items():
+            for j in range(len(runs)):
+                x[row[p], i, j] += tally(answers[0]["examples"], answers[0]["ok"], answers[0]["same" if i == j else "other"] is False)
+    return x
 
 
-def add_reading(starts: dict[tuple[str, int], list[dict]], log: Path) -> None:
-    """The 7B's verdicts by reading on the first answers, in both orders of the two words."""
-    said = {(r["problem_id"], int(r["candidate_id"][1:]), r["strategy"]): parse_verdict(r["response"]) for r in map(json.loads, log.read_text().splitlines())}
-    for (p, s), a in starts.items():
-        a[0]["read"] = {k: said[p, s, k] for k in ("direct-swapped", "direct")}
+def mean(v: np.ndarray) -> dict:
+    return {"value": float(v.mean()), "ci": span(resample(v) / len(v))}
 
 
-def one_team(starts: dict[tuple[str, int], list[dict]]) -> dict:
-    problems = sorted({p for p, _ in starts})
-    mean = lambda value: np.array([np.mean([value(a) for (q, _), a in starts.items() if q == p]) for p in problems])
-    total = lambda value: np.array([sum(value(a) for (q, _), a in starts.items() if q == p) for p in problems], float)
-    path = {way: {k: follow(a, way) for k, a in starts.items()} for way in WAYS}
-    per = {way: {name: np.array([np.mean([value(x) for (q, _), x in path[way].items() if q == p]) for p in problems])
-                 for name, value in (("solved", lambda x: x["right"]), ("wrong but accepted", lambda x: x["accepted"] and not x["right"]), ("none accepted", lambda x: not x["accepted"]), ("answers", lambda x: x["answers"]))} for way in WAYS}
-    ways = {name: accepts for name, accepts in FIRST.items() if "reading" not in name or all("read" in a[0] for a in starts.values())}
-    items = {name: [Item(p, f"s{s}", a[0]["ok"], bool(accepts(a[0]))) for (p, s), a in starts.items()] for name, accepts in ways.items()}
-    slipped = lambda a: not a[0]["ok"] and a[0]["examples"]  # a wrong first answer that passes the examples
-    return {
-        "problems": len(problems), "starts": len(starts), "answers asked for": [sum(len(a) > r for a in starts.values()) for r in range(ROUNDS)],
-        "first answers right": share(mean(lambda a: a[0]["ok"])), "first answers": {name: rates(x) for name, x in items.items()},
-        "first answers, minus examples, MCC": {name: versus(x, items["examples"]) for name, x in items.items() if name.startswith("examples, then")},
-        "wrong first answers that pass the examples": int(total(slipped).sum()), "of these, stopped by the checked reference": share(total(lambda a: slipped(a) and a[0]["reference"] is False), total(slipped)) if total(slipped).sum() else None,
-        "references left out": share(mean(lambda a: a[0]["reference"] is None)),
-        "ways": {way: {name: share(x) for name, x in v.items()} for way, v in per.items()},
-        "differences": {f"{a} minus {b}": {name: share(per[a][name] - per[b][name]) for name in ("solved", "wrong but accepted")} for a, b in PAIRS},
-    }
+def ends(h: dict[tuple[str, int], list[dict]]) -> dict[str, dict[str, np.ndarray]]:
+    """way of checking -> outcome -> its share of the starts, per problem."""
+    problems = sorted({p for p, _ in h})
+    paths = {way: {k: follow(a, way) for k, a in h.items()} for way in WAYS}
+    return {way: {name: np.array([np.mean([value(e) for (q, _), e in path.items() if q == p]) for p in problems], float) for name, value in ENDS.items()} for way, path in paths.items()}
 
 
 def build(key: str, results: str = "results") -> dict:
-    out = {}
-    for team in CODERS:
-        starts, log = history(Path(results), team, key), Path(results) / f"verify-{run_name(team, key, 0)}-x7b" / "log.jsonl"
-        if log.exists():
-            add_reading(starts, log)
-        out[team] = d = one_team(starts)
-        if key == "he":
-            d[REGISTERED[team]] = "confirmed" if d["differences"]["team minus examples"]["wrong but accepted"]["ci"][1] < 0 else "not confirmed"
-    return out
+    root = Path(results)
+    runs = {w: history(root, w, key) for w in MODELS}
+    if len({frozenset(h) for h in runs.values()}) != 1:
+        raise ValueError("the writers have different starts")
+    d = {"first answers": summary([NAMES[w] for w in runs], first_answers(runs)), "writers": {}, "references": {}}
+    per = {w: ends(h) for w, h in runs.items()}
+    for w, h in runs.items():
+        items = {way: [Item(p, f"s{s}", a[0]["ok"], bool(WAYS[way](a[0]))) for (p, s), a in h.items()] for way in ("examples", "same model checks", "other model checks")}
+        d["writers"][NAMES[w]] = {"starts": len(h), "answers asked for": [sum(len(a) > r for a in h.values()) for r in range(ROUNDS)], "first answers right": mean(np.array([np.mean([a[0]["ok"] for (q, _), a in h.items() if q == p]) for p in sorted({p for p, _ in h})])),
+                                  "ways": {way: {name: mean(v) for name, v in e.items()} for way, e in per[w].items()}, "first answers": {way: rates(x) for way, x in items.items()}}
+    for m in MODELS:  # how good the references are, from the first round, where every one is used
+        refs = [x for x in jsonl(root / f"gen-{run_name(m, key, 0)}-{m}" / "artefact_checks.jsonl") if x["strategy"] == REFERENCE]
+        d["references"][NAMES[m]] = {"references": len(refs), "right": float(np.mean([x["canonical_accepted"] is True for x in refs]))}
+    both = lambda way, name: np.mean([per[w][way][name] for w in runs], axis=0)
+    d["both writers"] = {"ways": {way: {name: mean(both(way, name)) for name in ENDS} for way in WAYS}, "differences": {f"{a} minus {b}": {name: mean(both(a, name) - both(b, name)) for name in ("solved", "wrong but accepted")} for a, b in PAIRS}}
+    if key == "he":
+        d["O9"] = "confirmed" if d["first answers"]["contrasts"]["stopped"]["same minus other"]["ci"][1] < 0 else "not confirmed"
+    return d
 
 
 def markdown(d: dict, key: str) -> str:
-    p = lambda s: f"{100 * s['share']:.1f}% [{100 * s['ci'][0]:.1f}, {100 * s['ci'][1]:.1f}]"
-    pts = lambda s: f"{100 * s['share']:+.1f} [{100 * s['ci'][0]:.1f}, {100 * s['ci'][1]:.1f}]"
-    L = ["# Two agents in OpenClaw: is the second one worth having?", "", f"{'Held-out HumanEval+ problems' if key == 'he' else 'Pilot problems, a rehearsal and not a test'}, three starts each, at most three answers per start. 95% bootstrap over problems.", ""]
-    for team, t in d.items():
-        name = REGISTERED[team]
-        L += [f"## Team {team}: {WHO[team]}" + (f" ({name}: {t[name]})" if name in t else ""), "",
-              f"{t['problems']} problems, {t['starts']} starts. Answers asked for by round: {', '.join(map(str, t['answers asked for']))}. First answers that are right: {p(t['first answers right'])}. References left out because they fail an example or do not run: {p(t['references left out'])}.", "",
-              "| what checks the answers | solved | wrong but accepted | none accepted | answers per start |", "|---|---|---|---|---|"]
-        L += [f"| {way} | {p(v['solved'])} | {p(v['wrong but accepted'])} | {p(v['none accepted'])} | {v['answers']['share']:.2f} |" for way, v in t["ways"].items()]
-        L += ["", "| difference, points | solved | wrong but accepted |", "|---|---|---|"] + [f"| {k} | {pts(v['solved'])} | {pts(v['wrong but accepted'])} |" for k, v in t["differences"].items()]
-        s, m = t["of these, stopped by the checked reference"], t["first answers, minus examples, MCC"]
-        L += ["", "| the first answers only | incorrect accepted | correct rejected | MCC | MCC minus the examples alone |", "|---|---|---|---|---|"]
-        gain = lambda x: f"{x['diff']:+.2f} [{x['ci'][0]:.2f}, {x['ci'][1]:.2f}]" if x else ""
-        L += [f"| {k} | {v['far']:.1%} | {v['frr']:.1%} | {v['mcc']:.2f} | {gain(m.get(k))} |" for k, v in t["first answers"].items()]
-        L += ["", f"Wrong first answers that pass the examples: {t['wrong first answers that pass the examples']}" + (f", of which the checked reference stops {p(s)}." if s else "."), ""]
-    return "\n".join(L)
+    p = lambda s: f"{100 * s['value']:.1f}% [{100 * s['ci'][0]:.1f}, {100 * s['ci'][1]:.1f}]"
+    pts = lambda s: f"{100 * s['value']:+.1f} [{100 * s['ci'][0]:.1f}, {100 * s['ci'][1]:.1f}]"
+    f, names = d["first answers"], d["first answers"]["models"]
+    L = ["# Agents that write and agents that check in OpenClaw" + (f" (O9: {d['O9']})" if "O9" in d else ""), "",
+         f"{'Held-out HumanEval+' if key == 'he' else 'Pilot problems (a rehearsal, not a test)'}: {f['problems']} problems, at most {ROUNDS} answers per start. 95% bootstrap over problems.", "",
+         "References: " + "; ".join(f"{m} {100 * v['right']:.0f}% of {v['references']} right" for m, v in d["references"].items()) + ".", "",
+         "## First answers: wrong programs that pass the printed examples, share stopped by the checked reference", "", "| writer | such programs, on problems | " + " | ".join(f"checked by {m}" for m in names) + " |", "|" + "---|" * (len(names) + 2)]
+    L += [f"| {m} | {f['counts'][COUNTS[0]][i][0]}, {f['problems with a wrong program that passes the examples'][i]} | " + " | ".join(f"{100 * v:.0f}%" for v in f["shares"]["stopped"][i]) + " |" for i, m in enumerate(names)]
+    L += ["", "| | same model | other model | same minus other, points |", "|---|---|---|---|"] + [f"| {what} | {p(c['same model'])} | {p(c['other model'])} | {pts(c['same minus other'])} |" for what, c in f["contrasts"].items()]
+    table = lambda ways: ["| what checks the answers | solved | wrong but accepted | none accepted | answers per start |", "|---|---|---|---|---|"] + [f"| {way} | {p(v['solved'])} | {p(v['wrong but accepted'])} | {p(v['none accepted'])} | {v['answers']['value']:.2f} |" for way, v in ways.items()]
+    L += ["", "## What the user is handed, both writers together", "", *table(d["both writers"]["ways"]), "", "| difference, points | solved | wrong but accepted |", "|---|---|---|"]
+    L += [f"| {k} | {pts(v['solved'])} | {pts(v['wrong but accepted'])} |" for k, v in d["both writers"]["differences"].items()]
+    for m, w in d["writers"].items():
+        L += ["", f"## {m} writes", "", f"{w['starts']} starts. Answers asked for by round: {', '.join(map(str, w['answers asked for']))}. First answers that are right: {p(w['first answers right'])}.", "", *table(w["ways"]), "",
+              "| the first answers only | incorrect accepted | correct rejected | MCC |", "|---|---|---|---|", *(f"| {way} | {v['far']:.1%} | {v['frr']:.1%} | {v['mcc']:.2f} |" for way, v in w["first answers"].items())]
+    return "\n".join(L) + "\n"
 
 
 def main(argv=None) -> None:

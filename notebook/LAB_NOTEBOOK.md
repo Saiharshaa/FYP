@@ -3121,3 +3121,14 @@ Both by the 95% bootstrap interval over the problems. The share of solved proble
 **Weak points.** Four of DeepSeek's 369 programs were graded as wrong only because the wrong code block had been taken from the reply (found while preparing this). They fail the examples too, so they do not enter the main number. Writer and checker got the same prompt here, at 0.7 for the open models. A writer with its own instructions may repeat itself less. The two agents will test that. One bootstrap over 123 problems, of which perhaps 30 matter.
 
 **What the two agents will do.** If W1 holds, the 7B writes and there are two checkers with the same instructions, the 7B and DeepSeek, compared on the same answers. If it does not hold, the 7B checks alone. The predictions for that run are registered after its rehearsal on the pilot problems.
+
+## 2026-12-30 (19:22): CHANGE before any run of the agents, and before W1 is known: both models write and both check
+
+The last entry says that, if W1 holds, the 7B writes and two agents check. That compares one writer with two checkers, so a better result for DeepSeek could simply mean that DeepSeek checks better. The run is therefore made symmetrical, like W1: the 7B and DeepSeek both write, and each program is checked by an agent of its own model and by one of the other. If W1 does not hold, the 7B alone takes both roles, as written there.
+
+- **Agents** (`openclaw/run_team.py`, `src/verifier/harness/team.py`): four, all without tools and with the same message, the problem. The two writers have one set of standing instructions (`workspace-coder`), the two checkers another (`workspace-agent`, the skill's text).
+- **DeepSeek as a checker gets 3,072 tokens** instead of 1,536. In the harness 75 of its 369 replies were cut off at 1,536. The 7B keeps 1,536 (7 of 369).
+- **The writer is asked again** until every way of checking has accepted an answer, or three answers exist. So examples alone, same model, other model and a perfect check are compared on the same answers.
+- **Main number:** as in W1, on the first answers. Of the wrong programs that pass the printed examples, the share that the checked reference stops, same model minus other model, averaged over the two writers. It will be registered as O9 after the rehearsal.
+- **Also reported:** what the user is handed at the end (solved, wrong but accepted, none accepted), per writer and for both.
+- **Rehearsal** (`team_chain.sh pilot`): 40 pilot problems with one start each. It shows whether DeepSeek follows the instructions in OpenClaw. The reading reviewer of the first plan is left out.

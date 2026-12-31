@@ -80,6 +80,11 @@ def prepare(root: Path, key: str) -> list[str]:
     return made
 
 
+def tally(passes: bool, good: bool, no: bool) -> tuple:
+    """One program and one check, in the order of COUNTS. passes: the printed examples; good: the hidden tests; no: the checked reference rejects it."""
+    return passes and not good, passes and not good and no, passes and good, passes and good and no, 1, passes and not good and not no
+
+
 def counts(root: Path, key: str) -> tuple[list[str], list[str], np.ndarray]:
     """problems x writers x checkers x COUNTS. A check that is missing is an error."""
     from verifier.analysis.statement_examples import passed  # here, because it imports the register's module, which imports this one
@@ -98,8 +103,7 @@ def counts(root: Path, key: str) -> tuple[list[str], list[str], np.ndarray]:
                     good, passes = bool(own[p, writer, s]["correct"]), p not in shown or shown[p][f"{writer}-s{s}"]
                     for t in SEEDS:
                         if t != s:  # with the same seed, the reference of the same model is the program itself
-                            no = said[p, f"{writer}-s{s}", t] is False and tag[p, checker, t]
-                            x[n, i, j] += (passes and not good, passes and not good and no, passes and good, passes and good and no, 1, passes and not good and not no)
+                            x[n, i, j] += tally(passes, good, said[p, f"{writer}-s{s}", t] is False and tag[p, checker, t])
     return models, names, x
 
 
@@ -128,18 +132,31 @@ def makers(m: np.ndarray, names: list[str]) -> np.ndarray:
     return m.reshape(*m.shape[:-2], k * k) @ np.linalg.pinv(design)[-2:].T
 
 
-def score(root: Path, key: str) -> dict:
-    problems, names, x = counts(root, key)
-    w = np.random.default_rng(0).multinomial(len(problems), np.full(len(problems), 1 / len(problems)), size=BOOT)
-    total, draws = cells(x.sum(axis=0)), cells(np.tensordot(w, x, axes=1))
-    span = lambda v: [float(a) for a in np.nanpercentile(v, [2.5, 97.5])]
+def span(v: np.ndarray) -> list[float]:
+    return [float(a) for a in np.nanpercentile(v, [2.5, 97.5])]
+
+
+def resample(x: np.ndarray) -> np.ndarray:
+    """Sums over bootstrap samples of the problems."""
+    return np.tensordot(np.random.default_rng(0).multinomial(len(x), np.full(len(x), 1 / len(x)), size=BOOT), x, axes=1)
+
+
+def summary(names: list[str], x: np.ndarray) -> dict:
+    """The matrices, and same model against other model with 95% intervals, from problems x writers x checkers x COUNTS."""
+    total, draws, k = cells(x.sum(axis=0)), cells(resample(x)), np.eye(len(names), dtype=bool)
     one = lambda f, what: {"value": float(f(total[what])), "ci": span(f(draws[what]))}
-    k = np.eye(len(names), dtype=bool)
-    out = {"problems": len(problems), "models": names, "counts": {c: x[..., n].sum(axis=0).astype(int).tolist() for n, c in enumerate(COUNTS)},
-           "problems with a wrong program that passes the examples": [int((x[:, i, 0, 0] > 0).sum()) for i in range(len(names))],
-           "shares": {what: m.tolist() for what, m in total.items()},
-           "contrasts": {what: {"same model": one(lambda m: m[..., k].mean(-1), what), "other model": one(lambda m: m[..., ~k].mean(-1), what), "same minus other": one(same_minus_other, what)} for what in total}}
+    return {"problems": len(x), "models": names, "counts": {c: x[..., n].sum(axis=0).astype(int).tolist() for n, c in enumerate(COUNTS)},
+            "problems with a wrong program that passes the examples": [int((x[:, i, 0, 0] > 0).sum()) for i in range(len(names))],
+            "shares": {what: m.tolist() for what, m in total.items()},
+            "contrasts": {what: {"same model": one(lambda m: m[..., k].mean(-1), what), "other model": one(lambda m: m[..., ~k].mean(-1), what), "same minus other": one(same_minus_other, what)} for what in total}}
+
+
+def score(root: Path, key: str) -> dict:
+    _, names, x = counts(root, key)
+    out = summary(names, x)
     if len(names) > 2:
+        total, draws = cells(x.sum(axis=0)), cells(resample(x))
+        one = lambda f, what: {"value": float(f(total[what])), "ci": span(f(draws[what]))}
         fit = {n: {"value": float(makers(total["stopped"], names)[q]), "ci": span(makers(draws["stopped"], names)[..., q])} for q, n in enumerate(("same model", "another model of the same maker"))}
         out["against another maker's model (additive fit)"] = fit
         out["pairs"] = {f"{names[a]} and {names[b]}": one(lambda m: same_minus_other(m[..., [[a], [b]], [a, b]]), "stopped") for a in range(len(names)) for b in range(a + 1, len(names))}

@@ -1,4 +1,4 @@
-"""The two-agent runs: who is asked again, how an answer is checked, and what the table counts. All data here is made up."""
+"""Agents that write and agents that check: who is asked again, how an answer is checked, and what the tables count. All data here is made up."""
 import json
 
 import pytest
@@ -7,6 +7,7 @@ from verifier.analysis import team as an
 from verifier.harness import team as tm
 
 N = 6  # problems; the last one has no example in its statement
+PID = "HumanEval/{}".format
 
 
 def write(path, rows):
@@ -14,114 +15,125 @@ def write(path, rows):
     path.write_text("".join(json.dumps(r) + "\n" for r in rows))
 
 
-def answer(p, s, r, coder):
+def answer(p, r):
     """Right from the start for problems 0, 1 and 5. Problem 2 is right from the second answer on, 3 passes the example but is wrong, 4 never passes it."""
     return {"ok": p in (0, 1, 5) or p == 2 and r > 0, "examples": p != 4 and not (p == 2 and r == 0)}
 
 
-def world(root, team="b", key="he", coder=answer):
-    v, pid = tm.SETS[key], lambda p: f"HumanEval/{p}"
-    write(root / v["corpus"] / "corpus.jsonl", [{"problem_id": pid(p), "candidate_id": f"T0.2-{i}", "solution": "", "correct": True} for p in range(N) for i in range(2)])
-    write(root / f"gen-examples-{v['corpus']}" / "log.jsonl", [{"run_id": "x", "problem_id": pid(p), "response": "```python\nassert f(1) == 1\n```"} for p in range(N - 1)])
-    (root / f"gen-examples-{v['corpus']}" / "verify_meta.json").write_text(json.dumps({"corpus_run": v["corpus"]}))
-    (root / f"gen-examples-{v['corpus']}" / "verifier_config.txt").write_text("configs/heldout_local.toml\n")
-    write(root / v["verifier"] / "log.jsonl", [{"run_id": "v", "problem_id": pid(p), "seed": s, "strategy": tm.REFERENCE, "response": "```python\ndef reference(x):\n    return x\n```"} for p in range(N) for s in v["seeds"]])
-    (root / v["verifier"] / "verify_meta.json").write_text(json.dumps({"strategies": {tm.REFERENCE: {}}}))
-    write(root / v["verifier"] / "artefact_checks.jsonl", [{"problem_id": pid(p), "strategy": tm.REFERENCE, "seed": s, "canonical_accepted": p != 1} for p in range(N) for s in v["seeds"]])
-    # the reference of problem 1 fails the example, so it is not used, although it would reject a right answer
-    write(root / f"gen-examples-refs-team-{key}" / "exec_records.jsonl", [{"problem_id": pid(p), "candidate_id": f"s{s}", "verdict": p != 1} for p in range(N - 1) for s in v["seeds"]])
-    for r in range(tm.ROUNDS):
-        ask, run = tm.todo(root, team, key, r), tm.run_name(team, key, r)
-        a = {(p, s): coder(int(p.split("/")[1]), s, r, team) for p, s in ask}
-        write(root / run / "corpus.jsonl", [{"problem_id": p, "candidate_id": f"s{s}", "solution": "", "correct": x["ok"]} for (p, s), x in a.items()])
-        write(root / f"gen-examples-{run}" / "exec_records.jsonl", [{"problem_id": p, "candidate_id": f"s{s}", "verdict": x["examples"]} for (p, s), x in a.items() if p != pid(N - 1)])
-        # starts 0 and 1 have a reference that finds the bug in problem 3, start 2 has one that does not
-        write(root / f"gen-{run}-x7b" / "exec_records.jsonl", [{"problem_id": p, "candidate_id": f"s{s}", "seed": k, "verdict": x["ok"] and p != pid(1) or p == pid(3) and k == v["seeds"][2]} for (p, s), x in a.items() for k in v["seeds"]])
+def world(root, key="he"):
+    v = tm.SETS[key]
+    write(root / v["corpus"] / "corpus.jsonl", [{"problem_id": PID(p), "candidate_id": f"T0.2-{i}", "solution": "", "correct": True} for p in range(N) for i in range(2)])
+    ex = root / f"gen-examples-{v['corpus']}"
+    write(ex / "log.jsonl", [{"run_id": "x", "problem_id": PID(p), "response": "```python\nassert f(1) == 1\n```"} for p in range(N - 1)])
+    (ex / "verify_meta.json").write_text(json.dumps({"corpus_run": v["corpus"]}))
+    (ex / "verifier_config.txt").write_text("configs/examples.toml\n")
+    (ex / "exec_args.txt").write_text("--strategies selftest-v2\n")
+    for m in tm.MODELS:
+        d = root / v["references"].format(m)
+        write(d / "log.jsonl", [{"run_id": "v", "problem_id": PID(p), "seed": s, "strategy": tm.REFERENCE, "response": f"```python\ndef reference(x):\n    return '{m}'\n```"} for p in range(N) for s in v["seeds"]])
+        (d / "verify_meta.json").write_text(json.dumps({"strategies": {tm.REFERENCE: {}}}))
+    # both references of problem 1 fail the example, so they are not used, although they would reject a right answer
+    write(root / f"gen-examples-refs-team-{key}" / "exec_records.jsonl", [{"problem_id": PID(p), "candidate_id": f"{m}-s{s}", "verdict": p != 1} for p in range(N - 1) for m in tm.MODELS for s in v["seeds"]])
+    for w in tm.MODELS:
+        for r in range(tm.ROUNDS):
+            run = tm.run_name(w, key, r)
+            a = {(p, s): answer(int(p.split("/")[1]), r) for p, s in tm.todo(root, w, key, r)}
+            write(root / run / "corpus.jsonl", [{"problem_id": p, "candidate_id": f"s{s}", "solution": "", "correct": x["ok"]} for (p, s), x in a.items()])
+            write(root / f"gen-examples-{run}" / "exec_records.jsonl", [{"problem_id": p, "candidate_id": f"s{s}", "verdict": x["examples"]} for (p, s), x in a.items() if p != PID(N - 1)])
+            for m in tm.MODELS:  # the bug in problem 3 is missed by the writer's own model, and found by the other one except in the third start
+                miss = lambda p, k: p == PID(3) and (m == w or k == v["seeds"][-1] and len(v["seeds"]) == 3)
+                write(root / f"gen-{run}-{m}" / "exec_records.jsonl", [{"problem_id": p, "candidate_id": f"s{s}", "seed": k, "verdict": x["ok"] and p != PID(1) or miss(p, k)} for (p, s), x in a.items() for k in v["seeds"]])
+                write(root / f"gen-{run}-{m}" / "artefact_checks.jsonl", [{"problem_id": PID(p), "strategy": tm.REFERENCE, "seed": s, "canonical_accepted": p != 1} for p in range(N) for s in v["seeds"]])
     return root
 
 
-def test_the_coder_is_asked_again_only_where_some_way_of_checking_is_not_done(tmp_path):
+def test_a_writer_is_asked_again_only_where_some_way_of_checking_is_not_done(tmp_path):
     root = world(tmp_path)
-    asked = [set(tm.todo(root, "b", "he", r)) for r in range(tm.ROUNDS)]
-    assert len(asked[0]) == 3 * N and tm.todo(root, "b", "he", 0)[:2] == [("HumanEval/0", 0), ("HumanEval/1", 0)]
-    assert asked[1] == {(f"HumanEval/{p}", s) for p in (2, 3, 4) for s in range(3)}  # start 2 of problem 3 is accepted but wrong: only the perfect check goes on
-    assert asked[2] == {(f"HumanEval/{p}", s) for p in (3, 4) for s in range(3)}  # problem 2 is right by now
+    asked = [set(tm.todo(root, "x7b", "he", r)) for r in range(tm.ROUNDS)]
+    assert len(asked[0]) == 3 * N and tm.todo(root, "x7b", "he", 0)[:2] == [(PID(0), 0), (PID(1), 0)]
+    assert asked[1] == {(PID(p), s) for p in (2, 3, 4) for s in range(3)}  # start 2 of problem 3 is accepted by all, but it is wrong: the perfect check goes on
+    assert asked[2] == {(PID(p), s) for p in (3, 4) for s in range(3)}  # problem 2 is right by now
 
 
 def test_a_reference_that_fails_an_example_is_not_used(tmp_path):
-    c = tm.outcomes(world(tmp_path), "b", "he", 0)
-    assert c["HumanEval/1", 0] == {"ok": True, "examples": True, "reference": None, "plain": False} and tm.WAYS["team"](c["HumanEval/1", 0])
-    assert c["HumanEval/5", 2]["examples"] is True and c["HumanEval/5", 2]["reference"] is True  # no example in the statement: nothing to fail, for the answer and for the reference
-    assert c["HumanEval/3", 0]["reference"] is False and c["HumanEval/3", 2]["reference"] is True  # each start has its own reference
+    c = tm.outcomes(world(tmp_path), "xds", "he", 0)
+    assert c[PID(1), 0] == {"ok": True, "examples": True, "same": None, "other": None} and tm.WAYS["other model checks"](c[PID(1), 0])
+    assert c[PID(5), 2] == {"ok": True, "examples": True, "same": True, "other": True}  # no example in the statement: nothing to fail, for the answer and for the references
+    assert [c[PID(3), s]["same"] for s in range(3)] == [True] * 3 and [c[PID(3), s]["other"] for s in range(3)] == [False, False, True]  # each start has its own references
 
 
 def test_a_missing_check_is_an_error(tmp_path):
     root = world(tmp_path)
-    f = root / "gen-team-b-he-r0-x7b" / "exec_records.jsonl"
-    write(f, [x for x in map(json.loads, f.read_text().splitlines()) if (x["problem_id"], x["candidate_id"], x["seed"]) != ("HumanEval/0", "s0", 6)])
+    f = root / "gen-team-x7b-he-r0-xds" / "exec_records.jsonl"
+    write(f, [x for x in map(json.loads, f.read_text().splitlines()) if (x["problem_id"], x["candidate_id"], x["seed"]) != (PID(0), "s0", 6)])
     with pytest.raises(KeyError):
-        tm.outcomes(root, "b", "he", 0)
+        tm.outcomes(root, "x7b", "he", 0)
     with pytest.raises(ValueError, match="a round is missing"):
-        tm.follow([{"ok": False, "examples": False, "reference": None}], "examples")
+        tm.follow([{"ok": False, "examples": False, "same": None, "other": None}], "examples")
 
 
-def test_the_table_counts_what_the_user_is_handed(tmp_path):
-    for team in tm.CODERS:
-        world(tmp_path, team)
-    d = an.build("he", str(tmp_path)); t = d["b"]; w = t["ways"]; s = lambda way, name: round(w[way][name]["share"], 4)
-    assert t["answers asked for"] == [18, 9, 6] and t["first answers right"]["share"] == 0.5 and d["a"]["ways"] == w
-    assert s("coder alone", "solved") == 0.5 and s("coder alone", "wrong but accepted") == 0.5 and s("coder alone", "answers") == 1
+def test_the_tables_count_what_the_user_is_handed(tmp_path):
+    d = an.build("he", str(world(tmp_path)))
+    f = d["first answers"]
+    assert f["counts"]["wrong, pass the examples"] == [[3, 3], [3, 3]] and f["counts"]["stopped"] == [[0, 2], [2, 0]]  # problem 3 only
+    assert round(f["contrasts"]["stopped"]["same minus other"]["value"], 4) == round(-2 / 3, 4) and d["O9"] == "confirmed" and f["models"] == ["7B", "DeepSeek"]
+    assert f["counts"]["right, pass the examples"] == [[9, 9], [9, 9]] and f["counts"]["rejected"] == [[0, 0], [0, 0]]
+    w = d["writers"]["7B"]; s = lambda way, name: round(w["ways"][way][name]["value"], 4)
+    assert w["answers asked for"] == [18, 9, 6] and w["first answers right"]["value"] == 0.5 and d["writers"]["DeepSeek"]["ways"] == w["ways"] == d["both writers"]["ways"]
+    assert s("writer alone", "solved") == 0.5 and s("writer alone", "wrong but accepted") == 0.5 and s("writer alone", "answers") == 1
     assert s("examples", "solved") == round(4 / 6, 4) and s("examples", "wrong but accepted") == round(1 / 6, 4) and s("examples", "none accepted") == round(1 / 6, 4)
-    assert s("team", "wrong but accepted") == round(1 / 18, 4) and s("team", "none accepted") == round(5 / 18, 4) and s("team", "solved") == s("examples", "solved")
+    assert s("same model checks", "wrong but accepted") == round(1 / 6, 4) and s("other model checks", "wrong but accepted") == round(1 / 18, 4) and s("other model checks", "none accepted") == round(5 / 18, 4)
     assert s("perfect check", "wrong but accepted") == 0 and s("perfect check", "solved") == round(4 / 6, 4)
-    assert t["wrong first answers that pass the examples"] == 3 and round(t["of these, stopped by the checked reference"]["share"], 4) == round(2 / 3, 4)
-    assert t["first answers"]["examples"]["far"] == 3 / 9 and t["first answers"]["examples, then checked reference"]["far"] == 1 / 9 and t["first answers"]["reference"]["frr"] == 3 / 9
-    assert "reading" not in t["first answers"]  # not read yet
-    x = t["differences"]["team minus examples"]["wrong but accepted"]
-    assert round(x["share"], 4) == round(-2 / 18, 4) and t["O10"] == ("confirmed" if x["ci"][1] < 0 else "not confirmed") and "O9" in d["a"] and "(O10: " in an.markdown(d, "he")
+    assert w["first answers"]["examples"]["far"] == 3 / 9 and w["first answers"]["other model checks"]["far"] == 1 / 9
+    x = d["both writers"]["differences"]["other model checks minus same model checks"]
+    assert round(x["wrong but accepted"]["value"], 4) == round(-2 / 18, 4) and x["solved"]["value"] == 0 and d["references"]["7B"] == {"references": 18, "right": 15 / 18}
+    text = an.markdown(d, "he")
+    assert "(O9: confirmed)" in text and "| 7B | 3, 1 | 0% | 67% |" in text
 
 
-def test_a_reviewer_that_reads_is_added_when_its_verdicts_exist(tmp_path):
-    for team in tm.CODERS:
-        world(tmp_path, team)
-    first = tm.outcomes(tmp_path, "b", "he", 0)  # with INCORRECT first the reader is right about every answer, with CORRECT first it accepts all
-    write(tmp_path / "verify-team-b-he-r0-x7b" / "log.jsonl", [{"problem_id": p, "candidate_id": f"s{s}", "strategy": k, "response": "VERDICT: CORRECT" if c["ok"] or k == "direct" else "VERDICT: INCORRECT"} for (p, s), c in first.items() for k in ("direct-swapped", "direct")])
-    d = an.build("he", str(tmp_path)); f = d["b"]["first answers"]
-    assert f["reading"] == {"far": 0, "frr": 0, "mcc": 1} and f["reading, CORRECT first"]["far"] == 1 and f["examples, then reading, CORRECT first"] == f["examples"] and "reading" not in d["a"]["first answers"]
-    assert d["b"]["first answers, minus examples, MCC"]["examples, then reading, CORRECT first"]["diff"] == 0 and "| examples, then reading | 0.0% | 0.0% | 1.00 | +" in an.markdown(d, "he")
+def test_the_rehearsal_has_one_start_and_no_verdict(tmp_path):
+    d = an.build("pilot", str(world(tmp_path, "pilot")))
+    assert "O9" not in d and d["writers"]["7B"]["starts"] == N and "rehearsal" in an.markdown(d, "pilot")
 
 
 def test_the_files_for_the_sandbox_hold_this_round_only(tmp_path, monkeypatch):
     root = world(tmp_path)
-    tm.checks(root, "team-b-he-r1")
-    a, b = tm.jsonl(root / "gen-examples-team-b-he-r1" / "log.jsonl"), tm.jsonl(root / "gen-team-b-he-r1-x7b" / "log.jsonl")
-    assert {x["problem_id"] for x in a} == {"HumanEval/2", "HumanEval/3", "HumanEval/4"} and len(b) == 9 and {x["run_id"] for x in b} == {"gen-team-b-he-r1-x7b"}
-    assert json.loads((root / "gen-team-b-he-r1-x7b" / "verify_meta.json").read_text())["corpus_run"] == "team-b-he-r1" and (root / "gen-team-b-he-r1-x7b" / "exec_args.txt").read_text() == f"--strategies {tm.REFERENCE}\n"
+    assert tm.checks(root, "team-xds-he-r1") == ["gen-examples-team-xds-he-r1", "gen-team-xds-he-r1-x7b", "gen-team-xds-he-r1-xds"]
+    a, b = tm.jsonl(root / "gen-examples-team-xds-he-r1" / "log.jsonl"), tm.jsonl(root / "gen-team-xds-he-r1-x7b" / "log.jsonl")
+    assert {x["problem_id"] for x in a} == {PID(2), PID(3), PID(4)} and len(b) == 9 and {x["run_id"] for x in b} == {"gen-team-xds-he-r1-x7b"} and "x7b" in b[0]["response"]
+    d = root / "gen-team-xds-he-r1-x7b"
+    assert json.loads((d / "verify_meta.json").read_text())["corpus_run"] == "team-xds-he-r1" and (d / "exec_args.txt").read_text() == f"--strategies {tm.REFERENCE}\n" and (d / "verifier_config.txt").read_text() == "configs/heldout_local.toml\n"
     from verifier.analysis import recall_similarity
-    monkeypatch.setattr(recall_similarity, "official", lambda: {f"HumanEval/{p}": ("", "f") for p in range(N)})
+    monkeypatch.setattr(recall_similarity, "official", lambda: {PID(p): ("", "f") for p in range(N)})
     assert tm.references(root, "he") == "refs-team-he"
     rows = tm.jsonl(root / "refs-team-he" / "corpus.jsonl")
-    assert len(rows) == 18 and rows[0]["solution"].endswith("\n\nf = reference\n") and {x["candidate_id"] for x in rows} == {"s6", "s7", "s8"}
+    assert len(rows) == 36 and rows[0]["solution"].endswith("\n\nf = reference\n") and {x["candidate_id"] for x in rows} == {f"{m}-s{s}" for m in tm.MODELS for s in (6, 7, 8)}
     with pytest.raises(ValueError):
-        tm.parts("team-c-he-r0")
+        tm.parts("team-x14b-he-r0")
 
 
-def test_the_coder_gets_the_message_of_the_verifier_agent(tmp_path, monkeypatch):
+def test_all_agents_get_the_same_message(tmp_path, monkeypatch):
     import importlib
     import sys
     from pathlib import Path
     sys.path.insert(0, str(Path(__file__).parents[1] / "openclaw"))
-    import run_local_skill
+    import run_local_skill as runner
     for name in ("CONFIG", "LOCAL_WORKSPACE", "STRATEGY", "MODEL", "TEMPERATURE", "MAX_TOKENS", "settings", "turns"):
-        monkeypatch.setattr(run_local_skill, name, getattr(run_local_skill, name))  # put back afterwards
-    monkeypatch.setattr(run_local_skill.server_up, "__defaults__", run_local_skill.server_up.__defaults__)
-    coder = importlib.import_module("run_coder")
-    root = world(tmp_path)
-    coder.prepare("team-b-he-r1", str(root))
-    problems = {f"HumanEval/{p}": {"entry_point": "f", "prompt": "def f(x):\n    '''Same.'''\n"} for p in range(N)}
-    turns = run_local_skill.turns("skill", [], problems, [])
-    assert len(turns) == 9 and turns[0][0] == 10 + int(turns[0][2][1:]) and turns[0][3].startswith("Function name: f\n\nSpecification:")
-    q = run_local_skill.settings(11)["agents"]["defaults"]
-    assert q["model"]["primary"].endswith("7b-instruct-q4km") and q["models"][q["model"]["primary"]]["params"]["extra_body"]["seed"] == 11 and run_local_skill.STRATEGY == {"skill": "generate"}
-    texts = [(run_local_skill.HERE / f"workspace-{x}" / "AGENTS.md").read_text() for x in ("coder", "agent")]
-    assert texts[0].splitlines()[-1] == texts[1].splitlines()[-1] and "reference" not in texts[0]
+        monkeypatch.setattr(runner, name, getattr(runner, name))  # put back afterwards
+    monkeypatch.setattr(runner.server_up, "__defaults__", runner.server_up.__defaults__)
+    agents, root = importlib.import_module("run_team"), world(tmp_path)
+    problems = {PID(p): {"entry_point": "f", "prompt": "def f(x):\n    '''Same.'''\n"} for p in range(N)}
+    role, args = agents.prepare("team-xds-he-r1", str(root))
+    turns = runner.turns("skill", [], problems, [])
+    assert role == "writer" and len(turns) == 9 and turns[0][0] == 10 + int(turns[0][2][1:]) and turns[0][3].startswith("Function name: f\n\nSpecification:")
+    q = runner.settings(11)["agents"]["defaults"]; params = q["models"][q["model"]["primary"]]["params"]
+    assert q["model"]["primary"] == "fyp-llamacpp/deepseek-coder-v2-lite-instruct-q4km" and params["extra_body"]["seed"] == 11 and (params["temperature"], params["maxTokens"]) == (0.8, 1024)
+    assert runner.STRATEGY == {"skill": "generate"} and runner.LOCAL_WORKSPACE.name == "workspace-coder" and args[:5] == ["skill", "--corpus", "heldout-mac-q15b", "--run-id", "team-xds-he-r1"]
+    role, args = agents.prepare("gen-heldout-mac-xds-openclaw-agent", str(root))
+    refs = runner.turns("skill", [], problems, [])
+    assert role == "checker" and len(refs) == 18 and {(t[0], t[2]) for t in refs} == {(s, "*") for s in (6, 7, 8)} and refs[0][3] == turns[0][3] and runner.STRATEGY == {"skill": tm.REFERENCE} and args[-3:] == ["6", "7", "8"]
+    assert runner.LOCAL_WORKSPACE.name == "workspace-agent" and runner.MAX_TOKENS == 3072 and runner.server_up.__defaults__ == ("http://127.0.0.1:8080/health",)
+    text = runner.CONFIG.read_text()
+    assert all(f'id: "{m}"' in text for m in tm.MODELS.values()) and "supportsTools: true" not in text
+    last = [(runner.HERE / f"workspace-{x}" / "AGENTS.md").read_text().splitlines()[-1] for x in ("coder", "agent")]
+    assert last[0] == last[1] and "reference" not in (runner.HERE / "workspace-coder" / "AGENTS.md").read_text()
