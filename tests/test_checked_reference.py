@@ -72,3 +72,27 @@ def test_every_set_names_runs_that_the_rows_use():
     for runs, candidates, where in cr.OLDER.values():
         have = {g for w in where for g in cr.SETS[w][1]}
         assert {r.replace("verify-", "gen-") for r in runs} <= have and [cr.SETS[w][0] for w in where] == candidates
+
+
+def test_several_references_per_problem_are_pooled(tmp_path):
+    import json
+    def write(path, rows):
+        path.parent.mkdir(parents=True, exist_ok=True); path.write_text("".join(json.dumps(r) + "\n" for r in rows))
+    truth = {(p, c): c == "a" for p in ("P/1", "P/2") for c in "ab"}
+    write(tmp_path / "set" / "corpus.jsonl", [{"problem_id": p, "candidate_id": c, "solution": "", "correct": y} for (p, c), y in truth.items()])
+    # the references of seed 1 are swapped (they accept the wrong program), and the one of P/1 fails the example; the one of P/2 cannot be used
+    verdict = lambda p, c, k: truth[p, c] if k == 0 else None if p == "P/2" else not truth[p, c]
+    say = {True: "VERDICT: CORRECT", False: "VERDICT: INCORRECT", None: "no verdict"}
+    rest = {"run_id": "v", "prompt": "", "input_tokens": 0, "output_tokens": 0, "latency_s": 0, "timestamp": "", "model": "m", "temperature": 0, "max_tokens": 1, "finish_reason": "stop"}
+    write(tmp_path / "v" / "log.jsonl", [{**rest, "problem_id": p, "candidate_id": c, "strategy": "s", "seed": k, "verdict": verdict(p, c, k), "response": say[verdict(p, c, k)]} for p, c in truth for k in (0, 1)])
+    (tmp_path / "v" / "verify_meta.json").write_text(json.dumps({"corpus_run": "set"}))
+    write(tmp_path / "g" / "artefact_checks.jsonl", [{"problem_id": p, "strategy": "s", "seed": k, "canonical_accepted": k == 0 or (None if p == "P/2" else False)} for p in ("P/1", "P/2") for k in (0, 1)])
+    write(tmp_path / "gen-examples-r" / "artefact_checks.jsonl", [{"problem_id": p, "result": {"outcomes": ["pass"]}} for p in ("P/1", "P/2")])
+    write(tmp_path / "gen-examples-r" / "exec_records.jsonl", [{"problem_id": "P/1", "candidate_id": "x-s0", "verdict": True}, {"problem_id": "P/1", "candidate_id": "x-s1", "verdict": False}, {"problem_id": "P/2", "candidate_id": "x-s0", "verdict": True}])
+    ok = {"P/1": {"a": True, "b": True}, "P/2": {"a": True, "b": False}}
+    d, rule = cr.pooled(str(tmp_path), ok, [("g", "v", "s", [0, 1], "r", "x-s{}")])
+    assert d["seeds"] == [0, 1] and len(rule) == 8 and d["references"] == {"right": {"all": 2, "pass the examples": 2}, "wrong": {"all": 1, "pass the examples": 0}}
+    assert d["rates"]["examples"]["far"] == 0.5 and d["rates"]["checked"]["far"] == 0.25 and d["rates"]["checked"]["frr"] == 0  # only seed 0 finds the wrong program of P/1
+    assert d["by seed"][0]["checked"]["mcc"] == 1 and "| set | 50% / 0% / 0.58 |" in cr.seeds_markdown({"set": d | {"by seed": {k: d["by seed"][min(k, 1)] for k in (0, 1, 2)}}})
+    with pytest.raises(ValueError):
+        cr.pooled(str(tmp_path), ok, [("g", "v", "s", [0], "r", "y-s{}")])

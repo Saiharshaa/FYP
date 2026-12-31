@@ -8,6 +8,7 @@ usable and passes the examples.
     scripts/chains/examples_chain.sh push | fetch refs-heldout refs-mbpp150 refs-mbpp126        CI only, no model calls
     python -m verifier.analysis.checked_reference score --out reports/checked-reference
     python -m verifier.analysis.checked_reference older              the same rule on the 140 older problems (second plan)
+    python -m verifier.analysis.checked_reference seeds              the main question again with all three references of the 7B per problem (added 2026-12-31, after `score`)
 
 Main question: does the 7B's checked reference beat the examples alone (MCC, seed 0, benchmark labels, 95% bootstrap over problems)?
 
@@ -236,6 +237,45 @@ def seeds_of(results: str, v: str, b: str, runs: list[str]) -> list[list[str]] |
         return None
 
 
+def pooled(results: str, ok: dict, parts: list[tuple]) -> tuple[dict, list[Item]]:
+    """The rule with several references per problem. parts: (references, verdicts, strategy, seeds, set with the examples' results on them, the name of seed k in it).
+    Each reference counts as one more run over the same candidates, and the intervals are over problems. Also returns the verdicts of the rule."""
+    rule, plain, first, per, count = [], [], [], {}, {n: {"all": 0, "pass the examples": 0} for n in ("right", "wrong")}
+    for gen, run, strategy, seeds, where, tag in parts:
+        refs = passed(results, [where])
+        right = {(c["problem_id"], c["seed"]): c["canonical_accepted"] for c in _jl(Path(results) / gen / "artefact_checks.jsonl") if c["strategy"] == strategy}
+        for k in seeds:
+            items = load_items(results, [run], strategy, k)
+            good = {p: m[tag.format(k)] for p, m in refs.items() if tag.format(k) in m}
+            if missing := {split(i)[0] for i in items if i.verdict is not None} & set(ok) - set(good):
+                raise ValueError(f"{run}, seed {k}: no example result for the references of {sorted(missing)[:3]}")
+            for p in good:
+                if (r := right.get((p, k))) is not None:
+                    count["right" if r else "wrong"]["all"] += 1
+                    count["right" if r else "wrong"]["pass the examples"] += good[p]
+            same = lambda x: [Item(i.problem_id, f"{split(i)[1]}#s{k}", i.correct, i.verdict) for i in x]
+            a, b = same(checked(items, ok, good)), same(alone(items, ok))
+            rule += a; first += b; plain += same(items)
+            seen = per.setdefault(k, ([], [])); seen[0].extend(a); seen[1].extend(b)
+    return {"seeds": sorted(per), "references": count, "rates": {"examples": rates(first), "reference": rates(plain), "checked": rates(rule)}, "checked minus examples": versus(rule, first),
+            "by seed": {k: {"checked": rates(a), "checked minus examples": versus(a, b)} for k, (a, b) in sorted(per.items())}}, rule
+
+
+SEEDS = {HE: [("gen-heldout-mac-x7b", "verify-heldout-mac-x7b", REF, [0, 1, 2], "refs-heldout", "gen-heldout-mac-x7b-s{}")],
+         MB: [(f"gen-{n}-x7b{x}", f"verify-{n}-x7b{x}", REF, k, where, f"gen-{n}-x7b{x}-s{{}}") for n, where in (("mbpp150-unseen", "refs-mbpp150"), ("mbpp126-rest", "refs-mbpp126")) for x, k in (("", [0]), ("-s12", [1, 2]))]}
+
+
+def seeds_markdown(d: dict) -> str:
+    q = lambda x: f"{x['far']:.0%} / {x['frr']:.0%} / {x['mcc']:.2f}"
+    c = lambda x: f"{x['diff']:+.2f} [{x['ci'][0]:+.2f}, {x['ci'][1]:+.2f}]"
+    L = ["# The 7B's checked reference with all three references per problem (added later, exploratory)", "", "Cells: incorrect code accepted / correct code rejected / MCC. Differences in MCC [95% CI over problems].", "",
+         "| problems | examples alone | checked reference | checked minus examples | seed 0 | seed 1 | seed 2 | right references that pass the examples | wrong ones |", "|---|---|---|---|---|---|---|---|---|"]
+    for b, x in d.items():
+        n = lambda w: f"{x['references'][w]['pass the examples']} of {x['references'][w]['all']}"
+        L.append(f"| {b} | {q(x['rates']['examples'])} | {q(x['rates']['checked'])} | {c(x['checked minus examples'])} | " + " | ".join(c(y["checked minus examples"]) for y in x["by seed"].values()) + f" | {n('right')} | {n('wrong')} |")
+    return "\n".join(L) + "\n"
+
+
 def score(results: str = "results", only_right: bool = False) -> dict:
     ran = {b: passed(results, CANDIDATES[b], only_right) for b in CANDIDATES}
     refs = {b: passed(results, WHERE[b], only_right) for b in WHERE}
@@ -322,13 +362,20 @@ def to_markdown(r: dict) -> str:
 
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="python -m verifier.analysis.checked_reference")
-    ap.add_argument("mode", choices=("prepare", "score", "older"))
+    ap.add_argument("mode", choices=("prepare", "score", "older", "seeds"))
     ap.add_argument("names", nargs="*", help="prepare: only these sets")
     ap.add_argument("--results", default="results")
     ap.add_argument("--out", default="reports/checked-reference")
     a = ap.parse_args(argv)
     if a.mode == "prepare":
         print(prepare(a.results, a.names))
+        return
+    if a.mode == "seeds":
+        rep = {b: pooled(a.results, passed(a.results, CANDIDATES[b]), parts)[0] for b, parts in SEEDS.items()}
+        Path(a.out).mkdir(parents=True, exist_ok=True)
+        (Path(a.out) / "three_seeds.json").write_text(json.dumps(rep, indent=1))
+        (Path(a.out) / "three_seeds.md").write_text(text := seeds_markdown(rep))
+        print(text)
         return
     if a.mode == "older":
         rep, right, first = older(a.results), older(a.results, True), first_sample(a.results)
