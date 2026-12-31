@@ -127,6 +127,7 @@ def tasks(o):
     add("openclaw_skill", "--out", f"{o}/openclaw-skill")
     add("reference_style", "--out", f"{o}/openclaw-skill")
     add("openclaw_strategies", "--out", f"{o}/openclaw-strategies")
+    add("reader_checks", "--out", f"{o}/reader-checks")
     add("shared_mistakes", "score", "he", "--out", f"{o}/shared-mistakes")
     if (Path("results/gen-examples-refs-team-he") / "exec_records.jsonl").exists():
         add("openclaw_checked", "score", "--out", f"{o}/openclaw-skill")

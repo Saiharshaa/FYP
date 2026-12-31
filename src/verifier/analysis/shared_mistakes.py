@@ -89,9 +89,9 @@ def tally(passes: bool, good: bool, no: bool) -> tuple:
     return passes and not good, passes and not good and no, passes and good, passes and good and no, 1, passes and not good and not no
 
 
-def meetings(root: Path, key: str) -> tuple[list[str], list[tuple]]:
+def meetings(root: Path, key: str, without=lambda program: False) -> tuple[list[str], list[tuple]]:
     """Every program and every reference of another seed: (problem, writer, checker, the program passes the examples, it is right, the checked reference rejects
-    it, the checker's own program is right). A check that is missing is an error."""
+    it, the checker's own program is right). A check that is missing is an error. Programs for which `without` is true are left out as writers' programs."""
     from verifier.analysis.statement_examples import passed  # here, because it imports the register's module, which imports this one
     setup, own = SETS[key], programs(root, key)
     shown, on_refs = passed(str(root), [f"writers-{key}"]), passed(str(root), setup["examples"])  # problem -> program or reference -> passes every example
@@ -102,6 +102,8 @@ def meetings(root: Path, key: str) -> tuple[list[str], list[tuple]]:
     for checker in names:
         said = {(r["problem_id"], r["candidate_id"], r["seed"]): r["verdict"] for r in jl(root / f"gen-writers-{key}-{checker}" / "exec_records.jsonl")}
         for p, writer, s in own:
+            if without(own[p, writer, s]):
+                continue
             passes = p not in shown or shown[p][f"{writer}-s{s}"]
             for t in SEEDS:
                 if t != s:  # with the same seed, the reference of the same model is the program itself
@@ -123,6 +125,21 @@ def counts(root: Path, key: str) -> tuple[list[str], list[str], np.ndarray]:
     names, rows = meetings(root, key)
     problems, x = arrange(names, rows, lambda passes, good, no, _: tally(passes, good, no), len(COUNTS))
     return problems, names, x
+
+
+def too_slow(program: dict) -> bool:
+    """Wrong only at the hidden tests' time limit. The writers' prompt asks for brute force, which invites such programs, and the checkers' small inputs hide them."""
+    return not program["correct"] and program.get("failure_category") in ("timeout", "slow")
+
+
+def without_slow(root: Path, key: str) -> dict:
+    """The registered comparison without the programs that are too slow (added on 2026-12-31, after a reader had asked what the writers' programs are)."""
+    names, rows = meetings(root, key, too_slow)
+    _, x = arrange(names, rows, lambda passes, good, no, _: tally(passes, good, no), len(COUNTS))
+    half = len(SEEDS) - 1  # every program meets two references of each checker
+    _, y = arrange(names, meetings(root, key)[1], lambda passes, good, no, _: tally(passes, good, no), len(COUNTS))
+    wrong = lambda z: (z[:, :, 0, 0].sum(axis=0) / half).astype(int).tolist()
+    return {"wrong, pass the examples": wrong(x), "of these left out as too slow": [a - b for a, b in zip(wrong(y), wrong(x))], "stopped": balance(cells(x.sum(axis=0))["stopped"], cells(resample(x))["stopped"])}
 
 
 def disputed(reports: Path, key: str) -> set[str]:
@@ -228,6 +245,7 @@ def score(root: Path, key: str, reports: Path | None = None) -> dict:
     names, rows = meetings(root, key)
     problems, names, x = counts(root, key)
     out = {**summary(names, x), **explain(problems, names, rows, x, disputed(reports, key) if reports else None)}
+    out["without programs that are too slow"] = without_slow(root, key)
     if len(names) > 2:
         total, draws = cells(x.sum(axis=0)), cells(resample(x))
         one = lambda f, what: {"value": float(f(total[what])), "ci": span(f(draws[what]))}
@@ -259,6 +277,9 @@ def markdown(d: dict, key: str) -> str:
               "Additive fit, against a checker from another maker, points: " + "; ".join(f"{k} {pts(v)}" for k, v in d["against another maker's model (additive fit)"].items()) + "."]
     L += ["", "## Exploratory, added after the registered number was known", "", "Of the wrong programs that pass the examples:", "", "| | same model | other model | same minus other, points |", "|---|---|---|---|"]
     L += [f"| {what} | {lv(c['same model'])} | {lv(c['other model'])} | {pts(c['same minus other'])} |" for what, c in d["why"].items()]
+    if "without programs that are too slow" in d:
+        w = d["without programs that are too slow"]
+        L += ["", f"Without the {sum(w['of these left out as too slow'])} of {sum(w['of these left out as too slow']) + sum(w['wrong, pass the examples'])} wrong programs that are only too slow ({', '.join(f'{m} {v}' for m, v in zip(names, w['of these left out as too slow']))}): same model {lv(w['stopped']['same model'])}, other model {lv(w['stopped']['other model'])}, {pts(w['stopped']['same minus other'])}."]
     if "without disputed labels" in d:
         w = d["without disputed labels"]
         L += [f"| stopped, on the {w['problems']} problems without a disputed label | {lv(w['stopped']['same model'])} | {lv(w['stopped']['other model'])} | {pts(w['stopped']['same minus other'])} |"]

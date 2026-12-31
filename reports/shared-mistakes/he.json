@@ -818,6 +818,45 @@
    }
   }
  },
+ "without programs that are too slow": {
+  "wrong, pass the examples": [
+   23,
+   41,
+   37,
+   30,
+   24
+  ],
+  "of these left out as too slow": [
+   6,
+   2,
+   35,
+   16,
+   12
+  ],
+  "stopped": {
+   "same model": {
+    "value": 0.10155102079810459,
+    "ci": [
+     0.05213383838383838,
+     0.1715755990767432
+    ]
+   },
+   "other model": {
+    "value": 0.36554449929781313,
+    "ci": [
+     0.2584945083573983,
+     0.4827763673149235
+    ]
+   },
+   "same minus other": {
+    "value": -0.26399347849970856,
+    "ci": [
+     -0.35628092368303727,
+     -0.175377630375723
+    ]
+   }
+  }
+ },
  "against another maker's model (additive fit)": {
   "same model": {
    "value": -0.3012697675030302,

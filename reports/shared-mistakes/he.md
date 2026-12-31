@@ -36,6 +36,8 @@ Of the wrong programs that pass the examples:
 | stopped, its own program is wrong too | 3.7% [0.2, 9.4] | 12.5% [5.7, 19.7] | -8.8 [-14.8, -3.7] |
 | missed, its own program is right | 8.8% [4.9, 14.1] | 16.4% [11.3, 22.2] | -7.6 [-13.4, -1.6] |
 | missed, its own program is wrong too | 80.4% [71.8, 86.7] | 48.8% [37.6, 59.6] | +31.7 [22.0, 41.2] |
+
+Without the 71 of 226 wrong programs that are only too slow (7B 6, DeepSeek 2, Haiku 35, Sonnet 16, Opus 12): same model 10.2% [5.2, 17.2], other model 36.6% [25.8, 48.3], -26.4 [-35.6, -17.5].
 | stopped, on the 112 problems without a disputed label | 12.6% [5.4, 23.4] | 42.0% [31.6, 52.6] | -29.4 [-40.3, -19.0] |
 
 Another checker minus the writer's own check, share of wrong programs stopped, points:

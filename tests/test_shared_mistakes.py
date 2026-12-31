@@ -144,3 +144,15 @@ def test_the_second_calculation_gives_the_same_number(tmp_path, monkeypatch):
     monkeypatch.setattr(second, "R", root)
     d, lo, hi = second.who_checks("W2", n=200)
     assert np.isclose(d, sm.score(root, "mbpp")["contrasts"]["stopped"]["same minus other"]["value"]) and lo <= d <= hi and d < 0
+
+
+def test_programs_that_are_only_too_slow_can_be_left_out(tmp_path):
+    root = world(tmp_path)
+    own = root / sm.SETS["mbpp"]["models"]["DeepSeek"][0] / "corpus.jsonl"
+    before = sm.score(root, "mbpp")
+    slow = [{**x, "failure_category": "timeout" if not x["correct"] and x["problem_id"] == "Mbpp/1" else "wrong_output"} for x in map(json.loads, own.read_text().splitlines())]
+    write(own, slow)
+    d = sm.score(root, "mbpp"); w = d["without programs that are too slow"]
+    n = sum(not x["correct"] and x["problem_id"] == "Mbpp/1" for x in slow)
+    assert n > 0 and w["of these left out as too slow"] == [0, n] and w["wrong, pass the examples"][0] == before["without programs that are too slow"]["wrong, pass the examples"][0]
+    assert d["contrasts"] == before["contrasts"] and f"DeepSeek {n})" in sm.markdown(d, "mbpp")  # the registered number does not move
