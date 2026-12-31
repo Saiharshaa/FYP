@@ -20,7 +20,7 @@ and nothing else.
 
 ```bash
 CTX=16384 scripts/serve_mac.sh start                       # the model server (llama.cpp), port 8080
-.venv/bin/python openclaw/likeliest_call.py &              # the adapter between OpenClaw and the model, port 8081
+.venv/bin/python openclaw/given_call.py &                  # the adapter between OpenClaw and the model, port 8081
 .venv/bin/python openclaw/run_strategies.py reading --as skill --corpus pilot-mac-q15b --run-id my-run --seeds 0
 ```
 
@@ -31,7 +31,8 @@ are the prompts of the harness word for word, and a test compares them.
 
 `run_team.py` runs the turns of a writer and of a checker. The writer gets the problem and writes a program. The checker gets the same problem, never sees
 the program, and writes a reference. The sandbox compares the two and also runs the examples printed in the problem. If the program fails, the writer is
-asked again, at most twice. Both models, the 7B and DeepSeek-Coder-V2-Lite, take both roles. The rules are in `src/verifier/harness/team.py`, the whole run
+asked again, at most twice. Both models, the 7B and DeepSeek-Coder-V2-Lite, take both roles. DeepSeek often writes such a long list of inputs that the
+token limit cuts it off. Such a list is closed after its last whole input, for both checkers. The rules are in `src/verifier/harness/team.py`, the whole run
 in `scripts/chains/team_chain.sh`, the analysis in `src/verifier/analysis/team.py`.
 
 ## Why there are adapters
@@ -42,6 +43,7 @@ Small models do not call tools the way OpenClaw expects. Each adapter is a small
 |---|---|---|
 | `tool_adapter.py` | Qwen2.5-Coder 7B | The model writes its tool calls as text. They become real calls, and the first call is started for it. |
 | `likeliest_call.py` | the same | As above, but the call itself is not sampled. With one of three seeds nearly every turn had asked for a file that does not exist. |
+| `given_call.py` | the same, for the other strategies | The call is written by the adapter. The 7B had taken the skill's name `read-verdict` for a tool in 16 of 16 turns and never loaded the skill. |
 | `no_tools_adapter.py` | DeepSeek-Coder-V2-Lite | Its chat format has no place for tools, and the skill's text was dropped without a warning. The adapter loads the skill and passes the text on. |
 
 ## What was found so far
@@ -53,6 +55,10 @@ Small models do not call tools the way OpenClaw expects. Each adapter is a small
   expression, which is right less often (`packaging_probe.py`).
 - **The repair that passed a check on other problems** is one more sentence in the skill that asks for plain steps: 73% right references instead of 62%
   (`run_steps.py`). An agent of its own without tools (`run_agent.py`) did not pass. The tests on the held-out problems are O5 to O8.
+- **The agent of its own fails only because of a name** (exploratory): in 24 of 120 replies the 7B names the function after the task and not `reference`.
+  With that name accepted, 82% of its turns give a right reference, as many as in the plain harness.
+- **The other strategies, first try:** with an agent of its own the 7B skipped the reasoning in 8 of 9 turns, until one more sentence told it to write the
+  reasoning out. Self-written tests and reading worked at once.
 
 All predictions and results are dated in `notebook/LAB_NOTEBOOK.md`. The numbers are in `reports/openclaw-skill/`.
 

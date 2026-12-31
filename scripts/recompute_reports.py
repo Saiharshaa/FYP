@@ -123,6 +123,7 @@ def tasks(o):
     add("fallback", "--out", f"{o}/fallback")
     add("openclaw_skill", "--out", f"{o}/openclaw-skill")
     add("reference_style", "--out", f"{o}/openclaw-skill")
+    add("openclaw_strategies", "--out", f"{o}/openclaw-strategies")
     add("shared_mistakes", "score", "he", "--out", f"{o}/shared-mistakes")
     for key, last in (("pilot", "team-xds-pilot-r2"), ("he", "team-xds-he-r2")):  # the two agents, once their last round is there
         if (Path("results") / last / "corpus.jsonl").exists():

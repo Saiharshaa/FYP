@@ -4,6 +4,7 @@ Each strategy's text comes word for word from the harness. OpenClaw gives it to 
 its own (openclaw/run_strategies.py). Same candidates and seeds as in the harness, so the two are compared in pairs (95% bootstrap over problems). Voting is the
 majority of three readings, in OpenClaw as in the harness. A turn without a verdict counts as a rejection, as everywhere. The references are those of the pilot
 check of 31 December, whose sandbox run compared them with all candidates: the skill's third version, asked with a recorded request, and the agent of its own.
+A reply that holds a whole line of its instructions repeats them and does not answer. Such replies are counted. The verdict rule reads them as any other reply.
 
     python -m verifier.analysis.openclaw_strategies --out reports/openclaw-strategies
 """
@@ -25,6 +26,10 @@ STRATEGIES = {"reading": ("direct-swapped", "direct-swapped-openclaw-{}", [0]), 
 REFERENCE = {"skill": ("gen-pilot-mac-x7b-openclaw-steps", "diffref-openclaw-skill"), "agent": ("gen-pilot-mac-x7b-openclaw-agent-awake", "diffref-openclaw-agent")}
 WAYS = {"skill": "a skill that the agent loads", "agent": "an agent of its own"}
 LENIENT = "agent, the task's function name accepted"  # openclaw/accept_name.py: 24 of the agent's 120 references had that name and not `reference`
+TEXTS = {("skill", "reading"): "workspace-strategies/skills/read-verdict/SKILL.md", ("skill", "reasoning"): "workspace-strategies/skills/reason-verdict/SKILL.md",
+         ("skill", "self-written tests"): "workspace-strategies/skills/selftest-oracle/SKILL.md", ("agent", "reading"): "workspace-agent-reading/AGENTS.md",
+         ("agent", "reasoning"): "workspace-agent-reasoning/AGENTS.md", ("agent", "self-written tests"): "workspace-agent-selftest/AGENTS.md"}
+OPENCLAW = Path(__file__).parents[3] / "openclaw"
 REFERENCE[LENIENT] = ("gen-pilot-mac-x7b-openclaw-agent-renamed", "diffref-openclaw-agent")
 
 
@@ -37,6 +42,14 @@ def references(results: str, run: str, strategy: str) -> list:
     if len(rows) % len(right) or not rows:
         raise ValueError(f"{run}: {len(rows)} verdicts for {len(right)} candidates")
     return [Item(f"{corpus}:{r['problem_id']}", f"{r['candidate_id']}#s{r['seed']}", bool(right[r["problem_id"], r["candidate_id"]]), r["verdict"]) for r in rows]
+
+
+def repeats(results: str, run: str, strategy: str, way: str, name: str) -> int:
+    """Replies that hold at least one whole line (40 characters or more) of the instructions."""
+    text = (OPENCLAW / TEXTS[way, name]).read_text()
+    lines = [x.strip() for x in (text.split("---", 2)[2] if text.startswith("---") else text).splitlines() if len(x.strip()) >= 40]
+    log = {(r["problem_id"], r["candidate_id"], r["seed"]): r["response"] for r in map(json.loads, open(Path(results) / run / "log.jsonl")) if r["strategy"] == strategy}
+    return sum(any(x in reply for x in lines) for reply in log.values())
 
 
 def vote(items: list) -> list:
@@ -61,6 +74,8 @@ def build(results: str = "results") -> dict:
             if name == "voting":
                 a, b = vote(a), vote(b)
             out[way][name] = {**slim(paired(a, b)), "no verdict": silent, "seeds": seeds}
+            if name != "voting":  # it counts the readings again
+                out[way][name]["repeats its instructions"] = repeats(results, run, ours.format(way), way, name)
         if (Path(results) / REFERENCE[way][0] / "exec_records.jsonl").exists():
             a, b = references(results, *REFERENCE[way]), load_items(results, HARNESS, "diffref-v2", [0, 1, 2])
             out[way]["reference"] = {**slim(paired(a, b)), "no verdict": sum(x.verdict is None for x in a) / len(a), "seeds": [0, 1, 2]}
@@ -73,6 +88,9 @@ def markdown(d: dict) -> str:
         L += [f"## As {WAYS.get(way, 'an ' + way)}", "", "| strategy | seeds | no verdict | MCC | FAR | FRR | MCC difference [95% CI] |", "|---|---|---|---|---|---|---|"]
         L += [f"| {k} | {len(v['seeds'])} | {v['no verdict']:.1%} | " + " | ".join(f"{v[m]['reference']:.2f} / {v[m]['reading']:.2f}" for m in ("mcc", "far", "frr"))
               + f" | {v['mcc']['diff']:+.2f} [{v['mcc']['ci'][0]:.2f}, {v['mcc']['ci'][1]:.2f}] |" for k, v in table.items()] + [""]
+        told = {k: v["repeats its instructions"] for k, v in table.items() if "repeats its instructions" in v}
+        if told:
+            L += ["Replies that repeat their instructions and do not answer: " + ", ".join(f"{k} {n}" for k, n in told.items()) + ".", ""]
     return "\n".join(L)
 
 

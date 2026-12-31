@@ -27,7 +27,8 @@ def test_voting_takes_the_majority_and_an_unfinished_strategy_is_left_out(tmp_pa
     harness += [("selftest-v2", s, p, c, say(ok)) for s in range(3) for p, c, ok in CANDIDATES]
     # in OpenClaw two of three readings are right, and one of three has no verdict for the first problem
     ours = [("direct-swapped-openclaw-agent", s, p, c, "I cannot say." if s == 1 and p == PROBLEMS[0] else say(ok if s else True)) for s in range(3) for p, c, ok in CANDIDATES]
-    ours += [("reason-openclaw-agent", 0, p, c, say(ok)) for p, c, ok in CANDIDATES]
+    parrot = (oc.OPENCLAW / oc.TEXTS["agent", "reasoning"]).read_text()  # its last line reads as INCORRECT, which is the right answer for a bad candidate
+    ours += [("reason-openclaw-agent", 0, p, c, parrot if (p, ok) == (PROBLEMS[1], False) else say(ok)) for p, c, ok in CANDIDATES]
     run(tmp_path, oc.HARNESS, harness)
     run(tmp_path, oc.RUN.format("agent"), ours)
     d = oc.build(str(tmp_path))
@@ -36,6 +37,7 @@ def test_voting_takes_the_majority_and_an_unfinished_strategy_is_left_out(tmp_pa
     assert v["no verdict"] == 2 / 24 and r["no verdict"] == 0 and r["far"]["reference"] == 1.0 == r["far"]["reading"] and r["frr"]["reference"] == 0  # reading: seed 0 only
     assert v["judgements"] == 8 and v["far"]["reference"] == 0 and v["frr"]["reference"] == 0 and v["far"]["reading"] == 1.0  # good on problem 0: two of three accept
     assert d["agent"]["reasoning"]["mcc"]["diff"] == 0
+    assert d["agent"]["reasoning"]["repeats its instructions"] == 1 and r["repeats its instructions"] == 0 and "repeats its instructions" not in v
     assert "| voting | 3 | 8.3% |" in oc.markdown(d)
 
 
