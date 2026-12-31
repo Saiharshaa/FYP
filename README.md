@@ -39,6 +39,7 @@ Every gain is a pre-registered comparison except the two marked †. The example
 
 What else was found:
 
+- **A model should not check its own code.** Of its wrong programs that pass the printed examples, a model's own reference stopped 11%, another model's 35% (-24 points [-32, -17], pre-registered, five models). A model that got a problem wrong once mostly gets it wrong again. Even the 7B found more of Claude Haiku's and Sonnet's mistakes than they did themselves ([results](reports/shared-mistakes/he.md)).
 - **Reading is not just set too leniently, at least for the 7B.** With the best order and the best cut-off on its own probabilities, chosen on the very problems it is tested on, its reading still trails its reference by 0.17 [0.04, 0.26] on HumanEval+. On MBPP+ the lead is no longer certain (+0.08 [-0.01, 0.13]). For DeepSeek a better cut-off does as well as a reference ([results](reports/best-cutoff/best_cutoff.md), exploratory).
 - **A reference helps only on problems that the verifier can solve.** It wins on those and loses on the others ([results](reports/error-model/solved_split.md)). On newer LeetCode problems just a third of the 7B's references were right, and no advantage was left once a stronger model's code was added (+0.02 [-0.14, 0.18]).
 - **Memory explains at most part of it.** Without the problems on which the 7B's reference nearly copies the official solution, its gain is +0.20 [0.08, 0.32] on HumanEval+ and +0.10 [-0.002, 0.20] on MBPP+ ([results](reports/recall-similarity/recall_similarity.md), exploratory).
@@ -65,8 +66,8 @@ Every prompt, reply and setting is logged, and verdicts are always worked out fr
 
 ## Predictions made in advance
 
-57 predictions, with their tests and settings, were committed here before the results that decide them. 47 predicted a direction, and 42 of these have been decided: 28 were confirmed, 13 were not,
-and one was met only on its point estimate. The other 5 wait for runs that are under way. Eighteen of the 28 survive a correction for the number of tests ([details](reports/multiplicity/multiplicity.md)). The [lab notebook](notebook/LAB_NOTEBOOK.md) has every plan, result and correction with its date, including two faults found in the harness and what they changed.
+59 predictions, with their tests and settings, were committed here before the results that decide them. 49 predicted a direction, and 43 of these have been decided: 29 were confirmed, 13 were not,
+and one was met only on its point estimate. The other 6 wait for runs that are under way. Nineteen of the 29 survive a correction for the number of tests ([details](reports/multiplicity/multiplicity.md)). The [lab notebook](notebook/LAB_NOTEBOOK.md) has every plan, result and correction with its date, including two faults found in the harness and what they changed.
 
 ## Repository
 

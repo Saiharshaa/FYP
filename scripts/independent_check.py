@@ -30,6 +30,11 @@ TESTS = {  # id: (measure, runs and method of the first side, runs and method of
     "F2": ("far", ("verify-heldout-claude",), REF, ("verify-heldout-mac-x7b",), REF, (0, 1, 2)), "R1": ("far", ("verify-mbpp100-claude",), REF, ("verify-mbpp100-mac-x7b",), REF, (0, 1, 2)),
     "R2": ("far", ("verify-lcb50-claude",), REF, ("verify-lcb50-mac-x7b",), REF, (0, 1, 2)),
 }
+MAKERS = {  # who writes, who checks: test -> (runs with the examples on the programs and on the references, model -> (its graded programs, the runs with its references))
+    "W1": ("he", ("gen-examples-refs-heldout",), {"7B": ("own-heldout-x7b", ("gen-heldout-mac-x7b",)), "DeepSeek": ("own-heldout-xds", ("gen-heldout-mac-xds",)), "Haiku": ("own-heldout-haiku", ("gen-heldout-claude-haiku",)),
+                                                  "Sonnet": ("own-heldout-sonnet", ("gen-heldout-claude-sonnet",)), "Opus": ("own-heldout-opus", ("gen-heldout-claude",))}),
+    "W2": ("mbpp", ("gen-examples-refs-mbpp150", "gen-examples-refs-mbpp126"), {m: (f"own-mbpp276-{v}", tuple(f"gen-{r}-{v}{e}" for r in ("mbpp150-unseen", "mbpp126-rest") for e in ("", "-s12"))) for m, v in (("7B", "x7b"), ("DeepSeek", "xds"))}),
+}
 
 
 def accepted(reply: str) -> bool:
@@ -86,6 +91,46 @@ def pipelines() -> dict[str, dict[str, list[float]]]:
     return out
 
 
+def who_checks(test: str, n: int = 2000) -> tuple[float, float, float]:
+    """W1 and W2. Of the wrong programs that pass the printed examples, the share that a reference of another seed stops: the mean of the pairs in which one model
+    wrote both, minus the mean of the other pairs. A reference that fails an example itself, or does not run, stops nothing."""
+    key, on_refs, makers = MAKERS[test]
+    rows = lambda run, name="exec_records.jsonl": [json.loads(x) for x in open(R / run / name)]
+    names, pairs = list(makers), [(a, b) for a in makers for b in makers]
+    shown = {(r["problem_id"], r["candidate_id"]): r["verdict"] is True for r in rows(f"gen-examples-writers-{key}")}
+    honest = {(r["problem_id"], r["candidate_id"]): r["verdict"] is True for run in on_refs for r in rows(run)}
+    with_examples = {p for p, _ in honest}
+    found = {}  # problem -> for every pair (writer, checker): stopped, wrong programs met
+    for checker in names:
+        rejects = {(r["problem_id"], r["candidate_id"], r["seed"]) for r in rows(f"gen-writers-{key}-{checker}") if r["verdict"] is False}
+        for writer in names:
+            for c in rows(makers[writer][0], "corpus.jsonl"):
+                p, seed = c["problem_id"], int(c["candidate_id"].split("-s")[1])
+                box = found.setdefault(p, {q: [0, 0] for q in pairs})[writer, checker]
+                if c["correct"] or p in with_examples and not shown[p, f"{writer}-s{seed}"]:
+                    continue
+                for other in {0, 1, 2} - {seed}:
+                    own = [honest[p, f"{run}-s{other}"] for run in makers[checker][1] if (p, f"{run}-s{other}") in honest]
+                    assert len(own) == (p in with_examples), "every reference is run on the examples once"
+                    box[0] += all(own) and (p, f"{writer}-s{seed}", other) in rejects
+                    box[1] += 1
+
+    def contrast(problems):
+        share = {q: (sum(found[p][q][0] for p in problems), sum(found[p][q][1] for p in problems)) for q in pairs}
+        if not all(met for _, met in share.values()):
+            return None  # a draw in which some pair met no wrong program
+        mean = lambda same: (lambda v: sum(v) / len(v))([stop / met for (a, b), (stop, met) in share.items() if (a == b) == same])
+        return mean(True) - mean(False)
+
+    rng, all_problems, draws = random.Random(7), sorted(found), []
+    matter = {p for p in found if any(met for _, met in found[p].values())}
+    while len(draws) < n:
+        d = contrast([p for p in rng.choices(all_problems, k=len(all_problems)) if p in matter])
+        draws += [d] if d is not None else []
+    draws.sort()
+    return contrast(all_problems), draws[int(0.025 * n)], draws[int(0.975 * n) - 1]
+
+
 def measure(name: str, t: list[int]) -> float:
     if name == "solved":  # for L5 to L7: [solved by the pipeline, problems]
         return t[0] / t[1]
@@ -110,10 +155,12 @@ def main() -> int:
     bad = 0
     print("| test | second calculation | the project's analysis | largest difference |\n|---|---|---|---|")
     pipes = pipelines()
-    for k in [*TESTS, *pipes]:
+    for k in [*TESTS, *pipes, *MAKERS]:
         try:
             if k in pipes:
                 d, lo, hi = compare("solved", *({p: [x[side], 1] for p, x in pipes[k].items()} for side in (0, 1)))
+            elif k in MAKERS:
+                d, lo, hi = who_checks(k)
             else:
                 name, runs, method, other_runs, other, seeds = TESTS[k]
                 d, lo, hi = compare(name, counts(runs, method, seeds), counts(other_runs or runs, other, seeds))

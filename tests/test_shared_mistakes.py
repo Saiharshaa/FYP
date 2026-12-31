@@ -1,5 +1,7 @@
 """Who writes, who checks. All data here is made up."""
+import importlib.util
 import json
+from pathlib import Path
 
 import numpy as np
 import pytest
@@ -131,3 +133,14 @@ def test_problems_with_a_disputed_label_can_be_left_out(tmp_path):
     assert sm.disputed(reports, "mbpp") == {"Mbpp/1"}
     d = sm.score(root, "mbpp", reports)
     assert d["contrasts"]["stopped"]["other model"]["value"] == 3 / 4 and d["without disputed labels"]["stopped"]["other model"]["value"] == 1 and d["without disputed labels"]["problems"] == N - 1
+
+
+def test_the_second_calculation_gives_the_same_number(tmp_path, monkeypatch):
+    """scripts/independent_check.py reads the same files and shares no code with the analysis."""
+    spec = importlib.util.spec_from_file_location("independent_check", Path(__file__).parents[1] / "scripts/independent_check.py")
+    second = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(second)
+    root = world(tmp_path, stops=lambda w, c, p: w != c and p != 1)
+    monkeypatch.setattr(second, "R", root)
+    d, lo, hi = second.who_checks("W2", n=200)
+    assert np.isclose(d, sm.score(root, "mbpp")["contrasts"]["stopped"]["same minus other"]["value"]) and lo <= d <= hi and d < 0
