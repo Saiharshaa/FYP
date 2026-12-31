@@ -78,7 +78,7 @@ and one was met only on its point estimate. The other 6 wait for runs that are u
 | `src/verifier/sandbox` | runs untrusted code |
 | `src/verifier/harness` | model clients, logging and resuming |
 | `src/verifier/analysis` | metrics, confidence intervals and every table in the report |
-| `openclaw/`, `nemoir/` | the reference strategy as an OpenClaw skill, with an adapter for models that write tool calls as text, and as a NemoIR workflow |
+| `openclaw/`, `nemoir/` | all five strategies as OpenClaw skills and agents, two agents that write and check, and adapters for models that cannot call tools ([guide](openclaw/README.md)); the reference strategy as a NemoIR workflow |
 | `web/` | the demo |
 | `configs/`, `scripts/` | settings of each run and the scripts that ran them |
 | `reports/` | results of every run |
