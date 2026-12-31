@@ -1,0 +1,15 @@
+{
+  "run_id": "gen-pilot-mac-x7b-openclaw-loaded",
+  "corpus_run": "pilot-mac-q15b",
+  "verifier_model": "qwen2.5-coder-7b-instruct-q4km",
+  "condition": "packaging A: as OpenClaw sends it",
+  "strategies": {
+    "diffref-openclaw-skill": {
+      "seeds": [
+        0,
+        1,
+        2
+      ]
+    }
+  }
+}
