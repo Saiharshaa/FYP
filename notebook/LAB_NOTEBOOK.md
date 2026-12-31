@@ -3792,3 +3792,21 @@ With the second version's references the recommended rule is clearly worse than 
 **Checks.** `scripts/independent_check.py`, which shares no code with the analysis, gives the same estimates for O6 and O7. A third program that reads only the raw logs counts the same turns (369 loaded, 299 usable, 162 right) and the same MCC.
 
 **Register.** 52 of the 61 predictions with a direction are decided: 34 confirmed, 16 not, P2 and O5 met on their estimates only. Holm keeps 23 of the 34, O7 among them. Open: N2, N3, W2, V1 to V6 and the forecasts E3 to E5. The runs for N2, N3 and W2, the 14B's cut-off, reciting for the 14B and DeepSeek, and votes in OpenClaw are queued for the evening of 1 January.
+
+## 2026-12-31 (14:36): RESULT (first half): reading, reasoning and self-written tests as OpenClaw skills
+
+**Plan:** entry of 00:01, with the changes of 01:06 and 01:12. The 7B on the 400 candidates of the 40 pilot problems, seed 0 for reading and reasoning, one set of self-written tests per problem for each of three seeds. The reference is the pilot check of this morning. Exploratory, outside the register. Sandbox run 53025874015 ran the tests ([table](../reports/openclaw-strategies/openclaw_strategies.md)).
+
+| as a skill: OpenClaw / harness | no verdict | MCC | incorrect accepted | correct rejected | MCC difference |
+|---|---|---|---|---|---|
+| reading | 0% | 0.30 / 0.44 | 14% / 65% | 56% / 3% | -0.14 [-0.36, 0.08] |
+| reasoning | 10% | 0.03 / 0.19 | 74% / 83% | 24% / 5% | -0.17 [-0.43, 0.08] |
+| self-written tests | 5% | 0.35 / 0.38 | 9% / 6% | 56% / 56% | -0.04 [-0.15, 0.07] |
+| reference, third version | 6% | 0.53 / 0.64 | 28% / 27% | 18% / 10% | -0.11 [-0.28, 0.06] |
+
+- **All four packages work:** at least nine in ten turns give a verdict. No difference in MCC is clear, but all four estimates are below the harness. The plan said that 40 problems cannot show more.
+- **What I did not expect: reading turns its errors around.** The words of the prompt are the same. Only their place differs, because the instructions arrive after the code, as the reply of a tool. The 7B then calls 263 of the 400 candidates INCORRECT instead of 55 (130 are). Incorrect code accepted changes by -51 points [-67, -33], correct code rejected by +53 points [39, 67]. In the harness, swapping the two answers in the prompt changes these rates much less (84% to 65%, 0% to 3%). On the held-out problems the 7B also rejected more when it was asked inside OpenClaw without any skill (incorrect accepted 32% against 48%, correct rejected 21% against 6%).
+- **Checked:** the 400 readings were counted again from the raw replies. Each reply is one of the two verdict lines, and the rates are the same.
+- **Limits.** One seed for reading and reasoning. Two more seeds of reading come with the votes on the evening of 1 January.
+
+The same strategies as agents of their own run this evening, after the reasoning run with INCORRECT listed first.
