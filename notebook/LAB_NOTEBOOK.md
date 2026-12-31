@@ -3351,17 +3351,19 @@ No run that is measured has started. A few turns of each package were tried with
 | self-tests, as a skill and as an agent | 4 of 4 usable, both | not changed |
 | reading, as an agent | 9 of 9 one verdict line | not changed |
 | reasoning, as an agent | 8 of 9 gave only the verdict line, no reasoning | 4 of 4 reason (285 to 487 tokens) |
-| reading, as a skill | 18 of 18 never loaded the skill: the 7B takes the skill's name `read-verdict` for a tool | 4 of 4 one verdict line |
-| reasoning, as a skill | not finished | 3 of 4 reason, 1 repeats the skill's text |
+| reading, as a skill | 16 of 16 never loaded the skill: the 7B takes the skill's name `read-verdict` for a tool | 4 of 4 one verdict line |
+| reasoning, as a skill | 2 of 4 the same fault, then stopped | 3 of 4 reason, 1 repeats the skill's text |
 | the reference skill's third version, start to end | 4 of 4 load it and write a reference in plain steps | not changed |
 
 **Reasoning as an agent.** The agent's instructions stand in the system message, before the problem, and the reply starts right after the candidate's code. One sentence was added to its `AGENTS.md`: "Write this reasoning out in your reply, before the verdict." It is the same pattern as with the short references: what the harness says at the end of the prompt has to be said more clearly when it stands further away.
 
 **Skills.** The call that loads the skill is now made by the adapter (`openclaw/given_call.py`). The message names the skill, so nothing is left for the model to decide. The registered runs of the reference skill (O3 to O8) keep their adapter, in which the model writes the call.
 
+(Corrected at 01:15: the table first said 18 of 18. The adapter's log has 16 such turns.)
+
 **One thing to watch.** A reply that repeats the skill's text ends with "VERDICT: INCORRECT", because that is how the text ends, and the harness's rule reads it as that verdict. The rule is not changed. Such replies will be counted.
 
-## 2026-12-31 (01:14): CHANGE of the agents' run before it is registered: a list of inputs that was cut off is closed
+## 2026-12-31 (01:12): CHANGE of the agents' run before it is registered: a list of inputs that was cut off is closed
 
 **Why.** DeepSeek often writes inputs until the reply reaches its limit. In the plain harness 75 of its 369 held-out references were cut off at 1,536 tokens and still 56 at 3,072. In the rehearsal so far 3 of 17 were cut off at 3,072. Such a reply counts as unusable, although the reference stands complete before the list, and it takes almost two minutes.
 

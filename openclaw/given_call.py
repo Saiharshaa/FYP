@@ -1,7 +1,7 @@
 """tool_adapter.py with one change: when a message names a skill, the call that loads it is made for the model (2026-12-31).
 
 The packaged strategies use it (run_strategies.py --as skill). In their first test the 7B took the name of the skill `read-verdict` for a tool and never loaded
-it, in 18 of 18 turns. The message names the skill, so there is nothing for the model to decide. The registered runs of the reference skill keep
+it, in 16 of 16 turns. The message names the skill, so there is nothing for the model to decide. The registered runs of the reference skill keep
 likeliest_call.py, where the model writes the call itself. DeepSeek's no_tools_adapter.py makes the call in the same way.
 
     PYTHONPATH=src .venv/bin/python openclaw/given_call.py --log results/RUN/adapter.jsonl
