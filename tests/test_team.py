@@ -242,3 +242,18 @@ def test_the_worked_example_is_the_first_start_that_meets_the_rule():
     n = ex.counts({"x7b": seven, "xds": deep})
     assert n["starts"] == {"7B": 6, "DeepSeek": 2} and n["meet the rule"] == {"7B": 2, "DeepSeek": 1} and n["right first answer stopped by the other model"] == {"7B": 0, "DeepSeek": 1}
     assert n["ends with a wrong answer that the other model let through"] == {"7B": 1, "DeepSeek": 0} == n["stopped only by the other model, without a right answer in the end"]
+
+
+def test_the_cost_counts_the_answers_up_to_the_accepted_one_and_one_reference(tmp_path):
+    from verifier.analysis import team_cost
+    root = world(tmp_path)
+    again(root, set())
+    for m, n in (("x7b", 100), ("xds", 300)):
+        f = root / tm.SETS["he"]["references"].format(m) / "log.jsonl"
+        write(f, [{**json.loads(x), "output_tokens": n} for x in f.read_text().splitlines()])
+        for r in range(tm.ROUNDS):
+            write(root / tm.run_name(m, "he", r) / "log.jsonl", [{"problem_id": p, "candidate_id": f"s{s}", "output_tokens": 10 * (r + 1)} for p, s in tm.todo(root, m, "he", r)])
+    d = team_cost.build("he", str(root))["output tokens per start"]; seven = d["7B"]
+    assert seven["writer alone"] == {"writer": 10, "checker": 0} and seven["examples"]["writer"] == pytest.approx((4 * 10 + 30 + 60) / 6)  # problem 2 takes two answers, problem 4 three
+    assert seven["other model checks"]["writer"] == pytest.approx((9 * 10 + 3 * 30 + 3 * 60 + 2 * 60 + 10) / 18) and seven["other model checks"]["checker"] == 300 == d["DeepSeek"]["same model checks"]["checker"]
+    assert d["both writers"]["same model checks"]["checker"] == 200 and "| both writers | same model checks | " in team_cost.markdown({"output tokens per start": d})

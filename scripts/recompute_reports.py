@@ -133,6 +133,7 @@ def tasks(o):
             if key == "he":
                 add("team_as_it_stands", key, "--out", f"{o}/team")
                 add("team_example", key, "--out", f"{o}/team")
+                add("team_cost", key, "--out", f"{o}/team")
     add("repair_pipeline", "--out", f"{o}/repair-pipeline")
     add("multiplicity", "--out", f"{o}/multiplicity")
     add("late_checks", "--out", f"{o}/late-checks")
