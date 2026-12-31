@@ -13,7 +13,7 @@ spec.loader.exec_module(rt)
 
 def test_every_registered_prediction_is_listed_once():
     ids = [i.strip() for r in rt.REGISTER for i in r[0].split(",")]
-    assert len(ids) == len(set(ids)) == 65
+    assert len(ids) == len(set(ids)) == 74
 
 
 def test_times_between():

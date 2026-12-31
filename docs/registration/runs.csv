@@ -492,4 +492,9 @@ time,workflow,branch,result,run,commit
 2026-12-31T15:06:50Z,exec-verify,exec-ocskill/gen-heldout-mac-x7b-openclaw-agent-renamed,success,52987468491,2dd7ee852f5fa2bb9bd28b9a3bebe936093afaa0
 2026-12-31T15:10:57Z,exec-verify,exec-examples/gen-examples-refs-agent-he,success,52988089190,22ce91775081087067c1ba3485e9e61b5bd365e8
 2026-12-31T16:30:54Z,pages-build-deployment,gh-pages,success,53000025711,93bbfa25f8dce80408c658ec92dc8f22fbfd4c24
-2026-12-31T16:35:01Z,exec-verify,exec-ocskill/gen-heldout-mac-x7b-openclaw-skill2,,53000648423,f78e291f26662a4cebdb45ab980306185d715c88
+2026-12-31T16:35:01Z,exec-verify,exec-ocskill/gen-heldout-mac-x7b-openclaw-skill2,success,53000648423,f78e291f26662a4cebdb45ab980306185d715c88
+2026-12-31T16:49:07Z,ci,mbpp-14b-reference,success,53002729218,f8b2cd38d25ad8a01570f1cd732c8351c2295dea
+2026-12-31T17:05:05Z,ci,mbpp-14b-reference,success,53005047969,c36549714a80c2afbec95e41b0e515cc7a36c756
+2026-12-31T17:10:19Z,ci,mbpp-14b-reference,success,53005831243,03be43666de687859386988d064115726e622245
+2026-12-31T17:21:30Z,ci,mbpp-14b-reference,success,53007480177,108a5a80626cc18207089a67bfb6f5fdc76b7024
+2026-12-31T17:33:37Z,exec-verify,exec-examples/gen-examples-refs-oc2-he,success,53009256436,9c9c8f1ddebecfd0246ca38d6def91ac09805aae

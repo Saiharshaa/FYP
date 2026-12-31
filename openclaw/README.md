@@ -58,15 +58,17 @@ Small models do not call tools the way OpenClaw expects. Each adapter is a small
   loaded, 55% of the readable references were right, against 82% in the plain harness.
 - **Why:** a skill's text reaches the model after the problem, in a message of its own. There the 7B follows it less well and often writes a single
   expression, which is right less often (`packaging_probe.py`).
-- **The repair that passed a check on other problems** is one more sentence in the skill that asks for plain steps: 73% right references instead of 62%
-  (`run_steps.py`). An agent of its own without tools (`run_agent.py`) did not pass.
-- **On the held-out problems this third version** loaded the skill in all 369 turns, and 96% gave a usable reference. But only 65% of the readable ones were
-  right. Its registered comparisons (O7, O8) wait for two other runs, the second version and the same agent without the skill.
-- **After the printed examples the skill adds nothing with the 7B** (exploratory, planned before the numbers). If the examples run first and also check the
-  reference, versions 1 and 3 stay level with the examples alone (MCC 0.75 and 0.74 against 0.75), while the same rule reaches 0.83 in the plain harness.
-  So with this model run the examples, and call the strategy directly if you want more (`reports/openclaw-skill/checked.md`).
-- **What held the agent of its own back was a name** (exploratory): in 24 of 120 replies the 7B names the function after the task and not `reference`.
-  With that name accepted, 82% of its turns give a right reference, as many as in the plain harness. Its test on the held-out problems is O11 and O12.
+- **Three repairs were tested on the held-out problems,** each with new seeds and its own predictions. Right references of all 369 turns: first version 36%,
+  second (`likeliest_call.py`, the call is not sampled) 44%, third (`run_steps.py`, one more sentence that asks for plain steps) 64%, an agent of its own with the
+  text in its `AGENTS.md` (`run_agent.py`) 76%, the plain harness 81%. The third against the second: +21 points [14, 27] (O7, confirmed). The agent of its own
+  against the third: +11 [5, 18] (O11, confirmed).
+- **Only the agent of its own was clearly better than asking the 7B for a verdict inside OpenClaw** (MCC 0.47). Differences: the first version -0.04 [-0.15, 0.07] (O4), the second -0.01 [-0.13, 0.11] (O6), the third +0.12 [-0.01, 0.23] (O8), the agent of its own +0.25 [0.13, 0.36] (O12).
+- **After the printed examples** (exploratory, `reports/openclaw-skill/checked.md`). If the printed examples check these references first, only the agent of its own adds something clear to running the examples (MCC +0.07 [0.01, 0.14]). MCC minus the examples alone: the first version -0.01 [-0.06, 0.04], the second version -0.06 [-0.13, -0.01], the third version -0.01 [-0.08, 0.06], the agent of its own +0.07 [0.01, 0.14].
+  The second version makes the examples clearly worse, because it also rejects 11% of correct code. With the plain harness's references of seeds 0 to 2 it is +0.07 [0.01, 0.14].
+- **A name to watch:** in 3 of 369 turns the agent of its own named the function after the task and not `reference`. `accept_name.py` accepts that name. Without it
+  342 references could be used and 278 were right. In the second version of the skill it was 50 turns, all with one seed, and there the name was not accepted. So only
+  81.0% [77.2, 84.6] of its turns gave a usable reference, where 80% were asked for (O5, met on its estimate only). Without that seed O7 is +14 points [7, 21].
+- **What to use:** with a small model `--as agent` (tested with the 7B only), with a model that calls tools well either form.
 - **The other strategies, first try:** with an agent of its own the 7B skipped the reasoning in 8 of 9 turns, until one more sentence told it to write the
   reasoning out. Self-written tests and reading worked at once.
 - **Two agents, one writes and one checks:** of the wrong first answers that pass the printed examples, a checker of the same model stopped 27%, one of the

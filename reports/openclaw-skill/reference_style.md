@@ -6,6 +6,7 @@ Statements in the body of `reference`. Right: the official solution agrees with 
 |---|---|---|---|---|---|---|---|
 | 7B, harness, held-out | 362 | 5 | 24% [17, 32] of 362 | 89% [79, 96] of 88 | 80% [73, 87] of 274 | 82% [76, 88] of 362 | 362 and 298 of 369 |
 | 7B, OpenClaw skill, held-out | 242 | 1 | 57% [49, 66] of 242 | 47% [37, 58] of 139 | 65% [53, 77] of 103 | 55% [47, 63] of 242 | 233 and 133 of 369 |
+| 7B, OpenClaw skill, second version, held-out | 308 | 1 | 58% [50, 66] of 308 | 47% [36, 58] of 178 | 60% [48, 72] of 130 | 53% [44, 61] of 308 | 299 and 162 of 369 |
 | Haiku, OpenClaw skill, held-out | 367 | 8 | 1% [0, 2] of 367 | 100% [100, 100] of 3 | 94% [90, 97] of 364 | 94% [90, 97] of 367 | 367 and 345 of 369 |
 | 7B, harness, pilot | 119 | 6 | 18% [8, 31] of 119 | 64% [27, 100] of 22 | 85% [75, 93] of 97 | 81% [70, 90] of 119 | 118 and 96 of 120 |
 | 7B, OpenClaw with the prompt in the message, pilot | 110 | 6 | 21% [8, 34] of 110 | 74% [40, 100] of 23 | 86% [76, 95] of 87 | 84% [73, 93] of 110 | 105 and 92 of 120 |
@@ -39,6 +40,7 @@ Right references out of all turns, an unusable reply counted as not right.
 | 7B, OpenClaw after the skill is loaded, plain steps asked for, pilot | 7B, OpenClaw after the skill is loaded, pilot | 73% | 62% | +11 points [1, 22] |
 | 7B, OpenClaw after the skill is loaded, plain steps asked for, pilot | 7B, harness, pilot | 73% | 80% | -7 points [-17, 3] |
 | 7B, OpenClaw after the skill is loaded, pilot | 7B, harness, pilot | 62% | 80% | -18 points [-30, -5] |
+| 7B, OpenClaw skill, third version, held-out | 7B, OpenClaw skill, second version, held-out | 64% | 44% | +21 points [14, 27] |
 | 7B, OpenClaw skill, third version, held-out | 7B, harness, held-out | 64% | 81% | -16 points [-22, -10] |
 | 7B, OpenClaw agent with AGENTS.md, held-out | 7B, OpenClaw skill, third version, held-out | 76% | 64% | +11 points [5, 18] |
 | 7B, OpenClaw agent with AGENTS.md, held-out | 7B, harness, held-out | 76% | 81% | -5 points [-10, -0] |

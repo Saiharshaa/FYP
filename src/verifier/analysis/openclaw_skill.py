@@ -10,6 +10,8 @@ A reference can be used if it gives a verdict on the benchmark's official soluti
 
 O5 and O6 are the same two questions for the second version, in which the call that loads the skill is not sampled (openclaw/likeliest_call.py), with the new
 seeds 3-5. There a turn has loaded the skill only if `skills_read` is among its calls and one call was made without a failure.
+O3 and O5 set a limit for a share. If the share reaches it but its 95% interval includes less, the outcome is called "met on the estimate" and does not count
+as confirmed, like P2 (decided on 2026-12-31, when O5 came out at 81.0%; it can only make an outcome weaker).
 
 O7 and O8 are about the third version, in which one more sentence of the skill asks for plain steps (openclaw/run_steps.py), with the new seeds 6-8.
 O7: a turn gives a right reference more often than a turn of the second version (every turn counts, an unusable reply is not right).
@@ -27,9 +29,11 @@ import argparse
 import json
 from pathlib import Path
 
+import numpy as np
+
 from verifier.analysis.compare import load_items, paired
 from verifier.analysis.late_checks import slim
-from verifier.analysis.reference_style import difference, rows
+from verifier.analysis.reference_style import difference, right_share, rows
 
 GEN, RUN, HARNESS = "gen-heldout-mac-x7b-openclaw-skill", "verify-heldout-mac-x7b-openclaw", "verify-heldout-mac-x7b"
 SKILL, ASKED, S3 = "diffref-openclaw-skill", "direct-openclaw", [0, 1, 2]
@@ -37,6 +41,7 @@ GEN2, RUN2, NEW3 = "gen-heldout-mac-x7b-openclaw-skill2", "verify-heldout-mac-x7
 GEN3, RUN3, LAST3 = "gen-heldout-mac-x7b-openclaw-steps", "verify-heldout-mac-x7b-openclaw3", [6, 7, 8]
 AGENT, GEN4, RUN4, OWN3 = "diffref-openclaw-agent", "gen-heldout-mac-x7b-openclaw-agent-renamed", "verify-heldout-mac-x7b-openclaw4", [9, 10, 11]
 AS_WRITTEN = "gen-heldout-mac-x7b-openclaw-agent"  # the same replies before accept_name.py
+LIMIT, MET = 0.8, "met on the estimate"  # O3, O5
 
 
 def lines(path: Path) -> list[dict]:
@@ -65,6 +70,18 @@ def turns(results: str, gen: str = GEN, strict: bool = False, seed: int | None =
     return out
 
 
+def share_interval(x: list[tuple[str, bool]], n: int = 10_000, seed: int = 0) -> list[float]:
+    """95% bootstrap interval, over problems, of the share of turns that loaded the skill and gave a usable reference."""
+    v = np.array([v for _, v in sorted(right_share([{"problem": p, "right": ok} for p, ok in x]).items())])
+    return [float(c) for c in np.percentile(v[np.random.default_rng(seed).integers(0, len(v), (n, len(v)))].mean(axis=1), [2.5, 97.5])]
+
+
+def other_name(results: str, gen: str) -> dict[int, int]:
+    """By seed, how many replies do not define a function called `reference` (most use the function name of the task instead)."""
+    x = [(r["seed"], "def reference(" in r["response"]) for r in lines(Path(results) / gen / "log.jsonl")]
+    return {s: sum(k == s and not ok for k, ok in x) for s in sorted({k for k, _ in x})}
+
+
 def without_skill(results: str) -> list | None:
     """The verdicts of the agent without the skill, or None while its run is not finished. The share of O3 and O5 does not need them."""
     try:
@@ -78,7 +95,7 @@ def one_version(results: str, gen: str, run: str, seeds: list[int], strict: bool
     skill, asked = get(run, SKILL, seeds), without_skill(results)
     against = lambda items: {"skill_vs_asked": slim(paired(items, asked))} if asked else {}
     by_seed = {k: {"turns": turns(results, gen, True, k), **against(get(run, SKILL, k))} for k in seeds}  # descriptive: a seed is one draw for the choice of the tool
-    return {"turns": turns(results, gen, strict), **against(skill), "skill_vs_harness_reading": slim(paired(skill, get(HARNESS, "direct-swapped", S3))),
+    return {"turns": {**turns(results, gen, strict), "share_ci": share_interval(turn_states(results, gen, strict))}, **against(skill), "skill_vs_harness_reading": slim(paired(skill, get(HARNESS, "direct-swapped", S3))),
             "skill_vs_harness_reference": slim(paired(skill, get(HARNESS, "diffref-v2", S3))), "by_seed": by_seed}
 
 
@@ -112,12 +129,19 @@ def build(results: str = "results") -> dict:
     if done(RUN2):
         out["second version"] = two = one_version(results, GEN2, RUN2, NEW3, strict=True)
         two["O5"], two["O6"] = verdicts(two)
+        two["another function name, by seed"] = other_name(results, GEN2)
     if done(RUN3):
         out["third version"] = three = one_version(results, GEN3, RUN3, LAST3, strict=True)
         three["O8"] = verdicts(three)[1]
         if (Path(results) / GEN2 / "artefact_checks.jsonl").exists():
             three["right references per turn"] = x = difference(rows(results, GEN3, SKILL, every=True), rows(results, GEN2, SKILL, every=True))
             three["O7"] = "confirmed" if x["ci"][0] > 0 else "not confirmed"
+            # exploratory: one seed of the second version often used another function name, so its references could not be used. Is that the whole difference?
+            names = out["second version"]["another function name, by seed"] if "second version" in out else other_name(results, GEN2)
+            worst = max(names, key=names.get)
+            three["another function name, by seed"] = other_name(results, GEN3)
+            three["right references per turn, without the second version's worst seed"] = {"seed": worst, **difference(
+                rows(results, GEN3, SKILL, every=True), [r for r in rows(results, GEN2, SKILL, every=True) if r["seed"] != worst])}
         else:
             three["O7"] = "open"
     if done(RUN4):
@@ -127,7 +151,8 @@ def build(results: str = "results") -> dict:
 
 def verdicts(d: dict) -> tuple[str, str]:
     say = lambda ok: "confirmed" if ok else "not confirmed"
-    return say(d["turns"]["share"] >= 0.8), say(d["skill_vs_asked"]["mcc"]["ci"][0] > 0) if "skill_vs_asked" in d else "open"
+    t = d["turns"]
+    return MET if t["share"] >= LIMIT > t["share_ci"][0] else say(t["share"] >= LIMIT), say(d["skill_vs_asked"]["mcc"]["ci"][0] > 0) if "skill_vs_asked" in d else "open"
 
 
 def markdown(d: dict) -> str:
@@ -137,10 +162,14 @@ def markdown(d: dict) -> str:
         f"{m.upper()} {c[m]['reference']:.3f} / {c[m]['reading']:.3f}, {c[m]['diff']:+.3f} [{c[m]['ci'][0]:.3f}, {c[m]['ci'][1]:.3f}]" for m in ("mcc", "far", "frr")) + ". Why: `reference_style.md`."]
     if "second version" in d:
         L += ["", "## Second version: the call that loads the skill is the model's likeliest one (new seeds)", ""] + section(d["second version"], "O5", "O6")
+        L += ["", "Replies in which the function has another name than `reference`, by seed: " + ", ".join(f"{k}: {v}" for k, v in d["second version"]["another function name, by seed"].items()) + ". They cannot be used."]
     if three := d.get("third version"):
         x = three.get("right references per turn")
         L += ["", "## Third version: one more sentence in the skill asks for plain steps (new seeds)", "", f"- O7 ({three['O7']}): right references per turn, minus those of the second version: "
               + (f"{x['a']:.1%} against {x['b']:.1%}, {100 * x['diff']:+.1f} points [{100 * x['ci'][0]:.1f}, {100 * x['ci'][1]:.1f}]." if x else "the second version is not finished.")] + section(three, "usable references", "O8")
+        if y := three.get("right references per turn, without the second version's worst seed"):
+            L += ["", f"O7 without seed {y['seed']} of the second version, in which many functions had another name (exploratory): {y['a']:.1%} against {y['b']:.1%}, {100 * y['diff']:+.1f} points [{100 * y['ci'][0]:.1f}, {100 * y['ci'][1]:.1f}]. "
+                  + "In the third version by seed: " + ", ".join(f"{k}: {v}" for k, v in three["another function name, by seed"].items()) + "."]
     if own := d.get("agent of its own"):
         t, s, x, y = own["turns"], own["turns, the task's name not accepted"], own["right references per turn"], own["right references per turn, the task's name not accepted"]
         pts = lambda v: f"{v['a']:.1%} against {v['b']:.1%}, {100 * v['diff']:+.1f} points [{100 * v['ci'][0]:.1f}, {100 * v['ci'][1]:.1f}]"
@@ -166,7 +195,7 @@ def comparisons(d: dict, name: str = "skill") -> list[str]:
 
 def section(d: dict, share: str, gain: str) -> list[str]:
     t, L = d["turns"], []
-    L += [f"- {share}{f' ({d[share]})' if share in d else ''}: {t['loaded_and_usable']} of {t['turns']} turns ({t['share']:.1%}) loaded the skill and returned a usable reference; {t['loaded']} loaded it, {t['usable']} were usable, {t['right']} were right.",
+    L += [f"- {share}{f' ({d[share]})' if share in d else ''}: {t['loaded_and_usable']} of {t['turns']} turns ({t['share']:.1%}) loaded the skill and returned a usable reference, 95% interval {t['share_ci'][0]:.1%} to {t['share_ci'][1]:.1%}; {t['loaded']} loaded it, {t['usable']} were usable, {t['right']} were right.",
           f"- {gain} ({d[gain]}): MCC with the skill minus MCC without it, inside OpenClaw: " + (
               f"{d['skill_vs_asked']['mcc']['diff']:+.3f} [{d['skill_vs_asked']['mcc']['ci'][0]:.3f}, {d['skill_vs_asked']['mcc']['ci'][1]:.3f}]." if "skill_vs_asked" in d else "the run without the skill is not finished."), "",
           "| comparison (first minus second) | MCC | FAR | FRR | MCC difference [95% CI] |", "|---|---|---|---|---|", *comparisons(d)]

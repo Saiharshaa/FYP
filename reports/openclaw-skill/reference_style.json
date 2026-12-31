@@ -83,6 +83,48 @@
    "right": 133
   }
  },
+ "7B, OpenClaw skill, second version, held-out": {
+  "references": 308,
+  "median": 1.0,
+  "mean": 3.6720779220779223,
+  "one statement": {
+   "share": 0.577922077922078,
+   "ci": [
+    0.49838161348470955,
+    0.6578094946668998
+   ],
+   "n": 308
+  },
+  "right, one statement": {
+   "share": 0.47191011235955055,
+   "ci": [
+    0.36224282956425813,
+    0.577143815915628
+   ],
+   "n": 178
+  },
+  "right, more": {
+   "share": 0.6,
+   "ci": [
+    0.47863247863247865,
+    0.717948717948718
+   ],
+   "n": 130
+  },
+  "right": {
+   "share": 0.525974025974026,
+   "ci": [
+    0.44336569579288027,
+    0.6064542570068746
+   ],
+   "n": 308
+  },
+  "turns": {
+   "turns": 369,
+   "usable": 299,
+   "right": 162
+  }
+ },
  "Haiku, OpenClaw skill, held-out": {
   "references": 367,
   "median": 8,
@@ -663,6 +705,21 @@
    "turns": [
     120,
     120
+   ]
+  },
+  {
+   "first": "7B, OpenClaw skill, third version, held-out",
+   "second": "7B, OpenClaw skill, second version, held-out",
+   "a": 0.6449864498644986,
+   "b": 0.43902439024390244,
+   "diff": 0.20596205962059622,
+   "ci": [
+    0.14363143631436312,
+    0.2710027100271003
+   ],
+   "turns": [
+    369,
+    369
    ]
   },
   {

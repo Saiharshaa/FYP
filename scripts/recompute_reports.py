@@ -129,6 +129,8 @@ def tasks(o):
     add("openclaw_strategies", "--out", f"{o}/openclaw-strategies")
     add("reader_checks", "--out", f"{o}/reader-checks")
     add("shared_mistakes", "score", "he", "--out", f"{o}/shared-mistakes")
+    if Path("reports/more-makers/more_makers.json").exists():  # Gemma, Ministral and Phi-4 (V1 to V6), once they have been scored
+        add("more_makers", "--out", f"{o}/more-makers")
     if (Path("results/gen-examples-refs-team-he") / "exec_records.jsonl").exists():
         add("openclaw_checked", "score", "--out", f"{o}/openclaw-skill")
     for key, last in (("pilot", "team-xds-pilot-r2"), ("he", "team-xds-he-r2")):  # the two agents, once their last round is there

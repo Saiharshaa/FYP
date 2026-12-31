@@ -3765,3 +3765,30 @@ Plan A of 2026-12-30 (15:39), 449 problems, finished at 11:59 (`reports/recite/`
 **What this does not show.** A model can know a solution without being able to recite the statement. Memory is not ruled out, only this simple form of it.
 
 In the report: Sections 5.4 and 6.5 and Appendix B.3.
+
+## 2026-12-31 (12:51): RESULT: the skill's second version for the 7B in OpenClaw (O7 confirmed, O5 met on its estimate only, O6 not confirmed)
+
+**What ran.** 369 turns of the skill whose loading call is not sampled, 123 problems with the new seeds 3 to 5. They ran from 15:08:37 to 16:34:53 UTC and none failed. Every turn called `skills_read` once. The registered files are unchanged since their commit (aea7750): `likeliest_call.py` 630745b254ac, `tool_adapter.py` 6f2dffd470da, `openclaw-local-skill.json5` b97bb6618bcb. Sandbox run 53000648423 started at 16:35:01 UTC, 17 hours after O5 and O6 and 11 hours after O7 had been pushed.
+
+| 7B on the 123 held-out problems | right references per turn | incorrect accepted | correct rejected | MCC |
+|---|---|---|---|---|
+| asked for a verdict in OpenClaw (seed 0) |  | 31.8% | 21.2% | 0.470 |
+| skill, first version (seeds 0 to 2) | 36.0% | 7.9% | 51.6% | 0.425 |
+| **skill, second version (seeds 3 to 5)** | **43.9%** | 14.0% | 39.5% | 0.462 |
+| skill, third version (seeds 6 to 8) | 64.5% | 20.4% | 20.3% | 0.585 |
+| agent of its own (seeds 9 to 11) | 75.9% | 15.3% | 12.4% | 0.719 |
+| plain harness (seeds 0 to 2) | 80.8% | 16.0% | 9.3% | 0.750 |
+
+- **O5 is met on its estimate only.** 299 of 369 turns (81.0%) loaded the skill and gave a usable reference, and 80% were asked for. The 95% interval over problems is 77.2% to 84.6%, so a share below 80% is not ruled out. P2, the other limit that only the estimate kept, is not counted as confirmed. I gave O5 the same label after seeing the result. It makes the outcome weaker, not stronger. By seed: seed 3: 123 loaded, 118 usable, 63 right; seed 4: 123, 115, 62; seed 5: 123, 66, 37.
+- **Why seed 5 is so low.** In 50 of its 123 replies the function has the name of the task and not `reference`. With seeds 3 and 4, and with all three seeds of the third version, this never happens. A seed repeats the same random numbers in every turn, so one unlucky number hits many problems. The rule that accepts this name was fixed for the agent of its own only (O11), so here the replies stay unusable.
+- **O6 is not confirmed.** MCC, the second version minus the 7B asked for a verdict in OpenClaw: -0.008 [-0.126, 0.106]. Incorrect programs accepted -17.8 points [-25.8, -10.2], correct ones rejected +18.3 points [10.1, 26.8].
+- **O7 is confirmed.** Right references per turn, the third version minus the second: +20.6 points [14.4, 27.1]. Without seed 5 of the second version it is +13.7 points [7.0, 20.6] (exploratory), so the function name is not the whole difference.
+- **What was announced for this case.** No gain inside OpenClaw is shown with this version. With a small model the wording of a skill matters. One sentence about the form of the answer gives more right references. The first version of the skill (O3) is still reported first and in full.
+
+**Without a prediction.** Against the plain harness's reference: MCC -0.288 [-0.393, -0.182]. After the printed examples, MCC minus the examples alone: the harness +0.074 [0.014, 0.137], first version -0.009 [-0.056, 0.035], second version -0.064 [-0.126, -0.006], third version -0.010 [-0.078, 0.057], the agent of its own +0.072 [0.009, 0.137].
+
+With the second version's references the recommended rule is clearly worse than the examples alone, because it also rejects 11% of correct code (the examples 2%).
+
+**Checks.** `scripts/independent_check.py`, which shares no code with the analysis, gives the same estimates for O6 and O7. A third program that reads only the raw logs counts the same turns (369 loaded, 299 usable, 162 right) and the same MCC.
+
+**Register.** 52 of the 61 predictions with a direction are decided: 34 confirmed, 16 not, P2 and O5 met on their estimates only. Holm keeps 23 of the 34, O7 among them. Open: N2, N3, W2, V1 to V6 and the forecasts E3 to E5. The runs for N2, N3 and W2, the 14B's cut-off, reciting for the 14B and DeepSeek, and votes in OpenClaw are queued for the evening of 1 January.

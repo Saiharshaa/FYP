@@ -1,6 +1,6 @@
 # When each prediction was public, and when its deciding run started
 
-All times are UTC, in 2026, and come from GitHub's own clock: the push that first brought the commit to the public repository, and the start of the sandbox run whose output decides the prediction. The commit dates of the author's computer agree with the push times to within 3 seconds. Made by `scripts/registration_times.py` from the lists in `docs/registration/`.
+All times are UTC, in 2026, and come from GitHub's own clock: the push that first brought the commit to the public repository, and the start of the sandbox run whose output decides the prediction. The commit dates of the author's computer agree with the push times to within 4 seconds. Made by `scripts/registration_times.py` from the lists in `docs/registration/`.
 
 | predictions | commit | public since | deciding run started | time between | remark |
 |---|---|---|---|---|---|
@@ -34,7 +34,8 @@ All times are UTC, in 2026, and come from GitHub's own clock: the push that firs
 | O9, O10 | 514d834, b740be0 | 31 Dec 09:07:10 | [31 Dec 10:39:18](https://github.com/Saiharshaa/FYP/actions/runs/52949638264) | 92 min | The run that labels the first answers of the first writer. The second commit amends the first step, before a writer had answered. |
 | O8 | ca43313 | 31 Dec 05:26:39 | [31 Dec 07:44:22](https://github.com/Saiharshaa/FYP/actions/runs/52925687755) | 2 h | The other side, the 7B's verdicts without the skill, is the one of O4. Four of its 1,230 turns were made before the push, as the registration says. |
 | N2, N3 | ee41d0f | 29 Dec 05:24:05 | - | - | Open. |
-| O5, O6 | aea7750 | 30 Dec 22:50:01 | - | - | Open. |
-| O7 | ca43313 | 31 Dec 05:26:39 | [31 Dec 07:44:22](https://github.com/Saiharshaa/FYP/actions/runs/52925687755) | 2 h | Open: the second version's run is not finished. |
+| O5, O6 | aea7750 | 30 Dec 22:50:01 | [31 Dec 16:35:01](https://github.com/Saiharshaa/FYP/actions/runs/53000648423) | 17 h | The other side of O6, the 7B's verdicts without the skill, is the one of O4. |
+| O7 | ca43313 | 31 Dec 05:26:39 | [31 Dec 16:35:01](https://github.com/Saiharshaa/FYP/actions/runs/53000648423) | 11 h | The run of the second version. The other side, the third version, is the run of O8. |
 | O11, O12 | 5535472 | 31 Dec 08:16:14 | [31 Dec 15:06:50](https://github.com/Saiharshaa/FYP/actions/runs/52987468491) | 6 h | The other side of O12, the 7B's verdicts without the skill, is the one of O4, and that of O11 is the skill's third version (O7, O8). |
 | W2 | 2b81ac8 | 31 Dec 00:17:30 | - | - | Open. |
+| V1, V2, V3, V4, V5, V6, E3, E4, E5 | c365497 | 31 Dec 17:04:58 | - | - | Open. |

@@ -3,7 +3,7 @@
 The register holds 61 predictions with a direction. Each was decided by its own 95% interval, without a correction. This script gives every
 one a two-sided bootstrap p-value over problems (100,000 resamples, twice the smaller tail) and applies Holm's method to all of them at 5%.
 P2 was a limit on a point estimate and not a test, so it counts as p = 1. O1, O3 and O5 ask for a share of at least 90%, 80% and 80%, and the share
-itself decides. Estimates must match the registered ones. The thirty-three predictions of 28 to 31 December are left out, and named, until their runs exist.
+itself decides. A limit that only the estimate keeps, while the interval includes a miss, counts as met and not as confirmed (P2, O5). Estimates must match the registered ones. The thirty-three predictions of 28 to 31 December are left out, and named, until their runs exist.
 
     python -m verifier.analysis.multiplicity --out reports/multiplicity
 """
@@ -238,8 +238,8 @@ def analyse(results: str = "results", n: int = B) -> dict:
         est, ci = float(f(x.sum(axis=0))), [float(v) for v in np.percentile(d, [2.5, 97.5])]
         at_least = AT_LEAST.get(stat, 0)
         out[k] = {"estimate": est + at_least, "ci": [c + at_least for c in ci], "problems": len(x), "p": p_value(d),
-                  "confirmed": bool(est >= 0 if at_least else sign * (ci[0] if sign > 0 else ci[1]) > 0)}
-    out["P2"] = {"estimate": None, "ci": None, "problems": None, "p": 1.0, "confirmed": False}
+                  "confirmed": bool(ci[0] >= 0 if at_least else sign * (ci[0] if sign > 0 else ci[1]) > 0), "met": bool(at_least and ci[0] < 0 <= est)}
+    out["P2"] = {"estimate": None, "ci": None, "problems": None, "p": 1.0, "confirmed": False, "met": True}
     if len(out) + len(MAY_BE_OPEN - out.keys()) != DIRECTIONAL:
         raise ValueError(f"{len(out)} tests, expected {DIRECTIONAL}")
     for k, v in holm({k: d["p"] for k, d in out.items()}).items():
@@ -255,9 +255,9 @@ def to_markdown(rep: dict) -> str:
          "| ID | estimate [95% CI] | p | p, Holm | confirmed as registered | survives |", "|---|---|---|---|---|---|"]
     for k, d in sorted(rep.items(), key=lambda kv: kv[1]["p"]):
         e = "-" if d["ci"] is None else f"{d['estimate']:+.3f} [{d['ci'][0]:+.3f}, {d['ci'][1]:+.3f}]"
-        L.append(f"| {k} | {e} | {d['p']:.5f} | {d['p_holm']:.4f} | {'yes' if d['confirmed'] else 'no'} | {'yes' if d['survives'] else 'no'} |")
-    n, s = sum(d["confirmed"] for d in rep.values()), sum(d["survives"] for d in rep.values())
-    return "\n".join([*L, "", f"{n} confirmed, {s} of them survive."]) + "\n"
+        L.append(f"| {k} | {e} | {d['p']:.5f} | {d['p_holm']:.4f} | {'yes' if d['confirmed'] else 'on the estimate only' if d['met'] else 'no'} | {'yes' if d['survives'] else 'no'} |")
+    n, s, m = (sum(d[k] for d in rep.values()) for k in ("confirmed", "survives", "met"))
+    return "\n".join([*L, "", f"{n} confirmed, {s} of them survive. {m} met on the estimate only, {len(rep) - n - m} not confirmed."]) + "\n"
 
 
 def main(argv=None):

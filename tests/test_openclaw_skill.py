@@ -77,6 +77,18 @@ def later(results, gen, run, shift, change=lambda x: x):
     shutil.copy(results / oc.RUN / "verify_meta.json", results / run)
 
 
+def test_a_limit_that_only_the_estimate_keeps_is_met_and_not_confirmed():
+    say = lambda share, low: oc.verdicts({"turns": {"share": share, "share_ci": [low, 1.0]}})[0]
+    assert (say(0.95, 0.9), say(0.8, 0.8), say(0.81, 0.77), say(0.79, 0.7)) == ("confirmed", "confirmed", oc.MET, "not confirmed")
+    ci = oc.share_interval([("a", True), ("a", True), ("b", True), ("b", False)])
+    assert ci == [0.5, 1.0] and oc.share_interval([("a", True), ("b", True)]) == [1.0, 1.0]  # problems are drawn, not turns
+
+
+def test_replies_with_another_function_name_are_counted_by_seed(tmp_path):
+    write(tmp_path / "g" / "log.jsonl", [{"seed": 3, "response": "def reference(x):"}, {"seed": 4, "response": "def string_xor(a, b):"}, {"seed": 4, "response": "def reference(a):"}])
+    assert oc.other_name(str(tmp_path), "g") == {3: 0, 4: 1}
+
+
 def test_the_third_version_is_compared_with_the_second_one(results):
     def better(x):  # the skill was loaded and the reference is right in every turn
         return {**x, **({"tools": {"calls": 1, "tools": ["skills_read"], "failures": 0}} if "tools" in x else {}), **({"canonical_accepted": True} if "canonical_accepted" in x else {})}

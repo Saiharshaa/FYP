@@ -52,10 +52,11 @@ REGISTER = [
     ("O9, O10", ["514d834", "b740be0"], "data-team/team-xds-he-r0", "The run that labels the first answers of the first writer. The second commit amends the first step, before a writer had answered."),
     ("O8", ["ca43313"], "exec-ocskill/gen-heldout-mac-x7b-openclaw-steps", "The other side, the 7B's verdicts without the skill, is the one of O4. Four of its 1,230 turns were made before the push, as the registration says."),
     ("N2, N3", ["ee41d0f"], None, "Open."),
-    ("O5, O6", ["aea7750"], None, "Open."),
-    ("O7", ["ca43313"], "exec-ocskill/gen-heldout-mac-x7b-openclaw-steps", "Open: the second version's run is not finished."),
+    ("O5, O6", ["aea7750"], "exec-ocskill/gen-heldout-mac-x7b-openclaw-skill2", "The other side of O6, the 7B's verdicts without the skill, is the one of O4."),
+    ("O7", ["ca43313"], "exec-ocskill/gen-heldout-mac-x7b-openclaw-skill2", "The run of the second version. The other side, the third version, is the run of O8."),
     ("O11, O12", ["5535472"], "exec-ocskill/gen-heldout-mac-x7b-openclaw-agent-renamed", "The other side of O12, the 7B's verdicts without the skill, is the one of O4, and that of O11 is the skill's third version (O7, O8)."),
     ("W2", ["2b81ac8"], None, "Open."),
+    ("V1, V2, V3, V4, V5, V6, E3, E4, E5", ["c365497"], None, "Open."),
 ]
 
 
