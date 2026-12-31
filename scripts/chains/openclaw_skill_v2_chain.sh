@@ -6,6 +6,8 @@
 #   scripts/chains/openclaw_skill_v2_chain.sh fetch    the same, then wait for the sandbox and merge the verdicts
 set -euo pipefail
 cd /Users/saiharshav/FYP/.claude/worktrees/mac-7b-verifier
+# The turns without the skill (O4, O8, O12) and the agent of its own (O11) answer more than this version, so they are made first. Finished parts are skipped.
+if [ "${1:-}" != fetch ]; then bash scripts/chains/openclaw_local_skill_chain.sh || echo "openclaw_local_skill_chain.sh did not finish"; fi
 PY=.venv/bin/python
 export VERIFIER_CONFIG=configs/heldout_local.toml FILE=qwen2.5-coder-7b-instruct-q4_k_m.gguf ALIAS=qwen2.5-coder-7b-instruct-q4km
 SLOTS=$(cat results/slots/x7b 2>/dev/null || echo 4); export SLOTS CTX=$((SLOTS * 8192))  # slots_chain.sh
