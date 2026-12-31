@@ -24,8 +24,9 @@ CTX=16384 scripts/serve_mac.sh start                       # the model server (l
 .venv/bin/python openclaw/run_strategies.py reading --as skill --corpus pilot-mac-q15b --run-id my-run --seeds 0
 ```
 
-`--as skill` lets the agent load the text with a tool call. `--as agent` uses an agent without tools that has the same text in its `AGENTS.md`. The texts
-are the prompts of the harness word for word, and a test compares them.
+`--as skill` lets the agent load the text with a tool call. `--as agent` uses an agent without tools that has the same text in its `AGENTS.md`. The
+instructions are those of the harness. Only the words that say where the problem stands had to change, and the reasoning agent has one more sentence (see
+below). A test compares all texts.
 
 ## Two agents that write and check
 
