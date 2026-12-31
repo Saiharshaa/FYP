@@ -3091,3 +3091,33 @@ Both by the 95% bootstrap interval over the problems. The share of solved proble
 **Expected.** The saved answers of the 1.5B to the same problems give 15.2% with the examples alone and 8.0% with both steps (-7.2 points [-11.0, -3.7]), so O9 should hold unless OpenClaw changes something. O10 is open. The 7B writes far fewer wrong programs, and its reference may be wrong in the same way. If O10 fails, the report will say that a second agent of the same model was not shown to add anything to the printed examples.
 
 **Limits known now.** The problems are the held-out ones that the advice was found on. New are the answers, the references and the agents, not the problems.
+
+## 2026-12-30 (19:15): CHANGE before any run of the two agents: the 1.5B is not the coder
+
+**What was seen.** Eight turns of the 1.5B as the coder agent on pilot problems. Three gave no answer at all, and two of the others wrote about OpenClaw's own text instead of the problem. OpenClaw's system prompt alone has about 8,000 characters. Such a run would measure how a very small model copes with OpenClaw and not what a second agent adds. Team a of the plan above is therefore dropped, before any of its answers was graded. The 7B is the coder.
+
+**What this leaves open.** With the 7B in both roles the question becomes whether it finds its own mistakes. To plan the size of that run I looked at saved programs: each of the 7B's references for the held-out problems is also a program, graded by the hidden tests. Of 369 such programs 66 are wrong, and 28 of these pass the examples printed in the problem, on 13 problems (examples run on the whole reply). The reference of another seed is itself right in only 12.5% of these cases. So the 7B mostly fails twice on the same problem. That is the old objection to N-version programming (Knight and Leveson, 1986), and it needs a test of its own before the agents run. It can be made with saved programs and references, without a model.
+
+## 2026-12-30 (19:15): PRE-REGISTRATION: who writes and who checks (W1, W2)
+
+**Question.** Does a reference miss the mistakes of its own model more often than the mistakes of other models? Many systems let one model write the code and check it.
+
+**Design** (`src/verifier/analysis/shared_mistakes.py`, `scripts/chains/shared_mistakes_chain.sh`). Five models have three saved references for each of the 123 held-out problems: the 7B, DeepSeek, Claude Haiku, Claude Sonnet and Claude Opus. As programs they were graded before (Section "own program"). Now every program meets the saved references of all five models, always with another seed than its own. The check is the recommended one: the program must pass the printed examples, and then agree with the reference, unless the reference fails an example itself or does not run. No model is called. GitHub executes the programs. The examples are run on the programs again, because 82 of the open models' replies were cut off inside their list of inputs: they do not run as references, but their programs are complete.
+
+**Main number.** Of the wrong programs that pass the examples, the share that the reference stops. This gives a table of five writers by five checkers. *Same minus other* is the mean of its diagonal minus the mean of the other 20 cells. Every model is once in the diagonal as writer and once as checker, and four times each outside it, so how well a model writes or checks cancels out.
+
+**Predictions.** Both are decided by the 95% bootstrap interval over the problems.
+- **W1:** same minus other is below zero on the held-out problems, with the five models.
+- **W2:** the same for the 7B and DeepSeek on the 276 unused MBPP+ problems. This needs DeepSeek's seeds 1 and 2, which are still in the queue, and the grades of those programs.
+
+**What I had seen when writing this.** The 12.5% above. The share of right programs per model on the held-out problems: 7B 82%, DeepSeek 70%, Haiku 80%, Sonnet 88%, Opus 90%. On the 1.5B's code the 7B's checked reference stops about 60% of the wrong programs that pass the examples. On programs that Haiku wrote as solutions, both the 7B's and Opus's references missed most errors. No reference has been run against another model's reference, and I have not looked at whether two models fail on the same problems.
+
+**Expected.** Same model 20 to 25%, other model 40 to 50%, so about 20 points less, and W1 holds. For the Claude models I expect a smaller difference, because many of their "wrong" programs are wrong only by a disputed label. Then every checker agrees with them.
+
+**Also reported, without a prediction.** Right programs that are rejected, wrong programs handed over as a share of all, the pairs of models, and whether another model of the same maker is as good a checker as one of another maker (additive fit).
+
+**What will be said.** If W1 holds: let another model do the check, even one that is no better. If it does not: these data do not show that the checker has to be another model.
+
+**Weak points.** Four of DeepSeek's 369 programs were graded as wrong only because the wrong code block had been taken from the reply (found while preparing this). They fail the examples too, so they do not enter the main number. Writer and checker got the same prompt here, at 0.7 for the open models. A writer with its own instructions may repeat itself less. The two agents will test that. One bootstrap over 123 problems, of which perhaps 30 matter.
+
+**What the two agents will do.** If W1 holds, the 7B writes and there are two checkers with the same instructions, the 7B and DeepSeek, compared on the same answers. If it does not hold, the 7B checks alone. The predictions for that run are registered after its rehearsal on the pilot problems.

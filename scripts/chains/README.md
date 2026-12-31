@@ -34,6 +34,7 @@ Candidate code never runs on the Mac (the sandbox refuses on macOS).
 | `openclaw_skill_v2_chain.sh` | its second version, in which the call that loads the skill is not sampled (`openclaw/likeliest_call.py`), O5–O6 |
 | `openclaw_agent_chain.sh` | Third set-up for the 7B in OpenClaw: a verifier agent of its own, without tools, whose `AGENTS.md` holds the skill's instructions. Held-out problems, seeds 6-8 |
 | `team_chain.sh pilot`, `he` | Two agents in OpenClaw: a coder (the 1.5B, then the 7B) writes, the printed examples and the verifier agent's references check, and a rejected answer is asked again at most twice |
+| `shared_mistakes_chain.sh he`, `mbpp` | Who writes, who checks (W1, W2): each model's saved references against the saved programs of all models. GitHub only, no model calls |
 | `claude_chain.sh`, `claude_more.sh` | Claude as verifier F1–F3, S1–S3, R1–R2 (`reports/heldout-claude*`, `reports/mbpp100-claude`, `reports/lcb50-claude`) |
 | `gen_haiku_chain.sh`, `loop_chain.sh` | code by Claude Haiku G1–G3, repair loop L1–L4 (`reports/haiku-generator`, `reports/repair-loop`) |
 | `agree_chain.sh` | output agreement A1 (`reports/agreement`) |
