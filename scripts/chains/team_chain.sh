@@ -89,6 +89,7 @@ for r in 1 2; do
   wait $b; write x7b $r; ( check x7b $r ) & b=$!
 done
 bash scripts/serve_mac.sh stop || true
-wait $a; wait $b
-$PY -m verifier.analysis.team "$KEY" --out reports/team
-say "TEAM RUN DONE ($KEY)"
+# The last checks run on GitHub for about 25 minutes. A process of its own waits for them and writes the report, so that the next chain can use the Mac.
+( while kill -0 "$a" 2>/dev/null || kill -0 "$b" 2>/dev/null; do sleep 10; done
+  if $PY -m verifier.analysis.team "$KEY" --out reports/team; then say "TEAM RUN DONE ($KEY)"; else say "TEAM RUN NOT FINISHED ($KEY)"; fi ) &
+say "all answers are written; the last checks and the report follow in the background"

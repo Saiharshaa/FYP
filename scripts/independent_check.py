@@ -164,18 +164,19 @@ def right_per_turn(gen: str) -> dict[str, list[int]]:
     return dict(out)
 
 
-def agents(key: str = "he", seeds: tuple = (6, 7, 8), corpus: str = "heldout-mac-q15b") -> tuple[dict, dict]:
+def agents(key: str = "he", seeds: tuple = (6, 7, 8), corpus: str = "heldout-mac-q15b", rounds: int = 3) -> tuple[dict, dict]:
     """O9: problem -> for every pair (writer, checker): stopped, wrong first answers met. O10: problem -> [starts, a half per writer, that end with a wrong
-    accepted answer if the other model checks as well, the same with the examples alone]. A start gets the reference with its own number, O9 uses all of them."""
+    accepted answer if the other model checks as well, the same with the examples alone]. A start gets the reference with its own number, O9 uses all of them.
+    With rounds=1 only the first answers are read (the rehearsal), and the second part stays empty."""
     rows = lambda name, file="exec_records.jsonl": [json.loads(x) for x in open(R / name / file)] if (R / name / file).exists() else []
-    if not (R / f"team-xds-{key}-r2" / "corpus.jsonl").exists() or not (R / f"team-x7b-{key}-r2" / "corpus.jsonl").exists():
+    if not (R / f"team-xds-{key}-r{rounds - 1}" / "corpus.jsonl").exists() or not (R / f"team-x7b-{key}-r{rounds - 1}" / "corpus.jsonl").exists():
         raise FileNotFoundError("the agents have not finished")
     with_examples = {d["problem_id"] for d in rows(f"gen-examples-{corpus}")}
     honest = {(d["problem_id"], d["candidate_id"]) for d in rows(f"gen-examples-refs-team-{key}") if d["verdict"] is True}
     first, ends, pairs = {}, {}, [(a, b) for a in AGENTS for b in AGENTS]
     for writer, w in AGENTS.items():
         path = defaultdict(list)  # (problem, start) -> for every answer: right, passes the examples, rejected by the other model's reference
-        for r in range(3):
+        for r in range(rounds):
             run = f"team-{w}-{key}-r{r}"
             passed = {(d["problem_id"], d["candidate_id"]) for d in rows(f"gen-examples-{run}") if d["verdict"] is True}
             no = {(m, d["problem_id"], d["candidate_id"], d["seed"]) for m, v in AGENTS.items() for d in rows(f"gen-{run}-{v}") if d["verdict"] is False}
@@ -193,7 +194,7 @@ def agents(key: str = "he", seeds: tuple = (6, 7, 8), corpus: str = "heldout-mac
                             if not ok and shown:
                                 box[writer, m][0] += stops(m, p, name, s)
                                 box[writer, m][1] += 1
-        for (p, start), answers in path.items():
+        for (p, start), answers in path.items() if rounds == 3 else ():
             x = ends.setdefault(p, [0, 0])
             for side, accepts in enumerate((lambda a: a[1] and not a[2], lambda a: a[1])):
                 taken = next((a for a in answers if accepts(a)), None)
