@@ -20,6 +20,7 @@ import json
 import os
 import re
 from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict, dataclass
 from datetime import datetime, timezone
 from pathlib import Path
@@ -123,20 +124,34 @@ def pending(tasks: Iterable[Task], done: set[Key]) -> list[Task]:
 
 def execute(log: RunLog, tasks: Iterable[Task], client: ModelClient, *,
             temperature: float, max_tokens: int,
-            parse_verdict: Callable[[str], bool | None] | None = None) -> int:
-    """Run every not-yet-logged task through the client; returns calls made."""
+            parse_verdict: Callable[[str], bool | None] | None = None, jobs: int = 1) -> int:
+    """Run every not-yet-logged task through the client; returns calls made. With several `jobs` that many requests are sent at once (the server needs as
+    many slots). A local model then rounds slightly differently, so a repeat is not always the same word for word (notebook, 2026-12-30)."""
     todo = pending(tasks, log.completed())
-    for t in todo:
+
+    def ask(t: Task) -> LogRecord:
         g = client.generate(t.prompt, temperature=temperature, seed=t.seed,
                             max_tokens=max_tokens)
-        log.append(LogRecord(
+        return LogRecord(
             run_id=log.run_id, problem_id=t.problem_id, candidate_id=t.candidate_id,
             strategy=t.strategy, seed=t.seed, prompt=t.prompt, response=g.text,
             verdict=parse_verdict(g.text) if parse_verdict else None,
             input_tokens=g.input_tokens, output_tokens=g.output_tokens,
             latency_s=round(g.latency_s, 6), timestamp=_now(), model=g.model,
             temperature=temperature, max_tokens=max_tokens,
-            finish_reason=g.finish_reason))
+            finish_reason=g.finish_reason)
+
+    if jobs == 1:
+        for t in todo:
+            log.append(ask(t))
+        return len(todo)
+    with ThreadPoolExecutor(jobs) as pool:
+        try:
+            for r in pool.map(ask, todo):  # in the order of the tasks, and only this thread writes the log
+                log.append(r)
+        except BaseException:
+            pool.shutdown(wait=False, cancel_futures=True)
+            raise
     return len(todo)
 
 

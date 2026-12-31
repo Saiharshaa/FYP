@@ -96,3 +96,37 @@ def test_audit_reports_duplicates(tmp_path):
 def test_rejects_unsafe_run_id(tmp_path):
     with pytest.raises(ValueError):
         RunLog("../escape", tmp_path)
+
+
+def test_several_requests_at_once_give_the_same_log_in_the_same_order(tmp_path):
+    import threading
+    import time
+    busy, most, lock = [0], [0], threading.Lock()
+
+    def slow(prompt, seed):  # the first tasks take longest, so they finish last
+        with lock:
+            busy[0] += 1; most[0] = max(most[0], busy[0])
+        time.sleep(0.03 if seed == 0 else 0.001)
+        with lock:
+            busy[0] -= 1
+        return f"{prompt} {seed}"
+
+    tasks = _mock_run.tasks()[:12]
+    one, four = RunLog("one", tmp_path), RunLog("four", tmp_path)
+    assert execute(one, tasks, MockClient(slow), temperature=0, max_tokens=16) == execute(four, tasks, MockClient(slow), temperature=0, max_tokens=16, jobs=4) == 12
+    assert [(r.key, r.response) for r in one.records()] == [(r.key, r.response) for r in four.records()] and 1 < most[0] <= 4
+
+
+def test_an_error_stops_the_other_requests_too(tmp_path):
+    import pytest
+    seen = []
+
+    def broken(prompt, seed):
+        seen.append(prompt)
+        raise RuntimeError("server gone")
+
+    tasks = _mock_run.tasks()
+    with pytest.raises(RuntimeError):
+        execute(RunLog("r", tmp_path), tasks, MockClient(broken), temperature=0, max_tokens=16, jobs=2)
+    assert len(seen) < len(tasks)
+
