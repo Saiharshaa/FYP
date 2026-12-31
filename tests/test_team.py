@@ -1,5 +1,7 @@
 """Agents that write and agents that check: who is asked again, how an answer is checked, and what the tables count. All data here is made up."""
+import importlib.util
 import json
+from pathlib import Path
 
 import pytest
 
@@ -86,7 +88,15 @@ def test_the_tables_count_what_the_user_is_handed(tmp_path):
     assert s("examples", "solved") == round(4 / 6, 4) and s("examples", "wrong but accepted") == round(1 / 6, 4) and s("examples", "none accepted") == round(1 / 6, 4)
     assert s("same model checks", "wrong but accepted") == round(1 / 6, 4) and s("other model checks", "wrong but accepted") == round(1 / 18, 4) and s("other model checks", "none accepted") == round(5 / 18, 4)
     assert s("perfect check", "wrong but accepted") == 0 and s("perfect check", "solved") == round(4 / 6, 4)
+    for x in d["both writers"]["ways"].values():  # the three ways to end leave nothing out
+        assert x["right and accepted"]["value"] + x["wrong but accepted"]["value"] + x["none accepted"]["value"] == pytest.approx(1) and x["right and accepted"]["value"] <= x["solved"]["value"]
+    assert s("other model checks", "right and accepted") == round(4 / 6, 4)
+    # against the examples, two ninths of problem 3's starts no longer end with a wrong answer, and the same two end without one
+    assert d["both writers"]["runs without an answer per wrong answer avoided"] == {"same model checks": {"value": None, "ci": [None, None]}, "other model checks": {"value": pytest.approx(1), "ci": [pytest.approx(1), None]}}
+    assert an.price(an.np.array([0.3, 0.2, 0.1]), an.np.array([-0.1, -0.2, 0.0]))["value"] == pytest.approx(2)
     assert w["first answers"]["examples"]["far"] == 3 / 9 and w["first answers"]["other model checks"]["far"] == 1 / 9
+    more = {way: v["diff"] for way, v in w["first answers, minus the examples"].items()}
+    assert more["same model checks"] == 0 and more["other model checks"] == pytest.approx(w["first answers"]["other model checks"]["mcc"] - w["first answers"]["examples"]["mcc"])
     x = d["both writers"]["differences"]["other model checks minus same model checks"]
     assert round(x["wrong but accepted"]["value"], 4) == round(-2 / 18, 4) and x["solved"]["value"] == 0 and d["references"]["7B"] == {"references": 18, "right": 15 / 18, "usable": 1.0, "cut off": 0, "closed": 0}
     y = {what: [round(c[k]["value"], 4) for k in ("same model", "other model")] for what, c in d["why"].items()}  # in this world every reference for problem 3 is right
@@ -277,3 +287,26 @@ def test_the_two_numbers_are_also_given_without_disputed_labels_and_without_any_
     rows = team_robust.np.array([-0.5, 0, -0.1, 0.2])
     one = team_robust.one_out(rows, list("abcd"), rows != 0, team_robust.mean)
     assert one["problems left out"] == 3 and one["lowest"]["without"] == "d" and one["lowest"]["value"] == pytest.approx(-0.2) and one["highest"]["without"] == "a" and "a" in one["the interval reaches zero without"]
+
+
+def test_the_reasons_are_counted_the_same_way_for_the_agents_and_for_the_saved_programs(tmp_path):
+    """The shares of stopped programs have to add up to those of the two registered comparisons."""
+    spec = importlib.util.spec_from_file_location("saved_world", Path(__file__).with_name("test_shared_mistakes.py"))
+    spec.loader.exec_module(other := importlib.util.module_from_spec(spec))
+    from verifier.analysis import shared_mistakes as sm, team_why
+    a, b = tmp_path / "a", tmp_path / "b"
+    again(world(a), set())
+    x = team_why.table(team_why.agents(a, "he"))
+    main = asis.build("he", str(a))["first answers"]
+    adds_up = lambda t, stopped: [[p + q for p, q in zip(*rows)] for rows in zip(t["shares"]["stopped, right"], t["shares"]["stopped, wrong"])] == [[pytest.approx(v) for v in row] for row in stopped]
+    assert x["meetings"] == main["counts"]["wrong, pass the examples"] and adds_up(x, main["shares"]["stopped"])
+    assert x["shares"]["right"] == [[1, 1], [1, 1]] and x["contrasts"]["stopped, right"]["same minus other"]["value"] == pytest.approx(-2 / 3)  # every reference for problem 3 is right here
+    # the saved programs: each model misses its own mistakes, and DeepSeek's references for problems 0 and 1 are wrong themselves
+    other.world(b, "he")
+    for name, m in (("7B", "x7b"), ("DeepSeek", "xds")):
+        write(b / sm.SETS["he"]["models"][name][1][0] / "artefact_checks.jsonl", [{"problem_id": f"Mbpp/{p}", "strategy": sm.REF, "seed": s, "canonical_accepted": not (m == "xds" and p < 2)} for p in range(other.N) for s in sm.SEEDS])
+    y, saved = team_why.table(team_why.programs(b, "he")), sm.score(b, "he")
+    assert y["meetings"] == [[24, 24], [24, 24]] and adds_up(y, [row[:2] for row in saved["shares"]["stopped"][:2]])
+    assert y["shares"] == {"right": [[1, 0.5], [1, 0.5]], "stopped, right": [[0, 0.5], [1, 0]], "stopped, wrong": [[0, 0.5], [0, 0]]}
+    text = team_why.markdown({"models": ["7B", "DeepSeek"], "two agents": x, "saved programs of the same two models": y})
+    assert "| 7B | DeepSeek | 24 | 50% | 50% | 50% |" in text and "## Saved programs of the same two models" in text

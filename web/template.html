@@ -43,6 +43,9 @@ button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:va
 .call b{display:block;font-size:13px;color:var(--mute);font-weight:500}
 .call .v{font-weight:600}
 .call.wrong{border-color:var(--red)}.call.wrong .v{color:var(--red)}
+.calls.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:600px){.calls.three{grid-template-columns:minmax(0,1fr)}}
+.verdict{font-weight:600;margin:10px 0 0}
 .note{font-size:14px;color:var(--mute)}
 pre{overflow-x:auto;margin:0;background:var(--code);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font:13px/1.5 "JetBrains Mono",ui-monospace,monospace;white-space:pre;max-height:340px}
 details summary{cursor:pointer;color:var(--mute);margin:12px 0 6px}
@@ -78,6 +81,7 @@ tr.diff td{color:var(--red)}
   <p class="lede">Real cases from an NTU final-year project on LLM code verifiers. Each candidate solution was written by a small model, labelled correct or incorrect by EvalPlus's extended hidden tests, then judged by the examples that the problem prints and by a 7B verifier using four strategies. Pick a case to see who got it right and why, and re-run the verifier's own brute-force reference in your browser. The code, the reports and the lab notebook are <a href="https://github.com/Saiharshaa/FYP">on GitHub</a>.</p>
   <div class="tabs" role="tablist">
     <button role="tab" id="t-cases" aria-selected="true">Cases</button>
+    <button role="tab" id="t-team" aria-selected="false">Two agents</button>
     <button role="tab" id="t-results" aria-selected="false">Results</button>
   </div>
 
@@ -85,6 +89,20 @@ tr.diff td{color:var(--red)}
     <div class="grid">
       <nav class="list" id="list" aria-label="Cases"></nav>
       <article class="card" id="case"></article>
+    </div>
+  </section>
+
+  <section id="p-team" hidden>
+    <div class="card" style="margin-bottom:18px">
+      <h2>Two agents write and check each other's code.</h2>
+      <p class="note">These are real runs in OpenClaw, a program that runs AI agents. One agent writes a program, and the sandbox tries the examples printed in the problem. A second agent never sees that program. It writes a simple solution of its own and a set of inputs, and the sandbox compares the two. If something does not fit, the program is thrown away and the writer starts again, at most twice.</p>
+      <h3>Runs that end with a wrong program, accepted</h3>
+      <div class="bars" id="bars-team"></div>
+      <p class="note">__TEAMNOTE__</p>
+    </div>
+    <div class="grid">
+      <nav class="list" id="runs" aria-label="Runs of two agents"></nav>
+      <article class="card" id="run"></article>
     </div>
   </section>
 
@@ -123,6 +141,7 @@ tr.diff td{color:var(--red)}
   </section>
 </div>
 <script type="application/json" id="data">__DATA__</script>
+<script type="application/json" id="team-data">__TEAM__</script>
 <script>
 {
   const cases = JSON.parse(document.getElementById('data').textContent);
@@ -132,10 +151,9 @@ tr.diff td{color:var(--red)}
   const verdictText = v => v === true ? 'CORRECT' : v === false ? 'INCORRECT' : 'no verdict';
 
   // tabs
-  const tabs = {cases: document.getElementById('t-cases'), results: document.getElementById('t-results')};
+  const tabs = {cases: document.getElementById('t-cases'), team: document.getElementById('t-team'), results: document.getElementById('t-results')};
   const show = name => { for (const [k, b] of Object.entries(tabs)) { b.setAttribute('aria-selected', String(k === name)); document.getElementById('p-' + k).hidden = k !== name; } };
-  tabs.cases.addEventListener('click', () => show('cases'));
-  tabs.results.addEventListener('click', () => show('results'));
+  for (const k of Object.keys(tabs)) tabs[k].addEventListener('click', () => show(k));
 
   // results bars: MCC of reading and of the reference (tests/test_demo.py checks them against the reports)
   const SETTINGS = [
@@ -165,6 +183,9 @@ tr.diff td{color:var(--red)}
   document.getElementById('writers').append(
     el('thead', {}, [el('tr', {}, [el('th'), el('th', {colSpan: 5, textContent: 'Checked by'})]), el('tr', {}, [el('th', {textContent: 'Written by'}), ...MODELS.map(m => el('th', {className: 'num', textContent: m.replace('Claude ', '')}))])]),
     el('tbody', {}, STOPPED.map((row, i) => el('tr', {}, [el('td', {textContent: MODELS[i]}), ...row.map((v, j) => el('td', {className: 'num' + (i === j ? ' own' : ''), textContent: v + '%'}))]))));
+
+  // two agents: the share (%) of runs that end with a wrong program that was accepted, both writers together
+  const TEAM = __TEAMBARS__;
 
   // case list
   const list = document.getElementById('list');
@@ -206,6 +227,44 @@ tr.diff td{color:var(--red)}
     btn.addEventListener('click', () => runCase(c, btn, status, out));
     caseEl.append(el('div', {className: 'runrow'}, [btn, status]), out);
     if (history.replaceState) try { history.replaceState(null, '', '#case-' + (i + 1)); } catch (e) {}
+  }
+
+  // two agents: one run at a time, answer by answer
+  const runs = JSON.parse(document.getElementById('team-data').textContent);
+  const MODEL = {x7b: 'Qwen 7B', xds: 'DeepSeek'};
+  const GROUPS = {caught: 'The second agent finds a bug that the examples miss', examples: 'The examples stop a wrong program', 'at once': 'Right at the first try', missed: 'A wrong program gets through',
+    'thrown away': 'A right program is thrown away', none: 'No program is accepted'};
+  const ENDS = {right: 'The run ends with a right program.', wrong: 'The run ends with a wrong program, and nobody noticed.', none: 'After three answers nothing was accepted.'};
+  const runList = document.getElementById('runs'), runEl = document.getElementById('run');
+  runs.forEach((r, i) => {
+    const b = el('button', {type: 'button'}, [GROUPS[r.group], el('small', {textContent: r.problem_id + ' · ' + r.entry_point + ' · ' + MODEL[r.writer] + ' writes'})]);
+    b.addEventListener('click', () => showRun(i));
+    runList.append(b);
+  });
+  function showRun(i) {
+    [...runList.children].forEach((b, j) => b.setAttribute('aria-selected', String(i === j)));
+    const r = runs[i], times = n => n + ' input' + (n === 1 ? '' : 's');
+    runEl.replaceChildren(el('h2', {textContent: GROUPS[r.group]}), el('p', {className: 'note', textContent: `${r.problem_id}: ${r.entry_point}. ${MODEL[r.writer]} writes, ${MODEL[r.checker]} checks. ${ENDS[r.end]}`}),
+      el('details', {}, [el('summary', {textContent: 'Problem'}), el('pre', {textContent: r.prompt})]),
+      el('details', {}, [el('summary', {textContent: 'The solution that the second agent wrote for itself'}), el('pre', {textContent: r.reference})]));
+    r.steps.forEach((s, n) => {
+      const said = !s.examples ? 'not needed' : s.checker === true ? 'same results on ' + times(s.inputs) : s.checker === false ? (s.differ ? `differs on ${s.differ} of ${times(s.inputs)}` : 'the program fails or takes too long') : 'of no use here, so left out';
+      const box = (name, text, bad) => el('div', {className: 'call' + (bad ? ' wrong' : '')}, [el('b', {textContent: name}), el('span', {className: 'v', textContent: text})]);
+      const accepted = s.examples && s.checker !== false;
+      runEl.append(el('h3', {textContent: 'Answer ' + (n + 1)}), el('pre', {textContent: s.code}),
+        el('div', {className: 'calls three'}, [box('Printed examples', s.examples ? 'passed' : 'failed', !s.examples), box('Second agent’s solution', said, s.examples && s.checker === false), box('Hidden tests, which no agent sees', s.right ? 'right' : 'wrong', !s.right)]),
+        el('p', {className: 'verdict', textContent: accepted ? 'Accepted.' : 'Thrown away. ' + (n < 2 ? 'The writer gets the same task again.' : 'The writer has used its three answers.')}));
+      if (!s.examples) return;
+      const out = el('div', {className: 'scroll'}), status = el('span', {className: 'note', textContent: 'Runs both programs on the second agent’s inputs, inside your browser.'});
+      const btn = el('button', {type: 'button', className: 'run', textContent: 'Compare in your browser'});
+      btn.addEventListener('click', () => runCase({reference_code: r.reference, candidate: s.code, entry_point: r.entry_point}, btn, status, out));
+      runEl.append(el('div', {className: 'runrow'}, [btn, status]), out);
+    });
+  }
+  showRun(0);
+  for (const [label, val, best] of TEAM) {
+    const fill = el('div', {className: 'fill' + (best ? ' best' : '')}); fill.style.width = 100 * val / Math.max(...TEAM.map(t => t[1])) + '%';
+    document.getElementById('bars-team').append(el('div', {className: 'bar'}, [el('div', {textContent: label}), el('div', {className: 'track'}, fill), el('span', {textContent: val.toFixed(0) + '%'})]));
   }
 
   // Pyodide in a worker, killed after 60 s so a hanging candidate cannot freeze the page

@@ -1,0 +1,445 @@
+[
+ {
+  "group": "caught",
+  "problem_id": "HumanEval/97",
+  "entry_point": "multiply",
+  "prompt": "def multiply(a, b):\n    \"\"\"Complete the function that takes two integers and returns \n    the product of their unit digits.\n    Assume the input is always valid.\n    Examples:\n    multiply(148, 412) should return 16.\n    multiply(19, 28) should return 72.\n    multiply(2020, 1851) should return 0.\n    multiply(14,-15) should return 20.\n    \"\"\"",
+  "writer": "x7b",
+  "checker": "xds",
+  "start": 2,
+  "pool": 1,
+  "reference": "def reference(a, b):\n    unit_a = abs(a) % 10\n    unit_b = abs(b) % 10\n    return unit_a * unit_b\n\ndef gen_inputs():\n    return [\n        (148, 412),\n        (19, 28),\n        (2020, 1851),\n        (14, -15),\n        (0, 10),\n        (10, 0),\n        (5, 5),\n        (123, 456),\n        (99, 99),\n        (1000, 2000),\n        (7, -7),\n        (-8, 8),\n        (333, 777),\n        (42, 17),\n        (111, 222),\n        (88, 99),\n        (101, 102),\n        (555, 555),\n        (1, 2),\n        (2, 3),\n        (9, 8),\n        (6, 4),\n        (77, 33),\n        (44, 22),\n        (13, 17),\n        (29, 31),\n        (100, 100),\n        (10, -10),\n        (-5, -5),\n        (2023, 2024),\n        (303, 303),\n        (404, 404),\n        (1234, 5678),\n        (876, 543),\n        (987, 654),\n        (246, 824),\n        (135, 791),\n        (482, 937),\n        (619, 381),\n        (527, 473),\n        (168, 294),\n        (351, 649),\n        (728, 197),\n        (239, 861),\n        (463, 537),\n        (812, 188),\n        (374, 626),\n        (941, 79),\n        (258, 342),\n        (103, 107),\n        (206, 214),\n        (909, 909),\n        (1001, 1002),\n        (505, 505),\n        (11, 22),\n        (33, 44),\n        (55, 66),\n        (77, 88),\n        (99, 110),\n        (121, 132),\n        (143, 154),\n        (165, 176),\n        (187, 198),\n        (209, 220),\n        (231, 242),\n        (253, 264),\n        (275, 286),\n        (297, 308),\n        (319, 330),\n        (341, 352),\n        (363, 374),\n        (385, 396),\n        (407, 418),\n        (429, 440),\n        (451, 462),\n        (473, 484),\n        (495, 506),\n        (517, 528),\n        (539, 550),\n        (561, 572),\n        (583, 594),\n        (605, 616),\n        (627, 638),\n        (649, 660),\n        (671, 682),\n        (693, 704),\n        (715, 726),\n        (737, 748),\n        (759, 770),\n        (781, 792),\n        (803, 814),\n        (825, 836),\n        (847, 858),\n        (869, 880),\n        (891, 902),\n        (913, 924),\n        (935, 946),\n        (957, 968),\n        (979, 990),\n        (1000, 1001)\n    ]",
+  "end": "right",
+  "steps": [
+   {
+    "code": "def multiply(a, b):\n    unit_digit_a = a % 10\n    unit_digit_b = b % 10\n    return unit_digit_a * unit_digit_b",
+    "right": false,
+    "examples": true,
+    "checker": false,
+    "own": true,
+    "inputs": 50,
+    "differ": 2,
+    "slow": 0,
+    "fails": 0
+   },
+   {
+    "code": "def multiply(a, b):\n    return (a % 10) * (b % 10)",
+    "right": false,
+    "examples": true,
+    "checker": false,
+    "own": true,
+    "inputs": 50,
+    "differ": 2,
+    "slow": 0,
+    "fails": 0
+   },
+   {
+    "code": "def multiply(a, b):\n    # Extract the unit digit of each number\n    unit_digit_a = abs(a) % 10\n    unit_digit_b = abs(b) % 10\n    \n    # Return the product of the unit digits\n    return unit_digit_a * unit_digit_b",
+    "right": true,
+    "examples": true,
+    "checker": true,
+    "own": false,
+    "inputs": 50,
+    "differ": 0,
+    "slow": 0,
+    "fails": 0
+   }
+  ]
+ },
+ {
+  "group": "caught",
+  "problem_id": "HumanEval/16",
+  "entry_point": "count_distinct_characters",
+  "prompt": "def count_distinct_characters(string: str) -> int:\n    \"\"\" Given a string, find out how many distinct characters (regardless of case) does it consist of\n    >>> count_distinct_characters('xyzXYZ')\n    3\n    >>> count_distinct_characters('Jerry')\n    4\n    \"\"\"",
+  "writer": "xds",
+  "checker": "x7b",
+  "start": 1,
+  "pool": 1,
+  "reference": "def reference(string: str) -> int:\n    lower_string = string.lower()\n    distinct_chars = set(lower_string)\n    return len(distinct_chars)\n\ndef gen_inputs():\n    return [\n        (\"xyzXYZ\",),\n        (\"Jerry\",),\n        (\"\",),\n        (\"1234567890\",),\n        (\"AaBbCcDdEeFfGgHhIiJjKkLlMmNnOoPpQqRrSsTtUuVvWwXxYyZz\",),\n        (\"112233\",),\n        (\"abcABC\",),\n        (\"123\",),\n        (\"aabbcc\",),\n        (\"Aa\",),\n        (\"aBbCcDdEeFfGgHhIiJjKkLlMmNnOoPpQqRrSsTtUuVvWwXxYyZz1234567890\",),\n        (\"1234567890\",),\n        (\"abcABC\",),\n        (\"123\",),\n        (\"aabbcc\",),\n        (\"Aa\",),\n        (\"aBbCcDdEeFfGgHhIiJjKkLlMmNnOoPpQqRrSsTtUuVvWwXxYyZz1234567890\",),\n        (\"1234567890\",),\n        (\"abcABC\",),\n        (\"123\",),\n        (\"aabbcc\",),\n        (\"Aa\",),\n    ]",
+  "end": "right",
+  "steps": [
+   {
+    "code": "def count_distinct_characters(string: str) -> int:\n    string = string.lower()\n    distinct_chars = set()\n    for char in string:\n        if char.isalpha():\n            distinct_chars.add(char)\n    return len(distinct_chars)",
+    "right": false,
+    "examples": true,
+    "checker": false,
+    "own": true,
+    "inputs": 22,
+    "differ": 9,
+    "slow": 0,
+    "fails": 0
+   },
+   {
+    "code": "def count_distinct_characters(string: str) -> int:\n    # Convert the string to lowercase to make the comparison case-insensitive\n    string = string.lower()\n    # Use a set to store distinct characters\n    distinct_chars = set()\n    # Iterate through each character in the string\n    for char in string:\n        # Add the character to the set of distinct characters\n        distinct_chars.add(char)\n    # Return the number of distinct characters\n    return len(distinct_chars)",
+    "right": true,
+    "examples": true,
+    "checker": true,
+    "own": false,
+    "inputs": 22,
+    "differ": 0,
+    "slow": 0,
+    "fails": 0
+   }
+  ]
+ },
+ {
+  "group": "examples",
+  "problem_id": "HumanEval/54",
+  "entry_point": "same_chars",
+  "prompt": "def same_chars(s0: str, s1: str):\n    \"\"\"\n    Check if two words have the same characters.\n    >>> same_chars('eabcdzzzz', 'dddzzzzzzzddeddabc')\n    True\n    >>> same_chars('abcd', 'dddddddabc')\n    True\n    >>> same_chars('dddddddabc', 'abcd')\n    True\n    >>> same_chars('eabcd', 'dddddddabc')\n    False\n    >>> same_chars('abcd', 'dddddddabce')\n    False\n    >>> same_chars('eabcdzzzz', 'dddzzzzzzzddddabc')\n    False\n    \"\"\"",
+  "writer": "x7b",
+  "checker": "xds",
+  "start": 1,
+  "pool": 14,
+  "reference": "def reference(s0: str, s1: str):\n    return sorted(s0) == sorted(s1)\n\ndef gen_inputs():\n    return [\n        ('eabcdzzzz', 'dddzzzzzzzddeddabc'),\n        ('abcd', 'dddddddabc'),\n        ('dddddddabc', 'abcd'),\n        ('eabcd', 'dddddddabc'),\n        ('abcd', 'dddddddabce'),\n        ('eabcdzzzz', 'dddzzzzzzzddddabc'),\n        ('abc', 'cba'),\n        ('abc', 'acb'),\n        ('a', 'a'),\n        ('abc', 'abcd'),\n        ('', ''),\n        ('a'*10, 'a'*10),\n        ('a'*10, 'b'*10),\n        ('abcdef', 'fedcba'),\n        ('12345', '54321'),\n        ('12345', '67890'),\n        ('abc!@#', 'cba!@#'),\n        ('abc123', '321cba'),\n        ('abc', 'abc '),\n        ('abc', 'abc!'),\n    ]",
+  "end": "right",
+  "steps": [
+   {
+    "code": "def same_chars(s0: str, s1: str) -> bool:\n    return sorted(s0) == sorted(s1)",
+    "right": false,
+    "examples": false,
+    "checker": null,
+    "own": false,
+    "inputs": 20,
+    "differ": 0,
+    "slow": 0,
+    "fails": 0
+   },
+   {
+    "code": "def same_chars(s0: str, s1: str) -> bool:\n    return set(s0) == set(s1)",
+    "right": true,
+    "examples": true,
+    "checker": null,
+    "own": true,
+    "inputs": 20,
+    "differ": 3,
+    "slow": 0,
+    "fails": 0
+   }
+  ]
+ },
+ {
+  "group": "examples",
+  "problem_id": "HumanEval/92",
+  "entry_point": "any_int",
+  "prompt": "def any_int(x, y, z):\n    '''\n    Create a function that takes 3 numbers.\n    Returns true if one of the numbers is equal to the sum of the other two, and all numbers are integers.\n    Returns false in any other cases.\n    \n    Examples\n    any_int(5, 2, 7) \u279e True\n    \n    any_int(3, 2, 2) \u279e False\n\n    any_int(3, -2, 1) \u279e True\n    \n    any_int(3.6, -2.2, 2) \u279e False\n  \n\n    \n    '''",
+  "writer": "xds",
+  "checker": "x7b",
+  "start": 1,
+  "pool": 18,
+  "reference": "def reference(x, y, z):\n    if isinstance(x, int) and isinstance(y, int) and isinstance(z, int):\n        return (x == y + z) or (y == x + z) or (z == x + y)\n    return False\n\ndef gen_inputs():\n    return [\n        (5, 2, 7),\n        (3, 2, 2),\n        (3, -2, 1),\n        (3, 0, 3),\n        (0, 0, 0),\n        (-1, -2, -3),\n        (10, -5, 5),\n        (7, 3, 4),\n        (5, 5, 5),\n        (-1, 0, -1),\n        (2, 3, 1),\n        (1, 2, 3),\n        (0, 0, 1),\n        (1, 0, -1),\n        (2, -1, 1),\n        (1, 1, 1),\n        (3, 2, 1),\n        (0, 1, 1),\n        (1, 0, 1)\n    ]",
+  "end": "right",
+  "steps": [
+   {
+    "code": "def any_int(x, y, z):\n    if all(isinstance(n, int) for n in [x, y, z]):\n        return any(x == y + z, y == x + z, z == x + y)\n    else:\n        return False",
+    "right": false,
+    "examples": false,
+    "checker": false,
+    "own": false,
+    "inputs": 19,
+    "differ": 19,
+    "slow": 0,
+    "fails": 19
+   },
+   {
+    "code": "def any_int(x, y, z):\n    return isinstance(x, int) and isinstance(y, int) and isinstance(z, int) and (x == y + z or y == x + z or z == x + y)",
+    "right": true,
+    "examples": true,
+    "checker": true,
+    "own": true,
+    "inputs": 19,
+    "differ": 0,
+    "slow": 0,
+    "fails": 0
+   }
+  ]
+ },
+ {
+  "group": "at once",
+  "problem_id": "HumanEval/122",
+  "entry_point": "add_elements",
+  "prompt": "def add_elements(arr, k):\n    \"\"\"\n    Given a non-empty array of integers arr and an integer k, return\n    the sum of the elements with at most two digits from the first k elements of arr.\n\n    Example:\n\n        Input: arr = [111,21,3,4000,5,6,7,8,9], k = 4\n        Output: 24 # sum of 21 + 3\n\n    Constraints:\n        1. 1 <= len(arr) <= 100\n        2. 1 <= k <= len(arr)\n    \"\"\"",
+  "writer": "x7b",
+  "checker": "xds",
+  "start": 1,
+  "pool": 265,
+  "reference": "def reference(arr, k):\n    sum_elements = 0\n    for i in range(min(k, len(arr))):\n        if arr[i] < 100:\n            sum_elements += arr[i]\n    return sum_elements\n\ndef gen_inputs():\n    return [\n        ([111, 21, 3, 4000, 5, 6, 7, 8, 9], 4),\n        ([10, 20, 30, 40, 50], 3),\n        ([1, 2, 3, 4, 5], 5),\n        ([100, 200, 300, 400, 500], 2),\n        ([12, 34, 56, 78, 90], 4),\n        ([0, 1, 2, 3, 4], 5),\n        ([59, 60, 61, 62, 63], 3),\n        ([99, 100, 101, 102, 103], 4),\n        ([22, 23, 24, 25, 26], 2),\n        ([88, 89, 90, 91, 92], 3),\n        ([33, 34, 35, 36, 37], 2),\n        ([77, 78, 79, 80, 81], 4),\n        ([44, 45, 46, 47, 48], 3),\n        ([66, 67, 68, 69, 70], 2),\n        ([11, 12, 13, 14, 15], 5),\n        ([22, 23, 24, 25, 26], 3),\n        ([33, 34, 35, 36, 37], 4),\n        ([44, 45, 46, 47, 48], 2),\n        ([55, 56, 57, 58, 59], 3),\n        ([66, 67, 68, 69, 70], 4),\n        ([77, 78, 79, 80, 81], 2),\n        ([88, 89, 90, 91, 92], 3),\n        ([99, 100, 101, 102, 103], 2),\n        ([123, 456, 789, 12, 34], 5),\n        ([987, 654, 321, 9, 8], 3),\n        ([111, 222, 333, 444, 555], 4),\n        ([666, 777, 888, 999, 111], 2),\n        ([246, 852, 135, 79, 46], 3),\n        ([369, 258, 147, 3, 2], 5),\n        ([555, 444, 333, 222, 111], 4),\n        ([999, 888, 777, 666, 555], 3),\n        ([123, 234, 345, 456, 567], 2),\n        ([789, 654, 321, 987, 852], 5),\n        ([11, 22, 33, 44, 55], 3),\n        ([66, 77, 88, 99, 11], 4),\n        ([22, 33, 44, 55, 66], 2),\n        ([77, 88, 99, 11, 22], 3),\n        ([33, 44, 55, 66, 77], 4),\n        ([88, 99, 11, 22, 33], 2),\n        ([44, 55, 66, 77, 88], 3),\n        ([55, 66, 77, 88, 99], 4),\n        ([66, 77, 88, 99, 11], 2),\n        ([77, 88, 99, 11, 22], 3),\n        ([88, 99, 11, 22, 33], 4),\n        ([99, 11, 22, 33, 44], 2),\n        ([11, 22, 33, 44, 55], 3),\n        ([22, 33, 44, 55, 66], 4),\n        ([33, 44, 55, 66, 77], 2),\n        ([44, 55, 66, 77, 88], 3),\n        ([55, 66, 77, 88, 99], 4),\n        ([66, 77, 88, 99, 11], 2),\n        ([77, 88, 99, 11, 22], 3),\n        ([88, 99, 11, 22, 33], 4),\n        ([99, 11, 22, 33, 44], 2)]",
+  "end": "right",
+  "steps": [
+   {
+    "code": "def add_elements(arr, k):\n    # Filter elements with at most two digits from the first k elements\n    filtered_elements = [x for x in arr[:k] if -99 <= x <= 99]\n    \n    # Return the sum of the filtered elements\n    return sum(filtered_elements)",
+    "right": true,
+    "examples": true,
+    "checker": true,
+    "own": true,
+    "inputs": 50,
+    "differ": 0,
+    "slow": 0,
+    "fails": 0
+   }
+  ]
+ },
+ {
+  "group": "at once",
+  "problem_id": "HumanEval/86",
+  "entry_point": "anti_shuffle",
+  "prompt": "def anti_shuffle(s):\n    \"\"\"\n    Write a function that takes a string and returns an ordered version of it.\n    Ordered version of string, is a string where all words (separated by space)\n    are replaced by a new word where all the characters arranged in\n    ascending order based on ascii value.\n    Note: You should keep the order of words and blank spaces in the sentence.\n\n    For example:\n    anti_shuffle('Hi') returns 'Hi'\n    anti_shuffle('hello') returns 'ehllo'\n    anti_shuffle('Hello World!!!') returns 'Hello !!!Wdlor'\n    \"\"\"",
+  "writer": "xds",
+  "checker": "x7b",
+  "start": 2,
+  "pool": 240,
+  "reference": "def reference(s):\n    words = s.split()\n    ordered_words = [''.join(sorted(word)) for word in words]\n    return ' '.join(ordered_words)\n\ndef gen_inputs():\n    return [\n        (\"Hi\",),\n        (\"hello\",),\n        (\"Hello World!!!\",),\n        (\"\",),\n        (\"a b c\",),\n        (\"1 2 3\",),\n        (\"A B C\",),\n        (\"!@#\",),\n        (\"1234567890\",),\n        (\"aA bB cC\",),\n        (\"1a 2b 3c\",),\n        (\"123 456 789\",),\n        (\"abc def ghi\",),\n        (\"!@# $%^ &*(\",),\n        (\"123abc\",),\n        (\"abc123\",),\n        (\"AaBbCc\",),\n        (\"112233\",),\n        (\"abc!@#def\",)\n    ]",
+  "end": "right",
+  "steps": [
+   {
+    "code": "def anti_shuffle(s):\n    words = s.split(' ')\n    ordered_words = []\n    for word in words:\n        ordered_word = ''.join(sorted(word))\n        ordered_words.append(ordered_word)\n    ordered_sentence = ' '.join(ordered_words)\n    return ordered_sentence",
+    "right": true,
+    "examples": true,
+    "checker": true,
+    "own": true,
+    "inputs": 19,
+    "differ": 0,
+    "slow": 0,
+    "fails": 0
+   }
+  ]
+ },
+ {
+  "group": "missed",
+  "problem_id": "HumanEval/134",
+  "entry_point": "check_if_last_char_is_a_letter",
+  "prompt": "def check_if_last_char_is_a_letter(txt):\n    '''\n    Create a function that returns True if the last character\n    of a given string is an alphabetical character and is not\n    a part of a word, and False otherwise.\n    Note: \"word\" is a group of characters separated by space.\n\n    Examples:\n    check_if_last_char_is_a_letter(\"apple pie\") \u279e False\n    check_if_last_char_is_a_letter(\"apple pi e\") \u279e True\n    check_if_last_char_is_a_letter(\"apple pi e \") \u279e False\n    check_if_last_char_is_a_letter(\"\") \u279e False \n    '''",
+  "writer": "x7b",
+  "checker": "xds",
+  "start": 1,
+  "pool": 23,
+  "reference": "def reference(txt):\n    if not txt:\n        return False\n    last_char = txt[-1]\n    return last_char.isalpha() and ' ' in txt\n\ndef gen_inputs():\n    return [\n        (\"apple pie\",),\n        (\"apple pi e\",),\n        (\"apple pi e \",),\n        (\"\",),\n        (\"hello world\",),\n        (\"world!\",),\n        (\"python!\",),\n        (\"123\",),\n        (\"a\",),\n        (\"A\",),\n        (\"a1\",),\n        (\"1a\",),\n        (\"a1b\",),\n        (\"b2c\",),\n        (\"c3d\",),\n        (\"d4e\",),\n        (\"e5f\",),\n        (\"f6g\",),\n        (\"g7h\",),\n        (\"h8i\",),\n        (\"i9j\",),\n        (\"j0k\",),\n        (\"k1l\",),\n        (\"l2m\",),\n        (\"m3n\",),\n        (\"n4o\",),\n        (\"o5p\",),\n        (\"p6q\",),\n        (\"q7r\",),\n        (\"r8s\",),\n        (\"s9t\",),\n        (\"t0u\",),\n        (\"u1v\",),\n        (\"v2w\",),\n        (\"w3x\",),\n        (\"x4y\",),\n        (\"y5z\",),\n        (\"z6a\",),\n        (\"a7b\",),\n        (\"b8c\",),\n        (\"c9d\",),\n        (\"d0e\",),\n        (\"e1f\",),\n        (\"f2g\",),\n        (\"g3h\",),\n        (\"h4i\",),\n        (\"i5j\",),\n        (\"j6k\",),\n        (\"k7l\",),\n        (\"l8m\",),\n        (\"m9n\",),\n        (\"n0o\",),\n        (\"o1p\",),\n        (\"p2q\",),\n        (\"q3r\",),\n        (\"r4s\",),\n        (\"s5t\",),\n        (\"t6u\",),\n        (\"u7v\",),\n        (\"v8w\",),\n        (\"w9x\",),\n        (\"x0y\",),\n        (\"y1z\",),\n        (\"z2a\",),\n        (\"a3b\",),\n        (\"b4c\",),\n        (\"c5d\",),\n        (\"d6e\",),\n        (\"e7f\",),\n        (\"f8g\",),\n        (\"g9h\",),\n        (\"h0i\",),\n        (\"i1j\",),\n        (\"j2k\",),\n        (\"k3l\",),\n        (\"l4m\",),\n        (\"m5n\",),\n        (\"n6o\",),\n        (\"o7p\",),\n        (\"p8q\",),\n        (\"q9r\",),\n        (\"r0s\",),\n        (\"s1t\",),\n        (\"t2u\",),\n        (\"u3v\",),\n        (\"v4w\",),\n        (\"w5x\",),\n        (\"x6y\",),\n        (\"y7z\",),\n        (\"z8a\",),\n        (\"a9b\",),\n        (\"b0c\",),\n        (\"c1d\",),\n        (\"d2e\",),\n        (\"e3f\",),\n        (\"f4g\",),\n        (\"g5h\",),\n        (\"h6i\",),\n        (\"i7j\",),\n        (\"j8k\",),\n        (\"k9l\",),\n        (\"l0m\",),\n        (\"m1n\",),\n        (\"n2o\",),\n        (\"o3p\",),\n        (\"p4q\",),\n        (\"q5r\",),\n        (\"r6s\",),\n        (\"s7t\",),\n        (\"t8u\",),\n        (\"u9v\",),\n        (\"v0w\",),\n        (\"w1x\",),\n        (\"x2y\",),\n        (\"y3z\",),\n        (\"z4a\",),\n        (\"a5b\",),\n        (\"b6c\",),\n        (\"c7d\",),\n        (\"d8e\",),\n        (\"e9f\",),\n        (\"f0g\",),\n        (\"g1h\",),\n        (\"h2i\",),\n        (\"i3j\",),\n        (\"j4k\",),\n        (\"k5l\",),\n        (\"l6m\",),\n        (\"m7n\",),\n        (\"n8o\",),\n        (\"o9p\",),\n        (\"p0q\",),\n        (\"q1r\",),\n        (\"r2s\",),\n        (\"s3t\",),\n        (\"t4u\",),\n        (\"u5v\",),\n        (\"v6w\",),\n        (\"w7x\",),\n        (\"x8y\",),\n        (\"y9z\",),\n        (\"z0a\",),\n        (\"a1b\",),\n        (\"b2c\",),\n        (\"c3d\",),\n        (\"d4e\",),\n        (\"e5f\",),\n        (\"f6g\",),\n        (\"g7h\",),\n        (\"h8i\",),\n        (\"i9j\",),\n        (\"j0k\",),\n        (\"k1l\",),\n        (\"l2m\",),\n        (\"m3n\",),\n        (\"n4o\",),\n        (\"o5p\",),\n        (\"p6q\",),\n        (\"q7r\",),\n        (\"r8s\",),\n        (\"s9t\",),\n        (\"t0u\",),\n        (\"u1v\",),\n        (\"v2w\",),\n        (\"w3x\",),\n        (\"x4y\",),\n        (\"y5z\",),\n        (\"z6a\",),\n        (\"a7b\",),\n        (\"b8c\",),\n        (\"c9d\",),\n        (\"d0e\",),\n        (\"e1f\",),\n        (\"f2g\",),\n        (\"g3h\",),\n        (\"h4i\",),\n        (\"i5j\",),\n        (\"j6k\",),\n        (\"k7l\",)]",
+  "end": "wrong",
+  "steps": [
+   {
+    "code": "def check_if_last_char_is_a_letter(txt):\n    if not txt:\n        return False\n\n    last_char = txt[-1]\n    if not last_char.isalpha():\n        return False\n\n    if len(txt) == 1:\n        return True\n\n    second_last_char = txt[-2]\n    return second_last_char.isspace()",
+    "right": false,
+    "examples": true,
+    "checker": null,
+    "own": false,
+    "inputs": 50,
+    "differ": 4,
+    "slow": 0,
+    "fails": 0
+   }
+  ]
+ },
+ {
+  "group": "missed",
+  "problem_id": "HumanEval/22",
+  "entry_point": "filter_integers",
+  "prompt": "from typing import List, Any\n\n\ndef filter_integers(values: List[Any]) -> List[int]:\n    \"\"\" Filter given list of any python values only for integers\n    >>> filter_integers(['a', 3.14, 5])\n    [5]\n    >>> filter_integers([1, 2, 3, 'abc', {}, []])\n    [1, 2, 3]\n    \"\"\"",
+  "writer": "xds",
+  "checker": "x7b",
+  "start": 2,
+  "pool": 27,
+  "reference": "def reference(values):\n    result = []\n    for value in values:\n        if isinstance(value, int):\n            result.append(value)\n    return result\n\ndef gen_inputs():\n    return [\n        ([], []),\n        (['a', 3.14, 5], [5]),\n        ([1, 2, 3, 'abc', {}, []], [1, 2, 3]),\n        (['abc', 3.14, 5, 1, 2, 3], [5, 1, 2, 3]),\n        ([1, 2, 3, 4, 5], [1, 2, 3, 4, 5]),\n        ([1, 2, 'a', {}, []], [1, 2]),\n        ([1, 2, 3, 4, 5, 6, 7, 8, 9, 10], [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]),\n        ([1.1, 2.2, 3.3], []),\n        ([], []),\n        ([1, 'a', 2, 'b', 3], [1, 2, 3]),\n        (['abc', 'def'], []),\n        ([], []),\n        ([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15], [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]),\n        ([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20], [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]),\n        ([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21], [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21]),\n        ([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22], [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22]),\n        ([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23], [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23]),\n        ([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24], [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24]),\n        ([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25], [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25])]",
+  "end": "wrong",
+  "steps": [
+   {
+    "code": "from typing import List, Any\ndef filter_integers(values: List[Any]) -> List[int]:\n    return [value for value in values if isinstance(value, int)]",
+    "right": false,
+    "examples": true,
+    "checker": null,
+    "own": true,
+    "inputs": null,
+    "differ": null,
+    "slow": 0,
+    "fails": 0
+   }
+  ]
+ },
+ {
+  "group": "thrown away",
+  "problem_id": "HumanEval/44",
+  "entry_point": "change_base",
+  "prompt": "def change_base(x: int, base: int):\n    \"\"\"Change numerical base of input number x to base.\n    return string representation after the conversion.\n    base numbers are less than 10.\n    >>> change_base(8, 3)\n    '22'\n    >>> change_base(8, 2)\n    '1000'\n    >>> change_base(7, 2)\n    '111'\n    \"\"\"",
+  "writer": "x7b",
+  "checker": "xds",
+  "start": 1,
+  "pool": 31,
+  "reference": "def reference(x, base):\n    digits = \"0123456789\"\n    if x < 0:\n        return \"-\" + reference(-x, base)\n    result = \"\"\n    while x > 0:\n        result = digits[x % base] + result\n        x //= base\n    return result or \"0\"\n\ndef gen_inputs():\n    return [\n        (8, 3),\n        (8, 2),\n        (7, 2),\n        (10, 16),\n        (10, 8),\n        (10, 2),\n        (22, 3),\n        (22, 2),\n        (33, 4),\n        (33, 3),\n        (44, 5),\n        (44, 4),\n        (55, 6),\n        (55, 5),\n        (66, 7),\n        (66, 6),\n        (77, 8),\n        (77, 7),\n        (88, 9),\n        (88, 8),\n        (99, 10),\n        (99, 9),\n        (111, 11),\n        (111, 10),\n        (123, 12),\n        (123, 11),\n        (134, 13),\n        (134, 12),\n        (145, 14),\n        (145, 13),\n        (156, 15),\n        (156, 14),\n        (167, 16),\n        (167, 15),\n        (178, 17),\n        (178, 16),\n        (189, 18),\n        (189, 17),\n        (200, 19),\n        (200, 18),\n        (211, 20),\n        (211, 19),\n        (222, 21),\n        (222, 20),\n        (233, 22),\n        (233, 21),\n        (244, 23),\n        (244, 22),\n        (255, 24),\n        (255, 23),\n        (266, 25),\n        (266, 24),\n        (277, 26),\n        (277, 25),\n        (288, 27),\n        (288, 26),\n        (299, 28),\n        (299, 27),\n        (310, 29),\n        (310, 28),\n        (321, 30),\n        (321, 29),\n        (332, 31),\n        (332, 30),\n        (343, 32),\n        (343, 31),\n        (354, 33),\n        (354, 32),\n        (365, 34),\n        (365, 33),\n        (376, 35),\n        (376, 34),\n        (387, 36),\n        (387, 35),\n        (398, 37),\n        (398, 36),\n        (409, 38),\n        (409, 37),\n        (420, 39),\n        (420, 38),\n        (431, 40),\n        (431, 39),\n        (442, 41),\n        (442, 40),\n        (453, 42),\n        (453, 41),\n        (464, 43),\n        (464, 42),\n        (475, 44),\n        (475, 43),\n        (486, 45),\n        (486, 44),\n        (497, 46),\n        (497, 45),\n        (508, 47),\n        (508, 46),\n        (519, 48),\n        (519, 47),\n        (530, 49),\n        (530, 48),\n        (541, 50),\n        (541, 49),\n        (552, 51),\n        (552, 50),\n        (563, 52),\n        (563, 51),\n        (574, 53),\n        (574, 52),\n        (585, 54),\n        (585, 53),\n        (596, 55),\n        (596, 54),\n        (607, 56),\n        (607, 55),\n        (618, 57),\n        (618, 56),\n        (629, 58),\n        (629, 57),\n        (640, 59),\n        (640, 58),\n        (651, 60),\n        (651, 59),\n        (662, 61),\n        (662, 60),\n        (673, 62),\n        (673, 61),\n        (684, 63),\n        (684, 62),\n        (695, 64),\n        (695, 63),\n        (706, 65)]",
+  "end": "none",
+  "steps": [
+   {
+    "code": "def change_base(x: int, base: int) -> str:\n    if base < 2 or base >= 10:\n        raise ValueError(\"Base must be between 2 and 9 inclusive.\")\n    \n    if x == 0:\n        return '0'\n    \n    digits = []\n    while x:\n        digits.append(int(x % base))\n        x //= base\n    \n    return ''.join(str(x) for x in digits[::-1])",
+    "right": true,
+    "examples": true,
+    "checker": false,
+    "own": true,
+    "inputs": 23,
+    "differ": 3,
+    "slow": 0,
+    "fails": 3
+   },
+   {
+    "code": "def change_base(x: int, base: int) -> str:\n    if base < 2 or base > 9:\n        raise ValueError(\"Base must be between 2 and 9.\")\n    \n    if x == 0:\n        return \"0\"\n    \n    digits = []\n    while x:\n        digits.append(int(x % base))\n        x //= base\n    \n    return ''.join(str(x) for x in digits[::-1])",
+    "right": true,
+    "examples": true,
+    "checker": false,
+    "own": true,
+    "inputs": 23,
+    "differ": 3,
+    "slow": 0,
+    "fails": 3
+   },
+   {
+    "code": "def change_base(x: int, base: int):\n    if base < 2 or base > 9:\n        raise ValueError(\"Base must be between 2 and 9, inclusive.\")\n    \n    if x < 0:\n        raise ValueError(\"Number must be non-negative.\")\n    \n    if x == 0:\n        return \"0\"\n    \n    digits = []\n    while x:\n        digits.append(int(x % base))\n        x //= base\n    \n    return ''.join(str(x) for x in digits[::-1])",
+    "right": true,
+    "examples": true,
+    "checker": false,
+    "own": true,
+    "inputs": 23,
+    "differ": 3,
+    "slow": 0,
+    "fails": 3
+   }
+  ]
+ },
+ {
+  "group": "thrown away",
+  "problem_id": "HumanEval/64",
+  "entry_point": "vowels_count",
+  "prompt": "FIX = \"\"\"\nAdd more test cases.\n\"\"\"\n\ndef vowels_count(s):\n    \"\"\"Write a function vowels_count which takes a string representing\n    a word as input and returns the number of vowels in the string.\n    Vowels in this case are 'a', 'e', 'i', 'o', 'u'. Here, 'y' is also a\n    vowel, but only when it is at the end of the given word.\n\n    Example:\n    >>> vowels_count(\"abcde\")\n    2\n    >>> vowels_count(\"ACEDY\")\n    3\n    \"\"\"",
+  "writer": "xds",
+  "checker": "x7b",
+  "start": 1,
+  "pool": 24,
+  "reference": "def reference(s):\n    count = 0\n    for char in s:\n        if char.lower() in 'aeiouy':\n            count += 1\n    return count\n\ndef gen_inputs():\n    return [\n        (\"abcde\",),\n        (\"ACEDY\",),\n        (\"\",),\n        (\"bcdfg\",),\n        (\"AeIoUy\",),\n        (\"aeiouy\",),\n        (\"aEiOuY\",),\n        (\"a\",),\n        (\"e\",),\n        (\"i\",),\n        (\"o\",),\n        (\"u\",),\n        (\"y\",),\n        (\"A\",),\n        (\"E\",),\n        (\"I\",),\n        (\"O\",),\n        (\"U\",),\n        (\"Y\",),\n        (\"aeiouyAEIOUY\",),\n    ]",
+  "end": "none",
+  "steps": [
+   {
+    "code": "def vowels_count(s):\n    vowels = \"aeiou\"\n    count = 0\n    s = s.lower()\n    for i, char in enumerate(s):\n        if char in vowels:\n            count += 1\n        elif char == 'y' and i == len(s) - 1:\n            count += 1\n    return count",
+    "right": true,
+    "examples": true,
+    "checker": false,
+    "own": null,
+    "inputs": 20,
+    "differ": 1,
+    "slow": 0,
+    "fails": 0
+   },
+   {
+    "code": "def vowels_count(s):\n    vowels = \"aeiou\"\n    count = 0\n    s = s.lower()\n    for i in range(len(s)):\n        if s[i] in vowels:\n            count += 1\n        elif s[i] == 'y' and i == len(s) - 1:\n            count += 1\n    return count",
+    "right": true,
+    "examples": true,
+    "checker": false,
+    "own": null,
+    "inputs": 20,
+    "differ": 1,
+    "slow": 0,
+    "fails": 0
+   },
+   {
+    "code": "def vowels_count(s):\n    vowels = \"aeiouAEIOU\"\n    count = 0\n    s = s.lower()\n    for i in range(len(s)):\n        if s[i] in vowels:\n            count += 1\n        elif i == len(s) - 1 and s[i] == 'y':\n            count += 1\n    return count",
+    "right": true,
+    "examples": true,
+    "checker": false,
+    "own": null,
+    "inputs": 20,
+    "differ": 1,
+    "slow": 0,
+    "fails": 0
+   }
+  ]
+ },
+ {
+  "group": "none",
+  "problem_id": "HumanEval/163",
+  "entry_point": "generate_integers",
+  "prompt": "def generate_integers(a, b):\n    \"\"\"\n    Given two positive integers a and b, return the even digits between a\n    and b, in ascending order.\n\n    For example:\n    generate_integers(2, 8) => [2, 4, 6, 8]\n    generate_integers(8, 2) => [2, 4, 6, 8]\n    generate_integers(10, 14) => []\n    \"\"\"",
+  "writer": "x7b",
+  "checker": "xds",
+  "start": 2,
+  "pool": 60,
+  "reference": "def reference(a, b):\n    result = []\n    for num in range(a, b + 1):\n        if num % 2 == 0:\n            result.append(num)\n    return result\n\ndef gen_inputs():\n    return [(2, 8), (8, 2), (10, 14), (1, 10), (100, 200), (5, 15), (3, 7), (8, 8), (10, 20), (20, 30)]",
+  "end": "none",
+  "steps": [
+   {
+    "code": "def generate_integers(a, b):\n    # Ensure a is less than b\n    if a > b:\n        a, b = b, a\n\n    # Generate and return the list of even numbers between a and b\n    return [num for num in range(a, b + 1) if num % 2 == 0]",
+    "right": false,
+    "examples": false,
+    "checker": null,
+    "own": null,
+    "inputs": 10,
+    "differ": 1,
+    "slow": 0,
+    "fails": 0
+   },
+   {
+    "code": "def generate_integers(a, b):\n    # Determine the range of numbers to consider\n    start = min(a, b)\n    end = max(a, b)\n    \n    # Generate the list of even numbers within the range\n    even_numbers = [num for num in range(start, end + 1) if num % 2 == 0]\n    \n    return even_numbers",
+    "right": false,
+    "examples": false,
+    "checker": null,
+    "own": null,
+    "inputs": 10,
+    "differ": 1,
+    "slow": 0,
+    "fails": 0
+   },
+   {
+    "code": "def generate_integers(a, b):\n    # Ensure a is less than b for the range function\n    if a > b:\n        a, b = b, a\n    \n    # Generate the list of even numbers between a and b\n    even_numbers = [num for num in range(a, b + 1) if num % 2 == 0]\n    \n    return even_numbers",
+    "right": false,
+    "examples": false,
+    "checker": null,
+    "own": null,
+    "inputs": 10,
+    "differ": 1,
+    "slow": 0,
+    "fails": 0
+   }
+  ]
+ },
+ {
+  "group": "none",
+  "problem_id": "HumanEval/83",
+  "entry_point": "starts_one_ends",
+  "prompt": "def starts_one_ends(n):\n    \"\"\"\n    Given a positive integer n, return the count of the numbers of n-digit\n    positive integers that start or end with 1.\n    \"\"\"",
+  "writer": "xds",
+  "checker": "x7b",
+  "start": 2,
+  "pool": 80,
+  "reference": "def reference(n):\n    count = 0\n    for i in range(10**(n-1), 10**n):\n        if str(i).startswith('1') or str(i).endswith('1'):\n            count += 1\n    return count\n\ndef gen_inputs():\n    inputs = [\n        (1,),\n        (2,),\n        (3,),\n        (10,),\n        (100,),\n        (1000,),\n        (1, 1),\n        (2, 1),\n        (3, 1),\n        (10, 1),\n        (100, 1),\n        (1000, 1),\n        (1, 9),\n        (2, 9),\n        (3, 9),\n        (10, 9),\n        (100, 9),\n        (1000, 9),\n        (1, 1, 1),\n        (2, 1, 1),\n        (3, 1, 1),\n    ]\n    return inputs",
+  "end": "none",
+  "steps": [
+   {
+    "code": "Checking the config first.",
+    "right": false,
+    "examples": true,
+    "checker": false,
+    "own": false,
+    "inputs": null,
+    "differ": null,
+    "slow": 0,
+    "fails": 0
+   },
+   {
+    "code": "def starts_one_ends(n):\n    if n == 1:\n        return 2  # \"1\" and \"1\" are the only 1-digit numbers that start or end with 1\n\n    count = 0\n    # For n-digit numbers, the first digit can be 1 (10^(n-1) possibilities)\n    count += 10**(n-1)\n    # For n-digit numbers, the last digit can be 1 (10^(n-1) possibilities)\n    count += 10**(n-1)\n    # Subtract the overlap where both the first and last digits are 1 (10^(n-2) numbers)\n    count -= 10**(n-2)\n\n    return count",
+    "right": false,
+    "examples": true,
+    "checker": false,
+    "own": false,
+    "inputs": 3,
+    "differ": 3,
+    "slow": 0,
+    "fails": 0
+   },
+   {
+    "code": "def starts_one_ends(n):\n    if n == 1:\n        return 2  # Only 10 and 11 are the numbers of 1-digit positive integers that start or end with 1\n\n    # Count the numbers that start with 1\n    count_start_with_1 = 2 * (10 ** (n - 1)) - (10 ** (n - 2))\n\n    # Count the numbers that end with 1\n    count_end_with_1 = 2 * (10 ** (n - 2))\n\n    # Total count\n    return count_start_with_1 + count_end_with_1",
+    "right": false,
+    "examples": true,
+    "checker": false,
+    "own": false,
+    "inputs": 3,
+    "differ": 3,
+    "slow": 0,
+    "fails": 0
+   }
+  ]
+ }
+]

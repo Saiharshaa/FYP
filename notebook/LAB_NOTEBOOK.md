@@ -3588,3 +3588,58 @@ The 7B alone: 0.53 by reading, 0.76 with its plain reference.
 All of this goes into the report.
 
 **The fresh reader's points in the texts (06:14).** The summaries of the final report, the interim report, the paper, the README, the handover and the demo page now say what the body says: most programs were written by a small model; the 7B's gain is given over three seeds (0.75 against 0.53 and 0.59 against 0.50); on 50 newer problems no clear lead was left; a strong writer's mistakes are harder to catch. Added to the recount: Haiku's 30 errors on LiveCodeBench, the obvious bugs that Claude's references accept (27 of 30 to 34 are HumanEval/148), and the choice among Haiku's programs. The last one explains itself: only 7 of the 123 problems had both right and wrong programs, so there was little to choose. The demo page's test now compares its new sentence with the recount.
+
+## 2026-12-31 (08:10): RESULT: two agents in OpenClaw that write and check (O9 confirmed, O10 confirmed)
+
+123 held-out problems, three starts each, the 7B and DeepSeek as writers and as checkers (`reports/team/he_as_it_stands.md`). Decided with step 1 as amended at 04:07, before any writer had answered. As first registered it is in `reports/team/he.md`.
+
+**O9, confirmed.** Of the wrong first answers that pass the examples, a checked reference of the same model stops 26.8% [10.7, 44.2] and one of the other model 40.7% [23.7, 56.8]: -13.9 points [-25.2, -3.4]. By the first rule -9.4 [-19.4, 0.1].
+
+**O10, confirmed.** With the examples alone 10.0% [6.2, 14.4] of the starts end with a wrong answer that was accepted, with the other model as a checker 6.8% [3.9, 10.0]: -3.3 points [-5.8, -1.2]. By the first rule -4.3 [-7.0, -2.0]. **By the first rule the decision would be different: O9 not confirmed, O10 confirmed.** The amendment was written down and pushed before a writer had answered (commit b740be0), but O9 leans on it, and every text says so.
+
+How many first answers pass the examples only with the problem's import lines: 4 of the 7B's 369 (on 4 problems), 7 of DeepSeek's (on 5).
+
+| wrong first answers that pass the examples | how many times checked | stopped by the 7B's reference | stopped by DeepSeek's |
+|---|---|---|---|
+| written by 7B (on 17 problems) | 96 | 28% | 34% |
+| written by DeepSeek (on 20 problems) | 102 | 47% | 25% |
+
+| share of starts, both writers | no check | examples | + same model | + other model | perfect check |
+|---|---|---|---|---|---|
+| right answer accepted | 77.6% [72.0, 83.1] | 80.8% [74.7, 86.3] | 74.3% [67.6, 80.4] | 74.3% [67.6, 80.4] | 84.8% [79.3, 90.0] |
+| wrong answer accepted | 22.4% [16.9, 28.0] | 10.0% [6.2, 14.4] | 7.7% [4.6, 11.4] | 6.8% [3.9, 10.0] | 0.0% [0.0, 0.0] |
+| none accepted | 0.0% [0.0, 0.0] | 9.2% [5.3, 13.8] | 18.0% [12.9, 23.7] | 19.0% [13.8, 24.7] | 15.2% [10.0, 20.7] |
+| answers per start | 1.00 | 1.26 | 1.45 | 1.47 | 1.40 |
+| output tokens per start | 232 | 297 | 904 | 906 | not counted |
+
+**Correction for many tests** (Holm, over the 45 directional predictions that are decided now): O10 survives it, O9 does not. 31 of the 45 are confirmed, 20 of them survive.
+
+**Without a prediction.**
+
+- At the end of a start, the other model minus the same model: wrong and accepted -0.9 points [-2.3, 0.3], right and accepted 0.0 [-0.9, 0.9]. The saved programs had suggested -1.1 and said that this would often not be clear.
+- **The second check throws right answers away.** Right and accepted, the other model as a checker minus the examples alone: -6.5 points [-10.2, -3.5]. I added this number after the run. The planned one, 'solved', asks only whether the last answer is right, accepted or not, as in the repair pipelines (-0.4 [-1.5, 0.5]). Shown alone it would have hidden the price.
+- For every wrong answer that is no longer accepted, 3.0 more starts end without one [1.8, 6.8] (same model 3.8 [2.1, 11.8]; added after the run).
+- As verdicts on the first answers, examples and the other model together against the examples alone, in MCC: 7B writes 0.50 against 0.58 (-0.08 [-0.22, 0.07]), DeepSeek writes 0.69 against 0.72 (-0.03 [-0.14, 0.08]). No gain, as expected from the third version's references (added after the run).
+- Right first answers that the checker rejects: same model 9.3% [5.6, 13.8], other model 9.4% [5.5, 13.9].
+- 7B writes: first answers right 82.4% [76.4, 87.8]. Wrong and accepted: examples 8.7%, same model 6.8%, other model 6.2%.
+- DeepSeek writes: first answers right 72.9% [65.9, 79.7]. Wrong and accepted: examples 11.4%, same model 8.7%, other model 7.3%.
+- Right references: the 7B 64.8%, DeepSeek 67.8%. Cut off at the limit: 4 and 78, of which 4 and 78 could be closed.
+- Why: where a first answer is wrong and passes the examples, the checker's reference is right in 52.5% [34.5, 68.6] of the cases if it comes from the same model and in 58.2% [40.1, 74.4] if it comes from the other.
+- Right here means right on the reference's own inputs, a milder test than the hidden tests in `reports/shared-mistakes/he.md`. By the same test the saved programs of these two models (W1) give 44.5% and 49.8%, so the picture is the same. The other model's stops come from right references in 27.2% of the cases (same model 21.2%) and from references that are wrong in another way in 13.5% (same model 5.6%). Each part alone is borderline. Written after O9 was known, exploratory (`reports/team/he_why.md`).
+
+**What it rests on** (planned at 04:51). Without the 11 problems with a disputed label: O9 -16.2 points [-31.2, -2.2], O10 -2.8 [-5.5, -0.7]. With any one problem left out: O9 between -15.3 (without HumanEval/135) and -10.1 (without HumanEval/41), the interval never reaches zero; O10 between -3.4 (without HumanEval/44) and -2.5 (without HumanEval/83), the interval never reaches zero.
+
+**The worked example** (rule of 04:14): HumanEval/97, start 2. The 7B writes and DeepSeek checks. The first answer takes the last digit of a negative number with `% 10`, the 7B's own reference makes the same mistake, and DeepSeek's reference does not. It is not the usual course: one start of each writer meets the rule, out of 369.
+
+| starts | 7B writes | DeepSeek writes |
+|---|---|---|
+| only the other model stops a wrong first answer, and the start ends right | 1 | 1 |
+| the same, but no right answer in the end | 5 | 10 |
+| only the same model stops a wrong first answer | 5 | 3 |
+| the other model stops a right first answer | 31 | 24 |
+| ends with a wrong answer that the other model let through | 23 | 27 |
+| of these, its reference could not be used | 9 | 13 |
+
+**What it means.** In this set-up, too, another model finds more of the mistakes, less certainly than in W1. A second agent makes wrong accepted answers rarer, but it throws right ones away as well, and at the end of a start it makes no clear difference which model checks. So it pays off only where a wrong program costs more than about three starts without one. By MCC the printed examples alone are as good.
+
+**What nearly went wrong.** The figure and the tables that I had prepared used 'solved' for the right part of each bar. The three parts then added up to more than 100%, and the text would have said that the second agent costs nothing in right answers. A separate count from the raw files gives the numbers above.

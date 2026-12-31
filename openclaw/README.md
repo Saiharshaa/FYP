@@ -69,8 +69,11 @@ Small models do not call tools the way OpenClaw expects. Each adapter is a small
   With that name accepted, 82% of its turns give a right reference, as many as in the plain harness. Its test on the held-out problems is O11 and O12.
 - **The other strategies, first try:** with an agent of its own the 7B skipped the reasoning in 8 of 9 turns, until one more sentence told it to write the
   reasoning out. Self-written tests and reading worked at once.
+- **Two agents, one writes and one checks:** of the wrong first answers that pass the printed examples, a checker of the same model stopped 27%, one of the
+  other model 41% (O9, confirmed, but only by a rule amended before the run). With the other model as a checker 6.8% of the runs ended with a wrong accepted program, with the examples alone 10.0% (O10, confirmed).
+  Runs with a right accepted program fell too, from 80.8% to 74.3%.
 
-All predictions and results are dated in `notebook/LAB_NOTEBOOK.md`. The numbers are in `reports/openclaw-skill/`.
+All predictions and results are dated in `notebook/LAB_NOTEBOOK.md`. The numbers are in `reports/openclaw-skill/` and `reports/team/`.
 
 ## Files
 

@@ -29,7 +29,9 @@ from verifier.harness.team import CUT, MODELS, REFERENCE, ROUNDS, SETS, WAYS, fo
 
 NAMES = {"x7b": "7B", "xds": "DeepSeek"}
 PAIRS = [("other model checks", "same model checks"), ("same model checks", "examples"), ("other model checks", "examples"), ("perfect check", "other model checks")]
-ENDS = {"solved": lambda e: e["right"], "wrong but accepted": lambda e: e["accepted"] and not e["right"], "none accepted": lambda e: not e["accepted"], "answers": lambda e: e["answers"]}
+# The first three add up to 100%. "right and accepted" was added after the run: "solved" asks only whether the last answer is right, as in the repair pipelines, and so
+# leaves out that a second check throws right answers away.
+ENDS = {"right and accepted": lambda e: e["accepted"] and e["right"], "wrong but accepted": lambda e: e["accepted"] and not e["right"], "none accepted": lambda e: not e["accepted"], "solved": lambda e: e["right"], "answers": lambda e: e["answers"]}
 
 
 def first_answers(answers: dict[str, dict]) -> np.ndarray:
@@ -75,9 +77,18 @@ def ends(h: dict[tuple[str, int], list[dict]]) -> dict[str, dict[str, np.ndarray
     return {way: {name: np.array([np.mean([value(e) for (q, _), e in path.items() if q == p]) for p in problems], float) for name, value in ENDS.items()} for way, path in paths.items()}
 
 
+def price(more: np.ndarray, fewer: np.ndarray) -> dict:
+    """How many more runs end without an accepted answer for every wrong answer that is no longer accepted. A further check pays off only if a wrong answer costs
+    more than that many runs without one. more, fewer: the two differences per problem (added after the run, exploratory)."""
+    draws = resample(np.stack([more, -fewer], axis=1))
+    with np.errstate(divide="ignore", invalid="ignore"):
+        ratio = np.where(draws[:, 1] > 0, draws[:, 0] / draws[:, 1], np.inf)
+    return {"value": float(more.sum() / -fewer.sum()) if fewer.sum() < 0 else None, "ci": [float(x) if np.isfinite(x) else None for x in np.quantile(ratio, [0.025, 0.975], method="nearest")]}
+
+
 def build(key: str, results: str = "results", judged=judged, history=history) -> dict:
     """judged, history: how the saved checks are read. team_as_it_stands hands over its own, with the amended first step."""
-    from verifier.analysis.statement_examples import rates  # here, because it imports the register's module, which imports this one
+    from verifier.analysis.statement_examples import rates, versus  # here, because it imports the register's module, which imports this one
     root = Path(results)
     runs = {w: history(root, w, key) for w in MODELS}
     if len({frozenset(h) for h in runs.values()}) != 1:
@@ -88,14 +99,16 @@ def build(key: str, results: str = "results", judged=judged, history=history) ->
     for w, h in runs.items():
         items = {way: [Item(p, f"s{s}", a[0]["ok"], bool(WAYS[way](a[0]))) for (p, s), a in h.items()] for way in ("examples", "same model checks", "other model checks")}
         d["writers"][NAMES[w]] = {"starts": len(h), "answers asked for": [sum(len(a) > r for a in h.values()) for r in range(ROUNDS)], "first answers right": mean(np.array([np.mean([a[0]["ok"] for (q, _), a in h.items() if q == p]) for p in sorted({p for p, _ in h})])),
-                                  "ways": {way: {name: mean(v) for name, v in e.items()} for way, e in per[w].items()}, "first answers": {way: rates(x) for way, x in items.items()}}
+                                  "ways": {way: {name: mean(v) for name, v in e.items()} for way, e in per[w].items()}, "first answers": {way: rates(x) for way, x in items.items()},
+                                  "first answers, minus the examples": {way: versus(items[way], items["examples"]) for way in ("same model checks", "other model checks")}}
     for m in MODELS:  # how good the references are, from the first round, where every one is used
         refs = [x for x in jsonl(root / f"gen-{run_name(m, key, 0)}-{m}" / "artefact_checks.jsonl") if x["strategy"] == REFERENCE]
         cut = [x["response"] for x in jsonl(root / SETS[key]["references"].format(m) / "log.jsonl") if CUT in x["response"]]
         d["references"][NAMES[m]] = {"references": len(refs), "right": float(np.mean([x["canonical_accepted"] is True for x in refs])), "usable": float(np.mean([x["canonical_accepted"] is not None for x in refs])),
                                      "cut off": len(cut), "closed": sum(whole(x) != x for x in cut)}
     both = lambda way, name: np.mean([per[w][way][name] for w in runs], axis=0)
-    d["both writers"] = {"ways": {way: {name: mean(both(way, name)) for name in ENDS} for way in WAYS}, "differences": {f"{a} minus {b}": {name: mean(both(a, name) - both(b, name)) for name in ("solved", "wrong but accepted")} for a, b in PAIRS}}
+    d["both writers"] = {"ways": {way: {name: mean(both(way, name)) for name in ENDS} for way in WAYS}, "differences": {f"{a} minus {b}": {name: mean(both(a, name) - both(b, name)) for name in ("right and accepted", "wrong but accepted", "none accepted", "solved")} for a, b in PAIRS},
+                         "runs without an answer per wrong answer avoided": {way: price(both(way, "none accepted") - both("examples", "none accepted"), both(way, "wrong but accepted") - both("examples", "wrong but accepted")) for way in ("same model checks", "other model checks")}}
     if key == "he":
         below = lambda x: "confirmed" if x["ci"][1] < 0 else "not confirmed"
         d["O9"], d["O10"] = below(d["first answers"]["contrasts"]["stopped"]["same minus other"]), below(d["both writers"]["differences"]["other model checks minus examples"]["wrong but accepted"])
@@ -113,12 +126,15 @@ def markdown(d: dict, key: str) -> str:
     L += [f"| {m} | {f['counts'][COUNTS[0]][i][0] // d['references of each checker']}, {f['problems with a wrong program that passes the examples'][i]} | " + " | ".join(f"{100 * v:.0f}%" for v in f["shares"]["stopped"][i]) + " |" for i, m in enumerate(names)]
     L += ["", "| | same model | other model | same minus other, points |", "|---|---|---|---|"] + [f"| {what} | {p(c['same model'])} | {p(c['other model'])} | {pts(c['same minus other'])} |" for what, c in f["contrasts"].items()]
     L += ["", "Why (exploratory): of the same wrong first answers,", "", "| | same model | other model | same minus other, points |", "|---|---|---|---|"] + [f"| {what} | {p(c['same model'])} | {p(c['other model'])} | {pts(c['same minus other'])} |" for what, c in d["why"].items()]
-    table = lambda ways: ["| what checks the answers | solved | wrong but accepted | none accepted | answers per start |", "|---|---|---|---|---|"] + [f"| {way} | {p(v['solved'])} | {p(v['wrong but accepted'])} | {p(v['none accepted'])} | {v['answers']['value']:.2f} |" for way, v in ways.items()]
-    L += ["", "## What the user is handed, both writers together", "", *table(d["both writers"]["ways"]), "", "| difference, points | solved | wrong but accepted |", "|---|---|---|"]
-    L += [f"| {k} | {pts(v['solved'])} | {pts(v['wrong but accepted'])} |" for k, v in d["both writers"]["differences"].items()]
+    table = lambda ways: ["| what checks the answers | right and accepted | wrong but accepted | none accepted | last answer right, accepted or not | answers per start |", "|---|---|---|---|---|---|"] + [f"| {way} | {p(v['right and accepted'])} | {p(v['wrong but accepted'])} | {p(v['none accepted'])} | {p(v['solved'])} | {v['answers']['value']:.2f} |" for way, v in ways.items()]
+    L += ["", "## What the user is handed, both writers together", "", *table(d["both writers"]["ways"]), "", "| difference, points | right and accepted | wrong but accepted | none accepted | last answer right, accepted or not |", "|---|---|---|---|---|"]
+    L += [f"| {k} | {pts(v['right and accepted'])} | {pts(v['wrong but accepted'])} | {pts(v['none accepted'])} | {pts(v['solved'])} |" for k, v in d["both writers"]["differences"].items()]
+    say = lambda x: "none was avoided" if x["value"] is None else f"{x['value']:.1f} [{x['ci'][0]:.1f}, " + (f"{x['ci'][1]:.1f}]" if x["ci"][1] is not None else "no limit]")
+    L += ["", "More runs without an accepted answer for every wrong answer that is no longer accepted, against the examples alone (exploratory): " + ", ".join(f"{way} {say(x)}" for way, x in d["both writers"]["runs without an answer per wrong answer avoided"].items()) + "."]
     for m, w in d["writers"].items():
         L += ["", f"## {m} writes", "", f"{w['starts']} starts. Answers asked for by round: {', '.join(map(str, w['answers asked for']))}. First answers that are right: {p(w['first answers right'])}.", "", *table(w["ways"]), "",
-              "| the first answers only | incorrect accepted | correct rejected | MCC |", "|---|---|---|---|", *(f"| {way} | {v['far']:.1%} | {v['frr']:.1%} | {v['mcc']:.2f} |" for way, v in w["first answers"].items())]
+              "| the first answers only | incorrect accepted | correct rejected | MCC |", "|---|---|---|---|", *(f"| {way} | {v['far']:.1%} | {v['frr']:.1%} | {v['mcc']:.2f} |" for way, v in w["first answers"].items()), "",
+              "MCC minus the examples alone: " + ", ".join(f"{way} {v['diff']:+.2f} [{v['ci'][0]:.2f}, {v['ci'][1]:.2f}]" for way, v in w["first answers, minus the examples"].items()) + " (exploratory)."]
     return "\n".join(L) + "\n"
 
 

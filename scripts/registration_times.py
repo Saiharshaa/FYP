@@ -49,11 +49,11 @@ REGISTER = [
     ("X5, X6", ["3495c2e"], None, "Decided by verdicts by reading, which need no sandbox. Only the laptop's log has their times."),
     ("X7", ["3495c2e"], "exec/gen-heldout-mac-x14b", ""),
     ("W1", ["2b81ac8"], "exec-writers/gen-writers-he-7B", ""),
+    ("O9, O10", ["514d834", "b740be0"], "data-team/team-xds-he-r0", "The run that labels the first answers of the first writer. The second commit amends the first step, before a writer had answered."),
     ("N2, N3", ["ee41d0f"], None, "Open."),
     ("O4", ["5572821"], None, "Open."),
     ("O5, O6", ["aea7750"], None, "Open."),
     ("O7, O8", ["ca43313"], "exec-ocskill/gen-heldout-mac-x7b-openclaw-steps", "Open: the runs of the version it is compared with are not finished."),
-    ("O9, O10", ["514d834", "b740be0"], None, "Open. The second commit amends the first step, before a writer had answered."),
     ("O11, O12", ["5535472"], None, "Open."),
     ("W2", ["2b81ac8"], None, "Open."),
 ]

@@ -36,11 +36,18 @@ def test_results_tab_matches_the_reports():
     assert f"{100 * far['b']:.0f}% → {100 * far['a']:.0f}%" in html
 
 
-def test_page_is_built_from_the_template_and_the_data():
+def builder():
     spec = importlib.util.spec_from_file_location("build_data", ROOT / "web/build_data.py")
-    build = importlib.util.module_from_spec(spec); spec.loader.exec_module(build)
-    cases = json.loads((ROOT / "web/data.json").read_text(encoding="utf-8"))
-    assert (ROOT / "web/index.html").read_text(encoding="utf-8") == build.page((ROOT / "web/template.html").read_text(encoding="utf-8"), cases)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_page_is_built_from_the_template_and_the_data():
+    build = builder()
+    load = lambda path: json.loads((ROOT / path).read_text(encoding="utf-8"))
+    cases = load("web/data.json")
+    assert (ROOT / "web/index.html").read_text(encoding="utf-8") == build.page((ROOT / "web/template.html").read_text(encoding="utf-8"), cases, load("web/team.json"), load("reports/team/he_as_it_stands.json"))
     assert [f"{c['problem_id'].split('/')[1]} {c['candidate_id']}" for c in cases] == build.ORDER
 
 
@@ -87,3 +94,22 @@ def test_the_example_of_a_repeated_mistake_is_true():
     assert [f(148, 412), f(19, 28), f(2020, 1851), f(14, -15)] == [16, 72, 0, 20]  # the printed examples pass
     assert -15 % 10 == 5 and -14 % 10 == 6 and f(3, -14) != 3 * 4
     assert "return (a % 10) * (b % 10)" in (ROOT / "web/index.html").read_text(encoding="utf-8")
+
+
+def test_the_two_agents_tab_shows_the_reports_numbers():
+    """The bars are the shares of runs that end with a wrong program, and each run on the page follows the rule: examples and the other model's check."""
+    html = (ROOT / "web/index.html").read_text(encoding="utf-8")
+    ways = json.loads((ROOT / "reports/team/he_as_it_stands.json").read_text(encoding="utf-8"))["both writers"]["ways"]
+    bars = [round(100 * ways[w]["wrong but accepted"]["value"]) for w in ("writer alone", "examples", "same model checks", "other model checks")]
+    shown = re.search(r"const TEAM = (\[\[.*?\]\]);", html)
+    assert shown and [b[1] for b in json.loads(shown[1])] == bars
+    note = builder().team_note(json.loads((ROOT / "reports/team/he_as_it_stands.json").read_text(encoding="utf-8")))
+    right = [round(100 * ways[w]["right and accepted"]["value"]) for w in ("other model checks", "examples")]
+    assert note in html and "__TEAM" not in html
+    assert f"other model {right[0]}% of the runs end with a right program, with the examples only {right[1]}%" in note  # the price is on the page too
+    runs = json.loads((ROOT / "web/team.json").read_text(encoding="utf-8"))
+    assert {r["writer"] for r in runs} == {"x7b", "xds"} and all(r["checker"] != r["writer"] and 1 <= len(r["steps"]) <= 3 for r in runs)
+    for r in runs:
+        passed = [s["examples"] and s["checker"] is not False for s in r["steps"]]
+        assert not any(passed[:-1]) and passed[-1] == (r["end"] != "none") and (r["end"] == "none" or r["steps"][-1]["right"] == (r["end"] == "right"))
+        assert len(r["steps"]) == 3 or passed[-1]

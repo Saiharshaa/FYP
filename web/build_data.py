@@ -6,7 +6,7 @@ verdict, whether it passes the examples printed in the problem (no model), the
 selftest-v2 tests and the diffref-v2 reference the verifier wrote, and the sandbox
 execution summary. HumanEval+ only (MIT-licensed problems).
 
-    .venv/bin/python web/build_data.py        -> web/data.json and web/index.html (template.html with the data in it)
+    .venv/bin/python web/build_data.py        -> web/data.json and web/index.html (template.html with the data in it, and web/team.json from build_team.py)
 """
 from __future__ import annotations
 
@@ -32,9 +32,27 @@ LABEL_NOTES = {"95 T0.2-2": "EvalPlus labels this program correct, but it crashe
                             "number. The rejection is therefore right, for the wrong reason. The verdicts below are marked by EvalPlus's label."}
 
 
-def page(template: str, cases: list[dict]) -> str:
-    """The finished page. '<' is escaped so that no code sample can close the data block."""
-    return template.replace("__DATA__", json.dumps(cases).replace("<", "\\u003c"))
+def page(template: str, cases: list[dict], runs: list[dict], team: dict) -> str:
+    """The finished page. '<' is escaped so that no code sample can close a data block. `team` is the report on the two agents."""
+    safe = lambda x: json.dumps(x).replace("<", "\\u003c")
+    ways = team["both writers"]["ways"]
+    bars = [[name, round(100 * ways[way]["wrong but accepted"]["value"]), way == "other model checks"] for way, name in TEAM_BARS.items()]
+    return template.replace("__DATA__", safe(cases)).replace("__TEAM__", safe(runs)).replace("__TEAMBARS__", safe(bars)).replace("__TEAMNOTE__", team_note(team))
+
+
+def team_note(team: dict) -> str:
+    """The price of the second agent, and how sure it is that another model checks better (O9). `team` holds the result by the rule that was amended before
+    the run, and under "as first registered" by the first rule."""
+    pc = lambda x: round(100 * x["value"])
+    ways, sure = team["both writers"]["ways"], lambda t: t["first answers"]["contrasts"]["stopped"]
+    now, first = sure(team), sure(team["as first registered"])["same minus other"]["ci"][1] < 0
+    holds = now["same minus other"]["ci"][1] < 0
+    tail = "That was predicted before the run." if holds and first else "That was predicted before the run, but it holds only by a rule that was changed shortly before it. By the first rule it would just have missed." if holds else "The first number was predicted to be lower, but the difference is not clear."
+    return (f"The price: right programs are thrown away too. With an agent of the other model {pc(ways['other model checks']['right and accepted'])}% of the runs end with a right program, with the examples only {pc(ways['examples']['right and accepted'])}%. "
+            f"Of the wrong first programs that pass the examples, an agent of the same model stopped {pc(now['same model'])}%, one of the other model {pc(now['other model'])}%. {tail}")
+
+
+TEAM_BARS = {"writer alone": "No check", "examples": "Printed examples only", "same model checks": "Examples, and an agent of the same model", "other model checks": "Examples, and an agent of the other model"}
 
 
 def jl(path):
@@ -98,7 +116,7 @@ def main() -> None:
         print(f"{name}: pool {len(pool)}, picked {len(chosen)}", file=sys.stderr)
     picked.sort(key=lambda c: ORDER.index(f"{c['problem_id'].split('/')[1]} {c['candidate_id']}"))
     (WEB / "data.json").write_text(json.dumps(picked, indent=1))
-    (WEB / "index.html").write_text(page((WEB / "template.html").read_text(), picked))
+    (WEB / "index.html").write_text(page((WEB / "template.html").read_text(), picked, json.loads((WEB / "team.json").read_text()), json.loads(Path("reports/team/he_as_it_stands.json").read_text())))
 
 
 if __name__ == "__main__":
