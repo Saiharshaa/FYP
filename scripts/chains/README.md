@@ -46,6 +46,7 @@ Candidate code never runs on the Mac (the sandbox refuses on macOS).
 | `agree_chain.sh` | output agreement A1 (`reports/agreement`) |
 | `subtle_chain.sh`, `subtle_ext_chain.sh`, `seeds_chain.sh`, `x14b_chain.sh` | 276 unused MBPP+ problems: B1–B4, C1–C2, D1–D4, M1–M2 (`reports/mbpp276-unseen*`) |
 | `open_models_chain.sh`, `ds_seeds_chain.sh` | DeepSeek on MBPP+ and the 14B on the held-out problems X3, X4, M3, M4 (`reports/open-models`); DeepSeek's seeds 1–2 |
+| `more_makers_chain.sh` | three more open verifiers, Gemma 4 12B, Ministral 3 14B and Phi-4, on the held-out problems, V1–V6 and E3–E5 (`reports/more-makers`) |
 | `plain_prompt_chain.sh` | the 7B and the 14B asked with CORRECT first where that was missing, X5–X7 (`reports/open-models`) |
 | `verdict_odds_chain.sh` | the probabilities of the two verdicts, for reading at its best cut-off (`reports/best-cutoff`) |
 | `repair_chain.sh` | generate, verify, repair with the 1.5B as the coder, L5–L7 (`reports/repair-pipeline`) |

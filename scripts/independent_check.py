@@ -35,7 +35,9 @@ MAKERS = {  # who writes, who checks: test -> (runs with the examples on the pro
     "W1": ("he", ("gen-examples-refs-heldout",), {"7B": ("own-heldout-x7b", ("gen-heldout-mac-x7b",)), "DeepSeek": ("own-heldout-xds", ("gen-heldout-mac-xds",)), "Haiku": ("own-heldout-haiku", ("gen-heldout-claude-haiku",)),
                                                   "Sonnet": ("own-heldout-sonnet", ("gen-heldout-claude-sonnet",)), "Opus": ("own-heldout-opus", ("gen-heldout-claude",))}),
     "W2": ("mbpp", ("gen-examples-refs-mbpp150", "gen-examples-refs-mbpp126"), {m: (f"own-mbpp276-{v}", tuple(f"gen-{r}-{v}{e}" for r in ("mbpp150-unseen", "mbpp126-rest") for e in ("", "-s12"))) for m, v in (("7B", "x7b"), ("DeepSeek", "xds"))}),
+    "V6": ("makers", ("gen-examples-refs-makers-he",), {m: (f"own-heldout-{v}", (f"gen-heldout-mac-{v}",)) for m, v in (("Gemma", "xgemma"), ("Ministral", "xministral"), ("Phi-4", "xphi"))}),
 }
+SEEDS = {"V6": {0, 1}}  # the other tests of who writes and who checks have three
 SKILL, ASKED = "diffref-openclaw-skill", ("verify-heldout-mac-x7b-openclaw", "direct-openclaw", (0,))
 VERSIONS = {  # the 7B in OpenClaw with a skill, against the same model there without one: test -> run with the references, and its seeds
     "O4": ("gen-heldout-mac-x7b-openclaw-skill", (0, 1, 2)), "O6": ("gen-heldout-mac-x7b-openclaw-skill2", (3, 4, 5)), "O8": ("gen-heldout-mac-x7b-openclaw-steps", (6, 7, 8)),
@@ -109,7 +111,7 @@ def pipelines() -> dict[str, dict[str, list[float]]]:
 
 
 def who_checks(test: str, n: int = 2000) -> tuple[float, float, float]:
-    """W1 and W2. Of the wrong programs that pass the printed examples, the share that a reference of another seed stops: the mean of the pairs in which one model
+    """W1, W2 and V6. Of the wrong programs that pass the printed examples, the share that a reference of another seed stops: the mean of the pairs in which one model
     wrote both, minus the mean of the other pairs. A reference that fails an example itself, or does not run, stops nothing."""
     key, on_refs, makers = MAKERS[test]
     rows = lambda run, name="exec_records.jsonl": [json.loads(x) for x in open(R / run / name)]
@@ -126,7 +128,7 @@ def who_checks(test: str, n: int = 2000) -> tuple[float, float, float]:
                 box = found.setdefault(p, {q: [0, 0] for q in pairs})[writer, checker]
                 if c["correct"] or p in with_examples and not shown[p, f"{writer}-s{seed}"]:
                     continue
-                for other in {0, 1, 2} - {seed}:
+                for other in SEEDS.get(test, {0, 1, 2}) - {seed}:
                     own = [honest[p, f"{run}-s{other}"] for run in makers[checker][1] if (p, f"{run}-s{other}") in honest]
                     assert len(own) == (p in with_examples), "every reference is run on the examples once"
                     box[0] += all(own) and (p, f"{writer}-s{seed}", other) in rejects
@@ -258,13 +260,33 @@ def compare(name: str, a: dict, b: dict, n: int = 2000) -> tuple[float, float, f
     return diff(keys), draws[int(0.025 * n)], draws[int(0.975 * n) - 1]
 
 
+def over_makers(test: str, n: int = 2000) -> tuple[float, float, float]:
+    """V1 to V5: the mean over the three new models of the difference between two rules, with the same drawn problems for all of them. The references have the
+    seeds 0 and 1, reading has seed 0. V4 takes for each model the order of the answers that is better for it on all the problems."""
+    models = []
+    for x in ("xgemma", "xministral", "xphi"):
+        run = f"verify-heldout-mac-{x}"
+        checked, shown = examples_first([(run, REF, k, "refs-makers-he", f"gen-heldout-mac-{x}-s{k}") for k in (0, 1)])
+        models.append({"reference": counts((run,), REF, (0, 1)), "first": counts((run,), READ, (0,)), "second": counts((run,), PLAIN, (0,)), "checked": checked, "examples": shown})
+    keys = sorted(models[0]["reference"])
+    assert all(sorted(d) == keys for m in models for d in m.values()), "the models and rules cover different problems"
+    total = lambda d, ks: [sum(d[k][i] for k in ks) for i in range(4)]
+    for m in models:
+        m["better"] = max((m["first"], m["second"]), key=lambda d: measure("mcc", total(d, keys)))
+    name, a, b = {"V1": ("mcc", "reference", "first"), "V2": ("mcc", "reference", "second"), "V3": ("far", "second", "first"), "V4": ("mcc", "examples", "better"), "V5": ("mcc", "checked", "examples")}[test]
+    diff = lambda ks: sum(measure(name, total(m[a], ks)) - measure(name, total(m[b], ks)) for m in models) / len(models)
+    rng = random.Random(7)
+    draws = sorted(diff(rng.choices(keys, k=len(keys))) for _ in range(n))
+    return diff(keys), draws[int(0.025 * n)], draws[int(0.975 * n) - 1]
+
+
 def main() -> int:
     saved = Path("reports/multiplicity/multiplicity.json")
     saved = json.loads(saved.read_text()) if saved.exists() else {}
     bad = 0
     print("| test | second calculation | the project's analysis | largest difference |\n|---|---|---|---|")
     pipes = pipelines()
-    for k in [*TESTS, *pipes, *MAKERS, *VERSIONS, "O7", "O9", "O10", "O11"]:
+    for k in [*TESTS, *pipes, *MAKERS, *VERSIONS, "O7", "O9", "O10", "O11", "V1", "V2", "V3", "V4", "V5"]:
         try:
             if k in pipes:
                 d, lo, hi = compare("solved", *({p: [x[side], 1] for p, x in pipes[k].items()} for side in (0, 1)))
@@ -274,6 +296,8 @@ def main() -> int:
                 d, lo, hi = compare("mcc", with_skill(*VERSIONS[k]), counts(ASKED[:1], *ASKED[1:]))
             elif k in ("O7", "O11"):
                 d, lo, hi = compare("solved", *(right_per_turn(f"gen-heldout-mac-x7b-openclaw-{v}") for v in (("steps", "skill2") if k == "O7" else ("agent-renamed", "steps"))))
+            elif k in ("V1", "V2", "V3", "V4", "V5"):
+                d, lo, hi = over_makers(k)
             elif k == "O9":
                 d, lo, hi = same_minus_other(agents()[0])
             elif k == "O10":

@@ -3697,3 +3697,49 @@ Register: 47 of the 55 predictions with a direction are decided: 31 confirmed, 1
 Register: 49 of the 55 predictions with a direction are decided: 33 confirmed, 15 not, P2 met on its estimate only. Holm keeps 22 of the 33, O11 and O12 among them. Open: N2, N3, O5, O6, O7, W2.
 
 **The demo is online.** Sai agreed at 11:28 to put the corrected page and a 3-minute video on the public project page (`gh-pages`, commit 93bbfa2). Sai also agreed to delete the saved files of the four old LiveCodeBench test runs from GitHub, because they held that benchmark's problem text. They were compared byte by byte with the private copies first.
+
+## 2026-12-31 (12:04): PRE-REGISTRATION: do the main results hold for models from three other makers? (V1 to V6, E3 to E5)
+
+**Question.** The open verifiers so far come from two makers: Qwen 7B and 14B (Alibaba) and DeepSeek-Coder-V2-Lite. All three are code models from 2024. Do the main results also hold for small general models from Google, Mistral and Microsoft?
+
+**Models.** Sai agreed at 11:28 to download them. Each file comes from its maker's own page on Hugging Face and has the checksum listed there.
+
+| model | file | size | SHA-256 starts with |
+|---|---|---|---|
+| Gemma 4 12B (Google) | `gemma-4-12b-it-qat-q4_0.gguf` | 7.0 GB | 93567e57a8fe10b2 |
+| Ministral 3 14B (Mistral) | `Ministral-3-14B-Instruct-2512-Q4_K_M.gguf` | 8.2 GB | 824e0f3373e69b84 |
+| Phi-4 (Microsoft) | `phi-4-Q4_K.gguf` | 9.1 GB | 5652b9be0ea4ae28 |
+
+**Design** (`scripts/chains/more_makers_chain.sh`, `src/verifier/analysis/more_makers.py`). The 123 held-out problems and the 1.5B's 1,230 programs. Prompts, settings, parser and scoring are those of the earlier open verifiers: temperature 0.7, at most 1,536 tokens, one request at a time. Reading in both orders of the two answers with seed 0, references with seeds 0 and 1. The printed examples are run on every reference, and every reference on the programs that all three models wrote. Gemma can reason before it answers. That is switched off, because the earlier models cannot do it.
+
+**Predictions.** Each is about the mean over the three models, with the same weight for each. It is decided by the 95% bootstrap interval over the problems, with the same drawn problems for all three.
+
+- **V1 (the main one):** MCC of the reference minus MCC of reading with INCORRECT first is above 0.
+- **V2:** the same against reading with CORRECT first.
+- **V3:** reading accepts more incorrect programs with CORRECT first than with INCORRECT first.
+- **V4:** the printed examples alone have a higher MCC than reading. For each model reading gets the order that is better on these same problems, which favours reading.
+- **V5:** the examples followed by the reference, if it passes them itself, have a higher MCC than the examples alone.
+- **V6:** as W1: of the wrong programs that pass the examples, a model's reference stops a smaller share of its own than of the other two models' programs. Never the same seed.
+- **E3, E4, E5** (Gemma, Ministral, Phi-4; forecasts without a direction): the total error of the reference is within 0.05 of 1 - 0.93 r, where r is the share of right references. The rule is the one of E1 and E2, unchanged.
+
+**Expected.** V1 +0.10, V2 +0.15, V3 +20 points, V4 +0.08, V5 +0.05, V6 -20 points. These models are newer and larger than the 7B, and better readers have gained less: +0.23 for the 7B, +0.06 for the 14B, nothing for Claude. With the spread of the earlier data, V1 comes out clear in 60 to 80% of such tests if the true gain is +0.10, and in about 25% if it is +0.05. V5 is the least certain (about 40% at +0.05), V6 the most (about 90% at -20 points).
+
+**Stop rules.** A model is left out and reported if more than 20% of its reading answers have no verdict, or if fewer than three of five references on pilot problems have the asked form. The mean is then over the others, and V6 is not decided.
+
+**What I had seen.** Replies on pilot problems, to see whether the format works: 18 reading answers and three references from Gemma, four and one from Ministral, none from Phi-4. I looked at their form only. Also the makers' own benchmark scores on their pages (Phi-4 names 82.6 on HumanEval). No answer of any of the three on a held-out problem exists.
+
+**What will be said.**
+
+- V1 holds: the gain from writing a reference is not specific to the earlier models. V1 fails: a gain over the better prompt is shown for the 7B only, and the summary says so.
+- V2 and V3 hold: for small models in general the order of the two answers matters. They fail: it is a habit of some models.
+- V4 holds: with a small model of any of these makers, run the printed examples before asking for an opinion. It fails: newer small models read about as well as the examples, and the advice is limited to the older ones.
+- V5 holds: the rule that the report recommends also works with other models. It fails: its gain is shown for the 7B only.
+- V6 holds: that a model should not check its own code is confirmed on a second group of models. It fails: W1 stands for its five models, but not in general.
+
+Results of single models, of each seed alone and the table of all pairs are descriptive.
+
+**Weak points.** One benchmark, and one that all three makers may have had in their training data, so recall cannot be ruled out. The programs come from one small model. The temperature is the project's and not the one that the makers advise (1.0 for Gemma, below 0.1 for Ministral). Ministral's own template puts its maker's instructions in front of every request, and that was left as it is.
+
+**Checks before the run.** The run script was tried with a fake server: normal case, a restart, a model without verdicts, a server that does not start. The scoring was tried on older models' data under the new names. `scripts/independent_check.py` and a third calculation from the raw files gave the same six estimates.
+
+Register: 74 entries, 61 with a direction, twelve of them open (N2, N3, O5 to O7, W2, V1 to V6), and three open forecasts (E3 to E5).

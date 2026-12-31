@@ -40,7 +40,8 @@ SETS = {"refs-heldout": ("heldout-mac-q15b", ["gen-heldout-mac-x7b", "gen-heldou
         "refs-mbpp126": ("mbpp126-rest-q15b", ["gen-mbpp126-rest-x7b", "gen-mbpp126-rest-x7b-s12", "gen-mbpp126-rest-x14b", "gen-mbpp126-rest-xds"]),
         # tried last (second plan of 2026-12-30)
         "refs-pilot": ("pilot-mac-q15b", ["gen-pilot-mac-x7b", "gen-pilot-mac-x14b"]),
-        "refs-mbpp100": ("mbpp100-mac-q15b", ["gen-mbpp100-mac-x7b"])}
+        "refs-mbpp100": ("mbpp100-mac-q15b", ["gen-mbpp100-mac-x7b"]),
+        "refs-makers-he": ("heldout-mac-q15b", ["gen-heldout-mac-xgemma", "gen-heldout-mac-xministral", "gen-heldout-mac-xphi"])}  # for `more_makers`
 CANDIDATES = {HE: ["heldout-mac-q15b"], MB: ["mbpp150-unseen-q15b", "mbpp126-rest-q15b"], HAIKU: ["heldout-haiku-gen"]}
 WHERE = {HE: ["refs-heldout"], MB: ["refs-mbpp150", "refs-mbpp126"], HAIKU: ["refs-heldout"]}
 ROWS = {**PAIRS, ("7B", HAIKU): ["verify-heldout-haiku-gen-x7b"], ("Claude Opus", HAIKU): ["verify-heldout-haiku-gen-xopus"]}
@@ -58,7 +59,7 @@ def _jl(path: Path) -> list[dict]:
 def prepare(results: str, names: list[str] | None = None) -> dict:
     from verifier.analysis.recall_similarity import official
     entry, R, made = {k: v[1] for k, v in official().items()}, Path(results), {}
-    for name, (source, runs) in ((k, v) for k, v in SETS.items() if not names or k in names):
+    for name, (source, runs) in ((k, v) for k, v in SETS.items() if (k in names if names else all((R / r / "log.jsonl").exists() for r in v[1]))):
         d, g = R / name, R / f"gen-examples-{name}"
         d.mkdir(exist_ok=True)
         g.mkdir(exist_ok=True)

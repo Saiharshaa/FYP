@@ -13,6 +13,7 @@ Every model is the writer in one cell of the diagonal and the checker in one, an
 
 W1  held-out HumanEval+, five models with three seeds each: same minus other < 0
 W2  the 276 unused MBPP+ problems, Qwen 7B and DeepSeek: the same (needs DeepSeek's seeds 1 and 2)
+V6  held-out HumanEval+, Gemma, Ministral and Phi-4 with two seeds each: the same (registered on 2026-12-31, `more_makers`)
 
     python -m verifier.analysis.shared_mistakes prepare he       # one corpus with all programs, and each checker's saved references for the sandbox
     scripts/chains/shared_mistakes_chain.sh he                   # runs them on GitHub, no model calls
@@ -35,13 +36,17 @@ SETS = {  # examples on the references: run -> where the examples come from; mod
     "mbpp": {"examples": {"refs-mbpp150": "mbpp150-unseen-q15b", "refs-mbpp126": "mbpp126-rest-q15b"}, "models": {
         "7B": ("own-mbpp276-x7b", ["gen-mbpp150-unseen-x7b", "gen-mbpp150-unseen-x7b-s12", "gen-mbpp126-rest-x7b", "gen-mbpp126-rest-x7b-s12"]),
         "DeepSeek": ("own-mbpp276-xds", ["gen-mbpp150-unseen-xds", "gen-mbpp150-unseen-xds-s12", "gen-mbpp126-rest-xds", "gen-mbpp126-rest-xds-s12"])}},
+    "makers": {"seeds": (0, 1), "examples": {"refs-makers-he": "heldout-mac-q15b"}, "models": {
+        "Gemma": ("own-heldout-xgemma", ["gen-heldout-mac-xgemma"]), "Ministral": ("own-heldout-xministral", ["gen-heldout-mac-xministral"]), "Phi-4": ("own-heldout-xphi", ["gen-heldout-mac-xphi"])}},
 }
-REGISTERED = {"he": "W1", "mbpp": "W2"}
-WEAK = {"he": (["heldout-mac-q15b"], {"7B": ["verify-heldout-mac-x7b"], "DeepSeek": ["verify-heldout-mac-xds"], "Haiku": ["verify-heldout-claude-haiku"], "Sonnet": ["verify-heldout-claude-sonnet"], "Opus": ["verify-heldout-claude"]})}
+REGISTERED = {"he": "W1", "mbpp": "W2", "makers": "V6"}
+seeds_of = lambda key: SETS[key].get("seeds", SEEDS)
+WEAK = {"he": (["heldout-mac-q15b"], {"7B": ["verify-heldout-mac-x7b"], "DeepSeek": ["verify-heldout-mac-xds"], "Haiku": ["verify-heldout-claude-haiku"], "Sonnet": ["verify-heldout-claude-sonnet"], "Opus": ["verify-heldout-claude"]}),
+        "makers": (["heldout-mac-q15b"], {"Gemma": ["verify-heldout-mac-xgemma"], "Ministral": ["verify-heldout-mac-xministral"], "Phi-4": ["verify-heldout-mac-xphi"]})}
 COUNTS = ("wrong, pass the examples", "stopped", "right, pass the examples", "rejected", "programs", "handed over wrong")
 # exploratory, added after W1 was known: of the wrong programs that pass the examples, did the checker's own program for the problem pass the hidden tests?
 REASONS = ("the checker's own program is right", "stopped, its own program is right", "stopped, its own program is wrong too", "missed, its own program is right", "missed, its own program is wrong too")
-LABELS = {"he": [("label-agreement", ("heldout-mac-q15b", "heldout-haiku-gen"))], "mbpp": [("label-agreement", ("mbpp150-unseen-q15b",)), ("label-agreement/mbpp126-rest", ("mbpp126-rest-q15b",))]}
+LABELS = {**{k: [("label-agreement", ("heldout-mac-q15b", "heldout-haiku-gen"))] for k in ("he", "makers")}, "mbpp": [("label-agreement", ("mbpp150-unseen-q15b",)), ("label-agreement/mbpp126-rest", ("mbpp126-rest-q15b",))]}
 
 
 def jl(path: Path) -> list[dict]:
@@ -51,7 +56,7 @@ def jl(path: Path) -> list[dict]:
 def programs(root: Path, key: str) -> dict[tuple[str, str, int], dict]:
     """(problem, writer, seed) -> the program and its grade. All writers must have all seeds of all problems."""
     out = {(r["problem_id"], m, int(r["candidate_id"].removeprefix("own-s"))): r for m, (own, _) in SETS[key]["models"].items() for r in jl(root / own / "corpus.jsonl")}
-    want = {(p, m, s) for p in {k[0] for k in out} for m in SETS[key]["models"] for s in SEEDS}
+    want = {(p, m, s) for p in {k[0] for k in out} for m in SETS[key]["models"] for s in seeds_of(key)}
     if missing := want - out.keys():
         raise ValueError(f"{len(missing)} programs are missing, such as {sorted(missing)[0]}")
     return {k: out[k] for k in sorted(want)}
@@ -76,8 +81,8 @@ def prepare(root: Path, key: str) -> list[str]:
     sources = [root / f"gen-examples-{c}" for c in setup["examples"].values()]
     made.append(write_run(root / f"gen-examples-{corpus}", [r for d in sources for r in jl(d / "log.jsonl")], {**json.loads((sources[0] / "verify_meta.json").read_text()), "corpus_run": corpus}, (sources[0] / "exec_args.txt").read_text().strip(), (sources[0] / "verifier_config.txt").read_text()))
     for m, (_, runs) in setup["models"].items():
-        log = [r for run in runs for r in jl(root / run / "log.jsonl") if r["strategy"] == REF and r["seed"] in SEEDS]
-        if len({(r["problem_id"], r["seed"]) for r in log}) != len(log) or len(log) != len(SEEDS) * len({r["problem_id"] for r in log}):
+        log = [r for run in runs for r in jl(root / run / "log.jsonl") if r["strategy"] == REF and r["seed"] in seeds_of(key)]
+        if len({(r["problem_id"], r["seed"]) for r in log}) != len(log) or len(log) != len(seeds_of(key)) * len({r["problem_id"] for r in log}):
             raise ValueError(f"{m}: {len(log)} references are not one per problem and seed")
         meta = json.loads((root / runs[0] / "verify_meta.json").read_text())
         made.append(write_run(root / f"gen-{corpus}-{m}", log, {**meta, "corpus_run": corpus, "strategies": {REF: meta["strategies"][REF]}, "copied_from": runs}, f"--strategies {REF}", config))
@@ -105,7 +110,7 @@ def meetings(root: Path, key: str, without=lambda program: False) -> tuple[list[
             if without(own[p, writer, s]):
                 continue
             passes = p not in shown or shown[p][f"{writer}-s{s}"]
-            for t in SEEDS:
+            for t in seeds_of(key):
                 if t != s:  # with the same seed, the reference of the same model is the program itself
                     out.append((p, writer, checker, passes, bool(own[p, writer, s]["correct"]), said[p, f"{writer}-s{s}", t] is False and tag[p, checker, t], bool(own[p, checker, t]["correct"])))
     return names, out
@@ -136,7 +141,7 @@ def without_slow(root: Path, key: str) -> dict:
     """The registered comparison without the programs that are too slow (added on 2026-12-31, after a reader had asked what the writers' programs are)."""
     names, rows = meetings(root, key, too_slow)
     _, x = arrange(names, rows, lambda passes, good, no, _: tally(passes, good, no), len(COUNTS))
-    half = len(SEEDS) - 1  # every program meets two references of each checker
+    half = len(seeds_of(key)) - 1  # every program meets the references of each checker with another seed
     _, y = arrange(names, meetings(root, key)[1], lambda passes, good, no, _: tally(passes, good, no), len(COUNTS))
     wrong = lambda z: (z[:, :, 0, 0].sum(axis=0) / half).astype(int).tolist()
     return {"wrong, pass the examples": wrong(x), "of these left out as too slow": [a - b for a, b in zip(wrong(y), wrong(x))], "stopped": balance(cells(x.sum(axis=0))["stopped"], cells(resample(x))["stopped"])}
@@ -228,7 +233,7 @@ def weak_writer(root: Path, key: str) -> dict:
     out = {}
     for m, verify in runs.items():
         per: dict[str, np.ndarray] = {}
-        for t in SEEDS:
+        for t in seeds_of(key):
             for i in load_items(str(root), verify, REF, t):
                 p, c = split(i)
                 ok = p not in on_refs or next(on_refs[p][r] for run in SETS[key]["models"][m][1] if (r := f"{run}-s{t}") in on_refs[p])
@@ -237,7 +242,7 @@ def weak_writer(root: Path, key: str) -> dict:
             raise KeyError(f"{m}: the examples belong to other problems")
         x = np.array(list(per.values()))
         out[m] = {what: {"value": float(v), "ci": span(d)} for (what, v), d in zip(cells(x.sum(axis=0)).items(), cells(resample(x)).values())}
-        out[m]["wrong, pass the examples"] = int(x[:, 0].sum()) // len(SEEDS)
+        out[m]["wrong, pass the examples"] = int(x[:, 0].sum()) // len(seeds_of(key))
     return out
 
 
@@ -262,11 +267,12 @@ def markdown(d: dict, key: str) -> str:
     pc, pts = lambda v: f"{100 * v:.0f}%", lambda v: f"{100 * v['value']:+.1f} [{100 * v['ci'][0]:.1f}, {100 * v['ci'][1]:.1f}]"
     lv = lambda v: f"{100 * v['value']:.1f}% [{100 * v['ci'][0]:.1f}, {100 * v['ci'][1]:.1f}]"
     names, n = d["models"], d["counts"]
-    L = [f"# Who writes, who checks: {'held-out HumanEval+' if key == 'he' else 'unused MBPP+'} ({REGISTERED[key]}: {d[REGISTERED[key]]})", "",
-         f"{d['problems']} problems, {len(names)} models, three programs and three references each, never with the same seed. 95% bootstrap over problems.", "",
+    word = {2: "two", 3: "three"}[len(seeds_of(key))]
+    L = [f"# Who writes, who checks: {'unused MBPP+' if key == 'mbpp' else 'held-out HumanEval+'} ({REGISTERED[key]}: {d[REGISTERED[key]]})", "",
+         f"{d['problems']} problems, {len(names)} models, {word} programs and {word} references each, never with the same seed. 95% bootstrap over problems.", "",
          "## Wrong programs that pass the printed examples: share stopped by the checked reference", "",
          "| writer | such programs, on problems | " + " | ".join(f"checked by {m}" for m in names) + " |", "|" + "---|" * (len(names) + 2)]
-    half = len(SEEDS) - 1  # every program meets two references
+    half = len(seeds_of(key)) - 1  # every program meets the references with another seed
     L += [f"| {m} | {n[COUNTS[0]][i][0] // half}, {d['problems with a wrong program that passes the examples'][i]} | " + " | ".join(("**" if i == j else "") + pc(v) + ("**" if i == j else "") for j, v in enumerate(d["shares"]["stopped"][i])) + " |" for i, m in enumerate(names)]
     if "the 1.5B writes" in d:
         L += [f"| the 1.5B's solutions (for comparison) | {next(iter(d['the 1.5B writes'].values()))[COUNTS[0]]} | " + " | ".join(pc(d["the 1.5B writes"][m]["stopped"]["value"]) for m in names) + " |"]

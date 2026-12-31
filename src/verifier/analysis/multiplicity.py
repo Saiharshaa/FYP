@@ -1,9 +1,9 @@
 """How many of the confirmed predictions survive a correction for the number of tests? (exploratory; logged runs only)
 
-The register holds 55 predictions with a direction. Each was decided by its own 95% interval, without a correction. This script gives every
+The register holds 61 predictions with a direction. Each was decided by its own 95% interval, without a correction. This script gives every
 one a two-sided bootstrap p-value over problems (100,000 resamples, twice the smaller tail) and applies Holm's method to all of them at 5%.
 P2 was a limit on a point estimate and not a test, so it counts as p = 1. O1, O3 and O5 ask for a share of at least 90%, 80% and 80%, and the share
-itself decides. Estimates must match the registered ones. The twenty-seven predictions of 28 to 31 December are left out, and named, until their runs exist.
+itself decides. Estimates must match the registered ones. The thirty-three predictions of 28 to 31 December are left out, and named, until their runs exist.
 
     python -m verifier.analysis.multiplicity --out reports/multiplicity
 """
@@ -33,7 +33,7 @@ Q7 = ["verify-pilot-mac-x7b", "verify-heldout-mac-x7b", "verify-mbpp100-mac-x7b"
 UNSEEN = {n: [f"verify-mbpp150-unseen-{n}", f"verify-mbpp126-rest-{n}"] for n in ("x7b", "x14b", "xds")}
 V14 = "verify-heldout-mac-x14b"
 LABELS = ("reports/mbpp150-unseen/labels.json", "reports/mbpp126-rest/labels.json")
-DIRECTIONAL, MAY_BE_OPEN = 55, {"X3", "X4", "X5", "X6", "X7", "M3", "M4", "K1", "K2", "N1", "N2", "N3", "O3", "O4", "O5", "O6", "O7", "O8", "L5", "L6", "L7", "O9", "O10", "O11", "O12", "W1", "W2"}
+DIRECTIONAL, MAY_BE_OPEN = 61, {"X3", "X4", "X5", "X6", "X7", "M3", "M4", "K1", "K2", "N1", "N2", "N3", "O3", "O4", "O5", "O6", "O7", "O8", "L5", "L6", "L7", "O9", "O10", "O11", "O12", "W1", "W2", "V1", "V2", "V3", "V4", "V5", "V6"}
 AT_LEAST = {"share": 0.9, "share 80": 0.8}  # O1; O3 and O5
 
 
@@ -78,6 +78,8 @@ STATS = {
     "share": lambda s: ratio(s[..., 0], s[..., 1]) - AT_LEAST["share"],
     "share 80": lambda s: ratio(s[..., 0], s[..., 1]) - AT_LEAST["share 80"],
     "same minus other": shared_mistakes.statistic,                                         # (wrong programs that pass the examples, stopped) for every writer and checker
+    "mean mcc": lambda s: np.mean([mcc(s[..., i:i + 4]) - mcc(s[..., i + 4:i + 8]) for i in range(0, s.shape[-1], 8)], axis=0),  # V1, V2, V4, V5: the mean over the models
+    "mean far": lambda s: np.mean([far(s[..., i:i + 4]) - far(s[..., i + 4:i + 8]) for i in range(0, s.shape[-1], 8)], axis=0),  # V3
     "total error": lambda s: sum(k * ratio(s[..., i + 1], s[..., i]) for i, k in ((0, 1), (2, 1), (4, -1), (6, -1))),  # (judged, wrong) for incorrect and correct code: reference, then reading
 }
 
@@ -204,6 +206,10 @@ def tests(results: str) -> dict[str, tuple[int, str, np.ndarray]]:
     def writers(key):
         x = shared_mistakes.counts(Path(results), key)[2]
         return -1, "same minus other", x[..., :2].reshape(len(x), -1)
+
+    def makers(key):
+        from verifier.analysis import more_makers  # here, because it imports this module
+        return more_makers.registered(results, key)
     other_prompt = lambda runs: (1, "mcc", both(L(runs, REF, [0]), L(runs, "direct", [0])))  # reading with CORRECT listed first
     late = {"X3": lambda: (1, "mcc", pair(UNSEEN["xds"], [0])), "X4": lambda: other_prompt(UNSEEN["xds"]), "X5": lambda: other_prompt(UNSEEN["x7b"]), "X6": lambda: other_prompt(UNSEEN["x14b"]), "X7": lambda: other_prompt(V14),
             "M3": lambda: (1, "mcc", pair(V14, [0])), "M4": lambda: (-1, "far", pair(V14, [0])), "K1": lambda: solved("DeepSeek, MBPP+ unused"), "K2": lambda: solved("Qwen 14B, held-out"),
@@ -214,7 +220,8 @@ def tests(results: str) -> dict[str, tuple[int, str, np.ndarray]]:
             "O11": lambda: right_references((openclaw_skill.GEN4, openclaw_skill.AGENT), (openclaw_skill.GEN3, openclaw_skill.SKILL)),
             "O12": lambda: (1, "mcc", both(L(openclaw_skill.RUN4, openclaw_skill.AGENT, openclaw_skill.OWN3), L(openclaw_skill.RUN, openclaw_skill.ASKED, [0]))),
             "L5": lambda: pipeline("L5"), "L6": lambda: pipeline("L6"), "L7": lambda: pipeline("L7"),
-            "O9": agents, "O10": handed_over, "W1": lambda: writers("he"), "W2": lambda: writers("mbpp")}
+            "O9": agents, "O10": handed_over, "W1": lambda: writers("he"), "W2": lambda: writers("mbpp"),
+            **{k: (lambda k=k: makers(k)) for k in ("V1", "V2", "V3", "V4", "V5")}, "V6": lambda: writers("makers")}
     for k, make in late.items():
         try:
             T[k] = make()

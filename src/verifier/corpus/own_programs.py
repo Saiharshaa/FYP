@@ -21,6 +21,7 @@ UNUSED = lambda v, *suffixes: [f"gen-{p}-{v}{s}" for p in ("mbpp150-unseen", "mb
 RUNS = {  # new run: (its configuration, the runs that hold the references)
     "own-heldout-x7b": (HE, ["gen-heldout-mac-x7b"]), "own-heldout-xds": (HE, ["gen-heldout-mac-xds"]), "own-heldout-x14b": (HE, ["gen-heldout-mac-x14b"]),
     "own-heldout-haiku": (HE, ["gen-heldout-claude-haiku"]), "own-heldout-sonnet": (HE, ["gen-heldout-claude-sonnet"]), "own-heldout-opus": (HE, ["gen-heldout-claude"]),
+    **{f"own-heldout-{x}": (HE, [f"gen-heldout-mac-{x}"]) for x in ("xgemma", "xministral", "xphi")},
     "own-pilot-x14b": ("configs/pilot_local.toml", ["gen-pilot-mac-x14b"]),
     "own-mbpp100-x7b": (FIRST, ["gen-mbpp100-mac-x7b"]), "own-mbpp100-opus": (FIRST, ["gen-mbpp100-claude"]),
     "own-mbpp276-x7b": (REST, UNUSED("x7b", "", "-s12")), "own-mbpp276-x14b": (REST, UNUSED("x14b", "")), "own-mbpp276-xds": (REST, UNUSED("xds", "")),
