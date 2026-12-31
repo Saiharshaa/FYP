@@ -3539,3 +3539,20 @@ The 7B alone: 0.53 by reading, 0.76 with its plain reference.
 - **MBPP+ is different.** Its statements always have one example, and that one catches 68% of the incorrect code, against 51% for one example here. There the 7B's reference adds nothing (0.00 [-0.06, 0.06]). So it is not only the number that counts but also what an example shows.
 - The same with the first k examples of each statement instead of any k: the same picture (0.63, 0.71, 0.73, 0.75).
 - Checked with a second calculation that draws the examples at random and shares no code with the first: 0.60, 0.70, 0.73, 0.75 and 0.81, 0.82, 0.83, 0.84.
+
+## 2026-12-31 (04:07): AMENDMENT to O9 and O10, before any answer of a writer exists in the long run: a program has to run as it stands
+
+**What was found.** While I planned a worked example, I looked through the rehearsal's saved checks again. The check of the printed examples (harness 2, built for the verifiers' self-written tests) runs the problem's import lines before the program. The benchmark's hidden tests and the comparison with a reference do not. So a program that forgot an import line fails the hidden tests and every reference, but it passes the examples. Of the 7B's five wrong first answers that passed the examples in the rehearsal, three were of this kind (HumanEval/0, /3 and /17: `List` is used and never imported).
+
+**Where it matters.** Checked by parsing, without running anything:
+
+- In the data behind the report it hardly occurs: of the 752 wrong programs that pass the examples, over all six candidate sets, 2 lack such an import (`math`, one on the held-out problems and one on MBPP+). In W1's programs there is none. No reported number depends on it.
+- In the agents' long run it would matter. 19 of the 123 problems have an import line, and in the rehearsal the 7B left it out in four of five such cases, DeepSeek in one of five. Dozens of the 7B's programs would then count as "wrong, but pass the examples", and any check that runs them stops them, whoever wrote the reference. That would blur the difference that O9 measures, and it would make O10 look larger than it is, because a second agent would get the credit for an error that running the examples on the program itself shows at once.
+
+**The amendment.** In step 1 a program must also pass the examples as it stands, without the problem's import lines. For that the same examples are run on the same answers once more with the first version of that check (harness 1), which adds no imports. O9 and O10 are decided with this step 1. Measure, direction, interval, agents, prompts, seeds and references stay as registered. The run itself does not change either: every wrong answer is asked again anyway, because the perfect check needs it, so the answers that the amended rule needs exist.
+
+**What is reported.** Both: the result with the amended step 1, which decides, and next to it the result as first registered at 01:41, with the number of programs that differ.
+
+**State of the run at this moment.** The queue is at DeepSeek's references (seed 7). No writer has been asked in the long run: no folder `team-*-he-*` exists and no branch of one is on GitHub. What is known are the rehearsal's first answers on 40 other problems.
+
+**Expected.** Unchanged: about -15 points for O9 and -2.6 for O10. Those figures came from saved programs in which no import was missing, so they fit the amended rule better than the first one.
