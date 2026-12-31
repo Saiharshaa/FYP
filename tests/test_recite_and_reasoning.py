@@ -53,3 +53,23 @@ def test_reasoning_against_the_others(tmp_path):
     assert r["reference minus reasoning"]["diff"] == 0 and r["reasoning minus reading, INCORRECT first"]["diff"] == 1
     assert r["rates"]["examples"]["far"] == 0.5 and r["rates"]["examples, then reading, INCORRECT first"]["far"] == 0.5
     assert "**reference minus reasoning**" in ro.to_markdown(r)
+
+
+@pytest.mark.parametrize("block, changed", [
+    ('def f(x):\n    """now with a text"""\n    return x  # same program', False),  # only the docstring and a comment differ
+    ("def f(x):\n    return x + 1", True),
+    ("def g(x):\n    return x + 1", False),  # another function, not a version of this one
+    ("f(3)  # returns 3", False),
+    ("def f(x:\n    return", False),  # cannot be parsed
+])
+def test_changed_version(block, changed):
+    assert ro.changed_version(f"Let me look.\n```python\n{block}\n```\nVERDICT: CORRECT", CODE) is changed
+    assert ro.changed_version(block, CODE) is False  # only code blocks count
+
+
+def test_answers_with_a_changed_version_by_what_reasoning_changed(tmp_path):
+    fixed = "Here it is repaired:\n```python\ndef f(x):\n    return x + 1\n```\n"
+    r = ro.analyse(str(fake(tmp_path, {"g": fixed + "VERDICT: INCORRECT", "b": "VERDICT: INCORRECT"})))["changed versions"]
+    assert r["correct code, rejected only by reasoning"] == {"answers": 6, "problems": 6, "with a changed version": 6}
+    assert r["incorrect code, rejected by reasoning"] == {"answers": 6, "problems": 6, "with a changed version": 0}
+    assert r["incorrect code, accepted only by reasoning"]["answers"] == 0  # reading accepted it too

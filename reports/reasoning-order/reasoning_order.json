@@ -1,0 +1,228 @@
+{
+  "as stated": {
+    "problems": 123,
+    "answers": 1230,
+    "without a verdict": 39,
+    "output tokens": 317.0869918699187,
+    "seconds": 33.259007483739836,
+    "changed versions": {
+      "incorrect code, accepted only by reasoning": {
+        "answers": 94,
+        "problems": 43,
+        "with a changed version": 46
+      },
+      "incorrect code, rejected by reasoning": {
+        "answers": 218,
+        "problems": 64,
+        "with a changed version": 34
+      },
+      "correct code, rejected only by reasoning": {
+        "answers": 112,
+        "problems": 43,
+        "with a changed version": 16
+      },
+      "correct code, accepted by reasoning": {
+        "answers": 592,
+        "problems": 95,
+        "with a changed version": 33
+      }
+    },
+    "rates": {
+      "reasoning, INCORRECT first": {
+        "far": 0.5173116089613035,
+        "frr": 0.19891745602165087,
+        "mcc": 0.2999024976943206
+      },
+      "reference": {
+        "far": 0.164969450101833,
+        "frr": 0.07848443843031123,
+        "mcc": 0.7631289978444376
+      },
+      "reading, INCORRECT first": {
+        "far": 0.4745417515274949,
+        "frr": 0.05953991880920163,
+        "mcc": 0.5301457717800315
+      },
+      "reading, CORRECT first": {
+        "far": 0.7393075356415478,
+        "frr": 0.005412719891745603,
+        "mcc": 0.4039161201529752
+      },
+      "examples": {
+        "far": 0.27494908350305497,
+        "frr": 0.018944519621109608,
+        "mcc": 0.7540202744648704
+      },
+      "examples, then reasoning": {
+        "far": 0.15682281059063136,
+        "frr": 0.20974289580514208,
+        "mcc": 0.6221680058393713
+      },
+      "examples, then reading, INCORRECT first": {
+        "far": 0.17718940936863545,
+        "frr": 0.07713125845737483,
+        "mcc": 0.7543995812780685
+      },
+      "examples, then reading, CORRECT first": {
+        "far": 0.2505091649694501,
+        "frr": 0.02435723951285521,
+        "mcc": 0.7652725155734514
+      }
+    },
+    "reference minus reasoning": {
+      "diff": 0.46322650015011696,
+      "ci": [
+        0.3362482949014255,
+        0.5871506535479281
+      ]
+    },
+    "reasoning minus reading, INCORRECT first": {
+      "diff": -0.23024327408571094,
+      "ci": [
+        -0.33361910375194054,
+        -0.1269423019424168
+      ]
+    },
+    "reasoning minus reading, CORRECT first": {
+      "diff": -0.10401362245865459,
+      "ci": [
+        -0.2080775415488499,
+        -0.0045865925348882765
+      ]
+    },
+    "examples, then reasoning, minus examples": {
+      "diff": -0.13185226862549915,
+      "ci": [
+        -0.20614826761762073,
+        -0.05711106547051839
+      ]
+    },
+    "examples, then reasoning, minus examples, then reading, INCORRECT first": {
+      "diff": -0.13223157543869724,
+      "ci": [
+        -0.2071522629365471,
+        -0.0563342576609585
+      ]
+    },
+    "examples, then reasoning, minus examples, then reading, CORRECT first": {
+      "diff": -0.14310450973408018,
+      "ci": [
+        -0.2184709873985885,
+        -0.06753355024611131
+      ]
+    }
+  },
+  "without wrong examples": {
+    "problems": 123,
+    "answers": 1230,
+    "without a verdict": 39,
+    "output tokens": 317.0869918699187,
+    "seconds": 33.259007483739836,
+    "changed versions": {
+      "incorrect code, accepted only by reasoning": {
+        "answers": 94,
+        "problems": 43,
+        "with a changed version": 46
+      },
+      "incorrect code, rejected by reasoning": {
+        "answers": 218,
+        "problems": 64,
+        "with a changed version": 34
+      },
+      "correct code, rejected only by reasoning": {
+        "answers": 112,
+        "problems": 43,
+        "with a changed version": 16
+      },
+      "correct code, accepted by reasoning": {
+        "answers": 592,
+        "problems": 95,
+        "with a changed version": 33
+      }
+    },
+    "rates": {
+      "reasoning, INCORRECT first": {
+        "far": 0.5173116089613035,
+        "frr": 0.19891745602165087,
+        "mcc": 0.2999024976943206
+      },
+      "reference": {
+        "far": 0.164969450101833,
+        "frr": 0.07848443843031123,
+        "mcc": 0.7631289978444376
+      },
+      "reading, INCORRECT first": {
+        "far": 0.4745417515274949,
+        "frr": 0.05953991880920163,
+        "mcc": 0.5301457717800315
+      },
+      "reading, CORRECT first": {
+        "far": 0.7393075356415478,
+        "frr": 0.005412719891745603,
+        "mcc": 0.4039161201529752
+      },
+      "examples": {
+        "far": 0.2769857433808554,
+        "frr": 0.005412719891745603,
+        "mcc": 0.7730187418732616
+      },
+      "examples, then reasoning": {
+        "far": 0.15885947046843177,
+        "frr": 0.2029769959404601,
+        "mcc": 0.627303679115239
+      },
+      "examples, then reading, INCORRECT first": {
+        "far": 0.17922606924643583,
+        "frr": 0.06359945872801083,
+        "mcc": 0.7698486817023232
+      },
+      "examples, then reading, CORRECT first": {
+        "far": 0.2525458248472505,
+        "frr": 0.010825439783491205,
+        "mcc": 0.7836333859237113
+      }
+    },
+    "reference minus reasoning": {
+      "diff": 0.46322650015011696,
+      "ci": [
+        0.3362482949014255,
+        0.5871506535479281
+      ]
+    },
+    "reasoning minus reading, INCORRECT first": {
+      "diff": -0.23024327408571094,
+      "ci": [
+        -0.33361910375194054,
+        -0.1269423019424168
+      ]
+    },
+    "reasoning minus reading, CORRECT first": {
+      "diff": -0.10401362245865459,
+      "ci": [
+        -0.2080775415488499,
+        -0.0045865925348882765
+      ]
+    },
+    "examples, then reasoning, minus examples": {
+      "diff": -0.1457150627580226,
+      "ci": [
+        -0.22066678470093043,
+        -0.07286027046733656
+      ]
+    },
+    "examples, then reasoning, minus examples, then reading, INCORRECT first": {
+      "diff": -0.14254500258708425,
+      "ci": [
+        -0.21900084121930508,
+        -0.06540600524919926
+      ]
+    },
+    "examples, then reasoning, minus examples, then reading, CORRECT first": {
+      "diff": -0.15632970680847236,
+      "ci": [
+        -0.23172612207149457,
+        -0.07999535735907023
+      ]
+    }
+  }
+}

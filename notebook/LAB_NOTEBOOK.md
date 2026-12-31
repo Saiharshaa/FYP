@@ -3838,3 +3838,31 @@ The same strategies as agents of their own run this evening, after the reasoning
 **Tried with made-up answers only.** The row for the first AI rater, which the new code computes again from the raw logs, gives the numbers of the report.
 
 (The final report's results chapter was regrouped today. Section numbers in older entries follow the old order.)
+
+## 2026-12-31 (17:31): RESULT (exploratory): reasoning first makes the 7B a worse verifier
+
+Plan B of 30 December (15:39): the reasoning prompt with INCORRECT listed first, 123 held-out problems, 7B, seed 0. 1,230 answers in 2 h 50 min ([results](../reports/reasoning-order/reasoning_order.md)).
+
+| check | incorrect accepted | correct rejected | MCC |
+|---|---|---|---|
+| reasoning, INCORRECT first | 51.7% | 19.9% | 0.30 |
+| reading, INCORRECT first | 47.5% | 6.0% | 0.53 |
+| reading, CORRECT first | 73.9% | 0.5% | 0.40 |
+| reference | 16.5% | 7.8% | 0.76 |
+| examples | 27.5% | 1.9% | 0.75 |
+| examples, then reasoning | 15.7% | 21.0% | 0.62 |
+
+- **Main number:** reference minus reasoning +0.46 [0.34, 0.59].
+- Reasoning minus reading, INCORRECT first: −0.23 [−0.33, −0.13]. After the examples, reasoning made them worse: −0.13 [−0.21, −0.06].
+- Expected was an MCC of about 0.4, below reading. It is lower than expected, and on the same side.
+- 39 answers gave no verdict (13 of them were cut off at 768 tokens). Without them the MCC is 0.31, so they don't explain the loss.
+- A second count from the raw log, with another script, gives the same numbers.
+
+**What goes wrong (looked at after the result was known).** Reasoning changed 328 of the 1,230 verdicts, 226 of them for the worse.
+
+- It rejected 112 correct programs that reading had accepted. I read 30 of these answers, one per problem: 20 name an error that the program doesn't have, 9 ask for something that the statement doesn't, 1 gives no reason ([the thirty](../reports/reasoning-order/thirty_rejections.md)). I expected the second kind to be the main one after the first seven, and it is not.
+- It accepted 94 incorrect programs that reading had rejected. In 46 of these answers (49%) the 7B had first written the program down in a changed version, against 34 of 218 (16%) where it rejected incorrect code. So its verdict may be about its own version. The programs were only parsed, not run, so I don't know how many of the versions are right.
+
+**What it means.** The open question "would step-by-step reasoning have been the fairer baseline?" is answered for the 7B on these problems: no. Reading with INCORRECT first stays the stronger baseline, and it costs 7 tokens instead of 317. Reasoning was tried with each order on one set only (CORRECT first on the pilot, INCORRECT first here).
+
+**Changed in the report:** 5.1.1, 6.5, Chapter 7 and Appendix B.4.
