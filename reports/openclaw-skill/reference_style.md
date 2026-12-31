@@ -13,6 +13,7 @@ Statements in the body of `reference`. Right: the official solution agrees with 
 | 7B, OpenClaw after the skill is loaded, plain steps asked for, pilot | 118 | 6 | 8% [1, 16] of 118 | 67% [0, 100] of 9 | 75% [63, 86] of 109 | 75% [63, 85] of 118 |
 | 7B, OpenClaw agent with AGENTS.md, pilot | 93 | 6 | 23% [10, 36] of 93 | 86% [62, 100] of 21 | 85% [72, 95] of 72 | 85% [75, 94] of 93 |
 | 7B, OpenClaw agent with AGENTS.md, pilot, first run | 86 | 5.5 | 23% [10, 38] of 86 | 85% [62, 100] of 20 | 83% [70, 95] of 66 | 84% [73, 93] of 86 |
+| 7B, OpenClaw agent with AGENTS.md, pilot, the task's function name accepted | 117 | 6 | 21% [9, 34] of 117 | 88% [67, 100] of 25 | 84% [73, 92] of 92 | 85% [76, 92] of 117 |
 
 The same problem and seed: 7B, harness, held-out, then 7B, OpenClaw skill, held-out (seeds 0 and 2).
 
@@ -30,6 +31,9 @@ Right references out of all turns, an unusable reply counted as not right.
 | 7B, OpenClaw agent with AGENTS.md, pilot | 7B, OpenClaw after the skill is loaded, pilot | 66% | 62% | +3 points [-10, 17] |
 | 7B, OpenClaw agent with AGENTS.md, pilot, first run | 7B, OpenClaw after the skill is loaded, pilot | 60% | 62% | -2 points [-17, 12] |
 | 7B, OpenClaw agent with AGENTS.md, pilot | 7B, harness, pilot | 66% | 80% | -14 points [-22, -7] |
+| 7B, OpenClaw agent with AGENTS.md, pilot, the task's function name accepted | 7B, OpenClaw after the skill is loaded, pilot | 82% | 62% | +20 points [5, 35] |
+| 7B, OpenClaw agent with AGENTS.md, pilot, the task's function name accepted | 7B, OpenClaw after the skill is loaded, plain steps asked for, pilot | 82% | 73% | +9 points [-2, 21] |
+| 7B, OpenClaw agent with AGENTS.md, pilot, the task's function name accepted | 7B, harness, pilot | 82% | 80% | +3 points [-5, 10] |
 | 7B, OpenClaw after the skill is loaded, plain steps asked for, pilot | 7B, OpenClaw after the skill is loaded, pilot | 73% | 62% | +11 points [1, 22] |
 | 7B, OpenClaw after the skill is loaded, plain steps asked for, pilot | 7B, harness, pilot | 73% | 80% | -7 points [-17, 3] |
 | 7B, OpenClaw after the skill is loaded, pilot | 7B, harness, pilot | 62% | 80% | -18 points [-30, -5] |

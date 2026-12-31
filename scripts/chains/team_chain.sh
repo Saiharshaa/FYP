@@ -18,10 +18,12 @@ say() { echo "[$(date '+%m-%d %H:%M:%S')] $*"; }
 . scripts/chains/lib_push.sh
 . scripts/chains/lib_sleep.sh
 there() { git ls-remote --exit-code origin "refs/heads/$1" >/dev/null; }
+# DeepSeek often fills its reply with long lists of inputs. With ngram-simple the server guesses text that repeats, and the model confirms or replaces every
+# word of the guess, so it still writes each word itself (notebook, 2026-12-31).
 serve() {  # serve MODEL, with as many turns at once as slots_chain.sh found best (DeepSeek at most two: a turn's context takes five times as much memory)
   case $1 in
-    x7b) export FILE=qwen2.5-coder-7b-instruct-q4_k_m.gguf ALIAS=qwen2.5-coder-7b-instruct-q4km SLOTS=$(cat results/slots/x7b 2>/dev/null || echo 4); CTX=$((SLOTS * 8192)) JOBS=$SLOTS ;;
-    xds) export FILE=DeepSeek-Coder-V2-Lite-Instruct-Q4_K_M.gguf ALIAS=deepseek-coder-v2-lite-instruct-q4km SLOTS=$(cat results/slots/xds 2>/dev/null || echo 1); CTX=$((SLOTS * 7168)) JOBS=$((SLOTS + 1)) ;;
+    x7b) unset LLAMA_ARG_SPEC_TYPE; export FILE=qwen2.5-coder-7b-instruct-q4_k_m.gguf ALIAS=qwen2.5-coder-7b-instruct-q4km SLOTS=$(cat results/slots/x7b 2>/dev/null || echo 4); CTX=$((SLOTS * 8192)) JOBS=$SLOTS ;;
+    xds) export LLAMA_ARG_SPEC_TYPE=ngram-simple FILE=DeepSeek-Coder-V2-Lite-Instruct-Q4_K_M.gguf ALIAS=deepseek-coder-v2-lite-instruct-q4km SLOTS=$(cat results/slots/xds 2>/dev/null || echo 1); CTX=$((SLOTS * 7168)) JOBS=$((SLOTS + 1)) ;;
   esac
   export SLOTS CTX
   if ! curl -fs http://127.0.0.1:8080/v1/models 2>/dev/null | grep -q "\"$ALIAS\""; then

@@ -68,6 +68,7 @@ All predictions and results are dated in `notebook/LAB_NOTEBOOK.md`. The numbers
 | `run_strategies.py`, `workspace-strategies/`, `workspace-agent-*/` | all strategies behind one command |
 | `run_team.py`, `openclaw-team.json5`, `openclaw-team-checker.json5`, `workspace-coder/` | the two agents |
 | `packaging_probe.py` | the same request with one thing changed at a time |
+| `accept_name.py` | the agent's saved replies with the function's name corrected (exploratory) |
 | `lost_turns.py` | asks turns again that were broken off because the Mac slept |
 
 The skill text, settings and adapters of a registered run stay as they were when it was registered. A change becomes a new version.

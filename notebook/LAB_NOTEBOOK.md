@@ -3312,3 +3312,32 @@ By the entry of 30 December, 19:06, the verifier of the two agents' run is the v
 **What it means for O9.** Each model is once the checker of its own programs and once of the other's. So a difference between the two checkers, also one that comes from the adapter, cancels out in the main number.
 
 **The packaged strategies** (entry of 00:01): the skill did better in the pilot check, so the skills run first and the agents of their own second.
+
+## 2026-12-31 (00:51): CHANGE of the set-up during the rehearsal: DeepSeek's server guesses repeated text ahead
+
+**The measurement of 00:15** gave 41 tokens per second with four turns of the 7B at once, 58 with six and 87 with eight, so all OpenClaw runs of the 7B use eight. For two turns of DeepSeek there was not enough memory. The script had a fault: it wrote its log line into the file with the number, so the test of the packaged strategies that follows it stopped at once. The number was right. The file and the script are corrected, and the test runs again before the rehearsal goes on.
+
+**What was slow.** DeepSeek is asked with up to 3,072 tokens and often fills them with a long list of inputs. In the harness's saved replies with that limit the mean is 1,155 tokens. At 28 to 31 tokens per second its 369 references for the agents' run would take more than four hours.
+
+**What was tried,** on four of OpenClaw's own requests (one round each, so these are rough numbers): one turn at a time 30 tokens per second; two at once with the context stored in 8 bits instead of 16, 39; one at a time with n-gram guessing, 38, and 65 for a reply that repeats itself; both together 34.
+
+**The change.** `team_chain.sh` starts DeepSeek with llama.cpp's `ngram-simple`. If the last twelve tokens have occurred before, the server guesses that the text goes on as it did then, and the model computes all guessed words in one step. A guess stays only if it is the word that the model draws itself, so the model's distribution does not change. The texts are not word for word those of a run without guessing, because the numbers are rounded differently when several words are computed together. The choice was made by speed alone.
+
+**What it touches.** The rehearsal was stopped at 00:44 after nine of DeepSeek's 40 references and goes on with the new setting. The nine stay. The agents' run (O9) will use the setting from the start, for DeepSeek as writer and as checker. No other run of DeepSeek and none of the 7B's uses it.
+
+## 2026-12-31 (00:53): RESULT (exploratory): the agent of its own fails only because of a name
+
+**Question.** In the pilot check K lost 24 of 120 turns because the 7B gave its reference the name from the task. What are its references worth if that name is accepted?
+
+**What was done.** In these 24 replies the task's name was replaced by `reference` (`openclaw/accept_name.py`), nothing else, and the copy went through the sandbox. No model was asked. The decision of 00:25 stays: by its rule the third version is H, and K did not pass.
+
+| pilot problems, 120 turns each | right references out of all turns | MCC | MCC minus the harness |
+|---|---|---|---|
+| K, an agent of its own | 66% | 0.47 | -0.18 [-0.30, -0.04] |
+| K, the task's name accepted | 82% | 0.61 | -0.04 [-0.16, 0.09] |
+| H, the skill's third version | 73% | 0.53 | -0.11 [-0.28, 0.06] |
+| harness | 80% | 0.64 | |
+
+Against A, the loaded skill as it is, K with the name accepted has 20 points more right references [5, 35], and against the harness 3 more [-5, 10].
+
+**What it means.** On these problems nothing else is lost in OpenClaw when the instructions stand in the agent's own `AGENTS.md`. For a small model an agent of its own looks like the better package than a skill. This was found by looking at K's failures and on the 40 pilot problems only, so it is a lead and not a confirmed result.

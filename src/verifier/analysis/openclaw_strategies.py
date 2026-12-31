@@ -24,6 +24,8 @@ STRATEGIES = {"reading": ("direct-swapped", "direct-swapped-openclaw-{}", [0, 1,
               "reasoning": ("reason", "reason-openclaw-{}", [0]), "self-written tests": ("selftest-v2", "selftest-openclaw-{}", [0, 1, 2])}
 REFERENCE = {"skill": ("gen-pilot-mac-x7b-openclaw-steps", "diffref-openclaw-skill"), "agent": ("gen-pilot-mac-x7b-openclaw-agent-awake", "diffref-openclaw-agent")}
 WAYS = {"skill": "a skill that the agent loads", "agent": "an agent of its own"}
+LENIENT = "agent, the task's function name accepted"  # openclaw/accept_name.py: 24 of the agent's 120 references had that name and not `reference`
+REFERENCE[LENIENT] = ("gen-pilot-mac-x7b-openclaw-agent-renamed", "diffref-openclaw-agent")
 
 
 def references(results: str, run: str, strategy: str) -> list:
@@ -47,7 +49,7 @@ def vote(items: list) -> list:
 
 def build(results: str = "results") -> dict:
     out = {}
-    for way in WAYS:
+    for way in REFERENCE:
         run, out[way] = RUN.format(way), {}
         for name, (harness, ours, seeds) in STRATEGIES.items() if (Path(results) / run / "log.jsonl").exists() else ():
             try:
@@ -68,7 +70,7 @@ def build(results: str = "results") -> dict:
 def markdown(d: dict) -> str:
     L = ["# The harness's strategies in OpenClaw (exploratory)", "", "Qwen2.5-Coder 7B, 40 pilot problems, 400 candidates. OpenClaw / harness, same candidates and seeds. The reference as a skill is the third version, asked with a recorded request (`../openclaw-skill/reference_style.md`).", ""]
     for way, table in d.items():
-        L += [f"## As {WAYS[way]}", "", "| strategy | seeds | no verdict | MCC | FAR | FRR | MCC difference [95% CI] |", "|---|---|---|---|---|---|---|"]
+        L += [f"## As {WAYS.get(way, 'an ' + way)}", "", "| strategy | seeds | no verdict | MCC | FAR | FRR | MCC difference [95% CI] |", "|---|---|---|---|---|---|---|"]
         L += [f"| {k} | {len(v['seeds'])} | {v['no verdict']:.1%} | " + " | ".join(f"{v[m]['reference']:.2f} / {v[m]['reading']:.2f}" for m in ("mcc", "far", "frr"))
               + f" | {v['mcc']['diff']:+.2f} [{v['mcc']['ci'][0]:.2f}, {v['mcc']['ci'][1]:.2f}] |" for k, v in table.items()] + [""]
     return "\n".join(L)
