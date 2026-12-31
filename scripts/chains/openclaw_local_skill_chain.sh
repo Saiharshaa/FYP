@@ -38,3 +38,4 @@ if [ ! -s "results/$G/exec_records.jsonl" ]; then
 fi
 $PY -m verifier.harness.exec_verify merge --run-id "$G" --into "$V"
 say "OPENCLAW LOCAL SKILL ALL DONE"
+bash scripts/chains/openclaw_agent_chain.sh  # O11 and O12 use the turns without the skill from above, so this run follows directly

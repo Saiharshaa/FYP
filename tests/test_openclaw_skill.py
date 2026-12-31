@@ -89,6 +89,34 @@ def test_the_third_version_is_compared_with_the_second_one(results):
     assert (x["a"], x["b"], x["diff"], x["turns"]) == (1, 0.5, 0.5, [12, 12]) and d["third version"]["O7"] == ("confirmed" if x["ci"][0] > 0 else "not confirmed") and "O7 (" in oc.markdown(d)
 
 
+def test_the_agent_of_its_own_is_compared_with_the_third_version(results):
+    def always_right(x):  # as an agent, with a right reference in every turn
+        return {**x, **({"strategy": oc.AGENT} if x.get("strategy") == oc.SKILL else {}), **({"canonical_accepted": True} if "canonical_accepted" in x else {})}
+    later(results, oc.GEN3, oc.RUN3, 6)
+    later(results, oc.GEN4, oc.RUN4, 9, always_right)
+    (results / oc.GEN4 / "turns.jsonl").unlink()  # nothing is loaded, so nobody asks which tools were called
+    replies = [json.loads(x) for x in (results / oc.GEN4 / "log.jsonl").read_text().splitlines()]
+    write(results / oc.AS_WRITTEN / "log.jsonl", [{**x, "response": "def f(x): ..." if x["problem_id"] == "HumanEval/0" else x["response"]} for x in replies])
+    d = oc.build(str(results)); own, x, y = d["agent of its own"], d["agent of its own"]["right references per turn"], d["agent of its own"]["right references per turn, the task's name not accepted"]
+    assert own["turns"] == {"turns": 12, "usable": 12, "right": 12, "name of the task": 3} and own["turns, the task's name not accepted"] == {"turns": 12, "usable": 9, "right": 9}
+    assert (x["a"], x["b"], x["turns"]) == (1, 0.5, [12, 12]) and (y["a"], y["b"]) == (0.75, 0.5) and own["O11"] == ("confirmed" if x["ci"][0] > 0 else "not confirmed")
+    assert own["O12"] == d["O4"] and own["skill_vs_asked"] == d["skill_vs_asked"] and own["skill_vs_harness_reference"]["mcc"]["diff"] == 0 and list(own["by_seed"]) == oc.OWN3
+    text = oc.markdown(d)
+    assert "O11 (" in text and "3 had the function name of the task. If that name is not accepted: 9 usable, 9 right" in text and "| agent, against the 7B asked for a verdict in OpenClaw |" in text and "| 11 | 4 of 4 | 4 |" in text
+    rows = [json.loads(x) for x in (results / oc.RUN / "log.jsonl").read_text().splitlines()]
+    write(results / oc.RUN / "log.jsonl", [r for r in rows if r["strategy"] == oc.SKILL])  # the 7B has not been asked for a verdict yet
+    d = oc.build(str(results))
+    assert d["agent of its own"]["O12"] == "open" and d["agent of its own"]["O11"] == own["O11"] and "O12 (open)" in oc.markdown(d)
+
+
+def test_only_the_function_name_of_the_task_is_changed_and_only_where_there_is_no_reference():
+    from accept_name import accept
+    wrong = "```python\ndef mean(xs):\n    return sum(xs) / len(xs)\n\ndef gen_inputs():\n    return [([1, 2],)]  # meaning: mean of two\n```"
+    assert accept(wrong, "mean") == wrong.replace("def mean(", "def reference(").replace("mean of two", "reference of two")
+    both = wrong + "\ndef reference(xs):\n    return mean(xs)"
+    assert accept(both, "mean") == both and accept(wrong, "median") == wrong and accept("no code", "mean") == "no code"
+
+
 def test_the_runner_asks_each_problem_or_each_candidate_once_per_seed():
     from run_local_skill import record, turns
     rows = [{"problem_id": p, "candidate_id": c, "solution": "return x"} for p in ("a", "b") for c in ("1", "2")]

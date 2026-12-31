@@ -15,6 +15,10 @@ O7 and O8 are about the third version, in which one more sentence of the skill a
 O7: a turn gives a right reference more often than a turn of the second version (every turn counts, an unusable reply is not right).
 O8: as O4 and O6, a higher MCC than the 7B asked for a verdict in OpenClaw (seed 0).
 
+O11 and O12 are about another package, an agent of its own (openclaw/run_agent.py), with the new seeds 9-11. Its instructions stand in AGENTS.md, so nothing
+has to be loaded. A reference that has the function name of the task instead of `reference` is accepted (openclaw/accept_name.py).
+O11: a turn gives a right reference more often than a turn of the third version (every turn counts). O12: as O4, O6 and O8.
+
     python -m verifier.analysis.openclaw_skill --out reports/openclaw-skill
 """
 from __future__ import annotations
@@ -31,6 +35,8 @@ GEN, RUN, HARNESS = "gen-heldout-mac-x7b-openclaw-skill", "verify-heldout-mac-x7
 SKILL, ASKED, S3 = "diffref-openclaw-skill", "direct-openclaw", [0, 1, 2]
 GEN2, RUN2, NEW3 = "gen-heldout-mac-x7b-openclaw-skill2", "verify-heldout-mac-x7b-openclaw2", [3, 4, 5]
 GEN3, RUN3, LAST3 = "gen-heldout-mac-x7b-openclaw-steps", "verify-heldout-mac-x7b-openclaw3", [6, 7, 8]
+AGENT, GEN4, RUN4, OWN3 = "diffref-openclaw-agent", "gen-heldout-mac-x7b-openclaw-agent-renamed", "verify-heldout-mac-x7b-openclaw4", [9, 10, 11]
+AS_WRITTEN = "gen-heldout-mac-x7b-openclaw-agent"  # the same replies before accept_name.py
 
 
 def lines(path: Path) -> list[dict]:
@@ -76,6 +82,25 @@ def one_version(results: str, gen: str, run: str, seeds: list[int], strict: bool
             "skill_vs_harness_reference": slim(paired(skill, get(HARNESS, "diffref-v2", S3))), "by_seed": by_seed}
 
 
+def own_agent(results: str) -> dict:
+    """The agent of its own: right references per turn against the third version's (O11) and its verdicts against the 7B asked for one in OpenClaw (O12)."""
+    get = lambda r, s, k: load_items(results, r, s, k)
+    replies = lambda gen: {(r["problem_id"], r["seed"]): r["response"] for r in lines(Path(results) / gen / "log.jsonl")}
+    now, before, x = replies(GEN4), replies(AS_WRITTEN), rows(results, GEN4, AGENT, every=True)
+    renamed = {k for k in now if now[k] != before[k]}
+    strict = [{**r, "right": None if (r["problem"], r["seed"]) in renamed else r["right"]} for r in x]  # the instructions forbid the task's name
+    count = lambda y: {"turns": len(y), "usable": sum(r["right"] is not None for r in y), "right": sum(r["right"] is True for r in y)}
+    mine, asked, third = get(RUN4, AGENT, OWN3), without_skill(results), rows(results, GEN3, SKILL, every=True)
+    out = {"turns": {**count(x), "name of the task": len(renamed)}, "by_seed": {k: {"turns": count([r for r in x if r["seed"] == k])} for k in OWN3}, "turns, the task's name not accepted": count(strict),
+           "right references per turn": difference(x, third), "right references per turn, the task's name not accepted": difference(strict, third),
+           "skill_vs_harness_reading": slim(paired(mine, get(HARNESS, "direct-swapped", S3))), "skill_vs_harness_reference": slim(paired(mine, get(HARNESS, "diffref-v2", S3)))}
+    if asked:
+        out["skill_vs_asked"] = slim(paired(mine, asked))
+    say = lambda ok: "confirmed" if ok else "not confirmed"
+    out["O11"], out["O12"] = say(out["right references per turn"]["ci"][0] > 0), say(out["skill_vs_asked"]["mcc"]["ci"][0] > 0) if asked else "open"
+    return out
+
+
 def build(results: str = "results") -> dict:
     out = one_version(results, GEN, RUN, S3, strict=False)
     if asked := without_skill(results):
@@ -95,6 +120,8 @@ def build(results: str = "results") -> dict:
             three["O7"] = "confirmed" if x["ci"][0] > 0 else "not confirmed"
         else:
             three["O7"] = "open"
+    if done(RUN4):
+        out["agent of its own"] = own_agent(results)
     return out
 
 
@@ -114,7 +141,27 @@ def markdown(d: dict) -> str:
         x = three.get("right references per turn")
         L += ["", "## Third version: one more sentence in the skill asks for plain steps (new seeds)", "", f"- O7 ({three['O7']}): right references per turn, minus those of the second version: "
               + (f"{x['a']:.1%} against {x['b']:.1%}, {100 * x['diff']:+.1f} points [{100 * x['ci'][0]:.1f}, {100 * x['ci'][1]:.1f}]." if x else "the second version is not finished.")] + section(three, "usable references", "O8")
+    if own := d.get("agent of its own"):
+        t, s, x, y = own["turns"], own["turns, the task's name not accepted"], own["right references per turn"], own["right references per turn, the task's name not accepted"]
+        pts = lambda v: f"{v['a']:.1%} against {v['b']:.1%}, {100 * v['diff']:+.1f} points [{100 * v['ci'][0]:.1f}, {100 * v['ci'][1]:.1f}]"
+        L += ["", "## An agent of its own: the instructions stand in AGENTS.md, and the function name of the task is accepted (new seeds)", "",
+              f"- O11 ({own['O11']}): right references per turn, minus those of the skill's third version: {pts(x)}.",
+              f"- {t['usable']} of {t['turns']} references were usable, {t['right']} were right. {t['name of the task']} had the function name of the task. If that name is not accepted: {s['usable']} usable, {s['right']} right, {pts(y)}.",
+              f"- O12 ({own['O12']}): MCC minus that of the 7B asked for a verdict, inside OpenClaw: " + (
+                  f"{own['skill_vs_asked']['mcc']['diff']:+.3f} [{own['skill_vs_asked']['mcc']['ci'][0]:.3f}, {own['skill_vs_asked']['mcc']['ci'][1]:.3f}]." if "skill_vs_asked" in own else "that run is not finished."), "",
+              "| comparison (first minus second) | MCC | FAR | FRR | MCC difference [95% CI] |", "|---|---|---|---|---|", *comparisons(own, "agent"),
+              "", "| seed | usable | right |", "|---|---|---|", *(f"| {k} | {v['turns']['usable']} of {v['turns']['turns']} | {v['turns']['right']} |" for k, v in own["by_seed"].items())]
     return "\n".join(L) + "\n"
+
+
+def comparisons(d: dict, name: str = "skill") -> list[str]:
+    L = []
+    for key, text in (("skill_vs_asked", f"{name}, against the same agent asked for a verdict" if name == "skill" else f"{name}, against the 7B asked for a verdict in OpenClaw"), ("skill_vs_harness_reading", f"{name}, against reading in the harness"),
+                      ("skill_vs_harness_reference", f"{name}, against the harness's reference"), ("asked_vs_harness_reading", "asked in OpenClaw, against reading in the harness")):
+        if key in d:
+            c = d[key]
+            L.append(f"| {text} | " + " | ".join(f"{c[m]['reference']:.3f} / {c[m]['reading']:.3f}" for m in ("mcc", "far", "frr")) + f" | {c['mcc']['diff']:+.3f} [{c['mcc']['ci'][0]:.3f}, {c['mcc']['ci'][1]:.3f}] |")
+    return L
 
 
 def section(d: dict, share: str, gain: str) -> list[str]:
@@ -122,13 +169,7 @@ def section(d: dict, share: str, gain: str) -> list[str]:
     L += [f"- {share}{f' ({d[share]})' if share in d else ''}: {t['loaded_and_usable']} of {t['turns']} turns ({t['share']:.1%}) loaded the skill and returned a usable reference; {t['loaded']} loaded it, {t['usable']} were usable, {t['right']} were right.",
           f"- {gain} ({d[gain]}): MCC with the skill minus MCC without it, inside OpenClaw: " + (
               f"{d['skill_vs_asked']['mcc']['diff']:+.3f} [{d['skill_vs_asked']['mcc']['ci'][0]:.3f}, {d['skill_vs_asked']['mcc']['ci'][1]:.3f}]." if "skill_vs_asked" in d else "the run without the skill is not finished."), "",
-          "| comparison (first minus second) | MCC | FAR | FRR | MCC difference [95% CI] |", "|---|---|---|---|---|"]
-    for key, name in (("skill_vs_asked", "skill, against the same agent asked for a verdict"), ("skill_vs_harness_reading", "skill, against reading in the harness"), ("skill_vs_harness_reference", "skill, against the harness's reference"),
-                      ("asked_vs_harness_reading", "asked in OpenClaw, against reading in the harness")):
-        if key not in d:
-            continue
-        c = d[key]
-        L.append(f"| {name} | " + " | ".join(f"{c[m]['reference']:.3f} / {c[m]['reading']:.3f}" for m in ("mcc", "far", "frr")) + f" | {c['mcc']['diff']:+.3f} [{c['mcc']['ci'][0]:.3f}, {c['mcc']['ci'][1]:.3f}] |")
+          "| comparison (first minus second) | MCC | FAR | FRR | MCC difference [95% CI] |", "|---|---|---|---|---|", *comparisons(d)]
     L += ["", "| seed | skill loaded | usable | right | MCC, skill / asked | difference [95% CI] |", "|---|---|---|---|---|---|"]
     for k, v in d["by_seed"].items():
         c = v.get("skill_vs_asked", {}).get("mcc")

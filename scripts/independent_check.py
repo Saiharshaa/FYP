@@ -38,6 +38,7 @@ MAKERS = {  # who writes, who checks: test -> (runs with the examples on the pro
 SKILL, ASKED = "diffref-openclaw-skill", ("verify-heldout-mac-x7b-openclaw", "direct-openclaw", (0,))
 VERSIONS = {  # the 7B in OpenClaw with a skill, against the same model there without one: test -> run with the references, and its seeds
     "O4": ("gen-heldout-mac-x7b-openclaw-skill", (0, 1, 2)), "O6": ("gen-heldout-mac-x7b-openclaw-skill2", (3, 4, 5)), "O8": ("gen-heldout-mac-x7b-openclaw-steps", (6, 7, 8)),
+    "O12": ("gen-heldout-mac-x7b-openclaw-agent-renamed", (9, 10, 11)),
 }
 AGENTS = {"7B": "x7b", "DeepSeek": "xds"}  # O9 and O10: who writes and who checks
 
@@ -146,7 +147,7 @@ def same_minus_other(found: dict[str, dict], n: int = 2000) -> tuple[float, floa
 def with_skill(refs: str, seeds: tuple) -> dict[str, list[int]]:
     """As `counts`, for a skill: its verdicts come from the sandbox's records of the programs run against its references. No verdict means reject."""
     rows = lambda name, file: [json.loads(x) for x in open(R / name / file)]
-    says = {(d["problem_id"], d["candidate_id"], d["seed"]): d["verdict"] is True for d in rows(refs, "exec_records.jsonl") if d["strategy"] == SKILL}
+    says = {(d["problem_id"], d["candidate_id"], d["seed"]): d["verdict"] is True for d in rows(refs, "exec_records.jsonl") if d["strategy"] in (SKILL, "diffref-openclaw-agent")}
     out = defaultdict(lambda: [0, 0, 0, 0])
     for c in rows("heldout-mac-q15b", "corpus.jsonl"):
         for s in seeds:
@@ -155,7 +156,7 @@ def with_skill(refs: str, seeds: tuple) -> dict[str, list[int]]:
 
 
 def right_per_turn(gen: str) -> dict[str, list[int]]:
-    """O7: problem -> [right references, turns]"""
+    """O7 and O11: problem -> [right references, turns]"""
     out = defaultdict(lambda: [0, 0])
     for x in open(R / gen / "artefact_checks.jsonl"):
         d = json.loads(x)
@@ -227,7 +228,7 @@ def main() -> int:
     bad = 0
     print("| test | second calculation | the project's analysis | largest difference |\n|---|---|---|---|")
     pipes = pipelines()
-    for k in [*TESTS, *pipes, *MAKERS, *VERSIONS, "O7", "O9", "O10"]:
+    for k in [*TESTS, *pipes, *MAKERS, *VERSIONS, "O7", "O9", "O10", "O11"]:
         try:
             if k in pipes:
                 d, lo, hi = compare("solved", *({p: [x[side], 1] for p, x in pipes[k].items()} for side in (0, 1)))
@@ -235,8 +236,8 @@ def main() -> int:
                 d, lo, hi = who_checks(k)
             elif k in VERSIONS:
                 d, lo, hi = compare("mcc", with_skill(*VERSIONS[k]), counts(ASKED[:1], *ASKED[1:]))
-            elif k == "O7":
-                d, lo, hi = compare("solved", *(right_per_turn(f"gen-heldout-mac-x7b-openclaw-{v}") for v in ("steps", "skill2")))
+            elif k in ("O7", "O11"):
+                d, lo, hi = compare("solved", *(right_per_turn(f"gen-heldout-mac-x7b-openclaw-{v}") for v in (("steps", "skill2") if k == "O7" else ("agent-renamed", "steps"))))
             elif k == "O9":
                 d, lo, hi = same_minus_other(agents()[0])
             elif k == "O10":

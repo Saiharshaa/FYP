@@ -31,13 +31,15 @@ RUNS = {  # name: (run with the references, strategy, and the file with the chec
     "7B, OpenClaw agent with AGENTS.md, pilot, first run": ("gen-pilot-mac-x7b-openclaw-agent", "diffref-openclaw-agent"),
     "7B, OpenClaw agent with AGENTS.md, pilot, the task's function name accepted": ("gen-pilot-mac-x7b-openclaw-agent-renamed", "diffref-openclaw-agent"),  # openclaw/accept_name.py, exploratory
     "7B, OpenClaw skill, third version, held-out": ("gen-heldout-mac-x7b-openclaw-steps", "diffref-openclaw-skill"),
+    "7B, OpenClaw agent with AGENTS.md, held-out": ("gen-heldout-mac-x7b-openclaw-agent-renamed", "diffref-openclaw-agent"),  # the task's function name accepted (O11)
 }
 PAIR = ("7B, harness, held-out", "7B, OpenClaw skill, held-out")
 COMPARE = [("7B, OpenClaw agent with AGENTS.md, pilot", "7B, OpenClaw after the skill is loaded, pilot"), ("7B, OpenClaw agent with AGENTS.md, pilot, first run", "7B, OpenClaw after the skill is loaded, pilot"),
            ("7B, OpenClaw agent with AGENTS.md, pilot", "7B, harness, pilot"),
            *(("7B, OpenClaw agent with AGENTS.md, pilot, the task's function name accepted", x) for x in ("7B, OpenClaw after the skill is loaded, pilot", "7B, OpenClaw after the skill is loaded, plain steps asked for, pilot", "7B, harness, pilot")),
            ("7B, OpenClaw after the skill is loaded, plain steps asked for, pilot", "7B, OpenClaw after the skill is loaded, pilot"), ("7B, OpenClaw after the skill is loaded, plain steps asked for, pilot", "7B, harness, pilot"), ("7B, OpenClaw after the skill is loaded, pilot", "7B, harness, pilot"),
-           ("7B, OpenClaw skill, third version, held-out", "7B, OpenClaw skill, second version, held-out"), ("7B, OpenClaw skill, third version, held-out", "7B, harness, held-out")]
+           ("7B, OpenClaw skill, third version, held-out", "7B, OpenClaw skill, second version, held-out"), ("7B, OpenClaw skill, third version, held-out", "7B, harness, held-out"),
+           ("7B, OpenClaw agent with AGENTS.md, held-out", "7B, OpenClaw skill, third version, held-out"), ("7B, OpenClaw agent with AGENTS.md, held-out", "7B, harness, held-out")]
 
 
 def statements(response: str) -> int | None:

@@ -3411,7 +3411,7 @@ Eight of DeepSeek's lists of inputs were cut off, still at 3,072 tokens, and sev
 
 **Weak points.** In W1 all programs were written with the reference's prompt. Here a writer has a prompt of its own, so its program and its model's reference may share fewer mistakes, and O9 may come out smaller than in the simulation. The problems are the ones on which the printed examples and the checked reference were found to work. New are the answers, the references and the agents. Two models are few, and both are small. For the 7B's programs W1 found no clear difference between its own references and DeepSeek's (+5 points [-11, 22]), so the average may rest on DeepSeek's programs.
 
-## 2026-12-31 (03:20): FIRST NUMBERS: the OpenClaw skill's third version (O7 and O8 are still open)
+## 2026-12-31 (03:12): FIRST NUMBERS: the OpenClaw skill's third version (O7 and O8 are still open)
 
 The 369 turns with seeds 6 to 8 are finished and checked (`reports/openclaw-skill/`). O7 needs the second version's run and O8 the run without the skill. Both follow later today. What can be said now is descriptive.
 
@@ -3426,3 +3426,28 @@ The 369 turns with seeds 6 to 8 are finished and checked (`reports/openclaw-skil
 - **On the pilot problems it had looked better** (73% right, 7 points below the harness [-17, 3]).
 
 **What the wrong references look like.** On eight problems all three references of the harness are right and none of the skill's. I read six of them. The skill's code is plain and long enough, but it leaves out something that the problem says: the mean is not returned in binary (HumanEval/103), a product of factorials becomes one factorial (HumanEval/139), numbers are cut off and not rounded (HumanEval/99), words are split at a comma and a space, or at spaces, but not at commas alone (HumanEval/101). So the short references were a sign of the fault and not the fault itself: with the skill's text between the problem and the reply, the 7B follows the problem less closely. This is my reading of six problems. A count follows with the agents' run, which runs the examples printed in the problem on these references. The same count exists for the harness.
+
+## 2026-12-31 (03:15): PRE-REGISTRATION: the reference strategy as an OpenClaw agent of its own, with the 7B (O11, O12)
+
+**Question.** As a skill the 7B's reference strategy stays behind the plain harness, also in its third version (entry of 03:12). Is an agent of its own, whose instructions stand in its `AGENTS.md`, the better package?
+
+**Why this one.** In the pilot check of 31 December (entries of 00:25 and 00:53) 82% of its turns gave a right reference if the function name of the task is accepted, against 62% with the first skill, 73% with the third version and 80% in the harness. If that name is not accepted it was 66%, so by the rule of that check the skill's third version went on and not the agent. The names were found by looking at the agent's failures on the pilot problems. This is the test on other problems.
+
+**Design** (`openclaw/run_agent.py`, `scripts/chains/openclaw_agent_chain.sh`). 123 held-out problems, new seeds 9 to 11, 369 turns, eight at once, at most 1,536 tokens. The agent has no tools and no skill. Its `AGENTS.md` and settings are those of the pilot check. Then `openclaw/accept_name.py` changes one thing in the saved replies: if a reply defines a function with the task's name and none called `reference`, that function is taken as the reference. The sandbox only has to know which function is meant, and with one of the two there is no doubt. The instructions forbid the task's name, so the count without this rule will be given too.
+
+**Predictions.** Both are decided by the 95% bootstrap interval over the problems.
+
+- **O11:** a turn gives a right reference more often than a turn of the skill's third version (seeds 6 to 8). Every turn counts, an unusable reply is not right.
+- **O12:** its MCC is higher than that of the 7B asked for a verdict inside OpenClaw (seed 0), as in O4, O6 and O8.
+
+**Expected.** O11 about +15 points if the agent is as good as the harness here too. In 400 simulated runs that was clear in all of them. If it closes half of the gap (+7 points) it is clear in 91%, with a quarter in 35%. O12 about +0.2, as in the harness (+0.22 [0.12, 0.32] for the same seeds).
+
+**Reported without a prediction.** The agent against the harness's reference, and everything without the rule for the name.
+
+**What I had seen.** The third version's references and verdicts on the held-out problems, so one side of O11 is known. No held-out reply of the agent exists. The run without a skill, the other side of O12, does not exist either.
+
+**What will be said.** If O11 holds: for this small model, standing instructions are a better package than a skill that is loaded on demand. If it fails: the lead from the pilot problems did not carry over, and none of the packages for the 7B reaches the harness. If O12 fails: no gain over asking for a verdict is shown inside OpenClaw. The first version of the skill (O3) is still reported first and in full.
+
+**A weak point.** This is the fourth set-up for the 7B in OpenClaw. The more set-ups are tried, the more likely one looks good by chance. Against that: each was chosen on other problems, each has predictions of its own, and all of them stay in the register and in the correction for the number of tests.
+
+Register: 65 entries, 55 with a direction, twelve of them open (N2, N3, O4 to O12, W2).
